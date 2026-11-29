@@ -220,6 +220,21 @@ test('a server is created, started, restarted, stopped, killed and deleted from 
   await files.getByRole('button', { name: 'Delete welcome.txt' }).click();
   await expect(files.getByText('welcome.txt')).toHaveCount(0);
   await expect(files.getByRole('button', { name: 'server.cfg', exact: true })).toBeVisible();
+  // Several entries chosen with their checkboxes and deleted together, asked once.
+  await page.getByLabel('Upload').setInputFiles([
+    { name: 'old-1.log', mimeType: 'text/plain', buffer: Buffer.from('one') },
+    { name: 'old-2.log', mimeType: 'text/plain', buffer: Buffer.from('two') },
+  ]);
+  await expect(files.getByText('old-2.log')).toBeVisible();
+  await files.getByRole('checkbox', { name: 'Select old-1.log' }).check();
+  await files.getByRole('checkbox', { name: 'Select old-2.log' }).check();
+  const selection = page.getByRole('toolbar', { name: 'Selected entries' });
+  await expect(selection).toContainText('2 selected');
+  await selection.getByRole('button', { name: 'Delete selected' }).click();
+  await expect(files.getByText('old-1.log')).toHaveCount(0);
+  await expect(files.getByText('old-2.log')).toHaveCount(0);
+  await expect(selection).toHaveCount(0);
+  expect(readdirSync(join(serverDir, 'cfg')).filter((name) => name.startsWith('old-'))).toEqual([]);
   await page.screenshot({ path: 'test-results/screens/server-files.png', fullPage: true });
 
   // Phase 7: a backup made on the node (the list updates live when it completes), downloaded, then restored over a
