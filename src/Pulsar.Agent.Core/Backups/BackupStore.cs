@@ -207,6 +207,7 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
                         var level = Shrinks(buffer.AsSpan(0, sampled)) ? CompressionLevel.Fastest : CompressionLevel.NoCompression;
                         var entry = archive.CreateEntry(file.Path, level);
                         entry.LastWriteTime = ZipTime(opened.Info.Entry.ModifiedAt);
+                        ZipFileModes.Record(entry, opened.Mode);
                         await using var target = await entry.OpenAsync(cancellationToken);
                         await target.WriteAsync(buffer.AsMemory(0, sampled), cancellationToken);
                         long copied = sampled;
@@ -388,6 +389,7 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
                     }
 
                     using var pending = files.Create(server, path, entry.Length, overwrite: true, expectedVersion: null);
+                    pending.Executable = ZipFileModes.IsExecutable(entry);
                     await using (var source = await entry.OpenAsync(cancellationToken))
                     {
                         var remaining = entry.Length;

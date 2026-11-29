@@ -14,7 +14,9 @@ namespace Pulsar.Agent.Linux;
 [SupportedOSPlatform("linux")]
 public sealed class LinuxServerFileManager(ServerFileIdentity identity, IServerFileManager? inner = null) : IServerFileManager
 {
-    private readonly IServerFileManager _inner = inner ?? new DirectServerFileManager();
+    // A file is opened without waiting, and only a regular one: a named pipe in the server's folder would otherwise hold a
+    // backup, a zip or a download for ever.
+    private readonly IServerFileManager _inner = inner ?? new DirectServerFileManager(Libc.OpenRegularFile);
 
     public FileListResult List(ProvisionedServer server, string path) => As(server, () => _inner.List(server, path));
 
@@ -61,6 +63,12 @@ public sealed class LinuxServerFileManager(ServerFileIdentity identity, IServerF
     private sealed class AsUser(LinuxServerFileManager owner, ProvisionedServer server, PendingFile inner) : PendingFile
     {
         public override Stream Content => inner.Content;
+
+        public override bool Executable
+        {
+            get => inner.Executable;
+            set => inner.Executable = value;
+        }
 
         public override FileEntryResult Commit() => owner.As(server, inner.Commit);
 

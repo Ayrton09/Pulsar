@@ -1,4 +1,7 @@
 using System.Diagnostics;
+using Pulsar.Agent.Core.Files;
+using Pulsar.Agent.Core.Processes;
+using Pulsar.Contracts;
 
 namespace Pulsar.Agent.Linux.Tests;
 
@@ -24,6 +27,27 @@ public sealed class ServerFilesFifoTests : IDisposable
 
         Assert.Same(read, await Task.WhenAny(read, Task.Delay(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)));
         Assert.Throws<IOException>(() => read.GetAwaiter().GetResult());
+    }
+
+    [LinuxFact]
+    public async Task TheFileManagerRefusesAPipeWithoutWaitingAndStillReadsFiles()
+    {
+        using (var mkfifo = Process.Start("mkfifo", Path.Combine(_root, "pipe")))
+        {
+            await mkfifo.WaitForExitAsync(TestContext.Current.CancellationToken);
+        }
+
+        File.WriteAllText(Path.Combine(_root, "server.cfg"), "hostname x");
+        var files = new DirectServerFileManager(Libc.OpenRegularFile);
+        var server = new ProvisionedServer(_root, ProcessIdentity.CurrentUser);
+
+        var read = Task.Run(() => files.OpenRead(server, "pipe", 1024), TestContext.Current.CancellationToken);
+
+        Assert.Same(read, await Task.WhenAny(read, Task.Delay(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken)));
+        Assert.Equal(FileErrors.Failed, (await Assert.ThrowsAsync<FileManagerException>(() => read)).Code);
+        using var opened = files.OpenRead(server, "server.cfg", 1024);
+        Assert.Equal("hostname x", await new StreamReader(opened.Content).ReadToEndAsync(TestContext.Current.CancellationToken));
+        Assert.True(opened.Mode.HasValue);
     }
 
     [LinuxFact]

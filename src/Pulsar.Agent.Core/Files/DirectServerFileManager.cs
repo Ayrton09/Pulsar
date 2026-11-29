@@ -1,3 +1,5 @@
+using System.Runtime.Versioning;
+using Microsoft.Win32.SafeHandles;
 using Pulsar.Agent.Core.Processes;
 using Pulsar.Contracts;
 
@@ -8,7 +10,12 @@ namespace Pulsar.Agent.Core.Files;
 /// agent itself and cannot rule out a link swapped in between a check and its use. For tests and platforms without
 /// a stronger implementation; the Windows agent uses one that works on handles as the server's account.
 /// </summary>
-public sealed class DirectServerFileManager : IServerFileManager
+/// <param name="openRegular">
+/// How a file is opened to read where a plain open can wait: on Linux a named pipe the server left in its folder would hold
+/// the reader for ever. It returns null for a file that is gone (or a folder) and throws for what is no regular file; null
+/// here (the default) opens files the plain .NET way.
+/// </param>
+public sealed class DirectServerFileManager(Func<string, SafeFileHandle?>? openRegular = null) : IServerFileManager
 {
     public FileListResult List(ProvisionedServer server, string path) =>
         Guard(path, () => ServerFileRules.Listing(EnumerateDirectory(server, path)));
@@ -208,7 +215,40 @@ public sealed class DirectServerFileManager : IServerFileManager
             throw new FileManagerException(FileErrors.TooLarge, $"'{path}' is larger than {maxSize} bytes.");
         }
 
-        return Guard(path, () => new OpenedFile(new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete), entry));
+        return Guard(path, () =>
+        {
+            var stream = Open(full, path);
+            try
+            {
+                // Read from the descriptor itself: the file it names now may be another one.
+                return new OpenedFile(stream, entry, OperatingSystem.IsWindows() ? null : File.GetUnixFileMode(stream.SafeFileHandle));
+            }
+            catch
+            {
+                stream.Dispose();
+                throw;
+            }
+        });
+    }
+
+    private FileStream Open(string full, string path)
+    {
+        if (openRegular is null)
+        {
+            return new FileStream(full, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        }
+
+        // Gone, or turned into a folder, since the check above.
+        var handle = openRegular(full) ?? throw NotFound(path);
+        try
+        {
+            return new FileStream(handle, FileAccess.Read, bufferSize: 0);
+        }
+        catch
+        {
+            handle.Dispose();
+            throw;
+        }
     }
 
     public PendingFile Create(ProvisionedServer server, string path, long size, bool overwrite, string? expectedVersion, bool sizeIsLimit = false)
@@ -418,10 +458,44 @@ public sealed class DirectServerFileManager : IServerFileManager
             }
 
             _stream.Dispose();
-            ServerFileRules.CheckTarget(_path, Existing(_target, _path), _overwrite, _expectedVersion);
+            var existing = Existing(_target, _path);
+            ServerFileRules.CheckTarget(_path, existing, _overwrite, _expectedVersion);
+            Guard(_path, () =>
+            {
+                if (!OperatingSystem.IsWindows())
+                {
+                    SetMode(existing);
+                }
+            });
             Guard(_path, Replace);
             _committed = true;
             return Existing(_target, _path)!;
+        }
+
+        /// <summary>
+        /// The temporary file is made as the agent's umask says (0600 for the service): a file that replaces another keeps
+        /// its permission bits (a program stays one), and one an archive says is a program gets its execute bits.
+        /// </summary>
+        [UnsupportedOSPlatform("windows")]
+        private void SetMode(FileEntryResult? existing)
+        {
+            var current = File.GetUnixFileMode(_temporary);
+            var mode = current;
+            if (existing?.Entry.Kind == FileEntryKind.File)
+            {
+                mode = File.GetUnixFileMode(_target) & (UnixFileMode)0x1FF; // never setuid, setgid or sticky
+            }
+
+            if (Executable)
+            {
+                // The server's user and group, as its files are: never the others.
+                mode |= DirectServerFiles.Executable(mode) & (UnixFileMode.UserExecute | UnixFileMode.GroupExecute);
+            }
+
+            if (mode != current)
+            {
+                File.SetUnixFileMode(_temporary, mode);
+            }
         }
 
         /// <summary>

@@ -36,6 +36,7 @@ public sealed partial class LinuxServerProvisioner(LinuxServerAccounts accounts,
         Folder(root, RootMode, 0, 0);
         var name = LinuxServerAccounts.AccountName(shortId);
         var account = accounts.Ensure(name, shortId, directory);
+        GiveKeptContent(directory, account);
         Folder(directory, ServerFolderMode, account.Uid, account.Gid);
         LogProvisioned(shortId, directory, name);
         return new ProvisionedServer(directory, ProcessIdentity.Account(name));
@@ -99,6 +100,29 @@ public sealed partial class LinuxServerProvisioner(LinuxServerAccounts accounts,
         catch (Win32Exception ex)
         {
             throw new GameProcessException("server.delete_failed", $"The server's folder {directory} could not be deleted: {ex.Message}", ex);
+        }
+    }
+
+    /// <summary>
+    /// A folder kept when its account was deleted (an unenrolled node, <see cref="LinuxServerAccounts.Delete"/>) is root's
+    /// down to its last file: the server provisioned again under that name gets all of it, or its game could not read or
+    /// write its own files. <c>chown -R -P</c> never follows a link (it changes the link itself): nothing outside the
+    /// folder is touched. Run before the folder itself is given over, while nobody but root can reach what is in it.
+    /// </summary>
+    private void GiveKeptContent(string directory, LinuxAccount account)
+    {
+        if (Libc.Lstat(directory) is not { IsDirectory: true, IsSymbolicLink: false } kept || (kept.Uid == account.Uid && kept.Gid == account.Gid))
+        {
+            return;
+        }
+
+        try
+        {
+            Run("chown", ["-R", "-P", $"{account.Uid}:{account.Gid}", "--", directory]);
+        }
+        catch (Win32Exception ex)
+        {
+            throw new GameProcessException("server.unsafe_directory", $"The server's folder {directory} could not be given to its account: {ex.Message}", ex);
         }
     }
 

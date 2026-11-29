@@ -22,6 +22,7 @@ public sealed class FileKeyStateProtector(string keyFile) : IStateProtector
 
     private readonly Lock _lock = new();
     private byte[]? _key;
+    private bool _unprotected;
 
     public string Name => "aes-gcm-file";
 
@@ -48,6 +49,8 @@ public sealed class FileKeyStateProtector(string keyFile) : IStateProtector
         }
 
         var plain = new byte[data.Length - 1 - NonceSize - TagSize];
+        // Something encrypted exists: an empty key file is damaged from now on, never made again.
+        Volatile.Write(ref _unprotected, true);
         using var aes = new AesGcm(Key(create: false), TagSize);
         aes.Decrypt(data.AsSpan(1, NonceSize), data.AsSpan(1 + NonceSize + TagSize), data.AsSpan(1 + NonceSize, TagSize), plain, s_associated);
         return plain;
@@ -65,7 +68,11 @@ public sealed class FileKeyStateProtector(string keyFile) : IStateProtector
     {
         try
         {
-            if (Libc.Lstat(KeyFile) is null)
+            // An empty file is what a crash (or a full disk) leaves between creating the key and writing it: no key ever
+            // existed, so nothing can be encrypted with it. It is replaced, but only while nothing encrypted was read: with
+            // records to read the key is damaged, and stays so (a new one would never open them).
+            var empty = Libc.Lstat(KeyFile) is { IsRegularFile: true, Size: 0 } && create && !Volatile.Read(ref _unprotected);
+            if (Libc.Lstat(KeyFile) is null || empty)
             {
                 if (!create)
                 {
@@ -74,22 +81,12 @@ public sealed class FileKeyStateProtector(string keyFile) : IStateProtector
 
                 Directory.CreateDirectory(Path.GetDirectoryName(KeyFile)!, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
                 var key = RandomNumberGenerator.GetBytes(KeySize);
-                try
+                if (Create(key, replace: empty))
                 {
-                    using var stream = new FileStream(KeyFile, new FileStreamOptions
-                    {
-                        Mode = FileMode.CreateNew,
-                        Access = FileAccess.Write,
-                        UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite,
-                        Options = FileOptions.WriteThrough,
-                    });
-                    stream.Write(key);
                     return key;
                 }
-                catch (IOException) when (Libc.Lstat(KeyFile) is not null)
-                {
-                    // Another process of the agent made it first: its key is the one.
-                }
+
+                // Another process of the agent made it first: its key is the one.
             }
 
             if (Libc.Lstat(KeyFile) is not { IsRegularFile: true } stat || (stat.Permissions & 0x3F) != 0 || stat.Uid != Libc.geteuid())
@@ -103,6 +100,41 @@ public sealed class FileKeyStateProtector(string keyFile) : IStateProtector
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             throw new CryptographicException($"The agent's state key ({KeyFile}) cannot be read: {ex.Message}", ex);
+        }
+    }
+
+    /// <summary>
+    /// Puts <paramref name="key"/> in the key file all at once: written to a file of its own beside it (only its owner reads
+    /// it), then renamed into place, so a crash or a full disk never leaves a key file without its key. False when another
+    /// process made the key file first (and <paramref name="replace"/> is not asked for).
+    /// </summary>
+    private bool Create(byte[] key, bool replace)
+    {
+        var temporary = $"{KeyFile}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            using (var stream = new FileStream(temporary, new FileStreamOptions
+            {
+                Mode = FileMode.CreateNew,
+                Access = FileAccess.Write,
+                UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite,
+                Options = FileOptions.WriteThrough,
+            }))
+            {
+                stream.Write(key);
+                stream.Flush(flushToDisk: true);
+            }
+
+            File.Move(temporary, KeyFile, overwrite: replace);
+            return true;
+        }
+        catch (IOException) when (!replace && Libc.Lstat(KeyFile) is not null)
+        {
+            return false;
+        }
+        finally
+        {
+            File.Delete(temporary);
         }
     }
 }

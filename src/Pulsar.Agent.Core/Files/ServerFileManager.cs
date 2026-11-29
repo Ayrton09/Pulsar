@@ -143,8 +143,14 @@ public sealed class FileManagerException(string code, string message, Exception?
 }
 
 /// <summary>A file opened for reading, with what it was when opened.</summary>
-public sealed class OpenedFile(Stream content, FileEntryResult info) : IDisposable
+/// <param name="mode">
+/// The permission bits the file had when it was opened (Unix only; null on Windows, or when the implementation does not
+/// tell): archives record them, so a restore can give the execute bit back.
+/// </param>
+public sealed class OpenedFile(Stream content, FileEntryResult info, UnixFileMode? mode = null) : IDisposable
 {
+    public UnixFileMode? Mode { get; } = mode;
+
     public Stream Content { get; } = content;
 
     public FileEntryResult Info { get; } = info;
@@ -159,6 +165,12 @@ public sealed class OpenedFile(Stream content, FileEntryResult info) : IDisposab
 public abstract class PendingFile : IDisposable
 {
     public abstract Stream Content { get; }
+
+    /// <summary>
+    /// The file is a program (a restored or unzipped file whose archive says so): on Unix its execute bits are set, where
+    /// it can be read, when it is put in place. Set before <see cref="Commit"/>; ignored where files have no such bits.
+    /// </summary>
+    public virtual bool Executable { get; set; }
 
     /// <summary>
     /// Checks every byte announced was written and the target is still as expected, then replaces it (or creates it)

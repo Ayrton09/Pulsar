@@ -156,6 +156,7 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
                     var level = BackupStore.Shrinks(buffer.AsSpan(0, sampled)) ? CompressionLevel.Fastest : CompressionLevel.NoCompression;
                     var zipped = zip.CreateEntry(name, level);
                     zipped.LastWriteTime = ZipTime(opened.Info.Entry.ModifiedAt);
+                    ZipFileModes.Record(zipped, opened.Mode);
                     await using var target = await zipped.OpenAsync(cancellationToken);
                     await target.WriteAsync(buffer.AsMemory(0, sampled), cancellationToken);
                     long copied = sampled;
@@ -264,6 +265,7 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
                 }
 
                 using var pending = files.Create(server, path, entry.Length, overwrite, expectedVersion: null);
+                pending.Executable = ZipFileModes.IsExecutable(entry);
                 var crc = new Crc32();
                 await using (var source = await entry.OpenAsync(cancellationToken))
                 {
