@@ -192,14 +192,33 @@ public sealed class ConsoleLogTests : IDisposable
                 // Each line in a write of its own: lines queued together are written together, and the size is checked
                 // between writes (a slow runner had written all of them in two).
                 var written = $"line {i:00}";
-                await SupervisorConsoleTests.EventuallyAsync(() => File.Exists(Path.Combine(_root, "console.log"))
-                    && File.ReadAllText(Path.Combine(_root, "console.log")).Contains(written, StringComparison.Ordinal), () => written);
+                await SupervisorConsoleTests.EventuallyAsync(() => ReadWhileWritten(Path.Combine(_root, "console.log"))?.Contains(written, StringComparison.Ordinal) == true,
+                    () => written);
             }
         }
 
         Assert.Equal(["console.1.log", "console.2.log", "console.log"], Directory.GetFiles(_root).Select(Path.GetFileName).Order(StringComparer.Ordinal));
         Assert.Contains("line 19", await File.ReadAllTextAsync(Path.Combine(_root, "console.log"), TestContext.Current.CancellationToken),
             StringComparison.Ordinal);
+    }
+
+    /// <summary>
+    /// The log as it is while the writer still appends to it and rotates it: shared for writing and deleting, so this read
+    /// never makes the writer drop a batch or a rotation fail (as File.ReadAllText could, on Windows); null when the file
+    /// is not there, or is being moved, at this moment.
+    /// </summary>
+    private static string? ReadWhileWritten(string path)
+    {
+        try
+        {
+            using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            using var reader = new StreamReader(stream);
+            return reader.ReadToEnd();
+        }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException or IOException or UnauthorizedAccessException)
+        {
+            return null;
+        }
     }
 }
 
