@@ -15,6 +15,8 @@ namespace Pulsar.Agent.Linux;
 public sealed class LinuxLocalPeers(LinuxServerAccounts accounts, string proc = "/proc") : ILocalPeers
 {
     private const string Established = "01";
+    private const string SynReceived = "03";
+    private const int TableReads = 3;
     private const string Listening = "0A";
 
     /// <summary>Stands for a socket no process is seen holding (never a process id).</summary>
@@ -24,9 +26,27 @@ public sealed class LinuxLocalPeers(LinuxServerAccounts accounts, string proc = 
     {
         ArgumentNullException.ThrowIfNull(local);
         ArgumentNullException.ThrowIfNull(remote);
-        // The other end's socket: its local address is our remote one, and the other way round.
+        // The kernel writes its tables a part at a time, not at one instant: while other connections open and close, a
+        // row can be missed. Not finding who holds the connection is read again a few times before it counts (it fails
+        // closed); what one read finds is never guessed.
+        for (var read = 1; ; read++)
+        {
+            var process = FindPeerProcess(local, remote);
+            if (process is not null || read == TableReads)
+            {
+                return process;
+            }
+
+            Thread.Sleep(TimeSpan.FromMilliseconds(10));
+        }
+    }
+
+    private int? FindPeerProcess(IPEndPoint local, IPEndPoint remote)
+    {
+        // The other end's socket: its local address is our remote one, and the other way round. One the kernel has not
+        // finished setting up yet (SYN_RECV) waits for its listener's accept like a queued one.
         var sockets = Sockets("tcp").Concat(Sockets("tcp6")).ToList();
-        var peer = sockets.FirstOrDefault(s => s.State == Established && Same(s.Local, remote) && Same(s.Remote, local));
+        var peer = sockets.FirstOrDefault(s => s.State is Established or SynReceived && Same(s.Local, remote) && Same(s.Remote, local));
         if (peer is null)
         {
             return null;

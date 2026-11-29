@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.Extensions.Logging.Abstractions;
 using Pulsar.Agent.Core;
 
@@ -42,6 +43,41 @@ public sealed class ReviewFixesTests
 
         Assert.Equal([100], new LinuxLocalPeers(new LinuxServerAccounts(NullLogger<LinuxServerAccounts>.Instance), proc)
             .UdpProcesses(System.Net.IPAddress.Loopback, 27015));
+    }
+
+    [LinuxFact]
+    public void AConnectionTheKernelHasNotFinishedIsItsListenersProcess()
+    {
+        // A fake /proc: the game (pid 100) listens on 27015, and the agent's connection from 40000 is still SYN_RECV there
+        // (the kernel has not handled its last ACK yet), with no inode of its own.
+        var proc = LinuxOnly.NewFolder();
+        Directory.CreateDirectory(Path.Combine(proc, "net"));
+        File.WriteAllText(Path.Combine(proc, "net", "tcp"), """
+              sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+               0: 00000000:6987 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1001        0 7777 1 0000000000000000 100 0 0 10 0
+               1: 0100007F:6987 0100007F:9C40 03 00000000:00000000 02:00000064 00000000  1001        0 0 0 0000000000000000
+            """);
+        Directory.CreateDirectory(Path.Combine(proc, "100", "fd"));
+        File.CreateSymbolicLink(Path.Combine(proc, "100", "fd", "3"), "socket:[7777]");
+        var peers = new LinuxLocalPeers(new LinuxServerAccounts(NullLogger<LinuxServerAccounts>.Instance), proc);
+
+        Assert.Equal(100, peers.PeerProcess(new IPEndPoint(IPAddress.Loopback, 40000), new IPEndPoint(IPAddress.Loopback, 27015)));
+    }
+
+    [LinuxFact]
+    public void AConnectionMissingFromTheTablesIsNobodysAfterItIsReadAgain()
+    {
+        var proc = LinuxOnly.NewFolder();
+        Directory.CreateDirectory(Path.Combine(proc, "net"));
+        File.WriteAllText(Path.Combine(proc, "net", "tcp"), """
+              sl  local_address rem_address   st tx_queue rx_queue tr tm->when retrnsmt   uid  timeout inode
+               0: 00000000:6987 00000000:0000 0A 00000000:00000000 00:00000000 00000000  1001        0 7777 1 0000000000000000 100 0 0 10 0
+            """);
+        Directory.CreateDirectory(Path.Combine(proc, "100", "fd"));
+        File.CreateSymbolicLink(Path.Combine(proc, "100", "fd", "3"), "socket:[7777]");
+        var peers = new LinuxLocalPeers(new LinuxServerAccounts(NullLogger<LinuxServerAccounts>.Instance), proc);
+
+        Assert.Null(peers.PeerProcess(new IPEndPoint(IPAddress.Loopback, 40000), new IPEndPoint(IPAddress.Loopback, 27015)));
     }
 
     [LinuxFact]
