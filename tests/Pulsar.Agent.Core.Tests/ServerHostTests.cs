@@ -286,20 +286,22 @@ public sealed class ServerHostTests : IAsyncDisposable
     [Theory]
     [InlineData(ManifestValidator.WindowsX64)]
     [InlineData(ManifestValidator.LinuxX64)]
-    public async Task EveryGameInstalledBeforeThePanelSentManifestsAsTheNodeReadsThemTakesItsNewSpec(string platform)
+    public async Task EveryGameInstalledWithAnEarlierPanelTakesItsNewSpec(string platform)
     {
-        // Since 1.0.49 the panel sends a manifest as the node's platform reads it (ManifestPlatforms): a server installed before
-        // keeps the whole text it was given then, and must still take its spec (and start), whatever its game.
+        // A server keeps the manifest text it was installed with: the whole one before 1.0.49, the one the panels 1.0.49 to
+        // 1.0.51 always rewrote for its platform (ManifestPlatforms.Canonical) after. Whatever its game, it must still take the
+        // spec the panel sends now (ManifestPlatforms.For), and start.
         var games = BundledManifests().Where(g => RunsOn(g.Manifest, platform)).ToList();
         Assert.True(games.Count >= 20, $"{games.Count} games run on {platform}");
         Directory.CreateDirectory(_configs.Paths.OutboxDirectory);
-        var servers = games.Select((game, i) =>
-        {
-            var id = Guid.NewGuid();
-            _store.Save(new ServerRecord(id, SpecFor($"old{i:00000}", game.Manifest), DesiredRunning: false, ResumeOnStart: false,
-                RconPassword: new string('r', 32)));
-            return (game.Name, game.Manifest, Id: id);
-        }).ToList();
+        var servers = games.SelectMany((game, i) => new[] { ("before 1.0.49", game.Manifest), ("1.0.49 to 1.0.51", ManifestPlatforms.Canonical(game.Manifest, platform)) }
+            .Select((kept, j) =>
+            {
+                var id = Guid.NewGuid();
+                _store.Save(new ServerRecord(id, SpecFor($"old{i:000}{j}", game.Manifest) with { Manifest = kept.Item2 }, DesiredRunning: false,
+                    ResumeOnStart: false, RconPassword: new string('r', 32)));
+                return (Name: $"{game.Name} ({kept.Item1})", game.Manifest, Id: id);
+            })).ToList();
         var host = Host(options: new ServerHostOptions { ConsoleLog = null, Platform = platform });
         await host.StartAsync(TestContext.Current.CancellationToken);
 
@@ -307,7 +309,6 @@ public sealed class ServerHostTests : IAsyncDisposable
         foreach (var (name, manifest, id) in servers)
         {
             var spec = _store.Load(id)!.Spec with { Manifest = ManifestPlatforms.For(manifest, platform) };
-            Assert.NotEqual(manifest, spec.Manifest);
             var ack = await host.ExecuteAsync(Envelope(new ApplyServerSpecCommand(id, spec), null));
             if (ack.Status != AckStatus.Accepted || _store.Load(id)!.Spec.Manifest != spec.Manifest)
             {
@@ -319,13 +320,14 @@ public sealed class ServerHostTests : IAsyncDisposable
     }
 
     [Fact]
-    public async Task AServerInstalledBeforeThePanelSentManifestsAsTheNodeReadsThemIsStartedWithItsNewSpec()
+    public async Task AServerInstalledWithAnEarlierPanelIsStartedWithItsNewSpec()
     {
-        var serverId = Stored("abcd2345");
+        // Installed by a panel 1.0.49 to 1.0.51, which rewrote every manifest; the panel sends this one as it is written now.
+        var serverId = Stored("abcd2345", ManifestPlatforms.Canonical(Manifest, ManifestValidator.WindowsX64));
         var host = Host(hosted: true);
         await host.StartAsync(TestContext.Current.CancellationToken);
         var spec = _store.Load(serverId)!.Spec with { Manifest = ManifestPlatforms.For(Manifest, ManifestValidator.WindowsX64) };
-        Assert.NotEqual(Manifest, spec.Manifest);
+        Assert.Equal(Manifest, spec.Manifest);
 
         var ack = await host.ExecuteAsync(Envelope(new ApplyServerSpecCommand(serverId, spec), null));
 

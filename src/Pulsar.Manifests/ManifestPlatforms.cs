@@ -12,37 +12,84 @@ namespace Pulsar.Manifests;
 public static class ManifestPlatforms
 {
     /// <summary>
-    /// <paramref name="manifest"/> for a node of <paramref name="platform"/>; the text itself when it is not a JSON object
-    /// or does not run there (the agent refuses it, as before).
+    /// <paramref name="manifest"/> for a node of <paramref name="platform"/>; the text itself when it is not a JSON object,
+    /// does not run there (the agent refuses it, as before), or has nothing of another platform to leave out. Agents
+    /// 1.0.49 to 1.0.51 compare the text they are sent with the one a server was installed with: a manifest that only ever
+    /// ran here, as every one before 1.0.49, goes byte for byte as it was.
     /// </summary>
     public static string For(string manifest, string platform)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         ArgumentNullException.ThrowIfNull(platform);
-        JsonObject root;
-        try
-        {
-            if (JsonNode.Parse(manifest) is not JsonObject parsed)
-            {
-                return manifest;
-            }
-
-            root = parsed;
-        }
-        catch (JsonException)
+        if (Read(manifest) is not { } root)
         {
             return manifest;
         }
 
+        var before = root.DeepClone().AsObject();
         try
         {
-            return Strip(root, platform) ?? manifest;
+            if (Strip(root, platform) is not { } stripped)
+            {
+                return manifest;
+            }
+
+            return OnlyFor(before, root, platform) ? manifest : stripped;
         }
         catch (InvalidOperationException)
         {
             // A member of another JSON type than a manifest's (the panel sends only manifests that parsed): left as it is.
             return manifest;
         }
+    }
+
+    /// <summary>
+    /// One text for one game as a node of <paramref name="platform"/> reads it, however the manifest was written or sent:
+    /// what an agent compares to tell a spec of the server's own game from another game's.
+    /// </summary>
+    public static string Canonical(string manifest, string platform)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        ArgumentNullException.ThrowIfNull(platform);
+        if (Read(manifest) is not { } root)
+        {
+            return manifest;
+        }
+
+        try
+        {
+            return Strip(root, platform) ?? root.ToJsonString();
+        }
+        catch (InvalidOperationException)
+        {
+            return manifest;
+        }
+    }
+
+    private static JsonObject? Read(string manifest)
+    {
+        try
+        {
+            return JsonNode.Parse(manifest) as JsonObject;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Whether leaving the other platforms out changed nothing but the list of platforms: no other runtime, file or member
+    /// was there, and the manifest named no platform (a Windows one, before 1.0.49) or only this one.
+    /// </summary>
+    private static bool OnlyFor(JsonObject before, JsonObject after, string platform)
+    {
+        var named = before["platforms"]?.DeepClone();
+        var compared = after.DeepClone().AsObject();
+        before.Remove("platforms");
+        compared.Remove("platforms");
+        return JsonNode.DeepEquals(before, compared)
+            && (named is null ? platform == ManifestValidator.WindowsX64 : JsonNode.DeepEquals(named, new JsonArray(platform)));
     }
 
     private static string? Strip(JsonObject root, string platform)

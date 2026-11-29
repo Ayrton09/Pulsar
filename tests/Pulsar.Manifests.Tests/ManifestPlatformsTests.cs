@@ -104,4 +104,48 @@ public sealed class ManifestPlatformsTests
 
         Assert.All(palworld.ConfigFileList, file => Assert.Contains(file.Path, palworld.Backup!.Include!));
     }
+
+    private const string WindowsOnly = """
+        {
+          "schemaVersion": 1, "key": "pulsar-test", "version": "1.0.0", "name": "Pulsar test server",
+          "runtime": { "windows-x64": { "executable": "bin/game.exe", "console": { "mode": "pty" } } },
+          "stop": { "steps": [ { "type": "consoleCommand", "command": "quit" } ], "timeoutSeconds": 15 }
+        }
+        """;
+
+    [Fact]
+    public void AManifestWithNothingOfAnotherPlatformGoesByteForByte()
+    {
+        // As every manifest before 1.0.49: agents 1.0.49 to 1.0.51 compare it with the text the server was installed with.
+        var named = WindowsOnly.Replace("\"name\": \"Pulsar test server\",", "\"name\": \"Pulsar test server\", \"platforms\": [\"windows-x64\"],",
+            StringComparison.Ordinal);
+
+        Assert.Equal(WindowsOnly, ManifestPlatforms.For(WindowsOnly, ManifestValidator.WindowsX64));
+        Assert.Equal(named, ManifestPlatforms.For(named, ManifestValidator.WindowsX64));
+        // Without a list a manifest is a Windows one: a Linux node is sent it as it is too (and refuses it, as before).
+        Assert.Equal(WindowsOnly, ManifestPlatforms.For(WindowsOnly, ManifestValidator.LinuxX64));
+    }
+
+    [Theory]
+    [MemberData(nameof(Games))]
+    public void WhatANodeIsSentAndWhatItWasSentBeforeAreOneGameForIt(string game)
+    {
+        var text = File.ReadAllText(TestManifests.PathOf(game));
+        foreach (var platform in TestManifests.Parse(text).Platforms)
+        {
+            var canonical = ManifestPlatforms.Canonical(text, platform);
+
+            Assert.Equal(canonical, ManifestPlatforms.Canonical(ManifestPlatforms.For(text, platform), platform));
+            Assert.Equal(canonical, ManifestPlatforms.Canonical(canonical, platform));
+        }
+    }
+
+    [Fact]
+    public void TwoGamesAreNeverOneForANode()
+    {
+        var cs2 = File.ReadAllText(TestManifests.PathOf("cs2"));
+        var tf2 = File.ReadAllText(TestManifests.PathOf("tf2"));
+
+        Assert.NotEqual(ManifestPlatforms.Canonical(cs2, ManifestValidator.WindowsX64), ManifestPlatforms.Canonical(tf2, ManifestValidator.WindowsX64));
+    }
 }

@@ -2256,12 +2256,12 @@ public sealed partial class ServerHost(
     }
 
     /// <summary>
-    /// Whether a spec's manifest is still this server's. Since 1.0.49 the panel sends a manifest as this node's platform reads
-    /// it (<see cref="ManifestPlatforms"/>): a server installed before keeps the whole text it was given then, which is the same
-    /// game when this platform reads both alike.
+    /// Whether a spec's manifest is still this server's. The panel sends a manifest as this node's platform reads it
+    /// (<see cref="ManifestPlatforms.For"/>), which changed in 1.0.49 and 1.0.52: a server keeps the text it was installed
+    /// with, which is the same game when this platform reads both alike.
     /// </summary>
     private bool SameGame(string given, string kept) =>
-        given == kept || ManifestPlatforms.For(given, options.Platform) == ManifestPlatforms.For(kept, options.Platform);
+        given == kept || ManifestPlatforms.Canonical(given, options.Platform) == ManifestPlatforms.Canonical(kept, options.Platform);
 
     private ServerDefinition Definition(Guid serverId, ServerRuntimeSpec spec, string? rconPassword)
     {
