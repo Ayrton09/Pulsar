@@ -554,6 +554,8 @@ public sealed partial class GameUpdates(
     {
         var stale = await db.GameUpdateWatches
             .Where(w => w.SequenceId != null && db.ServerSequences.Any(s => s.Id == w.SequenceId && s.Status != SequenceStatus.Running))
+            // In a fixed order, so a pass never leaves the same ones behind pass after pass.
+            .OrderBy(w => w.ServerId)
             .Take(ChecksPerPass)
             .ToListAsync(cancellationToken);
         var undone = new List<ServerId>();

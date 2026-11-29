@@ -333,6 +333,8 @@ public sealed partial class Scheduler(IServiceScopeFactory scopes, TimeProvider 
         var ended = await db.ServerSequences.AsNoTracking()
             .Where(s => s.Status != SequenceStatus.Running
                 && db.ScheduledTaskRuns.Any(r => r.SequenceId == s.Id && r.Status == ScheduledRunStatus.Running))
+            // The oldest first, so a batch never leaves the same ones behind pass after pass.
+            .OrderBy(s => s.Id)
             .Take(BatchSize)
             .ToListAsync(cancellationToken);
         if (ended.Count == 0)
