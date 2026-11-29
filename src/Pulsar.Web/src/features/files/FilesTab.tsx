@@ -113,7 +113,7 @@ interface FileBrowserProps {
 
 type NameAction = { kind: 'folder' } | { kind: 'file' } | { kind: 'rename'; entry: FileEntry };
 
-type ArchiveAction = { kind: 'compress'; entry: FileEntry } | { kind: 'extract'; entry: FileEntry };
+type ArchiveAction = { kind: 'compress'; entries: [FileEntry, ...FileEntry[]] } | { kind: 'extract'; entry: FileEntry };
 
 /** Operations during which the node still takes changes to the files. */
 const besideFileChanges = new Set(['backupCreate', 'filesCompress', 'filesExtract']);
@@ -140,13 +140,18 @@ function FileBrowser({
   const remove = useDeleteFile(serverId);
   const [naming, setNaming] = useState<NameAction | null>(null);
   const [archiving, setArchiving] = useState<ArchiveAction | null>(null);
+  // The names checked in this folder; a name no longer listed (deleted, renamed elsewhere) is no longer chosen.
+  const [checked, setChecked] = useState<ReadonlySet<string>>(new Set());
+  const [bulk, setBulk] = useState<BulkDelete | null>(null);
   const [dialogDirectory, setDialogDirectory] = useState(path);
-  // Back/forward can change folders while a modal is open. Drop that folder's dialogs before rendering another one;
-  // uploads stay mounted and finish in the folder they captured when they started.
+  // Back/forward can change folders while a modal is open. Drop that folder's dialogs and selection before rendering
+  // another one; uploads stay mounted and finish in the folder they captured when they started.
   if (dialogDirectory !== path) {
     setDialogDirectory(path);
     setNaming(null);
     setArchiving(null);
+    setChecked(new Set());
+    setBulk(null);
   }
   const uploads = useUploads(serverId, path);
   const input = useRef<HTMLInputElement>(null);
@@ -157,6 +162,43 @@ function FileBrowser({
     if (window.confirm(t(message, { name: visibleName(entry.name) }))) {
       remove.mutate(joinPath(path, entry.name));
     }
+  };
+
+  const entries = listing.data?.entries ?? [];
+  const chosen = entries.filter((entry) => checked.has(entry.name));
+  const allChosen = entries.length > 0 && chosen.length === entries.length;
+  // Zips take files and folders, never links or Pulsar's own folder (the same as each row offers).
+  const zippable = chosen.filter((entry) => entry.kind !== 'link' && !inPulsarFolder(joinPath(path, entry.name)));
+  const deleting = bulk?.state === 'running';
+  const check = (name: string, on: boolean) =>
+    setChecked((current) => {
+      const next = new Set(current);
+      if (on) {
+        next.add(name);
+      } else {
+        next.delete(name);
+      }
+      return next;
+    });
+
+  /** Deletes the chosen entries one after another, after asking once; says which ones could not be deleted. */
+  const deleteChosen = async () => {
+    const targets = [...chosen];
+    if (targets.length === 0 || !window.confirm(t('files.selection.deleteConfirm', { count: targets.length }))) {
+      return;
+    }
+    const failed: { name: string; error: unknown }[] = [];
+    setBulk({ state: 'running', done: 0, total: targets.length, failed });
+    for (const [i, entry] of targets.entries()) {
+      try {
+        await remove.mutateAsync(joinPath(path, entry.name));
+      } catch (error) {
+        failed.push({ name: entry.name, error });
+      }
+      setBulk({ state: 'running', done: i + 1, total: targets.length, failed: [...failed] });
+    }
+    setBulk({ state: 'done', done: targets.length, total: targets.length, failed });
+    setChecked(new Set(failed.map((f) => f.name)));
   };
 
   return (
@@ -217,7 +259,44 @@ function FileBrowser({
       {canEdit && !connected && <p className="text-sm text-muted">{t('files.nodeOffline')}</p>}
       {busy && <p className="text-sm text-muted">{t('files.busy')}</p>}
       {uploads.items.length > 0 && <UploadList uploads={uploads} />}
-      {remove.isError && <Alert>{errorMessage(t, remove.error)}</Alert>}
+      {remove.isError && !bulk && <Alert>{errorMessage(t, remove.error)}</Alert>}
+      {bulk?.state === 'running' && (
+        <p role="status" className="text-sm text-muted">
+          {t('files.selection.deleting', { done: bulk.done, count: bulk.total })}
+        </p>
+      )}
+      {bulk?.state === 'done' && bulk.failed.length > 0 && (
+        <Alert>
+          {t('files.selection.deleteFailed', { count: bulk.failed.length })}{' '}
+          {bulk.failed.map((f) => `${visibleName(f.name)}: ${errorMessage(t, f.error)}`).join(' · ')}
+        </Alert>
+      )}
+      {canEdit && chosen.length > 0 && (
+        <div
+          role="toolbar"
+          aria-label={t('files.selection.label')}
+          className="flex flex-wrap items-center gap-2 rounded-md border border-border bg-surface-raised px-3 py-2"
+        >
+          <span className="mr-auto text-sm">{t('files.selection.count', { count: chosen.length })}</span>
+          <Button
+            variant="secondary"
+            size="sm"
+            disabled={blocked || operating || deleting || zippable.length === 0}
+            onClick={() => {
+              const [first, ...rest] = zippable;
+              if (first) setArchiving({ kind: 'compress', entries: [first, ...rest] });
+            }}
+          >
+            {t('files.selection.compress')}
+          </Button>
+          <Button variant="danger" size="sm" busy={deleting} disabled={blocked} onClick={() => void deleteChosen()}>
+            {t('files.selection.delete')}
+          </Button>
+          <Button variant="ghost" size="sm" disabled={deleting} onClick={() => setChecked(new Set())}>
+            {t('files.selection.clear')}
+          </Button>
+        </div>
+      )}
 
       {listing.isPending && <Spinner label={t('common.loading')} />}
       {listing.isError && <Alert>{errorMessage(t, listing.error)}</Alert>}
@@ -232,6 +311,17 @@ function FileBrowser({
           <Table label={t('files.title')}>
             <thead>
               <tr>
+                {canEdit && (
+                  <Th className="w-8">
+                    <SelectBox
+                      label={t('files.selection.all')}
+                      checked={allChosen}
+                      mixed={chosen.length > 0 && !allChosen}
+                      disabled={entries.length === 0 || deleting}
+                      onChange={(on) => setChecked(new Set(on ? entries.map((entry) => entry.name) : []))}
+                    />
+                  </Th>
+                )}
                 <Th>{t('files.name')}</Th>
                 <Th className="hidden text-right sm:table-cell">{t('files.size')}</Th>
                 <Th className="hidden xl:table-cell">{t('files.modified')}</Th>
@@ -243,6 +333,7 @@ function FileBrowser({
             <tbody>
               {path !== '' && (
                 <tr>
+                  {canEdit && <Td />}
                   <Td>
                     <button
                       type="button"
@@ -259,6 +350,7 @@ function FileBrowser({
               )}
               {listing.data.entries.length === 0 && (
                 <tr>
+                  {canEdit && <Td />}
                   <Td className="text-muted">{t('files.empty')}</Td>
                   <Td />
                   <Td className="hidden sm:table-cell" />
@@ -270,6 +362,16 @@ function FileBrowser({
                 const editable = entry.kind === 'file' && entry.size <= MAX_EDITABLE_BYTES;
                 return (
                   <tr key={entry.name}>
+                    {canEdit && (
+                      <Td className="w-8">
+                        <SelectBox
+                          label={t('files.selection.one', { name: visibleName(entry.name) })}
+                          checked={checked.has(entry.name)}
+                          disabled={deleting}
+                          onChange={(on) => check(entry.name, on)}
+                        />
+                      </Td>
+                    )}
                     <Td className="max-w-md">
                       <span className="flex min-w-0 items-center gap-2">
                         {entry.kind === 'directory' ? (
@@ -349,7 +451,7 @@ function FileBrowser({
                                 size="sm"
                                 disabled={blocked || operating}
                                 aria-label={t('files.archives.compressNamed', { name: visibleName(entry.name) })}
-                                onClick={() => setArchiving({ kind: 'compress', entry })}
+                                onClick={() => setArchiving({ kind: 'compress', entries: [entry] })}
                               >
                                 {t('files.archives.compress')}
                               </Button>
@@ -512,9 +614,15 @@ function ArchiveDialog({ serverId, directory, action, onDone }: ArchiveDialogPro
   const { t } = useTranslation();
   const compress = useCompressFiles(serverId);
   const extract = useExtractArchive(serverId);
-  const { entry } = action;
+  const entries: [FileEntry, ...FileEntry[]] = action.kind === 'compress' ? action.entries : [action.entry];
+  const [entry] = entries;
+  const several = entries.length > 1;
   const [target, setTarget] = useState(
-    action.kind === 'compress' ? `${entry.kind === 'directory' ? entry.name : stem(entry.name)}.zip` : stem(entry.name),
+    action.kind === 'extract'
+      ? stem(entry.name)
+      : several
+        ? `${directory === '' ? 'server' : baseName(directory)}.zip`
+        : `${entry.kind === 'directory' ? entry.name : stem(entry.name)}.zip`,
   );
   const [overwrite, setOverwrite] = useState(false);
   const [touched, setTouched] = useState(false);
@@ -531,7 +639,11 @@ function ArchiveDialog({ serverId, directory, action, onDone }: ArchiveDialogPro
     }
     try {
       if (action.kind === 'compress') {
-        await compress.mutateAsync({ directory, names: [entry.name], archive: joinPath(directory, target) });
+        await compress.mutateAsync({
+          directory,
+          names: entries.map((e) => e.name),
+          archive: joinPath(directory, target),
+        });
       } else {
         await extract.mutateAsync({
           archive: joinPath(directory, entry.name),
@@ -549,9 +661,13 @@ function ArchiveDialog({ serverId, directory, action, onDone }: ArchiveDialogPro
     <Dialog
       open
       onOpenChange={(open) => !open && onDone()}
-      title={t(action.kind === 'compress' ? 'files.archives.compressTitle' : 'files.archives.extractTitle', {
-        name: visibleName(entry.name),
-      })}
+      title={
+        several
+          ? t('files.selection.compressTitle', { count: entries.length })
+          : t(action.kind === 'compress' ? 'files.archives.compressTitle' : 'files.archives.extractTitle', {
+              name: visibleName(entry.name),
+            })
+      }
       description={t(action.kind === 'compress' ? 'files.archives.compressHint' : 'files.archives.extractHint')}
     >
       <form onSubmit={(event) => void submit(event)} className="space-y-4" noValidate>
@@ -594,6 +710,44 @@ function ArchiveDialog({ serverId, directory, action, onDone }: ArchiveDialogPro
         </div>
       </form>
     </Dialog>
+  );
+}
+
+interface BulkDelete {
+  state: 'running' | 'done';
+  done: number;
+  total: number;
+  failed: { name: string; error: unknown }[];
+}
+
+/** A row's (or every row's) checkbox, named for screen readers; partly checked when only some rows are. */
+function SelectBox({
+  label,
+  checked,
+  mixed = false,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  checked: boolean;
+  mixed?: boolean;
+  disabled?: boolean;
+  onChange: (on: boolean) => void;
+}) {
+  const box = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (box.current) box.current.indeterminate = mixed;
+  }, [mixed]);
+  return (
+    <input
+      ref={box}
+      type="checkbox"
+      aria-label={label}
+      checked={checked}
+      disabled={disabled}
+      onChange={(event) => onChange(event.target.checked)}
+      className="size-4 cursor-pointer accent-[var(--pulsar-accent)] disabled:cursor-not-allowed"
+    />
   );
 }
 

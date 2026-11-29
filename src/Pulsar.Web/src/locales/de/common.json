@@ -1809,6 +1809,23 @@
     "deleteNamed": "{{name}} löschen",
     "deleteConfirm": "{{name}} löschen? Dies kann nicht rückgängig gemacht werden.",
     "deleteFolderConfirm": "Ordner {{name}} und alles darin löschen? Dies kann nicht rückgängig gemacht werden.",
+    "selection": {
+      "label": "Ausgewählte Einträge",
+      "all": "Alle auswählen",
+      "one": "{{name}} auswählen",
+      "count_one": "{{count}} ausgewählt",
+      "count_other": "{{count}} ausgewählt",
+      "compress": "Auswahl zippen",
+      "compressTitle_one": "{{count}} Eintrag zippen",
+      "compressTitle_other": "{{count}} Einträge zippen",
+      "delete": "Auswahl löschen",
+      "clear": "Auswahl aufheben",
+      "deleteConfirm_one": "{{count}} ausgewählten Eintrag löschen? Ordner werden mit ihrem gesamten Inhalt gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "deleteConfirm_other": "{{count}} ausgewählte Einträge löschen? Ordner werden mit ihrem gesamten Inhalt gelöscht. Dies kann nicht rückgängig gemacht werden.",
+      "deleting": "Lösche {{done}} von {{count}}…",
+      "deleteFailed_one": "{{count}} Eintrag konnte nicht gelöscht werden:",
+      "deleteFailed_other": "{{count}} Einträge konnten nicht gelöscht werden:"
+    },
     "archives": {
       "compress": "Zippen",
       "compressNamed": "{{name}} zippen",

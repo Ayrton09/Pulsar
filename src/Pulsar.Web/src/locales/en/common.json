@@ -1809,6 +1809,23 @@
     "deleteNamed": "Delete {{name}}",
     "deleteConfirm": "Delete {{name}}? This cannot be undone.",
     "deleteFolderConfirm": "Delete the folder {{name}} and everything in it? This cannot be undone.",
+    "selection": {
+      "label": "Selected entries",
+      "all": "Select all",
+      "one": "Select {{name}}",
+      "count_one": "{{count}} selected",
+      "count_other": "{{count}} selected",
+      "compress": "Zip selected",
+      "compressTitle_one": "Zip {{count}} entry",
+      "compressTitle_other": "Zip {{count}} entries",
+      "delete": "Delete selected",
+      "clear": "Clear selection",
+      "deleteConfirm_one": "Delete {{count}} selected entry? Folders are deleted with everything in them. This cannot be undone.",
+      "deleteConfirm_other": "Delete {{count}} selected entries? Folders are deleted with everything in them. This cannot be undone.",
+      "deleting": "Deleting {{done}} of {{count}}…",
+      "deleteFailed_one": "{{count}} entry could not be deleted:",
+      "deleteFailed_other": "{{count}} entries could not be deleted:"
+    },
     "archives": {
       "compress": "Zip",
       "compressNamed": "Zip {{name}}",

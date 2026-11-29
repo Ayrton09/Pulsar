@@ -1809,6 +1809,23 @@
     "deleteNamed": "{{name}} 삭제",
     "deleteConfirm": "{{name}}을(를) 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
     "deleteFolderConfirm": "폴더 {{name}}과(와) 그 안의 모든 항목을 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다.",
+    "selection": {
+      "label": "선택한 항목",
+      "all": "모두 선택",
+      "one": "{{name}} 선택",
+      "count_one": "{{count}}개 선택됨",
+      "count_other": "{{count}}개 선택됨",
+      "compress": "선택 항목 압축",
+      "compressTitle_one": "{{count}}개 항목 압축",
+      "compressTitle_other": "{{count}}개 항목 압축",
+      "delete": "선택 항목 삭제",
+      "clear": "선택 해제",
+      "deleteConfirm_one": "선택한 {{count}}개 항목을 삭제하시겠습니까? 폴더는 안의 모든 항목과 함께 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+      "deleteConfirm_other": "선택한 {{count}}개 항목을 삭제하시겠습니까? 폴더는 안의 모든 항목과 함께 삭제됩니다. 이 작업은 되돌릴 수 없습니다.",
+      "deleting": "{{count}}개 중 {{done}}개 삭제 중…",
+      "deleteFailed_one": "{{count}}개 항목을 삭제할 수 없습니다:",
+      "deleteFailed_other": "{{count}}개 항목을 삭제할 수 없습니다:"
+    },
     "archives": {
       "compress": "압축",
       "compressNamed": "{{name}} 압축",

@@ -1809,6 +1809,23 @@
     "deleteNamed": "Excluir {{name}}",
     "deleteConfirm": "Excluir {{name}}? Isso não pode ser desfeito.",
     "deleteFolderConfirm": "Excluir a pasta {{name}} e tudo o que há nela? Isso não pode ser desfeito.",
+    "selection": {
+      "label": "Itens selecionados",
+      "all": "Selecionar todos",
+      "one": "Selecionar {{name}}",
+      "count_one": "{{count}} selecionado",
+      "count_other": "{{count}} selecionados",
+      "compress": "Compactar selecionados",
+      "compressTitle_one": "Compactar {{count}} item",
+      "compressTitle_other": "Compactar {{count}} itens",
+      "delete": "Excluir selecionados",
+      "clear": "Limpar seleção",
+      "deleteConfirm_one": "Excluir {{count}} item selecionado? As pastas são excluídas com tudo o que há nelas. Isso não pode ser desfeito.",
+      "deleteConfirm_other": "Excluir {{count}} itens selecionados? As pastas são excluídas com tudo o que há nelas. Isso não pode ser desfeito.",
+      "deleting": "Excluindo {{done}} de {{count}}…",
+      "deleteFailed_one": "Não foi possível excluir {{count}} item:",
+      "deleteFailed_other": "Não foi possível excluir {{count}} itens:"
+    },
     "archives": {
       "compress": "Compactar",
       "compressNamed": "Compactar {{name}}",

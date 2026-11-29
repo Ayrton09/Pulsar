@@ -1809,6 +1809,23 @@
     "deleteNamed": "删除 {{name}}",
     "deleteConfirm": "删除 {{name}}？此操作无法撤销。",
     "deleteFolderConfirm": "删除文件夹 {{name}} 及其中的所有内容？此操作无法撤销。",
+    "selection": {
+      "label": "已选择的项目",
+      "all": "全选",
+      "one": "选择 {{name}}",
+      "count_one": "已选择 {{count}} 项",
+      "count_other": "已选择 {{count}} 项",
+      "compress": "压缩所选项",
+      "compressTitle_one": "压缩 {{count}} 项",
+      "compressTitle_other": "压缩 {{count}} 项",
+      "delete": "删除所选项",
+      "clear": "取消选择",
+      "deleteConfirm_one": "删除所选的 {{count}} 项？文件夹将连同其中的所有内容一起删除。此操作无法撤销。",
+      "deleteConfirm_other": "删除所选的 {{count}} 项？文件夹将连同其中的所有内容一起删除。此操作无法撤销。",
+      "deleting": "正在删除第 {{done}} 项，共 {{count}} 项…",
+      "deleteFailed_one": "有 {{count}} 项无法删除：",
+      "deleteFailed_other": "有 {{count}} 项无法删除："
+    },
     "archives": {
       "compress": "压缩",
       "compressNamed": "压缩 {{name}}",

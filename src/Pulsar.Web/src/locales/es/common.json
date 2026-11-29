@@ -1809,6 +1809,23 @@
     "deleteNamed": "Eliminar {{name}}",
     "deleteConfirm": "¿Eliminar {{name}}? No se puede deshacer.",
     "deleteFolderConfirm": "¿Eliminar la carpeta {{name}} y todo su contenido? No se puede deshacer.",
+    "selection": {
+      "label": "Elementos seleccionados",
+      "all": "Seleccionar todos",
+      "one": "Seleccionar {{name}}",
+      "count_one": "{{count}} seleccionado",
+      "count_other": "{{count}} seleccionados",
+      "compress": "Comprimir seleccionados",
+      "compressTitle_one": "Comprimir {{count}} elemento",
+      "compressTitle_other": "Comprimir {{count}} elementos",
+      "delete": "Eliminar seleccionados",
+      "clear": "Quitar selección",
+      "deleteConfirm_one": "¿Eliminar {{count}} elemento seleccionado? Las carpetas se eliminan con todo su contenido. No se puede deshacer.",
+      "deleteConfirm_other": "¿Eliminar {{count}} elementos seleccionados? Las carpetas se eliminan con todo su contenido. No se puede deshacer.",
+      "deleting": "Eliminando {{done}} de {{count}}…",
+      "deleteFailed_one": "No se pudo eliminar {{count}} elemento:",
+      "deleteFailed_other": "No se pudieron eliminar {{count}} elementos:"
+    },
     "archives": {
       "compress": "Comprimir",
       "compressNamed": "Comprimir {{name}}",

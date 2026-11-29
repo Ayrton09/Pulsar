@@ -1809,6 +1809,23 @@
     "deleteNamed": "Elimina {{name}}",
     "deleteConfirm": "Eliminare {{name}}? L'operazione non può essere annullata.",
     "deleteFolderConfirm": "Eliminare la cartella {{name}} e tutto il suo contenuto? L'operazione non può essere annullata.",
+    "selection": {
+      "label": "Elementi selezionati",
+      "all": "Seleziona tutto",
+      "one": "Seleziona {{name}}",
+      "count_one": "{{count}} selezionato",
+      "count_other": "{{count}} selezionati",
+      "compress": "Comprimi selezionati",
+      "compressTitle_one": "Comprimi {{count}} elemento",
+      "compressTitle_other": "Comprimi {{count}} elementi",
+      "delete": "Elimina selezionati",
+      "clear": "Annulla selezione",
+      "deleteConfirm_one": "Eliminare {{count}} elemento selezionato? Le cartelle vengono eliminate con tutto il loro contenuto. L'operazione non può essere annullata.",
+      "deleteConfirm_other": "Eliminare {{count}} elementi selezionati? Le cartelle vengono eliminate con tutto il loro contenuto. L'operazione non può essere annullata.",
+      "deleting": "Eliminazione di {{done}} su {{count}}…",
+      "deleteFailed_one": "Impossibile eliminare {{count}} elemento:",
+      "deleteFailed_other": "Impossibile eliminare {{count}} elementi:"
+    },
     "archives": {
       "compress": "Comprimi",
       "compressNamed": "Comprimi {{name}}",

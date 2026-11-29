@@ -1809,6 +1809,23 @@
     "deleteNamed": "{{name}}を削除",
     "deleteConfirm": "{{name}}を削除しますか?この操作は元に戻せません。",
     "deleteFolderConfirm": "フォルダー{{name}}とその中のすべてを削除しますか?この操作は元に戻せません。",
+    "selection": {
+      "label": "選択した項目",
+      "all": "すべて選択",
+      "one": "{{name}}を選択",
+      "count_one": "{{count}}件を選択中",
+      "count_other": "{{count}}件を選択中",
+      "compress": "選択項目をZIP圧縮",
+      "compressTitle_one": "{{count}}件をZIP圧縮",
+      "compressTitle_other": "{{count}}件をZIP圧縮",
+      "delete": "選択項目を削除",
+      "clear": "選択を解除",
+      "deleteConfirm_one": "選択した{{count}}件を削除しますか?フォルダーは中身ごと削除されます。この操作は元に戻せません。",
+      "deleteConfirm_other": "選択した{{count}}件を削除しますか?フォルダーは中身ごと削除されます。この操作は元に戻せません。",
+      "deleting": "{{count}}件中{{done}}件を削除中…",
+      "deleteFailed_one": "{{count}}件を削除できませんでした:",
+      "deleteFailed_other": "{{count}}件を削除できませんでした:"
+    },
     "archives": {
       "compress": "ZIP に圧縮",
       "compressNamed": "{{name}} を ZIP に圧縮",

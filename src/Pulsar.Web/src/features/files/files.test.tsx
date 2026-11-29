@@ -434,6 +434,114 @@ describe('files tab', () => {
     expect(confirm).toHaveBeenCalledWith('Delete the folder csgo and everything in it? This cannot be undone.');
   });
 
+  it('deletes the chosen entries after asking once, and keeps chosen the ones that could not be deleted', async () => {
+    const deleted: (string | null)[] = [];
+    fakeApi({
+      'GET /api/v1/auth/session': session(editor),
+      [`GET /api/v1/servers/${serverId}`]: () => json(details),
+      [`GET /api/v1/servers/${serverId}/files`]: listing,
+      [`DELETE /api/v1/servers/${serverId}/files`]: (request) => {
+        const path = new URL(request.url).searchParams.get('path');
+        deleted.push(path);
+        return path === 'worlds/World.ZIP' ? problem(409, 'files.in_use') : new Response(null, { status: 204 });
+      },
+    });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true);
+    renderAt(`/servers/${serverId}?tab=files&path=worlds`);
+    await screen.findByRole('button', { name: 'world/' });
+    expect(screen.queryByRole('toolbar', { name: 'Selected entries' })).not.toBeInTheDocument();
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select world' }));
+    const all = screen.getByRole('checkbox', { name: 'Select all' });
+    expect((all as HTMLInputElement).indeterminate).toBe(true);
+    await userEvent.click(all);
+    const toolbar = screen.getByRole('toolbar', { name: 'Selected entries' });
+    expect(toolbar).toHaveTextContent('3 selected');
+
+    // Asked once for all of them; nothing is deleted when the answer is no.
+    await userEvent.click(within(toolbar).getByRole('button', { name: 'Delete selected' }));
+    expect(confirm).toHaveBeenCalledWith(
+      'Delete 3 selected entries? Folders are deleted with everything in them. This cannot be undone.',
+    );
+    expect(deleted).toEqual([]);
+    await userEvent.click(within(toolbar).getByRole('button', { name: 'Delete selected' }));
+
+    await waitFor(() => expect(deleted).toEqual(['worlds/world', 'worlds/World.ZIP', 'worlds/shortcut']));
+    expect(await screen.findByText(/1 entry could not be deleted:/)).toHaveTextContent('World.ZIP');
+    expect(screen.getByRole('toolbar', { name: 'Selected entries' })).toHaveTextContent('1 selected');
+    expect(screen.getByRole('checkbox', { name: 'Select World.ZIP' })).toBeChecked();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    confirm.mockRestore();
+  });
+
+  it('zips the chosen files and folders into one zip, leaving links out', async () => {
+    const sent: unknown[] = [];
+    fakeApi({
+      'GET /api/v1/auth/session': session(editor),
+      [`GET /api/v1/servers/${serverId}`]: () => json(details),
+      [`GET /api/v1/servers/${serverId}/files`]: listing,
+      [`POST /api/v1/servers/${serverId}/files/compress`]: async (request) => {
+        sent.push(await request.json());
+        return json({
+          id: '0192f1a0-0000-7000-8000-0000000000c9',
+          type: 'filesCompress',
+          status: 'running',
+          stage: null,
+          percent: null,
+          errorCode: null,
+          errorMessage: null,
+          createdAt: at,
+          completedAt: null,
+          cancellable: true,
+          cancelRequested: false,
+        });
+      },
+    });
+    renderAt(`/servers/${serverId}?tab=files&path=worlds`);
+    await screen.findByRole('button', { name: 'world/' });
+
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select all' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Zip selected' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Zip 2 entries' });
+    expect(within(dialog).getByLabelText('Zip name')).toHaveValue('worlds.zip');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Zip' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+    expect(sent).toEqual([{ directory: 'worlds', names: ['world', 'World.ZIP'], archive: 'worlds/worlds.zip' }]);
+  });
+
+  it('offers no selection to who may only look at files', async () => {
+    const viewer = { ...adminUser, permissions: ['server.view', 'server.files.view'] };
+    fakeApi({
+      'GET /api/v1/auth/session': session(viewer),
+      [`GET /api/v1/servers/${serverId}`]: () => json(details),
+      [`GET /api/v1/servers/${serverId}/files`]: listing,
+    });
+    renderAt(`/servers/${serverId}?tab=files&path=worlds`);
+    await screen.findByRole('button', { name: 'world/' });
+
+    expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
+  });
+
+  it('forgets the chosen entries when another folder is opened', async () => {
+    fakeApi({
+      'GET /api/v1/auth/session': session(editor),
+      [`GET /api/v1/servers/${serverId}`]: () => json(details),
+      [`GET /api/v1/servers/${serverId}/files`]: listing,
+    });
+    const router = renderAt(`/servers/${serverId}?tab=files`);
+    await screen.findByRole('button', { name: 'game/' });
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Select server.cfg' }));
+    expect(screen.getByRole('toolbar', { name: 'Selected entries' })).toHaveTextContent('1 selected');
+
+    await userEvent.click(screen.getByRole('button', { name: 'game/' }));
+    await screen.findByRole('button', { name: 'csgo/' });
+    expect(screen.queryByRole('toolbar', { name: 'Selected entries' })).not.toBeInTheDocument();
+    await act(() => router.navigate(-1));
+    await screen.findByRole('button', { name: 'game/' });
+    expect(screen.getByRole('checkbox', { name: 'Select server.cfg' })).not.toBeChecked();
+  });
+
   it('zips a folder beside it and unzips a zip into a folder named like it, or into this one', async () => {
     const sent: { path: string; body: unknown }[] = [];
     const operation = (type: string) =>

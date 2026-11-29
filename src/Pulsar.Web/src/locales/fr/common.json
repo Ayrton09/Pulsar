@@ -1809,6 +1809,23 @@
     "deleteNamed": "Supprimer {{name}}",
     "deleteConfirm": "Supprimer {{name}} ? Cette action est irréversible.",
     "deleteFolderConfirm": "Supprimer le dossier {{name}} et tout son contenu ? Cette action est irréversible.",
+    "selection": {
+      "label": "Éléments sélectionnés",
+      "all": "Tout sélectionner",
+      "one": "Sélectionner {{name}}",
+      "count_one": "{{count}} sélectionné",
+      "count_other": "{{count}} sélectionnés",
+      "compress": "Compresser la sélection",
+      "compressTitle_one": "Compresser {{count}} élément",
+      "compressTitle_other": "Compresser {{count}} éléments",
+      "delete": "Supprimer la sélection",
+      "clear": "Effacer la sélection",
+      "deleteConfirm_one": "Supprimer {{count}} élément sélectionné ? Les dossiers sont supprimés avec tout leur contenu. Cette action est irréversible.",
+      "deleteConfirm_other": "Supprimer {{count}} éléments sélectionnés ? Les dossiers sont supprimés avec tout leur contenu. Cette action est irréversible.",
+      "deleting": "Suppression de {{done}} sur {{count}}…",
+      "deleteFailed_one": "{{count}} élément n'a pas pu être supprimé :",
+      "deleteFailed_other": "{{count}} éléments n'ont pas pu être supprimés :"
+    },
     "archives": {
       "compress": "Compresser",
       "compressNamed": "Compresser {{name}}",
