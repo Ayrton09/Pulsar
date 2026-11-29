@@ -28,6 +28,7 @@ Checked on 2026-11-08 on Windows 11 Pro (build 26200), with CoverAO v1.0.6 (`Cov
   name players see in the app's list once they add the address; up to 40 characters, without quotes or backslashes.
   Left empty, the file keeps its own. The game publishes it in its status, and the server's page shows it above the players:
   checked on 2026-11-15 against AO 1.0.22 (`"nombre": "Umbrella Server Argentina"` in `/api/publico.json`).
+- From template 1.0.7 the panel's **Bots** goes up to 1000 (it stopped at 96 before).
 - The game prints `Puertos:` when it is ready, about 2 s after it starts. Ctrl+C stops it in about 1 s ("Servidor
   detenido"), with exit code 0.
 - Players play with the game's desktop app, CoverAO (`CoverAO-Setup.exe`, from the same releases): they add the

@@ -216,4 +216,14 @@ public sealed class Ao2027ManifestTests
             m => m["runtime"]!["windows-x64"]!["environment"] = new JsonObject { ["COVERAO_BASEDEDATOS_TIPO"] = "sqlite" }));
         Assert.Contains(clash, e => e.Path == "database.environment.COVERAO_BASEDEDATOS_TIPO");
     }
+
+    [Fact]
+    public void BotsGoUpTo1000()
+    {
+        var bots = TestManifests.Load("ao2027").VariableList.Single(v => v.Key == "bots");
+
+        Assert.Equal((0m, 1000m), (bots.Min, bots.Max));
+        Assert.Null(VariableValues.Check(bots, "1000"));
+        Assert.NotNull(VariableValues.Check(bots, "1001"));
+    }
 }
