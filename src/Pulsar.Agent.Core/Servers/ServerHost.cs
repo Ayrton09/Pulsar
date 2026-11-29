@@ -1467,7 +1467,7 @@ public sealed partial class ServerHost(
         }
 
         var spec = command.Spec;
-        if (spec.ShortId != server.ShortId || spec.Manifest != server.Spec.Manifest)
+        if (spec.ShortId != server.ShortId || !SameGame(spec.Manifest, server.Spec.Manifest))
         {
             return Rejected(envelope, "server.spec_mismatch", "A spec can change values, not the server's short id or manifest.");
         }
@@ -2254,6 +2254,14 @@ public sealed partial class ServerHost(
             LogConsoleLogsNotDeleted(shortId, ex.Message);
         }
     }
+
+    /// <summary>
+    /// Whether a spec's manifest is still this server's. Since 1.0.49 the panel sends a manifest as this node's platform reads
+    /// it (<see cref="ManifestPlatforms"/>): a server installed before keeps the whole text it was given then, which is the same
+    /// game when this platform reads both alike.
+    /// </summary>
+    private bool SameGame(string given, string kept) =>
+        given == kept || ManifestPlatforms.For(given, options.Platform) == ManifestPlatforms.For(kept, options.Platform);
 
     private ServerDefinition Definition(Guid serverId, ServerRuntimeSpec spec, string? rconPassword)
     {

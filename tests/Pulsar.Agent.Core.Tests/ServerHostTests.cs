@@ -283,6 +283,118 @@ public sealed class ServerHostTests : IAsyncDisposable
                 .Split("\r\n", StringSplitOptions.RemoveEmptyEntries));
     }
 
+    [Theory]
+    [InlineData(ManifestValidator.WindowsX64)]
+    [InlineData(ManifestValidator.LinuxX64)]
+    public async Task EveryGameInstalledBeforeThePanelSentManifestsAsTheNodeReadsThemTakesItsNewSpec(string platform)
+    {
+        // Since 1.0.49 the panel sends a manifest as the node's platform reads it (ManifestPlatforms): a server installed before
+        // keeps the whole text it was given then, and must still take its spec (and start), whatever its game.
+        var games = BundledManifests().Where(g => RunsOn(g.Manifest, platform)).ToList();
+        Assert.True(games.Count >= 20, $"{games.Count} games run on {platform}");
+        Directory.CreateDirectory(_configs.Paths.OutboxDirectory);
+        var servers = games.Select((game, i) =>
+        {
+            var id = Guid.NewGuid();
+            _store.Save(new ServerRecord(id, SpecFor($"old{i:00000}", game.Manifest), DesiredRunning: false, ResumeOnStart: false,
+                RconPassword: new string('r', 32)));
+            return (game.Name, game.Manifest, Id: id);
+        }).ToList();
+        var host = Host(options: new ServerHostOptions { ConsoleLog = null, Platform = platform });
+        await host.StartAsync(TestContext.Current.CancellationToken);
+
+        var answers = new List<string>();
+        foreach (var (name, manifest, id) in servers)
+        {
+            var spec = _store.Load(id)!.Spec with { Manifest = ManifestPlatforms.For(manifest, platform) };
+            Assert.NotEqual(manifest, spec.Manifest);
+            var ack = await host.ExecuteAsync(Envelope(new ApplyServerSpecCommand(id, spec), null));
+            if (ack.Status != AckStatus.Accepted || _store.Load(id)!.Spec.Manifest != spec.Manifest)
+            {
+                answers.Add($"{name}: {ack.Status} {ack.ErrorCode} {ack.Message}");
+            }
+        }
+
+        Assert.True(answers.Count == 0, string.Join(Environment.NewLine, answers));
+    }
+
+    [Fact]
+    public async Task AServerInstalledBeforeThePanelSentManifestsAsTheNodeReadsThemIsStartedWithItsNewSpec()
+    {
+        var serverId = Stored("abcd2345");
+        var host = Host(hosted: true);
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        var spec = _store.Load(serverId)!.Spec with { Manifest = ManifestPlatforms.For(Manifest, ManifestValidator.WindowsX64) };
+        Assert.NotEqual(Manifest, spec.Manifest);
+
+        var ack = await host.ExecuteAsync(Envelope(new ApplyServerSpecCommand(serverId, spec), null));
+
+        Assert.Equal(AckStatus.Accepted, ack.Status);
+        Assert.Equal(spec.Manifest, _store.Load(serverId)!.Spec.Manifest);
+        await RunningAsync(host, serverId);
+    }
+
+    [Fact]
+    public async Task AnotherGamesManifestIsStillRefused()
+    {
+        var games = BundledManifests().ToDictionary(g => g.Name, g => g.Manifest);
+        var serverId = Guid.NewGuid();
+        Directory.CreateDirectory(_configs.Paths.OutboxDirectory);
+        _store.Save(new ServerRecord(serverId, SpecFor("abcd2345", games["cs2"]), DesiredRunning: false, ResumeOnStart: false,
+            RconPassword: new string('r', 32)));
+        var host = Host();
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        var spec = _store.Load(serverId)!.Spec with { Manifest = ManifestPlatforms.For(games["tf2"], ManifestValidator.WindowsX64) };
+
+        var ack = await host.ExecuteAsync(Envelope(new ApplyServerSpecCommand(serverId, spec), null));
+
+        Assert.Equal((AckStatus.Rejected, "server.spec_mismatch"), (ack.Status, ack.ErrorCode));
+        Assert.Equal(games["cs2"], _store.Load(serverId)!.Spec.Manifest);
+    }
+
+    private static IEnumerable<(string Name, string Manifest)> BundledManifests()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(directory!.FullName, "Pulsar.slnx")))
+        {
+            directory = directory.Parent;
+        }
+
+        return Directory.GetDirectories(Path.Combine(directory.FullName, "games"))
+            .Where(d => !Path.GetFileName(d).StartsWith('_') && File.Exists(Path.Combine(d, "manifest.json")))
+            .Order(StringComparer.Ordinal)
+            .Select(d => (Path.GetFileName(d), File.ReadAllText(Path.Combine(d, "manifest.json"))));
+    }
+
+    /// <summary>A spec as the panel gives a server of this game: its required values filled in, every port on its usual number.</summary>
+    private static ServerRuntimeSpec SpecFor(string shortId, string manifestText)
+    {
+        var result = ManifestParser.Parse(System.Text.Encoding.UTF8.GetBytes(manifestText));
+        var manifest = result.Manifest ?? throw new InvalidOperationException(string.Join("; ", result.Errors));
+        var variables = manifest.VariableList.Where(v => v.Required && v.Default is null)
+            .ToDictionary(v => v.Key, v => (string?)Sample(v), StringComparer.Ordinal);
+        var ports = manifest.PortList.ToDictionary(p => p.Name, p => new ServerPort(PortAssignment.AnyAddress, p.Default), StringComparer.Ordinal);
+        return new ServerRuntimeSpec(shortId, manifestText, variables, [], AutoStart: false, RestartOnCrash: false, Ports: ports);
+    }
+
+    private static string Sample(VariableDefinition variable)
+    {
+        var candidates = variable.Type switch
+        {
+            VariableType.Enum => [variable.Options![0].Value],
+            VariableType.Integer or VariableType.Number =>
+                [(variable.Max == variable.Min ? variable.Min!.Value : variable.Min!.Value + 1).ToString(System.Globalization.CultureInfo.InvariantCulture)],
+            VariableType.Boolean => ["true"],
+            _ => new[] { "Pulsar test 1", "pulsar1", "Passw0rd-123", "12345678", "admin@example.com", "76561197960287930",
+                "0123456789abcdef0123456789ABCDEF", "0123456789abcdef0123456789ABCDEF01234567" },
+        };
+        return candidates.FirstOrDefault(c => VariableValues.Check(variable, c) is null)
+            ?? throw new InvalidOperationException($"No sample value for {variable.Key}.");
+    }
+
+    private static bool RunsOn(string manifest, string platform) =>
+        System.Text.Json.Nodes.JsonNode.Parse(manifest)?["runtime"]?.AsObject().ContainsKey(platform) == true;
+
     [Fact]
     public async Task ARunningServerIsNotProvisionedAgain()
     {
