@@ -2,20 +2,20 @@
 
 # Pulsar
 
-**A self-hosted web panel for game servers, built for Windows.**
+**A self-hosted web panel for game servers, on Windows and Linux.**
 
 [![CI](https://github.com/Ayrton09/Pulsar/actions/workflows/ci.yml/badge.svg)](https://github.com/Ayrton09/Pulsar/actions/workflows/ci.yml)
 [![Latest release](https://img.shields.io/github/v/release/Ayrton09/Pulsar?label=release)](https://github.com/Ayrton09/Pulsar/releases/latest)
 [![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
-![Windows 11 | Server 2022/2025](https://img.shields.io/badge/platform-Windows%2011%20%7C%20Server%202022%2F2025-0078D4)
+![Windows 11 | Server 2022/2025 | Linux](https://img.shields.io/badge/platform-Windows%2011%20%7C%20Server%202022%2F2025%20%7C%20Linux-0078D4)
 
 [Install](#install) · [Features](#features) · [Games](#supported-games) · [How it works](#how-it-works) · [Docs](#documentation) · [Contributing](#contributing)
 
 </div>
 
-Pulsar runs your game servers on your own Windows machines and manages all of them from one web panel. It installs and
-updates them with SteamCMD, shows their consoles live, edits their files, backs them up, runs scheduled tasks and gives
-every friend or staff member exactly the access they need, on one server or on all of them.
+Pulsar runs your game servers on your own Windows and Linux machines and manages all of them from one web panel. It
+installs and updates them with SteamCMD, shows their consoles live, edits their files, backs them up, runs scheduled
+tasks and gives every friend or staff member exactly the access they need, on one server or on all of them.
 
 ## Install
 
@@ -34,11 +34,11 @@ automate it with the release ZIP's `Install-Pulsar.ps1` ([step by step](docs/gui
 updates come from the panel with one click (Administration → Updates), signed and checked, with an automatic rollback
 if the new version does not come up.
 
-**Requirements:** Windows 11 or Windows Server 2022/2025, 64-bit, with Windows updates installed (Windows 10 22H2 on a
-best-effort basis). The panel needs about 1 GB of RAM; each node needs the disk and memory of its games.
+**Requirements on Windows:** Windows 11 or Windows Server 2022/2025, 64-bit, with Windows updates installed (Windows
+10 22H2 on a best-effort basis). The panel needs about 1 GB of RAM; each node needs the disk and memory of its games.
 
-**The panel on Linux:** the panel (its nodes stay Windows machines) also runs on Linux, x86_64 with systemd: Debian 12
-or later, Ubuntu 24.04 or later. As root, checked against the same signing key:
+**On Linux:** the panel and the nodes also run on Linux, x86_64 with systemd: Debian 12 or later, Ubuntu 24.04 or
+later. For the panel, as root, checked against the same signing key:
 
 ```bash
 curl -fsSL https://github.com/Ayrton09/Pulsar/releases/latest/download/install.sh | sudo bash
@@ -46,6 +46,11 @@ curl -fsSL https://github.com/Ayrton09/Pulsar/releases/latest/download/install.s
 
 It installs PostgreSQL from the distribution when there is none and runs the panel as a hardened systemd service
 ([Linux](docs/guides/install.md#linux)); a panel moves between Windows and Linux with its backup.
+
+A Linux node is added from the panel (**Nodes → Add node**, **Install on Linux**), which gives the command to run on
+it, as root: it installs the agent as a systemd service and enrolls the machine
+([Linux nodes](docs/guides/install.md#linux-nodes)). A panel on either system manages nodes on both, and offers each
+game only on the nodes where it runs.
 
 ## Features
 
@@ -78,7 +83,8 @@ It installs PostgreSQL from the distribution when there is none and runs the pan
 - A REST API (OpenAPI) with API keys limited to the permissions you choose.
 
 **Security**
-- Every game server runs as its own Windows account, in a Job Object, with access to its own folder only.
+- Every game server runs as its own account, with access to its own folder only: on Windows a local account in a Job
+  Object; on Linux a system user, in a systemd service and a cgroup of its own.
 - Roles for the whole panel, for one node or for one server; two-factor authentication (TOTP) with recovery codes,
   enforceable per role; an audit log of every change.
 - Nodes connect out to the panel with their own keys (optionally TLS client certificates): no port to open on them.
@@ -90,40 +96,43 @@ Korean and Simplified Chinese**: each user picks theirs in My account (until the
 
 ## Supported games
 
-| Game | Installed with | Console | Extras |
-|---|---|---|---|
-| Counter-Strike 2 | SteamCMD | log + RCON | Metamod:Source, CounterStrikeSharp |
-| Counter-Strike: Source | SteamCMD | log + RCON | |
-| Counter-Strike 1.6 | SteamCMD | log + RCON | |
-| Team Fortress 2 | SteamCMD | log + RCON | |
-| Left 4 Dead 2 | SteamCMD | log + RCON | |
-| Half-Life 2: Deathmatch | SteamCMD | log + RCON | |
-| Half-Life Deathmatch | SteamCMD | log + RCON | |
-| Pirates, Vikings, and Knights II | SteamCMD | log + RCON | |
-| Rust | SteamCMD | log + RCON | Oxide (uMod), Carbon, uMod plugins |
-| ARK: Survival Ascended | SteamCMD | log + RCON | CurseForge mods by name |
-| Palworld | SteamCMD | console + RCON | |
-| 7 Days to Die | SteamCMD | console + telnet | |
-| Project Zomboid | SteamCMD | console | Steam Workshop mods |
-| Valheim | SteamCMD | console | BepInEx, Thunderstore mods |
-| V Rising | SteamCMD | console + RCON | |
-| Enshrouded | SteamCMD | console | |
-| Sons of the Forest | SteamCMD | console | |
-| Arma Reforger | SteamCMD | console | Workshop mods by name |
-| Unturned | SteamCMD | console | |
-| SCP: Secret Laboratory | SteamCMD | console | EXILED |
-| Conan Exiles | SteamCMD | console + RCON | |
-| Insurgency: Sandstorm | SteamCMD | console + RCON | |
-| Squad | SteamCMD | console + RCON | |
-| Killing Floor 2 | SteamCMD | log | |
-| Space Engineers | SteamCMD | log | |
-| Don't Starve Together | SteamCMD | console | |
-| Icarus | SteamCMD | console | |
-| Soulmask | SteamCMD | console | |
-| Abiotic Factor | SteamCMD | console | |
-| Terraria | TShock's release from GitHub, with its .NET runtime | console | |
-| Minecraft: Java Edition | Mojang's server, the version you choose | console | |
-| Minecraft: Bedrock Edition | Mojang's server (signed by Microsoft), the version you choose | console | |
+| Game | Installed with | Console | Extras | Linux node |
+|---|---|---|---|---|
+| Counter-Strike 2 | SteamCMD | log + RCON | Metamod:Source, CounterStrikeSharp | yes |
+| Counter-Strike: Source | SteamCMD | log + RCON | | yes |
+| Counter-Strike 1.6 | SteamCMD | log + RCON | | yes |
+| Team Fortress 2 | SteamCMD | log + RCON | | yes |
+| Left 4 Dead 2 | SteamCMD | log + RCON | | yes |
+| Half-Life 2: Deathmatch | SteamCMD | log + RCON | | yes |
+| Half-Life Deathmatch | SteamCMD | log + RCON | | yes |
+| Pirates, Vikings, and Knights II | SteamCMD | log + RCON | | yes |
+| Rust | SteamCMD | log + RCON | Oxide (uMod), Carbon, uMod plugins | yes |
+| ARK: Survival Ascended | SteamCMD | log + RCON | CurseForge mods by name | with Wine |
+| Palworld | SteamCMD | console + RCON | | yes |
+| 7 Days to Die | SteamCMD | console + telnet | | yes |
+| Project Zomboid | SteamCMD | console | Steam Workshop mods | yes |
+| Valheim | SteamCMD | console | BepInEx, Thunderstore mods | yes |
+| V Rising | SteamCMD | console + RCON | | with Wine |
+| Enshrouded | SteamCMD | console | | with Wine |
+| Sons of the Forest | SteamCMD | console | | with Wine |
+| Arma Reforger | SteamCMD | console | Workshop mods by name | yes |
+| Unturned | SteamCMD | console | | yes |
+| SCP: Secret Laboratory | SteamCMD | console | EXILED | yes |
+| Conan Exiles | SteamCMD | console + RCON | | with Wine |
+| Insurgency: Sandstorm | SteamCMD | console + RCON | | yes |
+| Squad | SteamCMD | console + RCON | | yes |
+| Killing Floor 2 | SteamCMD | log | | yes |
+| Space Engineers | SteamCMD | log | | no |
+| Don't Starve Together | SteamCMD | console | | yes |
+| Icarus | SteamCMD | console | | with Wine |
+| Soulmask | SteamCMD | console | | yes |
+| Abiotic Factor | SteamCMD | console | | with Wine |
+| Terraria | TShock's release from GitHub, with its .NET runtime | console | | yes |
+| Minecraft: Java Edition | Mojang's server, the version you choose | console | | yes |
+| Minecraft: Bedrock Edition | Mojang's server (signed by Microsoft), the version you choose | console | | yes |
+
+On a Linux node, "with Wine" games run their Windows server with Wine when the node has it (the agent's install
+takes `--wine`).
 
 Each game is a declarative [manifest](games/): how to install, start, stop, back up and query it. Adding one needs no
 change to Pulsar ([guide](docs/guides/manifests.md)).
@@ -139,9 +148,9 @@ flowchart LR
     browser["Browser"] -- HTTPS --> panel["Panel<br/>ASP.NET Core + React"]
     panel --- db[("PostgreSQL")]
     agent1["Agent (node 1)<br/>Windows service"] -- "outbound WebSocket" --> panel
-    agent2["Agent (node 2)<br/>Windows service"] -- "outbound WebSocket" --> panel
+    agent2["Agent (node 2)<br/>Linux systemd service"] -- "outbound WebSocket" --> panel
     agent1 --> games1["Game servers<br/>one Windows account each"]
-    agent2 --> games2["Game servers<br/>one Windows account each"]
+    agent2 --> games2["Game servers<br/>one system user each"]
 ```
 
 | Part | Technology |
@@ -149,7 +158,7 @@ flowchart LR
 | Panel | ASP.NET Core (.NET 10), SignalR, OpenAPI; a modular monolith; a Windows service or a systemd service on Linux |
 | Database | PostgreSQL (the panel's data only) |
 | Web app | React, TypeScript, Vite and Tailwind, served by the panel |
-| Agent | .NET 10 Windows service: Job Objects, ConPTY, per-server accounts |
+| Agent | .NET 10: a Windows service (Job Objects, ConPTY, per-server accounts) or a systemd service on Linux (per-server users, services and cgroups) |
 
 The design and its decisions are in [docs/architecture](docs/architecture/README.md) and the [ADRs](docs/adr/README.md).
 
