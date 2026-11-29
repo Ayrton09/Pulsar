@@ -2,6 +2,7 @@ using System.Collections.Concurrent;
 using Microsoft.AspNetCore.SignalR;
 using Pulsar.Application.Abstractions;
 using Pulsar.Application.Nodes;
+using Pulsar.Application.Servers;
 using Pulsar.Contracts;
 using Pulsar.Domain.Common;
 
@@ -113,7 +114,7 @@ internal sealed partial class AgentConnectionRegistry(
         {
             // What the agent answers goes to the audit log, the panel's log and browsers: bounded here, once.
             var ack = await hub.Clients.Client(connection.ConnectionId).InvokeAsync<CommandAck?>(nameof(IAgentClient.Execute), signed, timeout.Token);
-            return ack is null ? null : AgentInput.Ack(ack);
+            return ack is null ? null : AgentInput.Ack(ack, NodeFileNaming.Of(connection.Info.Platform));
         }
         catch (Exception ex) when (ex is OperationCanceledException or IOException or HubException && !cancellationToken.IsCancellationRequested)
         {

@@ -58,6 +58,24 @@ public sealed record GameManifest(
 
     /// <summary>Whether the game runs with Wine on <paramref name="platform"/> (<see cref="RuntimeDefinition.Wine"/>).</summary>
     public bool RunsWithWine(string platform) => Runtime.GetValueOrDefault(platform)?.Wine == true;
+
+    /// <summary>
+    /// The manifest as a node of <paramref name="platform"/> reads it (<see cref="ManifestPlatforms"/>): its runtime and the
+    /// files written there alone. What the panel asks of a node's agent (<see cref="ManifestFeatures"/>) is judged on this,
+    /// not on a runtime or a file the node never gets. A game that does not run on the platform is returned as it is.
+    /// </summary>
+    public GameManifest ForPlatform(string platform)
+    {
+        ArgumentNullException.ThrowIfNull(platform);
+        return Runtime.TryGetValue(platform, out var runtime)
+            ? this with
+            {
+                Platforms = [platform],
+                Runtime = new Dictionary<string, RuntimeDefinition> { [platform] = runtime },
+                ConfigFiles = [.. ConfigFileList.Where(f => f.WrittenOn(platform))],
+            }
+            : this;
+    }
 }
 
 /// <summary>

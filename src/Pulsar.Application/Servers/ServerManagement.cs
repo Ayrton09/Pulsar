@@ -920,10 +920,14 @@ public sealed partial class ServerManagement(
     /// json and space formats 1.0.7, Minecraft: Bedrock Edition 1.0.8, console commands for the players and Minecraft's
     /// server types 1.0.9, commands for one player 1.0.11, Ctrl+C with pipes, ini sections, user folders, .tar.gz addons, text files, GitHub releases and .NET runtimes 1.0.12, GoldSrc's RCON 1.0.15,
     /// the Steam client's libraries 1.0.25, reserved HTTP URLs and a release's kept files 1.0.35, a game database 1.0.37.
-    /// A game a node of <paramref name="platform"/> runs with Wine needs a node with Wine.
+    /// A game a node of <paramref name="platform"/> runs with Wine needs a node with Wine. What it uses is judged on the manifest as
+    /// that node reads it (<see cref="GameManifest.ForPlatform"/>): a game that uses a feature only in its other platform's runtime
+    /// asks nothing of this agent for it.
     /// </summary>
-    private static bool AgentReads(AgentConnectionInfo? connection, GameManifest manifest, string platform) =>
-        (!ManifestFeatures.UsesWine(manifest, platform) || Announces(connection, AgentCapabilities.Wine))
+    private static bool AgentReads(AgentConnectionInfo? connection, GameManifest whole, string platform)
+    {
+        var manifest = whole.ForPlatform(platform);
+        return (!ManifestFeatures.UsesWine(manifest, platform) || Announces(connection, AgentCapabilities.Wine))
         && (!ManifestFeatures.UsesGameSettings(manifest) || Announces(connection, AgentCapabilities.GameSettings))
         && (!ManifestFeatures.UsesMoreConfigFormats(manifest) || Announces(connection, AgentCapabilities.MoreConfigFormats))
         && (!ManifestFeatures.UsesMinecraftBedrock(manifest) || Announces(connection, AgentCapabilities.MinecraftBedrock))
@@ -951,6 +955,7 @@ public sealed partial class ServerManagement(
         && (!ManifestFeatures.UsesHttpUrls(manifest) || Announces(connection, AgentCapabilities.HttpUrls))
         && (!ManifestFeatures.UsesReleaseKeep(manifest) || Announces(connection, AgentCapabilities.ReleaseKeep))
         && (!ManifestFeatures.UsesGameDatabase(manifest) || Announces(connection, AgentCapabilities.GameDatabase));
+    }
 
     private static bool Announces(AgentConnectionInfo? connection, string capability) =>
         connection?.Capabilities.Contains(capability, StringComparer.Ordinal) == true;

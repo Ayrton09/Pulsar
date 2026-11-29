@@ -5,6 +5,45 @@ namespace Pulsar.Agent.Core.Tests;
 
 public sealed class ServerFileRulesTests
 {
+    private static readonly string[] s_linuxNames = ["aux.cfg", "nul.txt", "a:b", "name.", "con"];
+
+    private static FileEntry[] Entries(params string[] names) =>
+        [.. names.Select(n => new FileEntry(n, FileEntryKind.File, 1, DateTimeOffset.UnixEpoch))];
+
+    [Fact]
+    public void ALinuxFolderKeepsTheNamesOnlyWindowsReadsAsSomethingElse()
+    {
+        var entries = Entries([.. s_linuxNames, "ctrl" + (char)1, "q?x", "bad" + (char)0xD800]);
+
+        var listing = ServerFileRules.Listing(entries, FileNaming.Linux);
+        var page = ServerFileRules.Page(entries, ServerFilePath.Root, null, FileNaming.Linux);
+
+        Assert.Equal(s_linuxNames.Order(StringComparer.Ordinal), listing.Entries.Select(e => e.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(3, listing.Skipped);
+        Assert.Equal(s_linuxNames.Order(StringComparer.Ordinal), page.Entries.Select(e => e.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(3, page.Skipped);
+        Assert.Empty(ServerFileRules.Listing(Entries(s_linuxNames), FileNaming.Windows).Entries);
+    }
+
+    [Fact]
+    public void APathIsCheckedAgainstTheMachinesNaming()
+    {
+        ServerFileRules.Validate("cfg/a:b/aux.cfg", FileNaming.Linux);
+        Assert.Equal(FileErrors.InvalidPath, Assert.Throws<FileManagerException>(() => ServerFileRules.Validate("cfg/a:b/aux.cfg", FileNaming.Windows)).Code);
+        foreach (var path in new[] { "..", "a\\b", "a/../b", "a\nb" })
+        {
+            Assert.Equal(FileErrors.InvalidPath, Assert.Throws<FileManagerException>(() => ServerFileRules.Validate(path, FileNaming.Linux)).Code);
+        }
+    }
+
+    [Fact]
+    public void AFolderStillCannotMoveInsideItselfWhateverTheCaseOrThePlatform()
+    {
+        ServerFileRules.CheckMove("a:b", "c:d", FileNaming.Linux);
+        Assert.Equal(FileErrors.InvalidPath, Assert.Throws<FileManagerException>(() => ServerFileRules.CheckMove("foo", "FOO/x", FileNaming.Linux)).Code);
+        Assert.Equal(FileErrors.InvalidPath, Assert.Throws<FileManagerException>(() => ServerFileRules.CheckMove("foo", "foo/x", FileNaming.Linux)).Code);
+    }
+
     [Fact]
     public void AListingKeepsTheFirstEntriesInOrderWithoutHoldingTheWholeFolder()
     {
@@ -13,7 +52,7 @@ public sealed class ServerFileRulesTests
             .Select(i => (i * 7919) % count)
             .Select(i => new FileEntry($"file-{i:D6}.txt", i % 1000 == 999 ? FileEntryKind.Directory : FileEntryKind.File, 1, DateTimeOffset.UnixEpoch)), watchMemory: true);
 
-        var listing = ServerFileRules.Listing(entries);
+        var listing = ServerFileRules.Listing(entries, FileNaming.Windows);
 
         Assert.True(listing.Truncated);
         Assert.Equal(FileLimits.MaxListEntries, listing.Entries.Count);
@@ -29,7 +68,7 @@ public sealed class ServerFileRulesTests
         var entries = new CountingEntries(Enumerable.Range(0, ServerFileRules.MaxListScan + 1000)
             .Select(i => new FileEntry($"f{i}", FileEntryKind.File, 0, DateTimeOffset.UnixEpoch)));
 
-        var listing = ServerFileRules.Listing(entries);
+        var listing = ServerFileRules.Listing(entries, FileNaming.Windows);
 
         Assert.True(listing.Truncated);
         Assert.Equal(FileLimits.MaxListEntries, listing.Entries.Count);
@@ -43,7 +82,7 @@ public sealed class ServerFileRulesTests
             new FileEntry("b.txt", FileEntryKind.File, 1, DateTimeOffset.UnixEpoch),
             new FileEntry("A.txt", FileEntryKind.File, 1, DateTimeOffset.UnixEpoch),
             new FileEntry("cfg", FileEntryKind.Directory, 0, DateTimeOffset.UnixEpoch),
-        ]);
+        ], FileNaming.Windows);
 
         Assert.False(listing.Truncated);
         Assert.Equal(["cfg", "A.txt", "b.txt"], listing.Entries.Select(e => e.Name));
@@ -59,7 +98,7 @@ public sealed class ServerFileRulesTests
             .Append(new FileEntry("bad" + (char)0xD800 + "name.cfg", FileEntryKind.File, 1, DateTimeOffset.UnixEpoch))
             .Append(new FileEntry("ctrl" + (char)1, FileEntryKind.File, 1, DateTimeOffset.UnixEpoch));
 
-        var listing = ServerFileRules.Listing(entries);
+        var listing = ServerFileRules.Listing(entries, FileNaming.Windows);
 
         Assert.Equal(["zreal.cfg"], listing.Entries.Select(e => e.Name));
         Assert.Equal(FileLimits.MaxListEntries + 10 + 3, listing.Skipped);
@@ -72,7 +111,7 @@ public sealed class ServerFileRulesTests
         var listing = ServerFileRules.Listing([
             new FileEntry("bad" + (char)0xD800 + "name.cfg", FileEntryKind.File, 1, DateTimeOffset.UnixEpoch),
             new FileEntry("q�z.cfg", FileEntryKind.File, 1, DateTimeOffset.UnixEpoch),
-        ]);
+        ], FileNaming.Windows);
 
         var sent = ProtocolJson.Deserialize<CommandAck>(ProtocolJson.Serialize(new CommandAck(Guid.NewGuid(), AckStatus.Accepted, null, null, listing)));
 
@@ -94,7 +133,7 @@ public sealed class ServerFileRulesTests
         do
         {
             var entries = new CountingEntries(all.Select(e => e with { }), watchMemory: pages == 0);
-            var page = ServerFileRules.Page(entries, ServerFilePath.Root, after);
+            var page = ServerFileRules.Page(entries, ServerFilePath.Root, after, FileNaming.Windows);
             Assert.False(page.Truncated);
             Assert.InRange(page.Entries.Count, 1, FileLimits.MaxListEntries);
             Assert.Equal(page.Next is null ? null : page.Entries[^1].Name, page.Next);
@@ -120,9 +159,9 @@ public sealed class ServerFileRulesTests
         string[] names = ["b", "README", "a", "Readme", "readme", "A"];
         FileEntry[] entries = [.. names.Select(n => new FileEntry(n, FileEntryKind.File, 0, DateTimeOffset.UnixEpoch))];
 
-        Assert.Equal(["A", "a", "b", "README", "Readme", "readme"], ServerFileRules.Page(entries, ServerFilePath.Root, null).Entries.Select(e => e.Name));
-        Assert.Equal(["Readme", "readme"], ServerFileRules.Page(entries, ServerFilePath.Root, "README").Entries.Select(e => e.Name));
-        Assert.Empty(ServerFileRules.Page(entries, ServerFilePath.Root, "readme").Entries);
+        Assert.Equal(["A", "a", "b", "README", "Readme", "readme"], ServerFileRules.Page(entries, ServerFilePath.Root, null, FileNaming.Windows).Entries.Select(e => e.Name));
+        Assert.Equal(["Readme", "readme"], ServerFileRules.Page(entries, ServerFilePath.Root, "README", FileNaming.Windows).Entries.Select(e => e.Name));
+        Assert.Empty(ServerFileRules.Page(entries, ServerFilePath.Root, "readme", FileNaming.Windows).Entries);
     }
 
     [Fact]
@@ -137,14 +176,14 @@ public sealed class ServerFileRulesTests
             new("zero\u200Bwidth", FileEntryKind.File, 1, DateTimeOffset.UnixEpoch),
         ];
 
-        var root = ServerFileRules.Page(entries, ServerFilePath.Root, null);
+        var root = ServerFileRules.Page(entries, ServerFilePath.Root, null, FileNaming.Windows);
         Assert.Equal(["server.cfg"], root.Entries.Select(e => e.Name));
         Assert.Equal(3, root.Skipped); // the format characters and the device name; Pulsar's own folder is simply not there
         Assert.Null(root.Next);
-        Assert.Equal(0, ServerFileRules.Page(entries, ServerFilePath.Root, "a").Skipped);
+        Assert.Equal(0, ServerFileRules.Page(entries, ServerFilePath.Root, "a", FileNaming.Windows).Skipped);
 
         // Below the server directory a folder named .pulsar is the server's own.
-        Assert.Equal([".pulsar", "server.cfg"], ServerFileRules.Page(entries, "cfg", null).Entries.Select(e => e.Name));
+        Assert.Equal([".pulsar", "server.cfg"], ServerFileRules.Page(entries, "cfg", null, FileNaming.Windows).Entries.Select(e => e.Name));
     }
 
     [Fact]
@@ -153,7 +192,7 @@ public sealed class ServerFileRulesTests
         var entries = new CountingEntries(Enumerable.Range(0, ServerFileRules.MaxListScan + 1000)
             .Select(i => new FileEntry($"f{i:D7}", FileEntryKind.File, 0, DateTimeOffset.UnixEpoch)));
 
-        var page = ServerFileRules.Page(entries, ServerFilePath.Root, null);
+        var page = ServerFileRules.Page(entries, ServerFilePath.Root, null, FileNaming.Windows);
 
         // Every page reads the folder again: a page reads far fewer entries than a listing, so paging through a huge
         // folder costs pages times this, not pages times a million.
@@ -170,11 +209,11 @@ public sealed class ServerFileRulesTests
         var entries = Enumerable.Range(0, FileLimits.MaxListEntries)
             .Select(i => new FileEntry($"{i:D4}" + new string('一', 250), FileEntryKind.File, 0, DateTimeOffset.UnixEpoch)).ToList();
 
-        var first = ServerFileRules.Page(entries, ServerFilePath.Root, null);
+        var first = ServerFileRules.Page(entries, ServerFilePath.Root, null, FileNaming.Windows);
         Assert.InRange(first.Entries.Count, 1, FileLimits.MaxListEntries - 1);
         Assert.Equal(first.Entries[^1].Name, first.Next);
 
-        var second = ServerFileRules.Page(entries, ServerFilePath.Root, first.Next);
+        var second = ServerFileRules.Page(entries, ServerFilePath.Root, first.Next, FileNaming.Windows);
         Assert.Equal(entries[first.Entries.Count].Name, second.Entries[0].Name);
     }
 

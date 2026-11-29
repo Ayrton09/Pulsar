@@ -222,6 +222,34 @@ describe('file paths and text', () => {
     expect(nameProblem(name)).toBe(expected);
   });
 
+  it.each([
+    ['', 'empty'],
+    ['a/b', 'charactersLinux'],
+    ['a\\b', 'charactersLinux'],
+    ['what?', 'charactersLinux'],
+    ['..', 'dotsLinux'],
+    [' name', 'dotsLinux'],
+    ['x'.repeat(256), 'length'],
+    // What only Windows reads as something else is a name on a Linux node.
+    ['x:y', null],
+    ['name.', null],
+    ['name ', null],
+    ['nul.txt', null],
+    ['CON', null],
+    ['aux.cfg', null],
+    ['server.cfg', null],
+  ] as const)('judges the name %j on a Linux node as %s', (name, expected) => {
+    expect(nameProblem(name, 'linux-x64')).toBe(expected);
+  });
+
+  it('keeps the Windows rules for a node that is Windows or whose platform is not known', () => {
+    for (const platform of ['windows-x64', undefined, 'freebsd-x64']) {
+      expect(nameProblem('x:y', platform)).toBe('characters');
+      expect(nameProblem('name.', platform)).toBe('dots');
+      expect(nameProblem('nul.txt', platform)).toBe('reserved');
+    }
+  });
+
   it('shows the characters that would hide in a name or reorder it, and leaves the ones scripts need', () => {
     const c = (code: number) => String.fromCodePoint(code);
     expect(visibleName(`invoice${c(0x202e)}fdp.exe`)).toBe('invoice[U+202E]fdp.exe');
@@ -432,6 +460,37 @@ describe('files tab', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Delete csgo' }));
     await waitFor(() => expect(deleted).toEqual(['game/csgo']));
     expect(confirm).toHaveBeenCalledWith('Delete the folder csgo and everything in it? This cannot be undone.');
+  });
+
+  it('takes on a Linux node the names Windows reserves, and still says why a name is refused elsewhere', async () => {
+    const created: unknown[] = [];
+    const lister = { ...editor, permissions: [...editor.permissions, 'node.view'] };
+    fakeApi({
+      'GET /api/v1/auth/session': session(lister),
+      [`GET /api/v1/servers/${serverId}`]: () => json(details),
+      'GET /api/v1/nodes': () =>
+        json([{ id: server.nodeId, name: 'Ubuntu 1', connected: true, status: 'active', platform: 'linux-x64' }]),
+      [`GET /api/v1/servers/${serverId}/files`]: listing,
+      [`POST /api/v1/servers/${serverId}/files/directories`]: async (request) => {
+        created.push(await request.json());
+        return new Response(null, { status: 204 });
+      },
+    });
+    renderAt(`/servers/${serverId}?tab=files&path=game`);
+    await screen.findByRole('button', { name: 'csgo/' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'New folder' }));
+    const dialog = await screen.findByRole('dialog', { name: 'New folder' });
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'a/b');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create' }));
+    expect(
+      within(dialog).getByText('Names cannot contain \\ / * ? " < > | or control characters.'),
+    ).toBeInTheDocument();
+    await userEvent.clear(within(dialog).getByLabelText('Name'));
+    await userEvent.type(within(dialog).getByLabelText('Name'), 'aux:cfg.');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Create' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(created).toEqual([{ path: 'game/aux:cfg.' }]);
   });
 
   it('deletes the chosen entries after asking once, and keeps chosen the ones that could not be deleted', async () => {

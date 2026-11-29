@@ -42,35 +42,37 @@ public sealed class WindowsServerFileManager(IServerImpersonation impersonation)
     /// <summary>Tests: runs right after an upload's temporary file was renamed to its target (to fail what follows).</summary>
     internal Action? AfterRename { get; init; }
 
+    public FileNaming Naming => FileNaming.Windows;
+
     public FileListResult List(ProvisionedServer server, string path)
     {
-        ServerFileRules.Validate(path, allowRoot: true);
+        ServerFileRules.Validate(path, FileNaming.Windows, allowRoot: true);
         return Run(server, root =>
         {
             using var directory = root.OpenDirectory(path, ListDirectory | ReadAttributes | Synchronize);
-            return ServerFileRules.Listing(Enumerate(directory, path));
+            return ServerFileRules.Listing(Enumerate(directory, path), FileNaming.Windows);
         }, write: false);
     }
 
     public FileListResult ListPage(ProvisionedServer server, string path, string? after)
     {
-        ServerFileRules.Validate(path, allowRoot: true);
+        ServerFileRules.Validate(path, FileNaming.Windows, allowRoot: true);
         return Run(server, root =>
         {
             using var directory = root.OpenDirectory(path, ListDirectory | ReadAttributes | Synchronize);
-            return ServerFileRules.Page(Enumerate(directory, path), path, after);
+            return ServerFileRules.Page(Enumerate(directory, path), path, after, FileNaming.Windows);
         }, write: false);
     }
 
     public FileEntryResult Stat(ProvisionedServer server, string path)
     {
-        ServerFileRules.Validate(path);
+        ServerFileRules.Validate(path, FileNaming.Windows);
         return Run(server, root => Existing(root, path) ?? throw NotFound(path), write: false);
     }
 
     public FileEntryResult SetModified(ProvisionedServer server, string path, DateTimeOffset modifiedAt)
     {
-        ServerFileRules.Validate(path);
+        ServerFileRules.Validate(path, FileNaming.Windows);
         return Run(server, root =>
         {
             using var entry = root.TryOpen(path, WriteAttributes | ReadAttributes | Synchronize) ?? throw NotFound(path);
@@ -123,7 +125,7 @@ public sealed class WindowsServerFileManager(IServerImpersonation impersonation)
                 continue;
             }
 
-            if (!ServerFilePath.IsValid(childPath) || !ServerFileRules.WalkKeeps(entries, child.Kind, depth + 1))
+            if (!ServerFilePath.IsValid(childPath, FileNaming.Windows) || !ServerFileRules.WalkKeeps(entries, child.Kind, depth + 1))
             {
                 entries.Refuse(childPath);
                 continue;
@@ -139,7 +141,7 @@ public sealed class WindowsServerFileManager(IServerImpersonation impersonation)
 
     private void MakeDirectories(ProvisionedServer server, string path, bool mustBeNew)
     {
-        ServerFileRules.Validate(path);
+        ServerFileRules.Validate(path, FileNaming.Windows);
         Run(server, root =>
         {
             var segments = path.Split('/');
@@ -187,7 +189,7 @@ public sealed class WindowsServerFileManager(IServerImpersonation impersonation)
 
     public void Move(ProvisionedServer server, string path, string destination, bool replace = false)
     {
-        ServerFileRules.CheckMove(path, destination);
+        ServerFileRules.CheckMove(path, destination, FileNaming.Windows);
         Run(server, root =>
         {
             using var source = root.TryOpen(path, DeleteAccess | ReadAttributes | Synchronize) ?? throw NotFound(path);
@@ -209,7 +211,7 @@ public sealed class WindowsServerFileManager(IServerImpersonation impersonation)
 
     public void Delete(ProvisionedServer server, string path)
     {
-        ServerFileRules.Validate(path);
+        ServerFileRules.Validate(path, FileNaming.Windows);
         Run(server, root =>
         {
             var entry = root.TryOpen(path, DeleteAccess | ReadAttributes | Synchronize) ?? throw NotFound(path);
@@ -220,7 +222,7 @@ public sealed class WindowsServerFileManager(IServerImpersonation impersonation)
 
     public OpenedFile OpenRead(ProvisionedServer server, string path, long maxSize)
     {
-        ServerFileRules.Validate(path);
+        ServerFileRules.Validate(path, FileNaming.Windows);
         return Run(server, root =>
         {
             var opened = root.TryOpen(path, GenericRead | Synchronize, dataAccess: true) ?? throw NotFound(path);
@@ -252,7 +254,7 @@ public sealed class WindowsServerFileManager(IServerImpersonation impersonation)
     public PendingFile Create(ProvisionedServer server, string path, long size, bool overwrite, string? expectedVersion, bool sizeIsLimit = false)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(size);
-        ServerFileRules.Validate(path);
+        ServerFileRules.Validate(path, FileNaming.Windows);
         return Run(server, root =>
         {
             var parent = ServerFilePath.Parent(path);
@@ -275,7 +277,7 @@ public sealed class WindowsServerFileManager(IServerImpersonation impersonation)
 
     public PendingFile Append(ProvisionedServer server, string path, string? expectedVersion)
     {
-        ServerFileRules.Validate(path);
+        ServerFileRules.Validate(path, FileNaming.Windows);
         return Run(server, root =>
         {
             using var directory = root.OpenDirectory(ServerFilePath.Parent(path), ListDirectory | AddFile | ReadAttributes | Synchronize);

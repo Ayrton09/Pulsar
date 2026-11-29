@@ -77,14 +77,14 @@ public static partial class AgentInput
         return text.ToString();
     }
 
-    public static CommandAck Ack(CommandAck ack)
+    public static CommandAck Ack(CommandAck ack, FileNaming naming = FileNaming.Windows)
     {
         ArgumentNullException.ThrowIfNull(ack);
         return ack with
         {
             ErrorCode = ErrorCode(ack.ErrorCode),
             Message = ack.Message is null ? null : Text(ack.Message, MaxMessageLength),
-            Result = Result(ack.Result),
+            Result = Result(ack.Result, naming),
             Update = ack.Update is { } update ? update with
             {
                 Status = Text(update.Status, 16),
@@ -101,10 +101,10 @@ public static partial class AgentInput
     /// left some out; a file that is not one the panel can show (<see cref="IsFileName"/>, <see cref="FileVersion.IsWellFormed"/>)
     /// becomes no answer at all, which the panel reads as a rejected command.
     /// </summary>
-    public static CommandResult? Result(CommandResult? result) => result switch
+    public static CommandResult? Result(CommandResult? result, FileNaming naming = FileNaming.Windows) => result switch
     {
-        FileListResult listing => FileListing(listing),
-        FileEntryResult file => IsFile(file) ? file : null,
+        FileListResult listing => FileListing(listing, naming),
+        FileEntryResult file => IsFile(file, naming) ? file : null,
         AddonsResult addons => Addons(addons),
         InstalledResult installed => Installed(installed),
         ModpackResult modpack => Modpack(modpack),
@@ -121,14 +121,14 @@ public static partial class AgentInput
         };
     }
 
-    public static OperationCompleted Completed(OperationCompleted completed)
+    public static OperationCompleted Completed(OperationCompleted completed, FileNaming naming = FileNaming.Windows)
     {
         ArgumentNullException.ThrowIfNull(completed);
         return completed with
         {
             ErrorCode = ErrorCode(completed.ErrorCode),
             Message = Message(completed.Message),
-            Result = completed.Result is BackupResult backup ? backup with { RemoteError = Message(backup.RemoteError) } : Result(completed.Result),
+            Result = completed.Result is BackupResult backup ? backup with { RemoteError = Message(backup.RemoteError) } : Result(completed.Result, naming),
         };
     }
 
@@ -137,11 +137,11 @@ public static partial class AgentInput
     /// (a name that is not one segment of a path, a version that is not safe as an ETag) turns a success into a failure:
     /// the node did write something, but the panel has nothing true to tell about it.
     /// </summary>
-    public static TransferResult Transfer(TransferResult result)
+    public static TransferResult Transfer(TransferResult result, FileNaming naming = FileNaming.Windows)
     {
         ArgumentNullException.ThrowIfNull(result);
         var cleaned = result with { ErrorCode = ErrorCode(result.ErrorCode), Message = Message(result.Message) };
-        if (cleaned.File is not { } file || IsFile(file))
+        if (cleaned.File is not { } file || IsFile(file, naming))
         {
             return cleaned;
         }
@@ -199,8 +199,10 @@ public static partial class AgentInput
     /// Whether <paramref name="name"/> is one segment of a path the panel accepts (<see cref="ServerFilePath"/>). Format
     /// characters pass, as they do in paths: the browser shows them (visibly) and the user can open the file. A name
     /// that fails could not be opened, renamed or deleted from the panel, so it is left out rather than rewritten.
+    /// <paramref name="naming"/> is the reporting node's: its platform decides which names the panel can address (Windows when not said).
     /// </summary>
-    public static bool IsFileName(string? name) => name is { Length: > 0 } && !name.Contains('/', StringComparison.Ordinal) && ServerFilePath.IsValid(name);
+    public static bool IsFileName(string? name, FileNaming naming = FileNaming.Windows) =>
+        name is { Length: > 0 } && !name.Contains('/', StringComparison.Ordinal) && ServerFilePath.IsValid(name, naming);
 
     private static string? Message(string? message) => message is null ? null : Text(message, MaxMessageLength);
 
@@ -234,12 +236,12 @@ public static partial class AgentInput
     /// goes on after its last entry kept. Whether the page holds what was asked for is checked by the panel's caller,
     /// which knows where the page was to start (<see cref="Servers.ServerFiles.ListPageAsync"/>).
     /// </summary>
-    private static FileListResult FileListing(FileListResult listing)
+    private static FileListResult FileListing(FileListResult listing, FileNaming naming)
     {
         var read = (listing.Entries ?? []).ToList();
-        var usable = read.Where(IsEntry).ToList();
+        var usable = read.Where(e => IsEntry(e, naming)).ToList();
         var cut = usable.Count > FileLimits.MaxListEntries;
-        var next = listing.Next is null || IsFileName(listing.Next) ? listing.Next : null;
+        var next = listing.Next is null || IsFileName(listing.Next, naming) ? listing.Next : null;
         var entries = cut ? usable[..FileLimits.MaxListEntries] : usable;
         return listing with
         {
@@ -250,10 +252,10 @@ public static partial class AgentInput
         };
     }
 
-    private static bool IsFile(FileEntryResult file) => IsEntry(file.Entry) && FileVersion.IsWellFormed(file.Version);
+    private static bool IsFile(FileEntryResult file, FileNaming naming) => IsEntry(file.Entry, naming) && FileVersion.IsWellFormed(file.Version);
 
-    private static bool IsEntry(FileEntry? entry) => entry is not null
-        && IsFileName(entry.Name) && Enum.IsDefined(entry.Kind) && entry.Size >= 0;
+    private static bool IsEntry(FileEntry? entry, FileNaming naming) => entry is not null
+        && IsFileName(entry.Name, naming) && Enum.IsDefined(entry.Kind) && entry.Size >= 0;
 
     /// <summary>Nothing to remove: no control, format or separator character, and no surrogate (checked rune by rune otherwise).</summary>
     private static bool IsPlain(string value)

@@ -219,7 +219,7 @@ public sealed partial class ServerBackups(
     {
         if (paths is not null)
         {
-            var picked = Picked(paths);
+            var picked = Picked(paths, await NodeFileNaming.OfServerAsync(db, id, cancellationToken));
             if (!picked.IsSuccess)
             {
                 return picked.Error!;
@@ -303,7 +303,8 @@ public sealed partial class ServerBackups(
     public async Task<Result<FileListing>> ListFilesAsync(ServerId id, BackupId backupId, string? path, CancellationToken cancellationToken)
     {
         path ??= ServerFilePath.Root;
-        if (ServerFilePath.Error(path, allowRoot: true) is { } error)
+        var naming = await NodeFileNaming.OfServerAsync(db, id, cancellationToken);
+        if (ServerFilePath.Error(path, naming, allowRoot: true) is { } error)
         {
             return ServerErrors.FilePathInvalid(error);
         }
@@ -347,7 +348,7 @@ public sealed partial class ServerBackups(
     /// The files and folders a restore of some of a backup picks: 1 to <see cref="RestoreBackupCommand.MaxPaths"/> plain
     /// paths below the server's root, never in Pulsar's own folder; one inside another picked is dropped (the folder has it).
     /// </summary>
-    private static Result<IReadOnlyList<string>> Picked(IReadOnlyList<string> paths)
+    private static Result<IReadOnlyList<string>> Picked(IReadOnlyList<string> paths, FileNaming naming)
     {
         if (paths.Count is 0 or > RestoreBackupCommand.MaxPaths)
         {
@@ -356,7 +357,7 @@ public sealed partial class ServerBackups(
 
         foreach (var path in paths)
         {
-            if (ServerFilePath.Error(path) is { } error)
+            if (ServerFilePath.Error(path, naming) is { } error)
             {
                 return ServerErrors.FilePathInvalid(error);
             }
@@ -367,8 +368,10 @@ public sealed partial class ServerBackups(
             }
         }
 
-        var distinct = paths.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        return distinct.Where(p => !distinct.Any(other => ServerFilePath.IsInside(p, other))).ToList();
+        // Compared as the node's files are: on Linux Foo and foo are two picks, and the one is not inside the other.
+        var comparer = StringComparer.FromComparison(ServerFilePath.Comparison(naming));
+        var distinct = paths.Distinct(comparer).ToList();
+        return distinct.Where(p => !distinct.Any(other => ServerFilePath.IsInside(p, other, naming))).ToList();
     }
 
     /// <summary>Deletes the backup from its node, then forgets it. Locked backups and backups being made are kept.</summary>

@@ -12,6 +12,9 @@ namespace Pulsar.Agent.Core.Files;
 /// </summary>
 public interface IServerFileManager
 {
+    /// <summary>The names this machine's files may have (<see cref="FileNaming"/>): the manager's operating system's.</summary>
+    FileNaming Naming { get; }
+
     /// <summary>A directory's entries (<see cref="ServerFilePath.Root"/>: the server directory).</summary>
     FileListResult List(ProvisionedServer server, string path);
 
@@ -125,6 +128,7 @@ public sealed class TreeWalk : IReadOnlyList<TreeEntry>
     /// <summary>
     /// How many refused entries are one of <paramref name="paths"/> or lie below one; all of them when there were more
     /// than the walk keeps the paths of.
+    /// Case is ignored on every platform: a match counts an entry as left out, so the cautious side is the safe one.
     /// </summary>
     public int RefusedUnder(IReadOnlyCollection<string> paths) =>
         _refused.Count < Refused
@@ -226,12 +230,15 @@ public static class ServerFileRules
     /// </summary>
     public const string SteamCmdHomeFolder = ".pulsar/steamcmd/home";
 
+    /// <summary>The names the files of the machine this agent runs on may have: Linux ones on Linux, Windows ones anywhere else.</summary>
+    public static FileNaming HostNaming { get; } = OperatingSystem.IsLinux() ? FileNaming.Linux : FileNaming.Windows;
+
     // A listing travels in one hub message: names are counted as if every character were escaped.
     private const int ListingBudget = (int)(AgentProtocol.MaximumMessageSize * 3 / 4);
 
-    public static void Validate(string path, bool allowRoot = false)
+    public static void Validate(string path, FileNaming naming, bool allowRoot = false)
     {
-        if (ServerFilePath.Error(path, allowRoot) is { } error)
+        if (ServerFilePath.Error(path, naming, allowRoot) is { } error)
         {
             throw new FileManagerException(FileErrors.InvalidPath, $"'{path}': {error}");
         }
@@ -284,7 +291,7 @@ public static class ServerFileRules
     /// extended paths: a trailing dot, a device name, a lone surrogate that JSON would turn into another name) are left out
     /// before the cap, so they cannot fill it, and counted in <see cref="FileListResult.Skipped"/>.
     /// </summary>
-    public static FileListResult Listing(IEnumerable<FileEntry> entries)
+    public static FileListResult Listing(IEnumerable<FileEntry> entries, FileNaming naming)
     {
         ArgumentNullException.ThrowIfNull(entries);
 
@@ -299,7 +306,7 @@ public static class ServerFileRules
                 break;
             }
 
-            if (!ServerFilePath.IsValid(entry.Name))
+            if (!ServerFilePath.IsValid(entry.Name, naming))
             {
                 skipped++;
                 continue;
@@ -329,7 +336,7 @@ public static class ServerFileRules
     /// Names no <see cref="ServerFilePath"/> accepts and names SFTP hides (<see cref="SftpView"/>) are left out before the cap;
     /// those with format characters and the unusable ones are counted on the first page, Pulsar's own folder is not counted.
     /// </summary>
-    public static FileListResult Page(IEnumerable<FileEntry> entries, string path, string? after)
+    public static FileListResult Page(IEnumerable<FileEntry> entries, string path, string? after, FileNaming naming)
     {
         ArgumentNullException.ThrowIfNull(entries);
         ArgumentNullException.ThrowIfNull(path);
@@ -348,7 +355,7 @@ public static class ServerFileRules
                 break;
             }
 
-            if (!ServerFilePath.IsValid(entry.Name) || SftpView.IsHiddenName(entry.Name))
+            if (!ServerFilePath.IsValid(entry.Name, naming) || SftpView.IsHiddenName(entry.Name))
             {
                 skipped++;
                 continue;
@@ -495,10 +502,11 @@ public static class ServerFileRules
         return !walk.IsFull && (kind != FileEntryKind.Directory || depth <= MaxWalkDepth);
     }
 
-    public static void CheckMove(string path, string destination)
+    public static void CheckMove(string path, string destination, FileNaming naming)
     {
-        Validate(path);
-        Validate(destination);
+        Validate(path, naming);
+        Validate(destination, naming);
+        // Case is ignored on every platform: a match refuses, so the cautious side is the safe one.
         if (ServerFilePath.IsInside(destination, path))
         {
             throw new FileManagerException(FileErrors.InvalidPath, $"'{path}' cannot be moved inside itself.");

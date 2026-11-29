@@ -65,9 +65,11 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
         var walk = files.Walk(server);
         var chosen = new List<TreeEntry>();
         var found = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // By the node's own comparison: on Linux, zipping foo must not take Foo/x in with it.
+        var comparison = ServerFilePath.Comparison(files.Naming);
         foreach (var entry in walk)
         {
-            if (selected.FirstOrDefault(s => entry.Path.Equals(s, StringComparison.OrdinalIgnoreCase) || ServerFilePath.IsInside(entry.Path, s)) is not { } top)
+            if (selected.FirstOrDefault(s => entry.Path.Equals(s, comparison) || ServerFilePath.IsInside(entry.Path, s, files.Naming)) is not { } top)
             {
                 continue;
             }
@@ -317,7 +319,7 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
     /// Every entry's path in the server, checked before anything is written. Entries written with <c>\</c> (PowerShell
     /// 5's <c>Compress-Archive</c>) are read with <c>/</c>.
     /// </summary>
-    private static List<(ZipArchiveEntry Entry, string Path, bool Directory)> Entries(ZipArchive zip, string destination)
+    private List<(ZipArchiveEntry Entry, string Path, bool Directory)> Entries(ZipArchive zip, string destination)
     {
         if (zip.Entries.Count > MaxEntries)
         {
@@ -331,13 +333,13 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
             var name = entry.FullName.Replace('\\', '/');
             var directory = name.EndsWith('/');
             var relative = directory ? name[..^1] : name;
-            if (ServerFilePath.Error(relative) is { } error)
+            if (ServerFilePath.Error(relative, files.Naming) is { } error)
             {
                 throw Invalid(entry.FullName, error);
             }
 
             var path = ServerFilePath.Join(destination, relative);
-            if (ServerFilePath.Error(path) is { } tooLong)
+            if (ServerFilePath.Error(path, files.Naming) is { } tooLong)
             {
                 throw Invalid(entry.FullName, tooLong);
             }
@@ -372,7 +374,7 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
     }
 
     /// <summary>The selected paths, checked: one folder's names, each once, outside Pulsar's folder, the zip not among them.</summary>
-    private static List<string> Selection(string directory, IReadOnlyList<string> names, string archive)
+    private List<string> Selection(string directory, IReadOnlyList<string> names, string archive)
     {
         if (directory.Length > 0)
         {
@@ -523,14 +525,14 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
     }
 
     /// <summary>A path the file manager would take, outside Pulsar's own folder.</summary>
-    private static void Check(string path)
+    private void Check(string path)
     {
         if (path.Length == 0)
         {
             throw new FileManagerException(FileErrors.InvalidPath, "Not the server's folder itself.");
         }
 
-        if (ServerFilePath.Error(path) is { } error)
+        if (ServerFilePath.Error(path, files.Naming) is { } error)
         {
             throw new FileManagerException(FileErrors.InvalidPath, $"'{path}': {error}");
         }

@@ -241,7 +241,7 @@ public sealed class RemoteBackupStoreTests : IDisposable
     [Fact]
     public async Task AFailedCopyLeavesTheBackupOnTheNodeAndSaysWhy()
     {
-        var store = new BackupStore(new DirectServerFileManager(), NullLogger<BackupStore>.Instance, new FakeRemote { Fail = "Remote storage refused the credentials or the bucket (AccessDenied)." });
+        var store = new BackupStore(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance, new FakeRemote { Fail = "Remote storage refused the credentials or the bucket (AccessDenied)." });
         var location = new BackupLocation(_root, "abcd1234", Guid.NewGuid());
         Directory.CreateDirectory(location.Directory);
         await File.WriteAllTextAsync(location.Archive, "zip", Ct);
@@ -258,7 +258,7 @@ public sealed class RemoteBackupStoreTests : IDisposable
     [Fact]
     public async Task ACancelledCopyLeavesNothing()
     {
-        var store = new BackupStore(new DirectServerFileManager(), NullLogger<BackupStore>.Instance, new FakeRemote { Cancel = true });
+        var store = new BackupStore(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance, new FakeRemote { Cancel = true });
         var location = new BackupLocation(_root, "abcd1234", Guid.NewGuid());
         Directory.CreateDirectory(location.Directory);
         await File.WriteAllTextAsync(location.Archive, "zip", Ct);
@@ -274,7 +274,7 @@ public sealed class RemoteBackupStoreTests : IDisposable
     {
         var content = "the archive"u8.ToArray();
         var remote = new FakeRemote { Content = content };
-        var store = new BackupStore(new DirectServerFileManager(), NullLogger<BackupStore>.Instance, remote);
+        var store = new BackupStore(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance, remote);
         var location = new BackupLocation(_root, "abcd1234", Guid.NewGuid());
 
         var wrong = await Assert.ThrowsAsync<BackupException>(() => store.FetchAsync(location, Target(), new string('0', 64), content.Length, Progress, Ct));
@@ -298,7 +298,7 @@ public sealed class RemoteBackupStoreTests : IDisposable
         // A bucket serving a huge object must not fill the node's disk: the panel says how big the backup was.
         var content = new byte[1000];
         var remote = new FakeRemote { Content = content };
-        var store = new BackupStore(new DirectServerFileManager(), NullLogger<BackupStore>.Instance, remote);
+        var store = new BackupStore(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance, remote);
         var location = new BackupLocation(_root, "abcd1234", Guid.NewGuid());
 
         var error = await Assert.ThrowsAsync<BackupException>(() =>
@@ -314,7 +314,7 @@ public sealed class RemoteBackupStoreTests : IDisposable
     public async Task ACopyTheDriveCannotTakeIsRefusedBeforeItDownloads()
     {
         var remote = new FakeRemote { Content = new byte[10] };
-        var store = new BackupStore(new DirectServerFileManager(), NullLogger<BackupStore>.Instance, remote);
+        var store = new BackupStore(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance, remote);
         var location = new BackupLocation(_root, "abcd1234", Guid.NewGuid());
 
         var error = await Assert.ThrowsAsync<FileManagerException>(() =>
@@ -330,7 +330,7 @@ public sealed class RemoteBackupStoreTests : IDisposable
     {
         var content = new byte[1000];
         var remote = new FakeRemote { Content = content };
-        var store = new BackupStore(new DirectServerFileManager(), NullLogger<BackupStore>.Instance, remote);
+        var store = new BackupStore(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance, remote);
         var location = new BackupLocation(_root, "abcd1234", Guid.NewGuid());
 
         await store.FetchAsync(location, Target(), Convert.ToHexStringLower(SHA256.HashData(content)), null, Progress, Ct);

@@ -46,33 +46,96 @@ public sealed class ServerFilePathTests
     [MemberData(nameof(Malicious))]
     public void MaliciousPathsAreRefused(string path)
     {
-        Assert.False(ServerFilePath.IsValid(path));
-        Assert.False(ServerFilePath.IsValid(path, allowRoot: true));
-        Assert.NotNull(ServerFilePath.Error(path));
+        Assert.False(ServerFilePath.IsValid(path, FileNaming.Windows));
+        Assert.False(ServerFilePath.IsValid(path, FileNaming.Windows, allowRoot: true));
+        Assert.NotNull(ServerFilePath.Error(path, FileNaming.Windows));
     }
 
     [Theory]
     [MemberData(nameof(Plain))]
-    public void PlainNamesAreAccepted(string path) => Assert.Null(ServerFilePath.Error(path));
+    public void PlainNamesAreAccepted(string path) => Assert.Null(ServerFilePath.Error(path, FileNaming.Windows));
 
     [Fact]
     public void TheServerDirectoryItselfIsOnlyAcceptedWhereAsked()
     {
-        Assert.False(ServerFilePath.IsValid(""));
-        Assert.True(ServerFilePath.IsValid("", allowRoot: true));
-        Assert.False(ServerFilePath.IsValid(null));
-        Assert.False(ServerFilePath.IsValid(null, allowRoot: true));
+        Assert.False(ServerFilePath.IsValid("", FileNaming.Windows));
+        Assert.True(ServerFilePath.IsValid("", FileNaming.Windows, allowRoot: true));
+        Assert.False(ServerFilePath.IsValid(null, FileNaming.Windows));
+        Assert.False(ServerFilePath.IsValid(null, FileNaming.Windows, allowRoot: true));
+    }
+
+    [Theory]
+    [InlineData(FileNaming.Windows)]
+    [InlineData(FileNaming.Linux)]
+    public void LengthsAreBounded(FileNaming naming)
+    {
+        Assert.True(ServerFilePath.IsValid(new string('a', ServerFilePath.MaxSegmentLength), naming));
+        Assert.False(ServerFilePath.IsValid(new string('a', ServerFilePath.MaxSegmentLength + 1), naming));
+
+        var deep = string.Join('/', Enumerable.Repeat("abcdefghi", ServerFilePath.MaxLength / 10));
+        Assert.True(ServerFilePath.IsValid(deep, naming));
+        Assert.False(ServerFilePath.IsValid(deep + "/abcdefghijk", naming));
+    }
+
+    // What only Windows reads as something else: a drive, a stream, a device, a name it changes.
+    public static TheoryData<string> WindowsOnly =>
+    [
+        "aux.cfg", "nul.txt", "a:b", "name.", "name ", "CON", "game/COM1.log", "lpt9", "server.cfg:hidden", "C:/Windows", "cfg./x", "cfg /x",
+        "CONIN$", "COM\u00b9",
+    ];
+
+    // What no platform takes: the protocol's separator, a parent, an empty segment, control characters, broken text.
+    public static TheoryData<string> Never =>
+    [
+        "\\", "a\\b", "..", ".", "a/..", "a/./b", "a//b", "a/", "/etc/passwd", "", "a\0b", "a\nb", "a\u001fb", "a\u007fb", "\ud800", "a/\udc00b",
+        "a<b", "a>b", "a\"b", "a|b", "a?b", "a*b", " name",
+    ];
+
+    [Theory]
+    [MemberData(nameof(WindowsOnly))]
+    public void LinuxTakesTheNamesOnlyWindowsReadsAsSomethingElse(string path)
+    {
+        Assert.Null(ServerFilePath.Error(path, FileNaming.Linux));
+        Assert.NotNull(ServerFilePath.Error(path, FileNaming.Windows));
+    }
+
+    [Theory]
+    [MemberData(nameof(Never))]
+    public void NoPlatformTakesTheSeparatorsDotSegmentsAndControlCharacters(string path)
+    {
+        Assert.NotNull(ServerFilePath.Error(path, FileNaming.Linux));
+        Assert.NotNull(ServerFilePath.Error(path, FileNaming.Windows));
     }
 
     [Fact]
-    public void LengthsAreBounded()
+    public void LinuxStillBoundsTheNamesAndTheWholePath()
     {
-        Assert.True(ServerFilePath.IsValid(new string('a', ServerFilePath.MaxSegmentLength)));
-        Assert.False(ServerFilePath.IsValid(new string('a', ServerFilePath.MaxSegmentLength + 1)));
+        Assert.False(ServerFilePath.IsValid(new string('a', ServerFilePath.MaxSegmentLength + 1), FileNaming.Linux));
+        Assert.False(ServerFilePath.IsValid(string.Join('/', Enumerable.Repeat("abcdefghi", ServerFilePath.MaxLength / 9)), FileNaming.Linux));
+        Assert.True(ServerFilePath.IsValid("", FileNaming.Linux, allowRoot: true));
+        Assert.False(ServerFilePath.IsValid("", FileNaming.Linux));
+    }
 
-        var deep = string.Join('/', Enumerable.Repeat("abcdefghi", ServerFilePath.MaxLength / 10));
-        Assert.True(ServerFilePath.IsValid(deep));
-        Assert.False(ServerFilePath.IsValid(deep + "/abcdefghijk"));
+    [Theory]
+    [MemberData(nameof(Plain))]
+    public void PlainNamesAreAcceptedOnLinuxToo(string path) => Assert.Null(ServerFilePath.Error(path, FileNaming.Linux));
+
+    [Theory]
+    [InlineData("Game", "game/x", FileNaming.Windows, true)]
+    [InlineData("Game", "game/x", FileNaming.Linux, false)]
+    [InlineData("game", "game/x", FileNaming.Linux, true)]
+    [InlineData("", "game", FileNaming.Linux, true)]
+    [InlineData("game", "game", FileNaming.Linux, false)]
+    public void LinuxComparesCaseWhereAMatchGrantsSomething(string directory, string path, FileNaming naming, bool inside) =>
+        Assert.Equal(inside, ServerFilePath.IsInside(path, directory, naming));
+
+    [Fact]
+    public void WithoutANamingAMatchIgnoresCaseWhicheverTheSystem()
+    {
+        // Guards ("a folder cannot move inside itself") keep the cautious side on every platform.
+        Assert.True(ServerFilePath.IsInside("game/x", "Game"));
+        Assert.Equal(StringComparison.OrdinalIgnoreCase, ServerFilePath.Comparison(FileNaming.Windows));
+        Assert.Equal(StringComparison.Ordinal, ServerFilePath.Comparison(FileNaming.Linux));
     }
 
     [Theory]

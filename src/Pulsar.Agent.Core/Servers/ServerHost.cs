@@ -1915,7 +1915,8 @@ public sealed partial class ServerHost(
         try
         {
             using var timeout = new CancellationTokenSource(s_backupListTimeout);
-            var listing = await Task.Run(() => BackupStore.ListAsync(Backup(server, command.BackupId), command.Path, timeout.Token));
+            var listing = await Task.Run(() => BackupStore.ListAsync(Backup(server, command.BackupId), command.Path, timeout.Token,
+                options.Platform == ManifestValidator.LinuxX64 ? FileNaming.Linux : FileNaming.Windows));
             return new CommandAck(envelope.CommandId, AckStatus.Accepted, null, null, listing);
         }
         catch (BackupException ex)

@@ -31,7 +31,8 @@ public sealed class ServerArchives(
     {
         directory ??= ServerFilePath.Root;
         names ??= [];
-        if ((Problem(archive) ?? (directory.Length == 0 ? null : Problem(directory))) is { } problem)
+        var naming = await NodeFileNaming.OfServerAsync(db, id, cancellationToken);
+        if ((Problem(archive, naming) ?? (directory.Length == 0 ? null : Problem(directory, naming))) is { } problem)
         {
             return problem;
         }
@@ -48,12 +49,13 @@ public sealed class ServerArchives(
                 return ServerErrors.FilePathInvalid($"'{name}' is not a name in the folder.");
             }
 
-            if (Problem(ServerFilePath.Join(directory, name)) is { } named)
+            if (Problem(ServerFilePath.Join(directory, name), naming) is { } named)
             {
                 return named;
             }
         }
 
+        // By case whatever the node: a match refuses, so on Linux two names differing only in case are asked to be zipped apart.
         if (names.Distinct(StringComparer.OrdinalIgnoreCase).Count() != names.Count)
         {
             return ServerErrors.FilePathInvalid("A name is given twice.");
@@ -69,7 +71,8 @@ public sealed class ServerArchives(
         CancellationToken cancellationToken)
     {
         destination ??= ServerFilePath.Root;
-        if ((Problem(archive) ?? (destination.Length == 0 ? null : Problem(destination))) is { } problem)
+        var naming = await NodeFileNaming.OfServerAsync(db, id, cancellationToken);
+        if ((Problem(archive, naming) ?? (destination.Length == 0 ? null : Problem(destination, naming))) is { } problem)
         {
             return problem;
         }
@@ -111,14 +114,14 @@ public sealed class ServerArchives(
     }
 
     /// <summary>A path the file manager takes and may change: not the server's folder itself, nor in Pulsar's own folder.</summary>
-    private static DomainError? Problem(string? path)
+    private static DomainError? Problem(string? path, FileNaming naming)
     {
         if (string.IsNullOrEmpty(path))
         {
             return ServerErrors.FilePathInvalid("A path is required.");
         }
 
-        if (ServerFilePath.Error(path) is { } error)
+        if (ServerFilePath.Error(path, naming) is { } error)
         {
             return ServerErrors.FilePathInvalid(error);
         }

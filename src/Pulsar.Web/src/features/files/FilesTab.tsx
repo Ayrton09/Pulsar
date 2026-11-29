@@ -12,9 +12,10 @@ import { Alert, Badge, Card, Table, Td, Th } from '../../components/ui/Display';
 import { Checkbox, Field, Input } from '../../components/ui/Form';
 import { errorMessage } from '../../lib/errors';
 import { useFormatDate, useFormatFileSize } from '../../lib/format';
-import { canOnServer, Permission } from '../../lib/permissions';
+import { canAnywhere, canOnServer, Permission } from '../../lib/permissions';
 import { invalidateAfterChange } from '../../lib/queries';
 import { sessionKey, useCurrentUser } from '../auth/api';
+import { useNodes } from '../nodes/api';
 import type { ServerDetails } from '../servers/api';
 import {
   downloadUrl,
@@ -44,6 +45,9 @@ export function FilesTab({ details }: { details: ServerDetails }) {
   const [search, setSearch] = useSearchParams();
   const { server } = details;
   const canEdit = canOnServer(me, server, Permission.ServerFilesEdit);
+  // What a name may hold depends on its node's platform; unknown (no right to list nodes, not loaded yet): the stricter, Windows.
+  const canListNodes = canAnywhere(me, Permission.NodeView, Permission.NodeManage, Permission.ServerCreate);
+  const platform = useNodes(canListNodes).data?.find((node) => node.id === server.nodeId)?.platform;
   const path = search.get('path') ?? '';
   const file = search.get('file');
 
@@ -84,6 +88,7 @@ export function FilesTab({ details }: { details: ServerDetails }) {
         serverId={server.id}
         path={path}
         canEdit={canEdit}
+        platform={platform}
         // Operations that rewrite files (provision, install, update, restore, delete): the node refuses changes meanwhile.
         // A backup only reads them, and the file manager's zips work beside other changes.
         busy={server.activeOperation !== null && !besideFileChanges.has(server.activeOperation.type)}
@@ -102,6 +107,8 @@ interface FileBrowserProps {
   serverId: string;
   path: string;
   canEdit: boolean;
+  /** The server's node's platform, which says what names the files may have. */
+  platform?: string | undefined;
   busy: boolean;
   /** An operation runs on the server: no zip can start meanwhile. */
   operating: boolean;
@@ -127,6 +134,7 @@ function FileBrowser({
   serverId,
   path,
   canEdit,
+  platform,
   busy,
   operating,
   connected,
@@ -487,11 +495,18 @@ function FileBrowser({
       )}
 
       {archiving && (
-        <ArchiveDialog serverId={serverId} directory={path} action={archiving} onDone={() => setArchiving(null)} />
+        <ArchiveDialog
+          serverId={serverId}
+          platform={platform}
+          directory={path}
+          action={archiving}
+          onDone={() => setArchiving(null)}
+        />
       )}
       {naming && (
         <NameDialog
           serverId={serverId}
+          platform={platform}
           directory={path}
           action={naming}
           onDone={(created) => {
@@ -508,13 +523,14 @@ function FileBrowser({
 
 interface NameDialogProps {
   serverId: string;
+  platform?: string | undefined;
   directory: string;
   action: NameAction;
   /** Closes the dialog; with the path of a new file to open it in the editor. */
   onDone: (createdFile?: string) => void;
 }
 
-function NameDialog({ serverId, directory, action, onDone }: NameDialogProps) {
+function NameDialog({ serverId, platform, directory, action, onDone }: NameDialogProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const createDirectory = useCreateDirectory(serverId);
@@ -523,7 +539,7 @@ function NameDialog({ serverId, directory, action, onDone }: NameDialogProps) {
   const [creating, setCreating] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [touched, setTouched] = useState(false);
-  const problem = nameProblem(name);
+  const problem = nameProblem(name, platform);
   const shown = visibleName(name);
   const pending = createDirectory.isPending || move.isPending || creating;
   const title =
@@ -595,6 +611,7 @@ function NameDialog({ serverId, directory, action, onDone }: NameDialogProps) {
 
 interface ArchiveDialogProps {
   serverId: string;
+  platform?: string | undefined;
   directory: string;
   action: ArchiveAction;
   onDone: () => void;
@@ -610,7 +627,7 @@ function stem(name: string): string {
  * Zips a file or folder into a new zip beside it, or writes a zip's files into a folder (by default a new one named
  * like the zip; empty: this folder). The node does it as an operation: the server's page shows how far it got.
  */
-function ArchiveDialog({ serverId, directory, action, onDone }: ArchiveDialogProps) {
+function ArchiveDialog({ serverId, platform, directory, action, onDone }: ArchiveDialogProps) {
   const { t } = useTranslation();
   const compress = useCompressFiles(serverId);
   const extract = useExtractArchive(serverId);
@@ -627,7 +644,7 @@ function ArchiveDialog({ serverId, directory, action, onDone }: ArchiveDialogPro
   const [overwrite, setOverwrite] = useState(false);
   const [touched, setTouched] = useState(false);
   // A zip's name is required; the folder it is written into may be this one (empty).
-  const problem = action.kind === 'compress' || target !== '' ? nameProblem(target) : null;
+  const problem = action.kind === 'compress' || target !== '' ? nameProblem(target, platform) : null;
   const shown = visibleName(target);
   const error = compress.error ?? extract.error;
 

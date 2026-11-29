@@ -211,7 +211,8 @@ internal sealed class SftpFileSystem(SftpConnection connection, IServiceScopeFac
             throw SftpException.Denied();
         }
 
-        if (ServerFilePath.Error(path, allowRoot: true) is { } error)
+        var naming = await NodeFileNaming.OfNodeAsync(operation.Db, server.NodeId, cancellationToken);
+        if (ServerFilePath.Error(path, naming, allowRoot: true) is { } error)
         {
             throw write ? SftpException.Failure(error) : SftpException.NotFound(error);
         }

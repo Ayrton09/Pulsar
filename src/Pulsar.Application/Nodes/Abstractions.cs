@@ -52,6 +52,7 @@ public interface INodeSetup
 }
 
 /// <summary>Live state of a connected agent (memory only, rebuilt from every Hello).</summary>
+/// <param name="Platform">What its node's games run for (<see cref="Pulsar.Domain.Nodes.NodePlatforms"/>); null: not said, a Windows one.</param>
 public sealed record AgentConnectionInfo(
     NodeId NodeId,
     Guid SessionId,
@@ -60,7 +61,8 @@ public sealed record AgentConnectionInfo(
     int ProtocolVersion,
     IReadOnlyList<string> Capabilities,
     NodeMetrics? LastMetrics,
-    IReadOnlyList<string>? PinnedPanelKeys = null);
+    IReadOnlyList<string>? PinnedPanelKeys = null,
+    string? Platform = null);
 
 /// <summary>The agent hub as seen by application code. Implemented by the API host (SignalR).</summary>
 public interface IAgentConnections

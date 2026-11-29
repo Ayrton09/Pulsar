@@ -321,10 +321,10 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
             // Its list of entries bounded before .NET reads it: an archive can come from another node (a clone, a transfer).
             await FileArchives.CheckDirectoryAsync(input, cancellationToken);
             await using var archive = await ZipArchive.CreateAsync(input, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, cancellationToken);
-            var entries = Check(archive, out var dump);
+            var entries = Check(archive, files.Naming, out var dump);
             if (paths is not null)
             {
-                entries = Pick(entries, paths);
+                entries = Pick(entries, paths, files.Naming);
             }
 
             if (database is not null)
@@ -697,7 +697,7 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
         foreach (var file in Select(walk, rules))
         {
             cancellationToken.ThrowIfCancellationRequested();
-            if (keep.Contains(file.Path) || (under is not null && !IsPicked(file.Path, under)))
+            if (keep.Contains(file.Path) || (under is not null && !IsPicked(file.Path, under, files.Naming)))
             {
                 continue;
             }
@@ -726,7 +726,7 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
         // What the walk left out (deeper than it goes, past its size, a name no path can say) under what the rules select
         // was never looked at: the restore says so rather than call itself clean.
         foreach (var refused in Select([.. walk.RefusedSample.Select(p => new TreeEntry(p, FileEntryKind.File, 0, DateTimeOffset.MinValue))], rules)
-            .Where(e => under is null || IsPicked(e.Path, under)))
+            .Where(e => under is null || IsPicked(e.Path, under, files.Naming)))
         {
             failed.Add((refused.Path, new FileManagerException(FileErrors.Failed,
                 "not looked at: it is deeper than 256 folders, past a million entries, or named so no path can say it")));
@@ -785,7 +785,7 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
 
     /// <summary>Every entry, checked before anything is written: a restore may only write plain paths below the server directory.</summary>
     /// <param name="database">The dump of the game's database (1.0.37), which is no file of the server's; null without one.</param>
-    private static List<(ZipArchiveEntry Entry, string Path, bool Directory)> Check(ZipArchive archive, out ZipArchiveEntry? database)
+    private static List<(ZipArchiveEntry Entry, string Path, bool Directory)> Check(ZipArchive archive, FileNaming naming, out ZipArchiveEntry? database)
     {
         database = null;
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -801,7 +801,7 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
 
             var directory = name.EndsWith('/');
             var path = directory ? name[..^1] : name;
-            if (ServerFilePath.Error(path) is { } error)
+            if (ServerFilePath.Error(path, naming) is { } error)
             {
                 throw Corrupt(name, error);
             }
@@ -833,7 +833,7 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
     /// plain one below the server's root, outside Pulsar's own files, that the backup has: anything else refuses it all.
     /// </summary>
     private static List<(ZipArchiveEntry Entry, string Path, bool Directory)> Pick(List<(ZipArchiveEntry Entry, string Path, bool Directory)> entries,
-        IReadOnlyList<string> paths)
+        IReadOnlyList<string> paths, FileNaming naming)
     {
         if (paths.Count is 0 or > RestoreBackupCommand.MaxPaths)
         {
@@ -842,7 +842,7 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
 
         foreach (var path in paths)
         {
-            if (ServerFilePath.Error(path) is { } error)
+            if (ServerFilePath.Error(path, naming) is { } error)
             {
                 throw new BackupException(FileErrors.InvalidPath, $"'{Printable(path ?? "")}' cannot be restored: {error}");
             }
@@ -853,8 +853,8 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
             }
         }
 
-        var picked = entries.Where(e => IsPicked(e.Path, paths)).ToList();
-        if (paths.FirstOrDefault(p => !picked.Any(e => IsPicked(e.Path, [p]))) is { } missing)
+        var picked = entries.Where(e => IsPicked(e.Path, paths, naming)).ToList();
+        if (paths.FirstOrDefault(p => !picked.Any(e => IsPicked(e.Path, [p], naming))) is { } missing)
         {
             throw new BackupException(FileErrors.NotFound, $"The backup has no '{Printable(missing)}': nothing was restored.");
         }
@@ -862,8 +862,10 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
         return picked;
     }
 
-    private static bool IsPicked(string path, IReadOnlyList<string> paths) =>
-        paths.Any(p => path.Equals(p, StringComparison.OrdinalIgnoreCase) || ServerFilePath.IsInside(path, p));
+    // A match picks (a restore writes it, a clean deletes what is under it), so it is by the node's own comparison: on Linux,
+    // restoring foo must not take Foo/x in with it.
+    private static bool IsPicked(string path, IReadOnlyList<string> paths, FileNaming naming) =>
+        paths.Any(p => path.Equals(p, ServerFilePath.Comparison(naming)) || ServerFilePath.IsInside(path, p, naming));
 
     /// <summary>
     /// One folder of a backup's archive (<see cref="ServerFilePath.Root"/>: its top), read from its index without checking
@@ -871,11 +873,12 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
     /// A folder's time is its newest entry's. Pulsar's own files are left out; a folder the backup does not have is not
     /// found. The entries are checked as a restore checks them.
     /// </summary>
-    public static async Task<FileListResult> ListAsync(BackupLocation location, string path, CancellationToken cancellationToken)
+    public static async Task<FileListResult> ListAsync(BackupLocation location, string path, CancellationToken cancellationToken,
+        FileNaming naming = FileNaming.Windows)
     {
         ArgumentNullException.ThrowIfNull(location);
         ArgumentNullException.ThrowIfNull(path);
-        if (ServerFilePath.Error(path, allowRoot: true) is { } invalid)
+        if (ServerFilePath.Error(path, naming, allowRoot: true) is { } invalid)
         {
             throw new BackupException(FileErrors.InvalidPath, invalid);
         }
@@ -890,10 +893,10 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
         {
             await FileArchives.CheckDirectoryAsync(input, cancellationToken);
             await using var archive = await ZipArchive.CreateAsync(input, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, cancellationToken);
-            var folders = new Dictionary<string, FileEntry>(StringComparer.OrdinalIgnoreCase);
+            var folders = new Dictionary<string, FileEntry>(StringComparer.FromComparison(ServerFilePath.Comparison(naming)));
             var found = new List<FileEntry>();
             var exists = path.Length == 0;
-            foreach (var (entry, entryPath, directory) in Check(archive, out _))
+            foreach (var (entry, entryPath, directory) in Check(archive, naming, out _))
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (IsPulsars(entryPath))
@@ -901,7 +904,7 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
                     continue;
                 }
 
-                if (entryPath.Equals(path, StringComparison.OrdinalIgnoreCase))
+                if (entryPath.Equals(path, ServerFilePath.Comparison(naming)))
                 {
                     if (!directory)
                     {
@@ -912,7 +915,7 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
                     continue;
                 }
 
-                if (!ServerFilePath.IsInside(entryPath, path))
+                if (!ServerFilePath.IsInside(entryPath, path, naming))
                 {
                     continue;
                 }

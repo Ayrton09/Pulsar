@@ -1845,7 +1845,9 @@
     "nameProblems": {
       "empty": "Geben Sie einen Namen ein.",
       "characters": "Namen dürfen weder \\ / : * ? \" < > | noch Steuerzeichen enthalten.",
+      "charactersLinux": "Namen dürfen weder \\ / * ? \" < > | noch Steuerzeichen enthalten.",
       "dots": "Namen dürfen weder . noch .. lauten, nicht mit einem Leerzeichen beginnen und nicht mit einem Punkt oder Leerzeichen enden.",
+      "dotsLinux": "Namen dürfen weder . noch .. lauten und nicht mit einem Leerzeichen beginnen.",
       "reserved": "Windows reserviert diesen Namen (CON, NUL, COM1…).",
       "length": "Höchstens 255 Zeichen."
     },

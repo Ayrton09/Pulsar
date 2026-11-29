@@ -186,6 +186,33 @@ public sealed class AgentInputTests
     }
 
     [Fact]
+    public void ALinuxNodesListingKeepsTheNamesOnlyWindowsReadsAsSomethingElse()
+    {
+        var modified = DateTimeOffset.UnixEpoch;
+        var listing = new FileListResult(
+        [
+            new FileEntry("aux.cfg", FileEntryKind.File, 1, modified),
+            new FileEntry("a:b", FileEntryKind.Directory, 0, modified),
+            new FileEntry("name.", FileEntryKind.File, 1, modified),
+            new FileEntry("a/../../b", FileEntryKind.File, 1, modified),
+            new FileEntry("forged\nline", FileEntryKind.File, 1, modified),
+        ], false, Next: "nul.txt");
+
+        var linux = Assert.IsType<FileListResult>(AgentInput.Result(listing, FileNaming.Linux));
+        var windows = Assert.IsType<FileListResult>(AgentInput.Result(listing));
+
+        Assert.Equal(["aux.cfg", "a:b", "name."], linux.Entries.Select(e => e.Name));
+        Assert.Equal(2, linux.Skipped);
+        Assert.Equal("nul.txt", linux.Next);
+        // A node that never said its platform is a Windows one: the same names are left out as before.
+        Assert.Empty(windows.Entries);
+        Assert.Equal(5, windows.Skipped);
+        Assert.Null(windows.Next);
+        Assert.True(AgentInput.IsFileName("con", FileNaming.Linux));
+        Assert.False(AgentInput.IsFileName("con"));
+    }
+
+    [Fact]
     public void AListingHasAtMostTheEntriesTheProtocolAllows()
     {
         var entries = Enumerable.Range(0, FileLimits.MaxListEntries + 50)

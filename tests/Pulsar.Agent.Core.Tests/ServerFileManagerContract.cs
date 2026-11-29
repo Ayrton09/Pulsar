@@ -264,7 +264,8 @@ public abstract partial class ServerFileManagerContract : IDisposable
         Assert.Equal(FileErrors.InvalidPath, Code(() => Files.List(Server, "..")));
         Assert.Equal(FileErrors.InvalidPath, Code(() => Files.OpenRead(Server, "../outside.cfg", 100)));
         Assert.Equal(FileErrors.InvalidPath, Code(() => Files.Create(Server, "../x.cfg", 1, overwrite: true, expectedVersion: null)));
-        Assert.Equal(FileErrors.InvalidPath, Code(() => Files.CreateDirectory(Server, "C:/x")));
+        // A drive is a name only where the machine's files may have a colon (Linux).
+        Assert.Equal(FileErrors.InvalidPath, Code(() => Files.CreateDirectory(Server, Files.Naming == FileNaming.Windows ? "C:/x" : "a\\x")));
         Assert.Equal(FileErrors.InvalidPath, Code(() => Files.Move(Server, "../outside.cfg", "x.cfg")));
         Assert.Equal(FileErrors.InvalidPath, Code(() => Files.Move(Server, "x.cfg", "../x.cfg")));
         Assert.Equal(FileErrors.InvalidPath, Code(() => Files.Delete(Server, "../outside.cfg")));

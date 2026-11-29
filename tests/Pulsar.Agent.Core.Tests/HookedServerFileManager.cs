@@ -13,6 +13,8 @@ internal sealed class HookedServerFileManager(IServerFileManager inner) : IServe
     /// <summary>Called with the path of each entry about to be deleted; throwing keeps it.</summary>
     public Action<string>? OnDelete { get; set; }
 
+    public FileNaming Naming => inner.Naming;
+
     public FileListResult List(ProvisionedServer server, string path) => inner.List(server, path);
 
     public FileListResult ListPage(ProvisionedServer server, string path, string? after) => inner.ListPage(server, path, after);

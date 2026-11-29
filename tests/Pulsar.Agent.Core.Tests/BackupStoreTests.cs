@@ -17,7 +17,7 @@ public sealed class BackupStoreTests : IDisposable
     private readonly string _root = Path.Combine(Path.GetTempPath(), "pulsar-backup-tests", Guid.NewGuid().ToString("N"));
     private readonly string _serverDirectory;
     private readonly ProvisionedServer _server;
-    private readonly BackupStore _store = new(new DirectServerFileManager(), NullLogger<BackupStore>.Instance);
+    private readonly BackupStore _store = new(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance);
     private readonly List<(string Stage, double? Percent)> _progress = [];
 
     public BackupStoreTests()
@@ -369,6 +369,64 @@ public sealed class BackupStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task ALinuxNodesBackupIsListedUnderItsNamesAndByTheirExactCase()
+    {
+        var location = Location();
+        Directory.CreateDirectory(location.Directory);
+        await using (var zip = new ZipArchive(File.Create(location.Archive), ZipArchiveMode.Create))
+        {
+            foreach (var name in new[] { "cfg/aux.cfg", "cfg/a:b", "cfg/name.", "Foo/x.txt", "foo/y.txt" })
+            {
+                zip.CreateEntry(name);
+            }
+        }
+
+        var cfg = await BackupStore.ListAsync(location, "cfg", TestContext.Current.CancellationToken, FileNaming.Linux);
+        var top = await BackupStore.ListAsync(location, ServerFilePath.Root, TestContext.Current.CancellationToken, FileNaming.Linux);
+        var lower = await BackupStore.ListAsync(location, "foo", TestContext.Current.CancellationToken, FileNaming.Linux);
+
+        Assert.Equal(["a:b", "aux.cfg", "name."], cfg.Entries.Select(e => e.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(["Foo", "cfg", "foo"], top.Entries.Select(e => e.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(["y.txt"], lower.Entries.Select(e => e.Name));
+        // The same archive on a Windows node is refused whole, as before.
+        Assert.Equal(BackupErrors.Corrupt, (await Assert.ThrowsAsync<BackupException>(() =>
+            BackupStore.ListAsync(location, "cfg", TestContext.Current.CancellationToken))).Code);
+        await Assert.ThrowsAsync<BackupException>(() => BackupStore.ListAsync(location, "FOO", TestContext.Current.CancellationToken, FileNaming.Linux));
+    }
+
+    [Fact]
+    public async Task ARestoreOfSomeFilesOnLinuxPicksByTheExactCase()
+    {
+        // Two folders a case-sensitive file system keeps apart: restoring foo must not write what is in Foo.
+        var location = Location();
+        Directory.CreateDirectory(location.Directory);
+        await using (var zip = new ZipArchive(File.Create(location.Archive), ZipArchiveMode.Create))
+        {
+            foreach (var name in new[] { "Foo/x.txt", "foo/y.txt" })
+            {
+                await using var entry = await zip.CreateEntry(name).OpenAsync(TestContext.Current.CancellationToken);
+                await entry.WriteAsync("restored"u8.ToArray(), TestContext.Current.CancellationToken);
+            }
+        }
+
+        var linux = new BackupStore(new DirectServerFileManager(naming: FileNaming.Linux), NullLogger<BackupStore>.Instance);
+        await linux.RestoreAsync(location, _server, Hash(location.Archive), null, Progress, TestContext.Current.CancellationToken, paths: ["foo"]);
+
+        Assert.Equal("restored", ReadServer("foo/y.txt"));
+        Assert.False(File.Exists(Path.Combine(_serverDirectory, "foo", "x.txt")));
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        Directory.Delete(Path.Combine(_serverDirectory, "foo"), recursive: true);
+        await _store.RestoreAsync(location, _server, Hash(location.Archive), null, Progress, TestContext.Current.CancellationToken, paths: ["foo"]);
+
+        // On a Windows node the two are one folder: picking foo picks Foo.
+        Assert.Equal(["x.txt", "y.txt"], Directory.EnumerateFiles(Path.Combine(_serverDirectory, "foo")).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+    }
+
+    [Fact]
     public async Task AFolderOfMoreEntriesThanAListingHoldsIsCutAfterItsOrder()
     {
         var location = Location();
@@ -531,7 +589,7 @@ public sealed class BackupStoreTests : IDisposable
     {
         // A game nested folders deeper than a walk goes, under what the rules select: whatever is there is not deleted.
         Write("cfg/server.cfg", "hostname old");
-        var store = new BackupStore(new DirectServerFileManager(), NullLogger<BackupStore>.Instance);
+        var store = new BackupStore(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance);
         var location = Location();
         var backup = await store.CreateAsync(location, _server, s_rules, Progress, TestContext.Current.CancellationToken);
         Write(string.Join('/', ["cfg", .. Enumerable.Repeat("d", ServerFileRules.MaxWalkDepth + 1), "hidden.cfg"]), "made later");
@@ -547,7 +605,7 @@ public sealed class BackupStoreTests : IDisposable
     public async Task AFileACleanRestoreCannotDeleteDoesNotKeepTheBackupFromBeingRestored()
     {
         Write("cfg/server.cfg", "hostname old");
-        var files = new HookedServerFileManager(new DirectServerFileManager());
+        var files = new HookedServerFileManager(new DirectServerFileManager(naming: FileNaming.Windows));
         var store = new BackupStore(files, NullLogger<BackupStore>.Instance);
         var location = Location();
         var backup = await store.CreateAsync(location, _server, s_rules, Progress, TestContext.Current.CancellationToken);
@@ -578,7 +636,7 @@ public sealed class BackupStoreTests : IDisposable
         Write("cfg/a.cfg", "a old");
         Write("cfg/b.cfg", "b old");
         Write("cfg/c.cfg", "c old");
-        var files = new HookedServerFileManager(new DirectServerFileManager());
+        var files = new HookedServerFileManager(new DirectServerFileManager(naming: FileNaming.Windows));
         var store = new BackupStore(files, NullLogger<BackupStore>.Instance);
         var location = Location();
         var backup = await store.CreateAsync(location, _server, s_rules, Progress, TestContext.Current.CancellationToken);
@@ -606,7 +664,7 @@ public sealed class BackupStoreTests : IDisposable
     public async Task ARestoreThatIsNotCleanFailsWritingWithTheFileError()
     {
         Write("cfg/a.cfg", "a old");
-        var files = new HookedServerFileManager(new DirectServerFileManager());
+        var files = new HookedServerFileManager(new DirectServerFileManager(naming: FileNaming.Windows));
         var store = new BackupStore(files, NullLogger<BackupStore>.Instance);
         var location = Location();
         var backup = await store.CreateAsync(location, _server, s_rules, Progress, TestContext.Current.CancellationToken);
@@ -844,7 +902,7 @@ public sealed class BackupStoreTests : IDisposable
     {
         // Read live (no snapshot): a log that grows as fast as it is read must not keep the backup going until the disk fills.
         Write("cfg/growing.cfg", "start");
-        var files = new HookedServerFileManager(new DirectServerFileManager())
+        var files = new HookedServerFileManager(new DirectServerFileManager(naming: FileNaming.Windows))
         {
             OnOpened = (path, content) => path == "cfg/growing.cfg" ? new GrowingStream(content) : content,
         };
@@ -862,7 +920,7 @@ public sealed class BackupStoreTests : IDisposable
     {
         // A folder with per-directory case sensitivity can hold both; a restore refuses an archive naming the same path twice.
         Write("cfg/Readme.txt", "first");
-        var files = new HookedServerFileManager(new DirectServerFileManager())
+        var files = new HookedServerFileManager(new DirectServerFileManager(naming: FileNaming.Windows))
         {
             OnWalk = tree => [.. tree, new TreeEntry("cfg/readme.txt", FileEntryKind.File, 6, DateTimeOffset.UtcNow)],
         };
@@ -935,7 +993,7 @@ public sealed class BackupStoreTests : IDisposable
     {
         WriteRandom("world/region.bin", 20 * 1024 * 1024);
         // 100 GB drive: the floor is 5 GB; 1 MiB above it cannot take 20 MiB.
-        var store = new BackupStore(new DirectServerFileManager(), NullLogger<BackupStore>.Instance) { DriveProbe = _ => (100 * Gib, 5 * Gib + 1024 * 1024) };
+        var store = new BackupStore(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance) { DriveProbe = _ => (100 * Gib, 5 * Gib + 1024 * 1024) };
         var location = Location();
 
         var failure = await Assert.ThrowsAsync<FileManagerException>(() =>
@@ -953,7 +1011,7 @@ public sealed class BackupStoreTests : IDisposable
         var dump = Path.Combine(_root, "dump.bin");
         File.WriteAllBytes(dump, RandomNumberGenerator.GetBytes(4 * 1024 * 1024));
         var free = 5 * Gib + 2 * 1024 * 1024; // room for the configuration, not for the dump on top of it
-        var store = new BackupStore(new DirectServerFileManager(), NullLogger<BackupStore>.Instance) { DriveProbe = _ => (100 * Gib, free) };
+        var store = new BackupStore(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance) { DriveProbe = _ => (100 * Gib, free) };
 
         var failure = await Assert.ThrowsAsync<FileManagerException>(() =>
             store.CreateAsync(Location(), _server, rules: null, Progress, TestContext.Current.CancellationToken, database: dump));
@@ -967,7 +1025,7 @@ public sealed class BackupStoreTests : IDisposable
         WriteRandom("world/region.bin", 40 * 1024 * 1024);
         // Room at the start (the up-front check passes), none a few MiB later: something else is filling the drive.
         var probes = 0;
-        var store = new BackupStore(new DirectServerFileManager(), NullLogger<BackupStore>.Instance)
+        var store = new BackupStore(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance)
         {
             DriveProbe = _ => (100 * Gib, ++probes <= 1 ? 50 * Gib : 5 * Gib),
         };
@@ -987,7 +1045,7 @@ public sealed class BackupStoreTests : IDisposable
         WriteRandom("world/region.bin", 20 * 1024 * 1024);
         Write("cfg/server.cfg", "hostname");
         var probes = 0;
-        var store = new BackupStore(new DirectServerFileManager(), NullLogger<BackupStore>.Instance)
+        var store = new BackupStore(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<BackupStore>.Instance)
         {
             DriveProbe = _ =>
             {

@@ -18,6 +18,8 @@ public sealed class LinuxServerFileManager(ServerFileIdentity identity, IServerF
     // backup, a zip or a download for ever.
     private readonly IServerFileManager _inner = inner ?? new DirectServerFileManager(Libc.OpenRegularFile);
 
+    public FileNaming Naming => _inner.Naming;
+
     public FileListResult List(ProvisionedServer server, string path) => As(server, () => _inner.List(server, path));
 
     public FileListResult ListPage(ProvisionedServer server, string path, string? after) => As(server, () => _inner.ListPage(server, path, after));

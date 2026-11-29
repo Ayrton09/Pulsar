@@ -15,7 +15,7 @@ public sealed class FileArchivesTests : IDisposable
 {
     private readonly string _root = Path.Combine(Path.GetTempPath(), "pulsar-archive-tests", Guid.NewGuid().ToString("N"));
     private readonly ProvisionedServer _server;
-    private readonly FileArchives _archives = new(new DirectServerFileManager(), NullLogger<FileArchives>.Instance);
+    private readonly FileArchives _archives = new(new DirectServerFileManager(naming: FileNaming.Windows), NullLogger<FileArchives>.Instance);
     private readonly List<(string Stage, double? Percent)> _progress = [];
 
     public FileArchivesTests()

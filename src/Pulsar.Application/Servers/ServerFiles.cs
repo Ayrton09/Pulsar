@@ -92,7 +92,8 @@ public sealed class ServerFiles(
     public async Task<Result<FileListing>> ListAsync(ServerId id, string? path, CancellationToken cancellationToken)
     {
         path ??= ServerFilePath.Root;
-        if (ServerFilePath.Error(path, allowRoot: true) is { } error)
+        var naming = await NamingAsync(id, cancellationToken);
+        if (ServerFilePath.Error(path, naming, allowRoot: true) is { } error)
         {
             return ServerErrors.FilePathInvalid(error);
         }
@@ -118,14 +119,16 @@ public sealed class ServerFiles(
         ChangeAsync(id, [path], new CreateDirectoryCommand(id.Value, path), AuditActions.Server.DirectoryCreated, errorCode => new { path, errorCode },
             cancellationToken);
 
-    public Task<Result> MoveAsync(ServerId id, string path, string destination, CancellationToken cancellationToken)
+    public async Task<Result> MoveAsync(ServerId id, string path, string destination, CancellationToken cancellationToken)
     {
-        if (ServerFilePath.IsValid(path) && ServerFilePath.IsValid(destination) && ServerFilePath.IsInside(destination, path))
+        var naming = await NamingAsync(id, cancellationToken);
+        // Case is ignored whatever the node: a match refuses, so the cautious side is the safe one.
+        if (ServerFilePath.IsValid(path, naming) && ServerFilePath.IsValid(destination, naming) && ServerFilePath.IsInside(destination, path))
         {
-            return Task.FromResult<Result>(ServerErrors.FilePathInvalid("A folder cannot be moved inside itself."));
+            return ServerErrors.FilePathInvalid("A folder cannot be moved inside itself.");
         }
 
-        return ChangeAsync(id, [path, destination], new MoveFileCommand(id.Value, path, destination), AuditActions.Server.FileMoved,
+        return await ChangeAsync(id, [path, destination], new MoveFileCommand(id.Value, path, destination), AuditActions.Server.FileMoved,
             errorCode => new { path, destination, errorCode }, cancellationToken);
     }
 
@@ -153,7 +156,8 @@ public sealed class ServerFiles(
     /// <param name="offset">Null: the web's download (from the start, on any agent); otherwise SFTP's.</param>
     private async Task<Result<FileContent>> OpenAsync(ServerId id, string path, long? maxSize, long? offset, CancellationToken cancellationToken)
     {
-        if (ServerFilePath.Error(path) is { } error)
+        var naming = await NamingAsync(id, cancellationToken);
+        if (ServerFilePath.Error(path, naming) is { } error)
         {
             return ServerErrors.FilePathInvalid(error);
         }
@@ -237,7 +241,8 @@ public sealed class ServerFiles(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(content);
-        if (ServerFilePath.Error(path) is { } error)
+        var naming = await NamingAsync(id, cancellationToken);
+        if (ServerFilePath.Error(path, naming) is { } error)
         {
             return ServerErrors.FilePathInvalid(error);
         }
@@ -293,7 +298,8 @@ public sealed class ServerFiles(
         CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(content);
-        if (ServerFilePath.Error(path) is { } error)
+        var naming = await NamingAsync(id, cancellationToken);
+        if (ServerFilePath.Error(path, naming) is { } error)
         {
             return ServerErrors.FilePathInvalid(error);
         }
@@ -349,12 +355,13 @@ public sealed class ServerFiles(
     public async Task<Result<FileListPage>> ListPageAsync(ServerId id, string? path, string? after, CancellationToken cancellationToken)
     {
         path ??= ServerFilePath.Root;
-        if (ServerFilePath.Error(path, allowRoot: true) is { } error)
+        var naming = await NamingAsync(id, cancellationToken);
+        if (ServerFilePath.Error(path, naming, allowRoot: true) is { } error)
         {
             return ServerErrors.FilePathInvalid(error);
         }
 
-        if (after is not null && !AgentInput.IsFileName(after))
+        if (after is not null && !AgentInput.IsFileName(after, naming))
         {
             return ServerErrors.FilePathInvalid("A page starts after one name.");
         }
@@ -422,7 +429,8 @@ public sealed class ServerFiles(
     /// <summary>SFTP: what one entry is (a link is described, not followed); a hidden one is not found.</summary>
     public async Task<Result<FileDetails>> StatAsync(ServerId id, string path, CancellationToken cancellationToken)
     {
-        if (ServerFilePath.Error(path) is { } error)
+        var naming = await NamingAsync(id, cancellationToken);
+        if (ServerFilePath.Error(path, naming) is { } error)
         {
             return ServerErrors.FilePathInvalid(error);
         }
@@ -445,19 +453,20 @@ public sealed class ServerFiles(
     /// SFTP: renames or moves an entry, replacing an existing file at <paramref name="destination"/> in one step when
     /// <paramref name="replace"/> (never a directory or link, and only by a file). Audited as a move.
     /// </summary>
-    public Task<Result> MoveAsync(ServerId id, string path, string destination, bool replace, CancellationToken cancellationToken)
+    public async Task<Result> MoveAsync(ServerId id, string path, string destination, bool replace, CancellationToken cancellationToken)
     {
-        if (ServerFilePath.IsValid(path) && ServerFilePath.IsValid(destination) && ServerFilePath.IsInside(destination, path))
+        var naming = await NamingAsync(id, cancellationToken);
+        if (ServerFilePath.IsValid(path, naming) && ServerFilePath.IsValid(destination, naming) && ServerFilePath.IsInside(destination, path))
         {
-            return Task.FromResult<Result>(ServerErrors.FilePathInvalid("A folder cannot be moved inside itself."));
+            return ServerErrors.FilePathInvalid("A folder cannot be moved inside itself.");
         }
 
-        if (new[] { path, destination }.FirstOrDefault(p => ServerFilePath.IsValid(p) && SftpView.IsHidden(p)) is { } hidden)
+        if (new[] { path, destination }.FirstOrDefault(p => ServerFilePath.IsValid(p, naming) && SftpView.IsHidden(p)) is { } hidden)
         {
-            return Task.FromResult<Result>(Hidden(hidden));
+            return Hidden(hidden);
         }
 
-        return ChangeAsync(id, [path, destination], new MoveFileCommand(id.Value, path, destination, replace), AuditActions.Server.FileMoved,
+        return await ChangeAsync(id, [path, destination], new MoveFileCommand(id.Value, path, destination, replace), AuditActions.Server.FileMoved,
             errorCode => new { path, destination, replace, errorCode }, cancellationToken, sftp: true);
     }
 
@@ -467,7 +476,8 @@ public sealed class ServerFiles(
     /// </summary>
     public async Task<Result<FileDetails>> SetModifiedAsync(ServerId id, string path, DateTimeOffset modifiedAt, CancellationToken cancellationToken)
     {
-        if (ServerFilePath.Error(path) is { } error)
+        var naming = await NamingAsync(id, cancellationToken);
+        if (ServerFilePath.Error(path, naming) is { } error)
         {
             return ServerErrors.FilePathInvalid(error);
         }
@@ -569,7 +579,8 @@ public sealed class ServerFiles(
     private async Task<Result> ChangeAsync(ServerId id, string[] paths, AgentCommand command, string action, Func<string?, object> details,
         CancellationToken cancellationToken, bool sftp = false)
     {
-        if (paths.Select(p => ServerFilePath.Error(p)).OfType<string>().FirstOrDefault() is { } error)
+        var naming = await NamingAsync(id, cancellationToken);
+        if (paths.Select(p => ServerFilePath.Error(p, naming)).OfType<string>().FirstOrDefault() is { } error)
         {
             return ServerErrors.FilePathInvalid(error);
         }
@@ -586,6 +597,9 @@ public sealed class ServerFiles(
         await db.SaveChangesAsync(CancellationToken.None);
         return ack.IsSuccess ? Result.Success() : ack.Error!;
     }
+
+    /// <summary>The names the server's files may have: its node's platform's (a missing server gets the stricter, then is not found).</summary>
+    private Task<FileNaming> NamingAsync(ServerId id, CancellationToken cancellationToken) => NodeFileNaming.OfServerAsync(db, id, cancellationToken);
 
     /// <param name="sftp">
     /// What SFTP needs: refused for an agent that does not announce <see cref="AgentCapabilities.SftpFiles"/>, which would

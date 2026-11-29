@@ -15,13 +15,16 @@ namespace Pulsar.Agent.Core.Files;
 /// the reader for ever. It returns null for a file that is gone (or a folder) and throws for what is no regular file; null
 /// here (the default) opens files the plain .NET way.
 /// </param>
-public sealed class DirectServerFileManager(Func<string, SafeFileHandle?>? openRegular = null) : IServerFileManager
+/// <param name="naming">The names the files may have; null (the default): this machine's operating system's (<see cref="ServerFileRules.HostNaming"/>).</param>
+public sealed class DirectServerFileManager(Func<string, SafeFileHandle?>? openRegular = null, FileNaming? naming = null) : IServerFileManager
 {
+    public FileNaming Naming { get; } = naming ?? ServerFileRules.HostNaming;
+
     public FileListResult List(ProvisionedServer server, string path) =>
-        Guard(path, () => ServerFileRules.Listing(EnumerateDirectory(server, path)));
+        Guard(path, () => ServerFileRules.Listing(EnumerateDirectory(server, path), Naming));
 
     public FileListResult ListPage(ProvisionedServer server, string path, string? after) =>
-        Guard(path, () => ServerFileRules.Page(EnumerateDirectory(server, path), path, after));
+        Guard(path, () => ServerFileRules.Page(EnumerateDirectory(server, path), path, after, Naming));
 
     public FileEntryResult Stat(ProvisionedServer server, string path) => Existing(Resolve(server, path), path) ?? throw NotFound(path);
 
@@ -50,7 +53,7 @@ public sealed class DirectServerFileManager(Func<string, SafeFileHandle?>? openR
     }
 
     /// <summary>The entries of the directory at <paramref name="path"/>, read as they are consumed.</summary>
-    private static IEnumerable<FileEntry> EnumerateDirectory(ProvisionedServer server, string path)
+    private IEnumerable<FileEntry> EnumerateDirectory(ProvisionedServer server, string path)
     {
         var full = Resolve(server, path, allowRoot: true);
         // Resolve checks the ancestors only: the listed folder itself may be the junction.
@@ -117,11 +120,11 @@ public sealed class DirectServerFileManager(Func<string, SafeFileHandle?>? openR
         return entries;
     }
 
-    private static void WalkInto(ProvisionedServer server, string directory, string path, TreeWalk entries, int depth)
+    private void WalkInto(ProvisionedServer server, string directory, string path, TreeWalk entries, int depth)
     {
         foreach (var info in new DirectoryInfo(directory).EnumerateFileSystemInfos())
         {
-            if (!ServerFilePath.IsValid(ServerFilePath.Join(path, info.Name)))
+            if (!ServerFilePath.IsValid(ServerFilePath.Join(path, info.Name), Naming))
             {
                 entries.Refuse(ServerFilePath.Join(path, info.Name));
                 continue;
@@ -155,7 +158,7 @@ public sealed class DirectServerFileManager(Func<string, SafeFileHandle?>? openR
 
     public void Move(ProvisionedServer server, string path, string destination, bool replace = false)
     {
-        ServerFileRules.CheckMove(path, destination);
+        ServerFileRules.CheckMove(path, destination, Naming);
         var source = Resolve(server, path);
         var target = Resolve(server, destination);
         RequireDirectory(server, ServerFilePath.Parent(destination));
@@ -275,10 +278,10 @@ public sealed class DirectServerFileManager(Func<string, SafeFileHandle?>? openR
     }
 
     /// <summary>The absolute path, after checking that no component on the way is a junction or link.</summary>
-    private static string Resolve(ProvisionedServer server, string path, bool allowRoot = false)
+    private string Resolve(ProvisionedServer server, string path, bool allowRoot = false)
     {
         ArgumentNullException.ThrowIfNull(server);
-        ServerFileRules.Validate(path, allowRoot);
+        ServerFileRules.Validate(path, Naming, allowRoot);
 
         // By name only: these APIs cannot see where a short name leads (the Windows file manager checks its handles).
         if (ServerFileRules.IsSteamLoginFolder(path))
@@ -322,7 +325,7 @@ public sealed class DirectServerFileManager(Func<string, SafeFileHandle?>? openR
         return full;
     }
 
-    private static string RequireDirectory(ProvisionedServer server, string path)
+    private string RequireDirectory(ProvisionedServer server, string path)
     {
         var full = Resolve(server, path, allowRoot: true);
         if (IsLink(full) || !Directory.Exists(full))

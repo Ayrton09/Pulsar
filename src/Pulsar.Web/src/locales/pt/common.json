@@ -1845,7 +1845,9 @@
     "nameProblems": {
       "empty": "Informe um nome.",
       "characters": "Os nomes não podem conter \\ / : * ? \" < > | nem caracteres de controle.",
+      "charactersLinux": "Os nomes não podem conter \\ / * ? \" < > | nem caracteres de controle.",
       "dots": "Os nomes não podem ser . ou .., começar com espaço nem terminar com ponto ou espaço.",
+      "dotsLinux": "Os nomes não podem ser . ou .. nem começar com espaço.",
       "reserved": "O Windows reserva esse nome (CON, NUL, COM1…).",
       "length": "No máximo 255 caracteres."
     },

@@ -3,10 +3,22 @@ using System.Text.RegularExpressions;
 namespace Pulsar.Contracts;
 
 /// <summary>
+/// Which names a server's files may have: those of its node's operating system. Everything Windows reads
+/// as something else (a drive, a stream, a device, a name it changes) is refused for <see cref="Windows"/> only; a node
+/// whose platform is unknown is a Windows one, which is the stricter.
+/// </summary>
+public enum FileNaming
+{
+    Windows,
+    Linux,
+}
+
+/// <summary>
 /// Paths of the file manager (docs/architecture/08, "File manager"): relative to the server directory, with forward
-/// slashes, naming things by their plain names. Checked by the panel and again by the agent; anything Windows would
-/// read as a root, a drive, a device, a stream or a parent directory is refused, and so are names Windows would
-/// silently change (trailing dots and spaces).
+/// slashes, naming things by their plain names. Checked by the panel and again by the agent. On every platform a root, a
+/// parent directory, an empty segment, a backslash, a control character and a broken character are refused; on
+/// <see cref="FileNaming.Windows"/> also anything Windows would read as a drive, a device or a stream, and names it
+/// would silently change (trailing dots and spaces).
 /// </summary>
 public static partial class ServerFilePath
 {
@@ -16,11 +28,11 @@ public static partial class ServerFilePath
     /// <summary>The server directory itself.</summary>
     public const string Root = "";
 
-    public static bool IsValid(string? path, bool allowRoot = false) => Error(path, allowRoot) is null;
+    public static bool IsValid(string? path, FileNaming naming, bool allowRoot = false) => Error(path, naming, allowRoot) is null;
 
     /// <summary>Why <paramref name="path"/> is refused, or null when it is a plain path inside the server directory.</summary>
     /// <param name="allowRoot">Whether the empty path (the server directory itself) is acceptable.</param>
-    public static string? Error(string? path, bool allowRoot = false)
+    public static string? Error(string? path, FileNaming naming, bool allowRoot = false)
     {
         if (path is null)
         {
@@ -42,14 +54,15 @@ public static partial class ServerFilePath
             return "Use forward slashes.";
         }
 
-        if (path.Contains(':', StringComparison.Ordinal))
+        // A colon is a drive or a stream to Windows only; a Linux name may hold one.
+        if (naming == FileNaming.Windows && path.Contains(':', StringComparison.Ordinal))
         {
             return "Drives and streams are not allowed.";
         }
 
         foreach (var segment in path.Split('/'))
         {
-            if (SegmentError(segment) is { } error)
+            if (SegmentError(segment, naming) is { } error)
             {
                 return error;
             }
@@ -79,18 +92,27 @@ public static partial class ServerFilePath
         return directory.Length == 0 ? name : $"{directory}/{name}";
     }
 
-    /// <summary>Whether <paramref name="path"/> lies below <paramref name="directory"/> (case-insensitive, as on Windows).</summary>
-    public static bool IsInside(string path, string directory)
+    /// <summary>How names are compared where a match grants something: by case on Windows, exactly on Linux.</summary>
+    public static StringComparison Comparison(FileNaming naming) =>
+        naming == FileNaming.Linux ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+
+    /// <summary>
+    /// Whether <paramref name="path"/> lies below <paramref name="directory"/>. Without <paramref name="naming"/> the case is
+    /// ignored, as on Windows: the cautious side for a check that refuses on a match (a folder moved inside itself, Pulsar's
+    /// own folder). Where a match grants something (what a zip, a restore or a clean takes in), say the node's naming: on
+    /// Linux <c>Foo</c> is not <c>foo</c>.
+    /// </summary>
+    public static bool IsInside(string path, string directory, FileNaming naming = FileNaming.Windows)
     {
         ArgumentNullException.ThrowIfNull(path);
         ArgumentNullException.ThrowIfNull(directory);
         return directory.Length == 0
             ? path.Length > 0
             : path.Length > directory.Length + 1 && path[directory.Length] == '/'
-                && path.StartsWith(directory, StringComparison.OrdinalIgnoreCase);
+                && path.StartsWith(directory, Comparison(naming));
     }
 
-    private static string? SegmentError(string segment)
+    private static string? SegmentError(string segment, FileNaming naming)
     {
         if (segment.Length == 0 || segment is "." or "..")
         {
@@ -102,7 +124,8 @@ public static partial class ServerFilePath
             return $"Names have at most {MaxSegmentLength} characters.";
         }
 
-        if (segment[0] == ' ' || segment[^1] is ' ' or '.')
+        // A leading space stays refused on Linux too: it hides a name in listings and nothing needs it.
+        if (segment[0] == ' ' || (naming == FileNaming.Windows && segment[^1] is ' ' or '.'))
         {
             return "Names cannot start with a space or end with a dot or a space.";
         }
@@ -110,9 +133,11 @@ public static partial class ServerFilePath
         for (var i = 0; i < segment.Length; i++)
         {
             var c = segment[i];
+            // The characters Windows does not allow stay refused on Linux: names that are a pattern or a redirection to
+            // other tools (shells, globs) are not worth what they would risk.
             if (char.IsControl(c) || c is '<' or '>' or '"' or '|' or '?' or '*')
             {
-                return "Contains characters Windows does not allow in names.";
+                return "Contains characters that are not allowed in names.";
             }
 
             if (char.IsHighSurrogate(c) && i + 1 < segment.Length && char.IsLowSurrogate(segment[i + 1]))
@@ -123,6 +148,11 @@ public static partial class ServerFilePath
             {
                 return "Contains invalid text (a broken character).";
             }
+        }
+
+        if (naming == FileNaming.Linux)
+        {
+            return null;
         }
 
         // Windows maps these names to devices whatever their extension ("nul.txt", "CON .cfg").

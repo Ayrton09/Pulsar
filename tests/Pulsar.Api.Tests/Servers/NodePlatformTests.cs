@@ -102,6 +102,46 @@ public sealed class NodePlatformTests(PulsarApiFactory factory) : IClassFixture<
     }
 
     [DatabaseFact]
+    public async Task AFeatureOnlyAnotherPlatformsRuntimeUsesIsNotAskedOfThisNodesAgent()
+    {
+        // A game whose Linux runtime stops with Ctrl+C over pipes: only a Linux agent has to read that.
+        using var admin = await factory.CreateAdminClientAsync();
+        var (windowsNode, windows) = await ConnectedAsync(admin, "platform-feature-windows", "windows-x64", without: AgentCapabilities.PipesCtrlC);
+        await using var _ = windows;
+        var (linuxNode, linux) = await ConnectedAsync(admin, "platform-feature-linux", "linux-x64", without: AgentCapabilities.PipesCtrlC);
+        await using var __ = linux;
+        foreach (var node in (Guid[])[windowsNode, linuxNode])
+        {
+            await GameServerTests.AllocateAsync(admin, node, "0.0.0.0", "27015-27020");
+        }
+
+        var manifest = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(TestManifestsRoot(), "games", "unturned", "manifest.json"), Ct))!.AsObject();
+        manifest["key"] = $"pipes-{Guid.NewGuid():N}"[..14];
+        var runtime = manifest["runtime"]!["linux-x64"]!.AsObject();
+        runtime["console"]!.AsObject()["mode"] = "pipes";
+        runtime["stop"] = JsonNode.Parse("""{"steps": [{"type": "ctrlC"}], "timeoutSeconds": 60}""");
+        using var imported = await admin.PostAsync("/api/v1/templates", new TemplateContentRequest(manifest.ToJsonString()));
+        Assert.Equal(HttpStatusCode.Created, imported.StatusCode);
+        var template = (await imported.Content.ReadFromJsonAsync<TemplateDetails>(AccessScenario.Json, Ct))!.Template;
+
+        using var onWindows = await admin.PostAsync("/api/v1/servers", new CreateServerRequest(windowsNode, template.Id, "Windows reads its runtime", null));
+        Assert.Equal(HttpStatusCode.Created, onWindows.StatusCode);
+        using var onLinux = await admin.PostAsync("/api/v1/servers", new CreateServerRequest(linuxNode, template.Id, "Linux needs Ctrl+C", null));
+        await Auth.SetupTests.AssertProblemAsync(onLinux, HttpStatusCode.Conflict, "server.template_unsupported");
+    }
+
+    private static string TestManifestsRoot()
+    {
+        var directory = new DirectoryInfo(AppContext.BaseDirectory);
+        while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "Pulsar.slnx")))
+        {
+            directory = directory.Parent;
+        }
+
+        return directory?.FullName ?? throw new InvalidOperationException("Could not find Pulsar.slnx.");
+    }
+
+    [DatabaseFact]
     public async Task EachNodeIsSentItsOwnPlatformsManifest()
     {
         // An agent released before the Linux agent refuses a manifest with members it does not know: a Windows node is

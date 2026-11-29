@@ -136,7 +136,7 @@ internal sealed partial class AgentHub(
         Context.Items[s_lastSeenAtKey] = now;
         Context.Items[s_registeredKey] = true;
         connections.Register(Context, session, new AgentConnectionInfo(nodeId, session.SessionId, now,
-            inventory.AgentVersion, hello.ProtocolVersion, capabilities, null, pinned ?? node.PinnedPanelKeys));
+            inventory.AgentVersion, hello.ProtocolVersion, capabilities, null, pinned ?? node.PinnedPanelKeys, inventory.Platform));
 
         // A revocation between the checks above and the registration ended the session but found nothing to close.
         if (!sessions.IsActive(session.SessionId))
@@ -284,10 +284,9 @@ internal sealed partial class AgentHub(
     public Task TransferCompleted(TransferResult result)
     {
         ArgumentNullException.ThrowIfNull(result);
-        result = AgentInput.Transfer(result);
         if (RegisteredNode() is { } nodeId)
         {
-            transfers.Complete(nodeId, result);
+            transfers.Complete(nodeId, AgentInput.Transfer(result, NodeFileNaming.Of(connections.Find(nodeId)?.Platform)));
         }
 
         return Task.CompletedTask;
@@ -370,11 +369,12 @@ internal sealed partial class AgentHub(
     public async Task OperationCompleted(OperationCompleted completed)
     {
         ArgumentNullException.ThrowIfNull(completed);
-        completed = AgentInput.Completed(completed);
         if (RegisteredNode() is not { } nodeId)
         {
             throw new HubException("Say Hello first.");
         }
+
+        completed = AgentInput.Completed(completed, NodeFileNaming.Of(connections.Find(nodeId)?.Platform));
 
         if (await servers.OperationCompletedAsync(nodeId, completed, CancellationToken.None) is { } followUp)
         {

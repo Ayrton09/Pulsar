@@ -11,7 +11,7 @@ public sealed class FileCommandsTests : IDisposable
 {
     private readonly string _root = Directory.CreateTempSubdirectory("pulsar-file-commands-").FullName;
     private readonly ProvisionedServer _server;
-    private readonly FileCommands _commands = new(new DirectServerFileManager(), new PanelChannel(), new FileCommandOptions(),
+    private readonly FileCommands _commands = new(new DirectServerFileManager(naming: FileNaming.Windows), new PanelChannel(), new FileCommandOptions(),
         NullLogger<FileCommands>.Instance);
 
     public FileCommandsTests() => _server = new ProvisionedServer(_root, ProcessIdentity.CurrentUser);
@@ -114,7 +114,7 @@ public sealed class FileCommandsTests : IDisposable
         Assert.Equal(["server.cfg"], listing.Entries.Select(e => e.Name));
         var page = Assert.IsType<FileListResult>(Execute(new ListFilesCommand(Guid.NewGuid(), ServerFilePath.Root, Paged: true), server: server).Result);
         Assert.Equal(["server.cfg"], page.Entries.Select(e => e.Name));
-        Assert.DoesNotContain(new DirectServerFileManager().Walk(server), e => e.Path == "qconsole.log");
+        Assert.DoesNotContain(new DirectServerFileManager(naming: FileNaming.Windows).Walk(server), e => e.Path == "qconsole.log");
         Assert.Equal("rcon 1 \"the password\" status", File.ReadAllText(Path.Combine(_root, "qconsole.log")));
 
         // Other servers' files of that name are theirs.
@@ -147,7 +147,7 @@ public sealed class FileCommandsTests : IDisposable
 
         var listing = Assert.IsType<FileListResult>(Execute(new ListFilesCommand(Guid.NewGuid(), "cstrike"), server: server).Result);
         Assert.Equal(["server.cfg"], listing.Entries.Select(e => e.Name));
-        Assert.DoesNotContain(new DirectServerFileManager().Walk(server), e => e.Path.StartsWith("cstrike/logs", StringComparison.Ordinal));
+        Assert.DoesNotContain(new DirectServerFileManager(naming: FileNaming.Windows).Walk(server), e => e.Path.StartsWith("cstrike/logs", StringComparison.Ordinal));
         Assert.Equal(AckStatus.Accepted, Execute(new MoveFileCommand(Guid.NewGuid(), "cstrike/server.cfg", "cstrike/old.cfg"), server: server).Status);
         Assert.True(Directory.Exists(Path.Combine(_root, "cstrike", "logs")));
     }

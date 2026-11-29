@@ -1845,7 +1845,9 @@
     "nameProblems": {
       "empty": "请输入名称。",
       "characters": "名称不能包含 \\ / : * ? \" < > | 或控制字符。",
+      "charactersLinux": "名称不能包含 \\ / * ? \" < > | 或控制字符。",
       "dots": "名称不能是 . 或 ..，不能以空格开头，也不能以点或空格结尾。",
+      "dotsLinux": "名称不能是 . 或 ..，也不能以空格开头。",
       "reserved": "Windows 保留了该名称（CON、NUL、COM1…）。",
       "length": "最多 255 个字符。"
     },

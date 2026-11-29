@@ -99,7 +99,7 @@ public sealed partial class FileCommands(IServerFileManager files, PanelChannel 
             switch (command)
             {
                 case ListFilesCommand { Paged: true } page:
-                    if (page.After is { } after && (after.Contains('/', StringComparison.Ordinal) || !ServerFilePath.IsValid(after)))
+                    if (page.After is { } after && (after.Contains('/', StringComparison.Ordinal) || !ServerFilePath.IsValid(after, files.Naming)))
                     {
                         return Rejected(envelope, FileErrors.InvalidPath, "A page starts after one name.");
                     }
