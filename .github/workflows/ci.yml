@@ -91,9 +91,14 @@ jobs:
           echo "PULSAR_TEST_MYSQL=Server=127.0.0.1;Port=3307;User ID=root;Password=pulsar-ci-mariadb" >> "$GITHUB_ENV"
 
       # A hung test ends the job here (a full run takes about 15 minutes); the API tests name one running over two minutes.
+      # A test that hangs for 10 minutes ends its assembly's run, and a *_hang.log names the tests still running then
+      # (the next step prints it). The dump it also writes stays on the runner (thrown away with it): it is never
+      # uploaded, as it holds the process's memory.
       - name: Test
         timeout-minutes: 45
-        run: dotnet test --solution Pulsar.slnx -c Release --no-build
+        run: >-
+          dotnet test --solution Pulsar.slnx -c Release --no-build
+          --hangdump --hangdump-timeout 10m --hangdump-type Mini --results-directory "${{ runner.temp }}/test-results"
         env:
           PULSAR_TEST_POSTGRES: Host=localhost;Port=5432;Username=pulsar_ci;Password=pulsar_ci
           PULSAR_REQUIRE_DATABASE: 'true'
@@ -102,6 +107,13 @@ jobs:
           PULSAR_REQUIRE_MYSQL: ${{ runner.os == 'Linux' && 'true' || 'false' }}
           # Downloads SteamCMD from Valve and checks its signature (Windows only).
           PULSAR_NETWORK_TESTS: '1'
+
+      - name: Name the tests that hung
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path (Join-Path $env:RUNNER_TEMP 'test-results') -Recurse -Filter '*_hang.log' -ErrorAction SilentlyContinue |
+            ForEach-Object { "== $($_.Name)"; Get-Content -LiteralPath $_.FullName }
 
       # The Linux agent's own tests that make users, run games as them and start their hosts in systemd units: as root, as
       # the agent runs. A server's user must reach the tests' build (as an installed agent's), so the runner's home lets
