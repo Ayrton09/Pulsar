@@ -23,9 +23,16 @@ the Unreal Engine 5 "Enhanced" version, about 4.5 GB), through a development pan
 
 ## Linux
 
-The template runs on Linux nodes with Wine: its dedicated server is only for Windows, so a Linux node installs its
-Windows files and runs `ConanSandbox/Binaries/Win64/ConanSandboxServer-Win64-Shipping.exe` with Wine, in a prefix of
-the server's own (`.pulsar/wine`), without a display. The node needs Wine (`install-pulsar-agent.sh --wine`, or `sudo
-apt-get install wine64` and a restart of the agent). Checked for real on a Linux node (Ubuntu 24.04, Wine 9.0):
-installed, started (ready once its Steam query answered), answered `help` over RCON, stopped with Ctrl+C (it takes up
-to two minutes there to let go of a web request before it exits) and deleted.
+Template 1.3.0 runs Funcom's native Linux server, which app 443030 ships beside the Windows one
+(`ConanSandbox/Binaries/Linux/ConanSandboxServer-Linux-Shipping`, as other panels run it). It reads its settings from
+`ConanSandbox/Saved/Config/LinuxServer`, so the template writes the same files there on Linux. Checked on 2026-11-30 on
+Ubuntu 24.04 (WSL) with the same arguments, as an unprivileged user: ready on the Steam query in 23 s with the name
+from `LinuxServer/Engine.ini`, listening on UDP 7777, 7778 (the server list ping) and 27015 and on TCP 25575 for RCON,
+which answered `listplayers`; Ctrl+C ended it in 32 s after shutting the engine down and writing `game_0.db`, with code
+130 (a stop the panel asked for, whatever the code).
+
+Templates up to 1.2.0 ran the Windows server with Wine and kept its settings in `WindowsServer`. Moving such a server
+to 1.3.0 installs again: SteamCMD, now without the Windows platform, adds the Linux files (checked: an install made
+with the Windows depots got `ConanSandboxServer-Linux-Shipping` from a plain `app_update`), and the install copies each
+`WindowsServer` file to `LinuxServer` where that one is missing, so settings made by hand stay. On Windows those
+copies are unused. The world (`game_*.db`) is the same file on both.

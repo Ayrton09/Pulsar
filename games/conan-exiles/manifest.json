@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "conan-exiles",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "name": "Conan Exiles",
   "description": "Conan Exiles dedicated server, installed anonymously with SteamCMD, with commands over RCON. Its world and settings live in the server's folder.",
   "authors": ["Pulsar contributors"],
@@ -55,7 +55,14 @@
 
   "install": { "steps": [
     { "type": "steamcmd", "appId": 443030 },
-    { "type": "ensureDirectory", "path": "ConanSandbox/Saved/Config/WindowsServer" }
+    { "type": "ensureDirectory", "path": "ConanSandbox/Saved/Config/WindowsServer" },
+    { "type": "ensureDirectory", "path": "ConanSandbox/Saved/Config/LinuxServer" },
+    { "type": "writeFileIfMissing", "path": "ConanSandbox/Saved/Config/WindowsServer/Engine.ini", "content": "" },
+    { "type": "copyFileIfMissing", "from": "ConanSandbox/Saved/Config/WindowsServer/Engine.ini", "to": "ConanSandbox/Saved/Config/LinuxServer/Engine.ini" },
+    { "type": "writeFileIfMissing", "path": "ConanSandbox/Saved/Config/WindowsServer/Game.ini", "content": "" },
+    { "type": "copyFileIfMissing", "from": "ConanSandbox/Saved/Config/WindowsServer/Game.ini", "to": "ConanSandbox/Saved/Config/LinuxServer/Game.ini" },
+    { "type": "writeFileIfMissing", "path": "ConanSandbox/Saved/Config/WindowsServer/ServerSettings.ini", "content": "" },
+    { "type": "copyFileIfMissing", "from": "ConanSandbox/Saved/Config/WindowsServer/ServerSettings.ini", "to": "ConanSandbox/Saved/Config/LinuxServer/ServerSettings.ini" }
   ] },
   "update": { "steps": [ { "type": "steamcmd", "appId": 443030 } ] },
 
@@ -76,7 +83,7 @@
       }
     },
     "linux-x64": {
-      "executable": "ConanSandbox/Binaries/Win64/ConanSandboxServer-Win64-Shipping.exe", "wine": true,
+      "executable": "ConanSandbox/Binaries/Linux/ConanSandboxServer-Linux-Shipping",
       "arguments": [
         "-log",
         "-Port={{port.game}}",
@@ -96,14 +103,31 @@
     { "path": "ConanSandbox/Saved/Config/WindowsServer/Engine.ini", "format": "unreal-ini", "mode": "patch",
       "section": "OnlineSubsystem",
       "set": { "ServerName": "{{var.name}}", "ServerPassword": "{{var.password}}" },
-      "keepIfEmpty": ["ServerName"] },
+      "keepIfEmpty": ["ServerName"],
+      "platforms": ["windows-x64"] },
     { "path": "ConanSandbox/Saved/Config/WindowsServer/Game.ini", "format": "unreal-ini", "mode": "patch",
       "section": "RconPlugin",
-      "set": { "RconEnabled": "1", "RconPassword": "{{rcon.password}}", "RconPort": "{{port.rcon}}" } },
+      "set": { "RconEnabled": "1", "RconPassword": "{{rcon.password}}", "RconPort": "{{port.rcon}}" },
+      "platforms": ["windows-x64"] },
     { "path": "ConanSandbox/Saved/Config/WindowsServer/ServerSettings.ini", "format": "unreal-ini", "mode": "patch",
       "section": "ServerSettings",
       "set": {"AdminPassword": "{{var.adminPassword}}", "PVPEnabled": "{{var.pvp}}", "AvatarsDisabled": "{{var.avatars}}", "CanDamagePlayerOwnedStructures": "{{var.damageStructures}}", "ContainersIgnoreOwnership": "{{var.openContainers}}", "IsBattlEyeEnabled": "{{var.battlEye}}", "PlayerXPRateMultiplier": "{{var.xpRate}}", "PlayerXPKillMultiplier": "{{var.xpKill}}", "PlayerXPHarvestMultiplier": "{{var.xpHarvest}}", "PlayerXPCraftMultiplier": "{{var.xpCraft}}", "PlayerDamageMultiplier": "{{var.playerDamage}}", "PlayerDamageTakenMultiplier": "{{var.playerDamageTaken}}", "NPCDamageMultiplier": "{{var.npcDamage}}", "NPCHealthMultiplier": "{{var.npcHealth}}", "NPCRespawnMultiplier": "{{var.npcRespawn}}", "PlayerStaminaCostMultiplier": "{{var.stamina}}", "PlayerHealthRegenSpeedScale": "{{var.healthRegen}}", "CraftingCostMultiplier": "{{var.craftCost}}", "ItemConvertionMultiplier": "{{var.craftTime}}", "FuelBurnTimeMultiplier": "{{var.fuelBurn}}", "ThrallConversionMultiplier": "{{var.thrallConversion}}", "BuildingDecayTimeMultiplier": "{{var.decay}}", "StructureDamageMultiplier": "{{var.structureDamage}}", "MaxNudity": "{{var.nudity}}", "KickAFKTime": "{{var.afkKick}}", "ServerMessageOfTheDay": "{{var.motd}}"},
-      "keepIfEmpty": ["PVPEnabled", "AvatarsDisabled", "CanDamagePlayerOwnedStructures", "ContainersIgnoreOwnership", "IsBattlEyeEnabled", "PlayerXPRateMultiplier", "PlayerXPKillMultiplier", "PlayerXPHarvestMultiplier", "PlayerXPCraftMultiplier", "PlayerDamageMultiplier", "PlayerDamageTakenMultiplier", "NPCDamageMultiplier", "NPCHealthMultiplier", "NPCRespawnMultiplier", "PlayerStaminaCostMultiplier", "PlayerHealthRegenSpeedScale", "CraftingCostMultiplier", "ItemConvertionMultiplier", "FuelBurnTimeMultiplier", "ThrallConversionMultiplier", "BuildingDecayTimeMultiplier", "StructureDamageMultiplier", "MaxNudity", "KickAFKTime", "ServerMessageOfTheDay"] }
+      "keepIfEmpty": ["PVPEnabled", "AvatarsDisabled", "CanDamagePlayerOwnedStructures", "ContainersIgnoreOwnership", "IsBattlEyeEnabled", "PlayerXPRateMultiplier", "PlayerXPKillMultiplier", "PlayerXPHarvestMultiplier", "PlayerXPCraftMultiplier", "PlayerDamageMultiplier", "PlayerDamageTakenMultiplier", "NPCDamageMultiplier", "NPCHealthMultiplier", "NPCRespawnMultiplier", "PlayerStaminaCostMultiplier", "PlayerHealthRegenSpeedScale", "CraftingCostMultiplier", "ItemConvertionMultiplier", "FuelBurnTimeMultiplier", "ThrallConversionMultiplier", "BuildingDecayTimeMultiplier", "StructureDamageMultiplier", "MaxNudity", "KickAFKTime", "ServerMessageOfTheDay"],
+      "platforms": ["windows-x64"] },
+    { "path": "ConanSandbox/Saved/Config/LinuxServer/Engine.ini", "format": "unreal-ini", "mode": "patch",
+      "section": "OnlineSubsystem",
+      "set": { "ServerName": "{{var.name}}", "ServerPassword": "{{var.password}}" },
+      "keepIfEmpty": ["ServerName"],
+      "platforms": ["linux-x64"] },
+    { "path": "ConanSandbox/Saved/Config/LinuxServer/Game.ini", "format": "unreal-ini", "mode": "patch",
+      "section": "RconPlugin",
+      "set": { "RconEnabled": "1", "RconPassword": "{{rcon.password}}", "RconPort": "{{port.rcon}}" },
+      "platforms": ["linux-x64"] },
+    { "path": "ConanSandbox/Saved/Config/LinuxServer/ServerSettings.ini", "format": "unreal-ini", "mode": "patch",
+      "section": "ServerSettings",
+      "set": {"AdminPassword": "{{var.adminPassword}}", "PVPEnabled": "{{var.pvp}}", "AvatarsDisabled": "{{var.avatars}}", "CanDamagePlayerOwnedStructures": "{{var.damageStructures}}", "ContainersIgnoreOwnership": "{{var.openContainers}}", "IsBattlEyeEnabled": "{{var.battlEye}}", "PlayerXPRateMultiplier": "{{var.xpRate}}", "PlayerXPKillMultiplier": "{{var.xpKill}}", "PlayerXPHarvestMultiplier": "{{var.xpHarvest}}", "PlayerXPCraftMultiplier": "{{var.xpCraft}}", "PlayerDamageMultiplier": "{{var.playerDamage}}", "PlayerDamageTakenMultiplier": "{{var.playerDamageTaken}}", "NPCDamageMultiplier": "{{var.npcDamage}}", "NPCHealthMultiplier": "{{var.npcHealth}}", "NPCRespawnMultiplier": "{{var.npcRespawn}}", "PlayerStaminaCostMultiplier": "{{var.stamina}}", "PlayerHealthRegenSpeedScale": "{{var.healthRegen}}", "CraftingCostMultiplier": "{{var.craftCost}}", "ItemConvertionMultiplier": "{{var.craftTime}}", "FuelBurnTimeMultiplier": "{{var.fuelBurn}}", "ThrallConversionMultiplier": "{{var.thrallConversion}}", "BuildingDecayTimeMultiplier": "{{var.decay}}", "StructureDamageMultiplier": "{{var.structureDamage}}", "MaxNudity": "{{var.nudity}}", "KickAFKTime": "{{var.afkKick}}", "ServerMessageOfTheDay": "{{var.motd}}"},
+      "keepIfEmpty": ["PVPEnabled", "AvatarsDisabled", "CanDamagePlayerOwnedStructures", "ContainersIgnoreOwnership", "IsBattlEyeEnabled", "PlayerXPRateMultiplier", "PlayerXPKillMultiplier", "PlayerXPHarvestMultiplier", "PlayerXPCraftMultiplier", "PlayerDamageMultiplier", "PlayerDamageTakenMultiplier", "NPCDamageMultiplier", "NPCHealthMultiplier", "NPCRespawnMultiplier", "PlayerStaminaCostMultiplier", "PlayerHealthRegenSpeedScale", "CraftingCostMultiplier", "ItemConvertionMultiplier", "FuelBurnTimeMultiplier", "ThrallConversionMultiplier", "BuildingDecayTimeMultiplier", "StructureDamageMultiplier", "MaxNudity", "KickAFKTime", "ServerMessageOfTheDay"],
+      "platforms": ["linux-x64"] }
   ],
 
   "query": { "protocol": "a2s", "port": "query" },
@@ -115,7 +139,7 @@
   },
 
   "backup": {
-    "include": ["ConanSandbox/Saved/game_*.db", "ConanSandbox/Saved/Config/WindowsServer/*.ini"],
+    "include": ["ConanSandbox/Saved/game_*.db", "ConanSandbox/Saved/Config/WindowsServer/*.ini", "ConanSandbox/Saved/Config/LinuxServer/*.ini"],
     "exclude": ["ConanSandbox/Saved/game_*_backup_*.db"]
   },
   "commands": {
