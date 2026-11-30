@@ -49,6 +49,17 @@ public sealed class IniListTests
     }
 
     [Fact]
+    public void AFirstLineMakesNoSectionTheGameHasNotWritten()
+    {
+        // The first start, Workshop items set: the items' section is made, the download managers' is left to the game.
+        var written = ConfigFileWriter.Apply(Workshop("1559879733"), null);
+        written = ConfigFileWriter.Apply(s_downloadManager, written);
+
+        Assert.Equal("[OnlineSubsystemSteamworks.KFWorkshopSteamworks]\nServerSubscribedWorkshopItems=1559879733\n", written);
+        Assert.Equal("[Engine.Other]\nA=1\n", ConfigFileWriter.Apply(s_downloadManager, "[Engine.Other]\nA=1\n"));
+    }
+
+    [Fact]
     public void ItemsGetALineEachInTheirSectionMadeWhenMissing()
     {
         var written = ConfigFileWriter.Apply(Workshop("1559879733", "0123"), Engine);

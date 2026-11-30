@@ -196,6 +196,13 @@ public static partial class ConfigFileWriter
 
         var header = $"[{file.Section}]";
         var start = lines.FindIndex(l => l.Trim().Equals(header, StringComparison.OrdinalIgnoreCase));
+        if (start < 0 && file.Struct is null && file.Entries.Count == 0 && file.Lists.All(l => l.Ids.Count == 0))
+        {
+            // Only first lines (or empty lists): first among what? A section the game has not written yet is left to it, or
+            // its own lines of that key (Killing Floor 2's other download managers) would be missing from it.
+            return lines;
+        }
+
         if (start < 0)
         {
             if (lines.Count > 0 && lines[^1].Trim().Length > 0 && lines[^1][0] != ';')
