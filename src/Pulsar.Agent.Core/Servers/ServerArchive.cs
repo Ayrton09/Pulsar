@@ -59,7 +59,28 @@ internal sealed class ZipServerArchive(Stream download, string? within = null) :
     private readonly string? _prefix = string.IsNullOrEmpty(within) ? null : within + "/";
 
     public override IReadOnlyList<(string Name, long Length, bool Program)> Files() =>
-        [.. FileEntries().Select(e => (_prefix is null ? e.FullName : e.FullName.Replace('\\', '/')[_prefix.Length..], e.Length, false))];
+        [.. FileEntries().Select(e => (_prefix is null ? e.FullName : e.FullName.Replace('\\', '/')[_prefix.Length..], e.Length, IsProgram(e)))];
+
+    /// <summary>
+    /// A program, which Linux gets execute bits for: an execute bit in the entry's Unix mode, or (1.1.0) a file without an
+    /// extension that is an ELF program (ReHLDS' hlds_linux, which its zip keeps with no execute bit).
+    /// </summary>
+    private static bool IsProgram(ZipArchiveEntry entry)
+    {
+        if (((entry.ExternalAttributes >> 16) & 0b001_001_001) != 0)
+        {
+            return true;
+        }
+
+        if (Path.HasExtension(entry.Name) || entry.Length < 4)
+        {
+            return false;
+        }
+
+        using var content = entry.Open();
+        Span<byte> magic = stackalloc byte[4];
+        return content.ReadAtLeast(magic, 4, throwOnEndOfStream: false) == 4 && magic is [0x7F, (byte)'E', (byte)'L', (byte)'F'];
+    }
 
     /// <summary>The zip's only file when it is a .tar at its root; null otherwise.</summary>
     public ZipArchiveEntry? SingleTar() =>

@@ -207,8 +207,9 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
             ("commands-old", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats }, true),
             ("commands-no-players", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats,
                 AgentCapabilities.ManifestCommands }, true),
+            // The bundled template's SourceMod keeps its settings (1.1.0): an agent of today announces that too.
             ("commands-new", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats,
-                AgentCapabilities.ManifestCommands, AgentCapabilities.PlayerCommands }, false),
+                AgentCapabilities.ManifestCommands, AgentCapabilities.PlayerCommands, AgentCapabilities.AddonKeep }, false),
         })
         {
             var node = await NodeApi.CreateAsync(admin, name);
@@ -478,6 +479,9 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
     private static string Manifest(Action<JsonObject> change)
     {
         var manifest = JsonNode.Parse(File.ReadAllText(GamePath("css")))!.AsObject();
+        // Its addons (Metamod:Source and SourceMod, 1.1.0) ask agents for features of their own: what a test compares
+        // agents for is what it adds.
+        manifest.Remove("addons");
         change(manifest);
         return manifest.ToJsonString();
     }

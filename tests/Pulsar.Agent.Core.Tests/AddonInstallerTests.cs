@@ -691,6 +691,26 @@ public sealed class AddonInstallerTests : IDisposable
     }
 
     [Fact]
+    public async Task LinuxMakesAZipsElfProgramsWithoutAnExtensionExecutable()
+    {
+        // ReHLDS' zip keeps bin/linux32/hlds_linux with no execute bit (1.1.0): it would replace SteamCMD's program with one
+        // Linux cannot start.
+        var elf = "\u007fELF program";
+        Release("3.15.0", Zip(("bin/linux32/hlds_linux", elf), ("bin/linux32/engine_i486.so", "\u007fELF library"), ("bin/linux32/readme", "text")),
+            asset: "rehlds-bin-3.15.0.zip");
+        var rehlds = new AddonDefinition("rehlds", "ReHLDS", "GPL-3.0", "https://github.com/rehlds/ReHLDS",
+            new GitHubReleaseSource("OxideMod/Oxide.Rust", "^rehlds-bin-[0-9.]+\\.zip$", LinuxAsset: "^rehlds-bin-[0-9.]+\\.zip$", Within: "bin/win32",
+                LinuxWithin: "bin/linux32"));
+        var files = new ExecutableFiles();
+
+        await new AddonInstaller(files, _http, platform: ManifestValidator.LinuxX64)
+            .InstallAsync(_root, rehlds, force: false, (_, _) => Task.CompletedTask, TestContext.Current.CancellationToken);
+
+        Assert.Equal(elf, File.ReadAllText(Path.Combine(_root, "hlds_linux")));
+        Assert.Equal(["hlds_linux"], files.Executables);
+    }
+
+    [Fact]
     public async Task OnWindowsAZipHoldingOnlyATarIsAZipAsBefore()
     {
         Release("v6.2.1", TShockLinux(), asset: "TShock-win.zip");

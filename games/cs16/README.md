@@ -51,7 +51,7 @@ The **Mods** tab offers the community's server stack, from their GitHub releases
 - **ReHLDS** (the engine, `bin/win32` or `bin/linux32` unpacked over the server's own files) runs only on HLDS' pre-anniversary build: the panel installs it only on a server switched to the game's `steam_legacy` branch, and keeps the server there while it is installed. On the current build its `hlds.exe` stops at a dialog that `SteamApps` is missing from `swds.dll`.
 - **ReGameDLL_CS** (the game library, with its `cstrike/game.cfg` kept as edited) and ReHLDS are installed again after every game update, which puts the original files back.
 - **Metamod-R** 1.3.0.149, its SHA-256 fixed by the template (GitHub publishes none for that release), replaces the `gamedll` and `gamedll_linux` lines of `cstrike/liblist.gam`, which its removal puts back.
-- **AMX Mod X** 1.10 (the only line on GitHub, a development build) adds itself to `cstrike/addons/metamod/plugins.ini`, keeps `users.ini` (admins) as edited, and its Counter-Strike package adds the CS modules and settings. Plugins of your own go in a `configs/plugins-<name>.ini` of their own, which updates leave alone.
+- **AMX Mod X** 1.10 (the only line on GitHub, a development build) adds itself to `cstrike/addons/metamod/plugins.ini`, keeps `users.ini` (admins) as edited, and its Counter-Strike package adds the CS modules and settings (written over the base's; after the base is updated, which puts its own back, update the Counter-Strike package too). Plugins of your own go in a `configs/plugins-<name>.ini` of their own, which updates leave alone.
 - **ReAPI** needs AMX Mod X and ReHLDS.
 
 ReUnion (non-Steam clients) and YaPB (bots, a `.tar.xz` on Linux the agent does not unpack) are not offered.

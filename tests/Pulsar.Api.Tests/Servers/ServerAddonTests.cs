@@ -143,6 +143,10 @@ public sealed class ServerAddonTests(PulsarApiFactory factory) : IClassFixture<P
         var root = Path.Combine(agent.ServersRoot, (await ServerApi.GetAsync(admin, server))!.Server.ShortId);
         Assert.Equal("rehlds engine", await File.ReadAllTextAsync(Path.Combine(root, "swds.dll"), Ct)); // bin/win32, unpacked as the root
         Assert.False(File.Exists(Path.Combine(root, "engine_i486.so")));
+
+        // Installed, it keeps the server on its branch.
+        Assert.Equal("server.steam_branch_addon", await ProblemAsync(
+            admin.PutAsync($"/api/v1/servers/{server}/game-updates/branch", new SteamBranchRequest("public")), HttpStatusCode.Conflict));
     }
 
     [DatabaseFact]
