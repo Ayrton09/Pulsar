@@ -1,0 +1,108 @@
+namespace Pulsar.Manifests.Tests;
+
+/// <summary>What the bundled templates fixed after the 2026-11-30 game audit say, as each platform renders it.</summary>
+public sealed class BundledGameFixesTests
+{
+    private static LaunchPlan Render(string game, string platform, Dictionary<string, string?>? values = null)
+    {
+        var manifest = TestManifests.Load(game);
+        var all = manifest.VariableList.Where(v => v.Required && v.Default is null)
+            .ToDictionary(v => v.Key, v => (string?)BundledGameSettingsTests.Sample(v), StringComparer.Ordinal);
+        foreach (var (key, value) in values ?? [])
+        {
+            all[key] = value;
+        }
+
+        var binding = new ServerBinding("abcd1234", all,
+            manifest.PortList.ToDictionary(p => p.Name, p => new PortAssignment(PortAssignment.AnyAddress, p.Default)), RconPassword: "rcon-secret-1");
+        return LaunchPlanRenderer.Render(manifest, platform, binding);
+    }
+
+    [Fact]
+    public void ConanExilesRunsItsOwnLinuxServerWithItsLinuxSettings()
+    {
+        var manifest = TestManifests.Load("conan-exiles");
+        Assert.False(manifest.RunsWithWine(ManifestValidator.LinuxX64));
+        Assert.False(ManifestFeatures.UsesWine(manifest, ManifestValidator.LinuxX64));
+
+        var linux = Render("conan-exiles", ManifestValidator.LinuxX64);
+        var windows = Render("conan-exiles", ManifestValidator.WindowsX64);
+
+        Assert.False(linux.Wine);
+        Assert.Equal("ConanSandbox/Binaries/Linux/ConanSandboxServer-Linux-Shipping", linux.Executable);
+        Assert.Equal(windows.Arguments, linux.Arguments);
+        Assert.All(linux.ConfigFiles, f => Assert.StartsWith("ConanSandbox/Saved/Config/LinuxServer/", f.Path, StringComparison.Ordinal));
+        Assert.All(windows.ConfigFiles, f => Assert.StartsWith("ConanSandbox/Saved/Config/WindowsServer/", f.Path, StringComparison.Ordinal));
+        Assert.Equal(windows.ConfigFiles.Select(f => f.Path.Replace("WindowsServer", "LinuxServer", StringComparison.Ordinal)), linux.ConfigFiles.Select(f => f.Path));
+    }
+
+    [Fact]
+    public void ConanExilesCopiesTheSettingsItKeptForWineToItsLinuxFolder()
+    {
+        var steps = TestManifests.Load("conan-exiles").Install!.Steps;
+        foreach (var name in (string[])["Engine", "Game", "ServerSettings"])
+        {
+            var from = $"ConanSandbox/Saved/Config/WindowsServer/{name}.ini";
+            var write = steps.OfType<WriteFileIfMissingStep>().Single(s => s.Path == from);
+            var copy = steps.OfType<CopyFileIfMissingStep>().Single(s => s.From == from);
+            Assert.Equal($"ConanSandbox/Saved/Config/LinuxServer/{name}.ini", copy.To);
+            Assert.True(steps.ToList().IndexOf(write) < steps.ToList().IndexOf(copy), "the file the copy reads is made first");
+        }
+    }
+
+    [Fact]
+    public void ConanExilesDeclaresItsServerListPingNextToTheGamePort()
+    {
+        var pinger = TestManifests.Load("conan-exiles").PortList.Single(p => p.Name == "pinger");
+
+        Assert.Equal(new PortFollow("game", 1), pinger.Follows);
+        Assert.Equal([PortProtocol.Udp], pinger.Protocols);
+        Assert.Equal(7778, pinger.Default);
+    }
+
+    [Theory]
+    [InlineData(ManifestValidator.WindowsX64)]
+    [InlineData(ManifestValidator.LinuxX64)]
+    public void BedrockTakesItsGameTrafficOnTheGamePortsNumber(string platform)
+    {
+        var manifest = TestManifests.Load("minecraft-bedrock");
+        var game = manifest.PortList.Single(p => p.Name == "game");
+        Assert.Equal([PortProtocol.Tcp, PortProtocol.Udp], game.Protocols);
+        Assert.DoesNotContain(manifest.VariableList, v => v.Key == "udpPorts");
+
+        var properties = Render("minecraft-bedrock", platform).ConfigFiles.Single(f => f.Path == "server.properties");
+
+        Assert.Equal("19132", properties.Entries.Single(e => e.Key == "server-udp-ports").Value);
+        Assert.Equal("19132", properties.Entries.Single(e => e.Key == "server-port").Value);
+    }
+
+    [Fact]
+    public void BedrocksBackupWaitsForTheSaveAndResumesIt()
+    {
+        var save = TestManifests.Load("minecraft-bedrock").Backup!.Save!;
+
+        Assert.Equal(["save hold"], save.Commands);
+        Assert.Null(save.Confirmation);
+        Assert.Equal(15, save.WaitSeconds);
+        Assert.Equal(["save resume"], save.Resume);
+    }
+
+    [Theory]
+    [InlineData(ManifestValidator.WindowsX64)]
+    [InlineData(ManifestValidator.LinuxX64)]
+    public void TeamFortress2PassesItsTokenOnlyWhenOneIsSetAndHidesIt(string platform)
+    {
+        const string token = "0123456789ABCDEF0123456789ABCDEF";
+        var manifest = TestManifests.Load("tf2");
+        Assert.True(manifest.VariableList.Single(v => v.Key == "gslt").Secret);
+        Assert.Contains("sv_setsteamaccount", manifest.Runtime[platform].Console.SensitiveCommandPrefixes!);
+
+        var without = Render("tf2", platform);
+        var with = Render("tf2", platform, new() { ["gslt"] = token });
+
+        Assert.DoesNotContain("+sv_setsteamaccount", without.Arguments);
+        var at = with.Arguments.ToList().IndexOf("+sv_setsteamaccount");
+        Assert.True(at >= 0);
+        Assert.Equal(token, with.Arguments[at + 1]);
+    }
+}

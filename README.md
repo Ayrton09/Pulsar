@@ -118,7 +118,7 @@ Korean and Simplified Chinese**: each user picks theirs in My account (until the
 | Arma Reforger | SteamCMD | console | Workshop mods by name | yes |
 | Unturned | SteamCMD | console | | yes |
 | SCP: Secret Laboratory | SteamCMD | console | EXILED | yes |
-| Conan Exiles | SteamCMD | console + RCON | | with Wine |
+| Conan Exiles | SteamCMD | console + RCON | | yes |
 | Insurgency: Sandstorm | SteamCMD | console + RCON | | yes |
 | Squad | SteamCMD | console + RCON | | yes |
 | Killing Floor 2 | SteamCMD | log | | yes |

@@ -169,7 +169,7 @@ public sealed class BundledGameSettingsTests
         VariableValues.FromJson(variable.Default!.Value) == "true" ? "false" : "true";
 
     /// <summary>A value the variable accepts, as an admin could set it.</summary>
-    private static string Sample(VariableDefinition variable)
+    internal static string Sample(VariableDefinition variable)
     {
         var candidates = variable.Type switch
         {

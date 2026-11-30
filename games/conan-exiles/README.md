@@ -36,3 +36,7 @@ to 1.3.0 installs again: SteamCMD, now without the Windows platform, adds the Li
 with the Windows depots got `ConanSandboxServer-Linux-Shipping` from a plain `app_update`), and the install copies each
 `WindowsServer` file to `LinuxServer` where that one is missing, so settings made by hand stay. On Windows those
 copies are unused. The world (`game_*.db`) is the same file on both.
+
+Template 1.2.0 declared the server list ping (UDP, the game port + 1), which the game always used. A server moves to
+it only when its node has that allocation free (`ip:game port + 1`): when it does not, the move is refused and said
+why, and the server stays on its version until the allocation is added to the node or its game port changed.
