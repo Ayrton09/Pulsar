@@ -267,11 +267,18 @@ public sealed record VariableDefinition(
     string? Description = null,
     WorkshopList? Workshop = null,
     CurseForgeList? CurseForge = null,
-    ReforgerWorkshopList? ReforgerWorkshop = null)
+    ReforgerWorkshopList? ReforgerWorkshop = null,
+    VariableCondition? RequiredWhen = null)
 {
     /// <summary>Between the ids of a variable that lists Workshop items or catalog projects; null for any other variable.</summary>
     public string? ListSeparator => Workshop?.Separator ?? CurseForge?.Separator ?? ReforgerWorkshop?.Separator;
 }
+
+/// <summary>
+/// The variable needs a value while another one (an enum or a boolean) has this one (Pulsar 1.1.0: Don't Starve
+/// Together's cluster key while its caves are linked). Checked wherever values are, as <see cref="VariableDefinition.Required"/>.
+/// </summary>
+public sealed record VariableCondition(string Variable, string Value);
 
 /// <summary>
 /// A string variable that lists Steam Workshop items by id (Project Zomboid's <c>WorkshopItems</c>): the panel offers

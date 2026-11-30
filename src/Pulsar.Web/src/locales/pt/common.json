@@ -6707,7 +6707,7 @@
         },
         "clusterKey": {
           "label": "Chave de cluster",
-          "description": "A mesma na superfície e no servidor de cavernas: permite que se unam."
+          "description": "Necessária quando as cavernas estão ligadas: a mesma na superfície e no servidor de cavernas, permite que se unam (e mais ninguém)."
         },
         "masterPort": {
           "label": "Porta de shard",

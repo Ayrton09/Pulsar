@@ -161,7 +161,18 @@
         "description": { "type": "string", "maxLength": 512 },
         "workshop": { "$ref": "#/$defs/WorkshopList" },
         "curseForge": { "$ref": "#/$defs/CurseForgeList" },
-        "reforgerWorkshop": { "$ref": "#/$defs/ReforgerWorkshopList" }
+        "reforgerWorkshop": { "$ref": "#/$defs/ReforgerWorkshopList" },
+        "requiredWhen": { "$ref": "#/$defs/VariableCondition" }
+      }
+    },
+    "VariableCondition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["variable", "value"],
+      "description": "Pulsar 1.1.0: the variable needs a value while another enum or boolean variable has this value (Don't Starve Together's cluster key while its caves are linked).",
+      "properties": {
+        "variable": { "type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$" },
+        "value": { "type": "string", "maxLength": 256 }
       }
     },
     "WorkshopList": {

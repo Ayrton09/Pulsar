@@ -91,6 +91,13 @@ public static class ManifestFeatures
         return manifest.ConfigFileList.Any(f => (f.Format == ConfigFileFormat.Xml && f.Lists is { Count: > 0 }) || f.Path.Contains("{{", StringComparison.Ordinal));
     }
 
+    /// <summary>A variable required while another has a value (Pulsar 1.1.0: Don't Starve Together's cluster key).</summary>
+    public static bool UsesRequiredWhen(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.VariableList.Any(v => v.RequiredWhen is not null);
+    }
+
     /// <summary>Workshop items the agent downloads itself before a start (Pulsar 1.1.0: Conan Exiles' mods).</summary>
     public static bool UsesWorkshopDownloads(GameManifest manifest)
     {

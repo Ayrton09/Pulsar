@@ -34,7 +34,8 @@
       "options": [ { "value": "false", "label": "No caves" }, { "value": "true", "label": "Linked to a caves server" } ],
       "description": "On both servers of a world with caves, with the same cluster key and shard port." },
     { "key": "clusterKey", "label": "Cluster key", "type": "string", "secret": true, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{4,64}$",
-      "description": "The same on the overworld and the caves server: it lets them join each other." },
+      "requiredWhen": { "variable": "caves", "value": "true" },
+      "description": "Needed when the caves are linked: the same on the overworld and the caves server, it lets them join each other (and no one else)." },
     { "key": "masterPort", "label": "Shard port", "type": "integer", "default": 10888, "min": 1024, "max": 65535,
       "description": "Where the overworld waits for the caves on this machine (127.0.0.1): the same on both servers, and different for each world with caves on the node." }
   ],

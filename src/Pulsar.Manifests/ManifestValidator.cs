@@ -116,6 +116,16 @@ public static partial class ManifestValidator
         }
 
         var variables = ValidateVariables(manifest.VariableList, Error);
+        foreach (var (variable, i) in manifest.VariableList.Select((v, i) => (v, i)))
+        {
+            if (variable.RequiredWhen is { } when && (when.Variable == variable.Key || !variables.TryGetValue(when.Variable, out var other)
+                || other.Type is not (VariableType.Enum or VariableType.Boolean) || other.RequiredWhen is not null
+                || (other.Type == VariableType.Enum ? other.Options?.Any(o => o.Value == when.Value) != true : when.Value is not ("true" or "false"))))
+            {
+                Error($"variables[{i}].requiredWhen", "Another enum or boolean variable (not one with requiredWhen) and one of its values.");
+            }
+        }
+
         if (manifest.VariableList.Any(v => v.Workshop?.Download is not null) && manifest.Runtime.Values.Any(r => r.Wine))
         {
             // The list holds the paths of the node's files: a Windows game run with Wine on Linux would read Linux paths.

@@ -54,6 +54,35 @@ public sealed class DstCavesTests
     }
 
     [Fact]
+    public void LinkedCavesNeedTheClusterKey()
+    {
+        // Without one the overworld would take any shard of this machine (checked: it starts and waits for one).
+        var manifest = TestManifests.Load("dst");
+        Assert.True(ManifestFeatures.UsesRequiredWhen(manifest));
+
+        var error = Assert.Throws<LaunchPlanException>(() => VariableValues.Resolve(manifest, new Dictionary<string, string?> { ["caves"] = "true" }));
+
+        Assert.StartsWith("clusterKey:", error.Message, StringComparison.Ordinal);
+        Assert.Contains("Linked to a caves server", error.Message, StringComparison.Ordinal);
+        Assert.Equal("k3y-1", VariableValues.Resolve(manifest, new Dictionary<string, string?> { ["caves"] = "true", ["clusterKey"] = "k3y-1" })["clusterKey"]);
+        Assert.Null(VariableValues.Resolve(manifest, new Dictionary<string, string?>())["clusterKey"]);
+    }
+
+    [Theory]
+    [InlineData("caves", "maybe")]
+    [InlineData("maxPlayers", "6")]
+    [InlineData("clusterKey", "x")]
+    [InlineData("nothing", "true")]
+    public void RequiredWhenNamesAnotherEnumOrBooleanAndOneOfItsValues(string variable, string value)
+    {
+        var json = TestManifests.ChangeWithLinux("dst", m =>
+            m["variables"]!.AsArray().Single(v => (string?)v!["key"] == "clusterKey")!["requiredWhen"] =
+                new System.Text.Json.Nodes.JsonObject { ["variable"] = variable, ["value"] = value });
+
+        Assert.Contains(TestManifests.Errors(json), e => e.Path.EndsWith(".requiredWhen", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void EachShardsFolderHasItsServerIniAndTheCavesTheirPreset()
     {
         var manifest = TestManifests.Load("dst");

@@ -6707,7 +6707,7 @@
         },
         "clusterKey": {
           "label": "Clave de clúster",
-          "description": "La misma en la superficie y en el servidor de cuevas: les permite unirse."
+          "description": "Necesaria cuando las cuevas están unidas: la misma en la superficie y en el servidor de cuevas, les permite unirse (y a nadie más)."
         },
         "masterPort": {
           "label": "Puerto de shard",

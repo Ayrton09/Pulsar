@@ -6707,7 +6707,7 @@
         },
         "clusterKey": {
           "label": "Chiave di cluster",
-          "description": "La stessa sulla superficie e sul server delle caverne: permette loro di unirsi."
+          "description": "Necessaria quando le caverne sono collegate: la stessa sulla superficie e sul server delle caverne, permette loro di unirsi (e a nessun altro)."
         },
         "masterPort": {
           "label": "Porta di shard",

@@ -6707,7 +6707,7 @@
         },
         "clusterKey": {
           "label": "Cluster-Schlüssel",
-          "description": "Auf der Oberwelt und dem Höhlen-Server gleich: Damit verbinden sie sich."
+          "description": "Nötig, wenn die Höhlen verbunden sind: auf der Oberwelt und dem Höhlen-Server gleich, damit sie sich verbinden (und niemand sonst)."
         },
         "masterPort": {
           "label": "Shard-Port",

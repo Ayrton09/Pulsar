@@ -151,6 +151,8 @@ Additional default validation for `string` values used as arguments: no leading 
 
 ### Ports
 
+`requiredWhen` (1.1.0): `{ "variable": "caves", "value": "true" }` on a variable says it needs a value while another enum or boolean variable (one without `requiredWhen` itself) has that value, checked wherever values are, as `required` is: Don't Starve Together's cluster key while its caves are linked. Agents that announce `manifest.required_when` read it.
+
 `ports` lists what the game listens on: `name`, `label`, `protocols` (`udp`, `tcp`), `default` and `required` (default `true`). A server gets one allocation of its node (an `ip:port` pair, both protocols reserved) per port; required ports get one when the server is created (the free allocation on the default port first), optional ones only when asked for. **`protocols` are what the firewall opens** when Pulsar manages it: declare only what players need. An RCON console uses the TCP side of its port even when the port declares UDP only, which keeps RCON reachable from the node alone.
 
 A port can be `internal` (Phase 12): only the agent uses it, on the node, so the firewall never opens it whatever its protocols say (7 Days to Die's telnet console listens on a TCP port of its own).

@@ -233,8 +233,20 @@ public static class VariableValues
             resolved[variable.Key] = value;
         }
 
+        foreach (var variable in manifest.VariableList)
+        {
+            if (variable.RequiredWhen is { } when && string.IsNullOrEmpty(resolved[variable.Key])
+                && string.Equals(resolved.GetValueOrDefault(when.Variable), when.Value, StringComparison.Ordinal))
+            {
+                throw new LaunchPlanException($"{variable.Key}: A value is required when {definitions[when.Variable].Label} is {Option(definitions[when.Variable], when.Value)}.");
+            }
+        }
+
         return resolved;
     }
+
+    private static string Option(VariableDefinition variable, string value) =>
+        variable.Options?.FirstOrDefault(o => o.Value == value)?.Label ?? value;
 
     /// <summary>Null when <paramref name="value"/> is acceptable for <paramref name="variable"/>, otherwise why not.</summary>
     public static string? Check(VariableDefinition variable, string? value)

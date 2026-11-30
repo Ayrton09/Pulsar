@@ -6707,7 +6707,7 @@
         },
         "clusterKey": {
           "label": "Clé de cluster",
-          "description": "La même sur la surface et sur le serveur de grottes : elle leur permet de se rejoindre."
+          "description": "Nécessaire quand les grottes sont reliées : la même sur la surface et sur le serveur de grottes, elle leur permet de se rejoindre (et à personne d’autre)."
         },
         "masterPort": {
           "label": "Port de shard",
