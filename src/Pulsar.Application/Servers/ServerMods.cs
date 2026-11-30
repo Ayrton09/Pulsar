@@ -874,8 +874,13 @@ public sealed partial class ServerMods(
             m.InstalledAt, [.. mods.Where(o => o.Id != m.Id && o.Requires.Contains(m.ProjectId)).Select(o => o.Name)]))];
     }
 
-    private async Task<GameManifest> ManifestAsync(Server server, CancellationToken cancellationToken) =>
-        ServerSpecs.Parse(await db.GameTemplates.AsNoTracking().SingleAsync(t => t.Id == server.TemplateId, cancellationToken));
+    /// <summary>The server's manifest as its node's platform reads it (1.1.0: V Rising's mods are Windows nodes' alone).</summary>
+    private async Task<GameManifest> ManifestAsync(Server server, CancellationToken cancellationToken)
+    {
+        var template = await db.GameTemplates.AsNoTracking().SingleAsync(t => t.Id == server.TemplateId, cancellationToken);
+        var node = await db.Nodes.AsNoTracking().SingleOrDefaultAsync(n => n.Id == server.NodeId, cancellationToken);
+        return ServerSpecs.Parse(template).ForPlatform(node?.Platform ?? NodePlatforms.Windows);
+    }
 
     private static async Task<Result<T>> CatalogAsync<T>(Func<Task<Result<T>>> call)
     {

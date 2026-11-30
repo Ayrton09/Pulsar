@@ -1446,7 +1446,8 @@ public sealed partial class ServerManagement(
             .Take(RecentOperations)
             .ToListAsync(cancellationToken);
         var template = await db.GameTemplates.AsNoTracking().SingleAsync(t => t.Id == server.TemplateId, cancellationToken);
-        var manifest = ServerSpecs.Parse(template);
+        // As the node's platform reads it (1.1.0): V Rising's addons and mods are Windows nodes' alone.
+        var manifest = ServerSpecs.Parse(template).ForPlatform(await specs.PlatformOfAsync(server.NodeId, cancellationToken));
         var allocations = (await db.NodeAllocations.AsNoTracking().Where(a => a.ServerId == server.Id && a.NodeId == server.NodeId).ToListAsync(cancellationToken))
             .ToDictionary(a => a.PortName!);
         var ports = manifest.PortList.Select(p => allocations.GetValueOrDefault(p.Name) is { } a

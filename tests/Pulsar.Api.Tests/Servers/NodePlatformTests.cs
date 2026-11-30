@@ -99,6 +99,16 @@ public sealed class NodePlatformTests(PulsarApiFactory factory) : IClassFixture<
         // A Windows node runs the game itself: it needs no Wine.
         using var onWindows = await admin.PostAsync("/api/v1/servers", new CreateServerRequest(windows, vrising.Id, "On Windows", null));
         Assert.Equal(HttpStatusCode.Created, onWindows.StatusCode);
+
+        // Its BepInEx and mods are Windows nodes' alone (1.1.0): Wine takes no addons.
+        var onWine = (await created.Content.ReadFromJsonAsync<ServerDetails>(AccessScenario.Json, Ct))!;
+        var onWin = (await onWindows.Content.ReadFromJsonAsync<ServerDetails>(AccessScenario.Json, Ct))!;
+        Assert.Equal((false, false), (onWine.HasAddons, onWine.HasMods));
+        Assert.Equal((true, true), (onWin.HasAddons, onWin.HasMods));
+        Assert.Empty((await admin.Http.GetFromJsonAsync<List<AddonView>>(new Uri($"/api/v1/servers/{onWine.Server.Id}/addons", UriKind.Relative),
+            AccessScenario.Json, Ct))!);
+        Assert.Equal(["bepinex"], (await admin.Http.GetFromJsonAsync<List<AddonView>>(new Uri($"/api/v1/servers/{onWin.Server.Id}/addons", UriKind.Relative),
+            AccessScenario.Json, Ct))!.Select(a => a.Key));
     }
 
     [DatabaseFact]
