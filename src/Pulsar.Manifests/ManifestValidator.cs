@@ -723,7 +723,7 @@ public static partial class ManifestValidator
     /// Manifests never name Pulsar's own folder (<c>.pulsar</c>: SteamCMD, its login, addon records), by its name or
     /// by a first segment shaped like an 8.3 short name (<c>PULSAR~1</c>), as the file manager refuses it.
     /// </summary>
-    private static string? PulsarFolderError(string path)
+    internal static string? PulsarFolderError(string path)
     {
         var first = path.Split('/')[0];
         return first.Equals(".pulsar", StringComparison.OrdinalIgnoreCase) || ShortName().IsMatch(first)
@@ -1776,6 +1776,11 @@ public static partial class ManifestValidator
                     || variable.Type != VariableType.String || (variable.Default is null && !variable.Required)))
             {
                 context.Error($"{path}.path", "Only {{var.<key>}} of a string variable that always has a value may be in a path.");
+            }
+            else if (placeholders.Count > 0 && Placeholders.Parse(file.Path.Split('/')[0], out _).Count > 0)
+            {
+                // The first folder stays the manifest's own: a value never names .pulsar (or PULSAR~1) there.
+                context.Error($"{path}.path", "The path's first folder is written out, not a variable.");
             }
 
             ValidateRelativePath($"{path}.path", placeholders.Count == 0 ? file.Path : Placeholders.Replace(file.Path, _ => "name"), context.Error);

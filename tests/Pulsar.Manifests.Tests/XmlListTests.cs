@@ -63,6 +63,23 @@ public sealed class XmlListTests
     }
 
     [Fact]
+    public void ARootsDefaultNamespaceIsTheItemsAndAListElementWithTextGetsItsItems()
+    {
+        var file = new RenderedConfigFile("a.xml", ConfigFileFormat.Xml, ConfigFileMode.Patch, [])
+        {
+            Lists = [new ConfigList("/Root/Mods", "ModItem/PublishedFileId", ["7"])],
+        };
+
+        var spaced = ConfigFileWriter.Apply(file, "<Root xmlns=\"urn:x\"><Mods><ModItem><PublishedFileId>6</PublishedFileId></ModItem></Mods></Root>");
+        Assert.Contains("<Mods><ModItem><PublishedFileId>6</PublishedFileId></ModItem><ModItem><PublishedFileId>7</PublishedFileId></ModItem></Mods>",
+            spaced, StringComparison.Ordinal);
+        Assert.DoesNotContain("xmlns=\"\"", spaced, StringComparison.Ordinal);
+
+        var text = ConfigFileWriter.Apply(file, "<Root><Mods>none</Mods></Root>");
+        Assert.Contains("<ModItem><PublishedFileId>7</PublishedFileId></ModItem>", text, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void SpaceEngineersListsItsModsInTheWorldNamedByItsVariable()
     {
         var manifest = TestManifests.Load("space-engineers");
@@ -84,6 +101,9 @@ public sealed class XmlListTests
     [InlineData("..")]
     [InlineData("a/b")]
     [InlineData(" lead")]
+    [InlineData("CON")]
+    [InlineData("trail.")]
+    [InlineData("a*b")]
     public void APathVariableIsOneName(string world)
     {
         var json = TestManifests.ChangeWithLinux("space-engineers", m =>
@@ -102,6 +122,8 @@ public sealed class XmlListTests
     [InlineData("instance/{{port.game}}/x.sbc")]
     [InlineData("instance/{{var.maxPlayers}}/x.sbc")]
     [InlineData("instance/{{var.description}}/x.sbc")]
+    [InlineData("{{var.world}}/x.sbc")]
+    [InlineData("{{var.world}}x/x.sbc")]
     public void OnlyAStringVariableThatAlwaysHasAValueGoesInAPath(string path)
     {
         var json = TestManifests.ChangeWithLinux("space-engineers", m => m["configFiles"]!.AsArray().Last()!["path"] = path);

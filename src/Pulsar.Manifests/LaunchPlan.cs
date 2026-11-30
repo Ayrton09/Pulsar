@@ -517,10 +517,22 @@ public static partial class LaunchPlanRenderer
 
         // A key kept when empty (an option left unset) is not written at all: its line stays as the file has it.
         // A path's variables (1.1.0, Space Engineers' world) each fill one name: no separator, no way up or out.
-        string PathOf(string template) => Placeholders.Parse(template, out _).Count == 0 ? template : Placeholders.Replace(template, p =>
-            Placeholder(p) is { Length: > 0 and <= 128 } name && name.IndexOfAny(['/', '\\', ':']) < 0 && name.Trim('.', ' ').Length > 0 && name == name.Trim()
-                ? name
-                : throw new LaunchPlanException($"{template}: a variable in it is not one name of a folder or file."));
+        // The whole path filled in is then checked as the file manager checks one, and never in Pulsar's own folder.
+        string PathOf(string template)
+        {
+            if (Placeholders.Parse(template, out _).Count == 0)
+            {
+                return template;
+            }
+
+            var path = Placeholders.Replace(template, p =>
+                Placeholder(p) is { Length: > 0 and <= 128 } name && name.IndexOfAny(['/', '\\', ':']) < 0 && name.Trim('.', ' ').Length > 0 && name == name.Trim()
+                    ? name
+                    : throw new LaunchPlanException($"{template}: a variable in it is not one name of a folder or file."));
+            return path.Length <= 260 && (ManifestValidator.RelativePathError(path) ?? ManifestValidator.PulsarFolderError(path)) is null
+                ? path
+                : throw new LaunchPlanException($"{template}: a variable in it is not one name of a folder or file.");
+        }
 
         var configFiles = manifest.ConfigFileList.Where(file => file.WrittenOn(platform)).Select(file => new RenderedConfigFile(PathOf(file.Path), file.Format, file.Mode,
         [
