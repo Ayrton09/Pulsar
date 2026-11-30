@@ -95,7 +95,7 @@
     { "key": "chooseStart", "label": "Players choose where they start", "type": "enum", "options": [ { "value": "True", "label": "Yes" }, { "value": "False", "label": "No" } ],
       "description": "New players pick their starting point on the map." },
     { "key": "resourceRespawn", "label": "Resource respawn interval", "type": "number", "min": 0.1, "max": 5,
-      "description": "How long gatherable objects take to come back. 1 is the game's own; lower is faster." },
+      "description": "How long gatherable objects take to come back, as a multiplier. 1 is the game's own." },
     { "key": "playerRegen", "label": "Player health regeneration", "type": "number", "min": 0.1, "max": 5,
       "description": "1 is the game's own." },
     { "key": "palRegen", "label": "Pal health regeneration", "type": "number", "min": 0.1, "max": 5,

@@ -4575,7 +4575,7 @@
         },
         "resourceRespawn": {
           "label": "Intervalo de reaparecimento de recursos",
-          "description": "Quanto tempo os objetos coletáveis levam para voltar. 1 é o do jogo; menos é mais rápido."
+          "description": "Quanto tempo os objetos coletáveis levam para voltar, como multiplicador. 1 é o do jogo."
         },
         "playerRegen": {
           "label": "Regeneração de vida dos jogadores",

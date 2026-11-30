@@ -4575,7 +4575,7 @@
         },
         "resourceRespawn": {
           "label": "Intervall für nachwachsende Ressourcen",
-          "description": "Wie lange sammelbare Objekte brauchen, um zurückzukommen. 1 ist der Wert des Spiels; weniger ist schneller."
+          "description": "Wie lange sammelbare Objekte brauchen, um zurückzukommen, als Faktor. 1 ist der Wert des Spiels."
         },
         "playerRegen": {
           "label": "Lebensregeneration der Spieler",

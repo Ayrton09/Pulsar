@@ -4575,7 +4575,7 @@
         },
         "resourceRespawn": {
           "label": "Intervallo di ricomparsa delle risorse",
-          "description": "Quanto tempo impiegano gli oggetti raccoglibili a tornare. 1 è il valore del gioco; meno è più veloce."
+          "description": "Quanto tempo impiegano gli oggetti raccoglibili a tornare, come moltiplicatore. 1 è il valore del gioco."
         },
         "playerRegen": {
           "label": "Rigenerazione della salute dei giocatori",

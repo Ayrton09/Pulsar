@@ -4575,7 +4575,7 @@
         },
         "resourceRespawn": {
           "label": "资源重生间隔",
-          "description": "可采集物体重新出现所需的时间。1 为游戏默认值；越小越快。"
+          "description": "可采集物体重新出现所需时间的倍率。1 为游戏默认值。"
         },
         "playerRegen": {
           "label": "玩家生命自然恢复",

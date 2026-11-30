@@ -4575,7 +4575,7 @@
         },
         "resourceRespawn": {
           "label": "Intervalo de reaparición de recursos",
-          "description": "Cuánto tardan en volver los objetos que se recolectan. 1 es el valor del juego; menos es más rápido."
+          "description": "Cuánto tardan en volver los objetos que se recolectan, como multiplicador. 1 es el valor del juego."
         },
         "playerRegen": {
           "label": "Regeneración de vida de los jugadores",
