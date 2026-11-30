@@ -6635,7 +6635,7 @@
       }
     },
     "dst": {
-      "description": "Don't Starve Together 전용 서버(지상)입니다. SteamCMD로 익명 설치됩니다. Klei 클러스터 토큰이 있으면 온라인, 없으면 로컬 네트워크에서 실행됩니다. 월드와 설정은 서버 폴더에 있습니다. 관리자는 save/Cluster_1/adminlist.txt 에 한 줄에 하나씩 적힌 Klei 사용자 ID(KU_...)입니다.",
+      "description": "Don't Starve Together 전용 서버로, SteamCMD로 익명 설치됩니다. 동굴이 있는 월드는 같은 노드의 두 서버(지상과 동굴)로 실행되며 클러스터 키로 연결됩니다. Klei 클러스터 토큰이 있으면 온라인, 없으면 로컬 네트워크에서 실행됩니다. 월드와 설정은 서버 폴더에 있습니다. 관리자는 save/Cluster_1/adminlist.txt 에 한 줄에 하나씩 적힌 Klei 사용자 ID(KU_...)입니다.",
       "variables": {
         "name": {
           "label": "서버 이름",
@@ -6688,6 +6688,30 @@
             "competitive": "경쟁",
             "madness": "광기"
           }
+        },
+        "shard": {
+          "label": "월드",
+          "description": "동굴이 있는 월드는 같은 노드의 두 서버입니다. 하나는 지상, 다른 하나는 동굴입니다. 서버를 만들 때 정하며, 각 서버는 자기 월드를 가집니다.",
+          "options": {
+            "Master": "지상",
+            "Caves": "동굴"
+          }
+        },
+        "caves": {
+          "label": "동굴",
+          "description": "동굴이 있는 월드의 두 서버 모두에서, 같은 클러스터 키와 샤드 포트로 설정합니다.",
+          "options": {
+            "false": "동굴 없음",
+            "true": "동굴 서버와 연결"
+          }
+        },
+        "clusterKey": {
+          "label": "클러스터 키",
+          "description": "지상 서버와 동굴 서버에서 같아야 서로 연결됩니다."
+        },
+        "masterPort": {
+          "label": "샤드 포트",
+          "description": "지상이 이 컴퓨터(127.0.0.1)에서 동굴을 기다리는 포트입니다. 두 서버에서 같게, 노드의 동굴 월드마다 다르게 설정합니다."
         }
       },
       "ports": {

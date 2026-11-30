@@ -6635,7 +6635,7 @@
       }
     },
     "dst": {
-      "description": "Serveur dédié de Don't Starve Together (la surface), installé anonymement avec SteamCMD. En ligne avec un jeton de cluster Klei, sur le réseau local sans jeton. Son monde et ses paramètres se trouvent dans le dossier du serveur. Les admins sont les identifiants Klei (KU_...) listés dans save/Cluster_1/adminlist.txt, un par ligne.",
+      "description": "Serveur dédié de Don't Starve Together, installé anonymement avec SteamCMD. Un monde avec grottes tourne comme deux serveurs sur le même nœud, la surface et les grottes, reliés par une clé de cluster. En ligne avec un jeton de cluster Klei, sur le réseau local sans jeton. Son monde et ses paramètres se trouvent dans le dossier du serveur. Les admins sont les identifiants Klei (KU_...) listés dans save/Cluster_1/adminlist.txt, un par ligne.",
       "variables": {
         "name": {
           "label": "Nom du serveur",
@@ -6688,6 +6688,30 @@
             "competitive": "Compétitif",
             "madness": "Folie"
           }
+        },
+        "shard": {
+          "label": "Monde",
+          "description": "Un monde avec grottes, ce sont deux serveurs sur le même nœud : l’un est la surface, l’autre les grottes. À choisir à la création du serveur : chacun garde son propre monde.",
+          "options": {
+            "Master": "Surface",
+            "Caves": "Grottes"
+          }
+        },
+        "caves": {
+          "label": "Grottes",
+          "description": "Sur les deux serveurs d’un monde avec grottes, avec la même clé de cluster et le même port de shard.",
+          "options": {
+            "false": "Sans grottes",
+            "true": "Relié à un serveur de grottes"
+          }
+        },
+        "clusterKey": {
+          "label": "Clé de cluster",
+          "description": "La même sur la surface et sur le serveur de grottes : elle leur permet de se rejoindre."
+        },
+        "masterPort": {
+          "label": "Port de shard",
+          "description": "Où la surface attend les grottes sur cette machine (127.0.0.1) : le même sur les deux serveurs, et différent pour chaque monde avec grottes du nœud."
         }
       },
       "ports": {

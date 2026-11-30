@@ -6635,7 +6635,7 @@
       }
     },
     "dst": {
-      "description": "Dedizierter Don't-Starve-Together-Server (die Oberwelt), anonym mit SteamCMD installiert. Online mit einem Klei-Cluster-Token, ohne eines im lokalen Netzwerk. Welt und Einstellungen liegen im Ordner des Servers. Admins sind die Klei-Benutzer-IDs (KU_...) in save/Cluster_1/adminlist.txt, eine pro Zeile.",
+      "description": "Dedizierter Server für Don't Starve Together, anonym mit SteamCMD installiert. Eine Welt mit Höhlen läuft als zwei Server auf demselben Knoten, Oberwelt und Höhlen, verbunden durch einen Cluster-Schlüssel. Online mit einem Klei-Cluster-Token, ohne eines im lokalen Netzwerk. Welt und Einstellungen liegen im Ordner des Servers. Admins sind die Klei-Benutzer-IDs (KU_...) in save/Cluster_1/adminlist.txt, eine pro Zeile.",
       "variables": {
         "name": {
           "label": "Servername",
@@ -6688,6 +6688,30 @@
             "competitive": "Kompetitiv",
             "madness": "Wahnsinn"
           }
+        },
+        "shard": {
+          "label": "Welt",
+          "description": "Eine Welt mit Höhlen besteht aus zwei Servern auf demselben Knoten: einer ist die Oberwelt, der andere die Höhlen. Beim Erstellen des Servers festlegen: Jeder behält seine eigene Welt.",
+          "options": {
+            "Master": "Oberwelt",
+            "Caves": "Höhlen"
+          }
+        },
+        "caves": {
+          "label": "Höhlen",
+          "description": "Auf beiden Servern einer Welt mit Höhlen, mit demselben Cluster-Schlüssel und Shard-Port.",
+          "options": {
+            "false": "Keine Höhlen",
+            "true": "Mit einem Höhlen-Server verbunden"
+          }
+        },
+        "clusterKey": {
+          "label": "Cluster-Schlüssel",
+          "description": "Auf der Oberwelt und dem Höhlen-Server gleich: Damit verbinden sie sich."
+        },
+        "masterPort": {
+          "label": "Shard-Port",
+          "description": "Wo die Oberwelt auf diesem Rechner (127.0.0.1) auf die Höhlen wartet: auf beiden Servern gleich und für jede Welt mit Höhlen auf dem Knoten verschieden."
         }
       },
       "ports": {

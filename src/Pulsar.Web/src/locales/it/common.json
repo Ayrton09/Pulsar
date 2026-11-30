@@ -6635,7 +6635,7 @@
       }
     },
     "dst": {
-      "description": "Server dedicato di Don't Starve Together (la superficie), installato in modo anonimo con SteamCMD. Online con un token di cluster Klei, nella rete locale senza. Il mondo e le impostazioni si trovano nella cartella del server. Gli admin sono gli ID utente Klei (KU_...) elencati in save/Cluster_1/adminlist.txt, uno per riga.",
+      "description": "Server dedicato di Don't Starve Together, installato in modo anonimo con SteamCMD. Un mondo con caverne gira come due server sullo stesso nodo, la superficie e le caverne, collegati da una chiave di cluster. Online con un token di cluster Klei, nella rete locale senza. Il mondo e le impostazioni si trovano nella cartella del server. Gli admin sono gli ID utente Klei (KU_...) elencati in save/Cluster_1/adminlist.txt, uno per riga.",
       "variables": {
         "name": {
           "label": "Nome del server",
@@ -6688,6 +6688,30 @@
             "competitive": "Competitivo",
             "madness": "Follia"
           }
+        },
+        "shard": {
+          "label": "Mondo",
+          "description": "Un mondo con caverne è fatto di due server sullo stesso nodo: uno è la superficie, l’altro le caverne. Si sceglie quando si crea il server: ognuno tiene il proprio mondo.",
+          "options": {
+            "Master": "Superficie",
+            "Caves": "Caverne"
+          }
+        },
+        "caves": {
+          "label": "Caverne",
+          "description": "Su entrambi i server di un mondo con caverne, con la stessa chiave di cluster e la stessa porta di shard.",
+          "options": {
+            "false": "Senza caverne",
+            "true": "Collegato a un server delle caverne"
+          }
+        },
+        "clusterKey": {
+          "label": "Chiave di cluster",
+          "description": "La stessa sulla superficie e sul server delle caverne: permette loro di unirsi."
+        },
+        "masterPort": {
+          "label": "Porta di shard",
+          "description": "Dove la superficie aspetta le caverne su questa macchina (127.0.0.1): la stessa su entrambi i server, e diversa per ogni mondo con caverne del nodo."
         }
       },
       "ports": {

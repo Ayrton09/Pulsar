@@ -6635,7 +6635,7 @@
       }
     },
     "dst": {
-      "description": "Don't Starve Together 专用服务器(地上世界),通过 SteamCMD 匿名安装。有 Klei 集群令牌时在线运行,没有则只在局域网运行。世界和设置位于服务器文件夹中。管理员是 save/Cluster_1/adminlist.txt 中列出的 Klei 用户 ID（KU_...），每行一个。",
+      "description": "Don't Starve Together 专用服务器，通过 SteamCMD 匿名安装。带洞穴的世界以同一节点上的两台服务器运行（地面和洞穴），通过集群密钥相连。有 Klei 集群令牌时在线运行,没有则只在局域网运行。世界和设置位于服务器文件夹中。管理员是 save/Cluster_1/adminlist.txt 中列出的 Klei 用户 ID（KU_...），每行一个。",
       "variables": {
         "name": {
           "label": "服务器名称",
@@ -6688,6 +6688,30 @@
             "competitive": "竞争",
             "madness": "疯狂"
           }
+        },
+        "shard": {
+          "label": "世界",
+          "description": "带洞穴的世界是同一节点上的两台服务器：一台是地面，另一台是洞穴。创建服务器时选择，各自保存自己的世界。",
+          "options": {
+            "Master": "地面",
+            "Caves": "洞穴"
+          }
+        },
+        "caves": {
+          "label": "洞穴",
+          "description": "在带洞穴世界的两台服务器上都设置，使用相同的集群密钥和分片端口。",
+          "options": {
+            "false": "无洞穴",
+            "true": "连接到洞穴服务器"
+          }
+        },
+        "clusterKey": {
+          "label": "集群密钥",
+          "description": "地面和洞穴服务器上相同，让它们彼此相连。"
+        },
+        "masterPort": {
+          "label": "分片端口",
+          "description": "地面在本机 (127.0.0.1) 上等待洞穴的端口：两台服务器相同，节点上每个带洞穴的世界各不相同。"
         }
       },
       "ports": {

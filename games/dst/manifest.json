@@ -2,9 +2,9 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "dst",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "name": "Don't Starve Together",
-  "description": "Don't Starve Together dedicated server (the overworld), installed anonymously with SteamCMD. Online with a Klei cluster token, on the local network without one. Its world and settings live in the server's folder. Admins are the Klei user IDs (KU_...) listed in save/Cluster_1/adminlist.txt, one per line.",
+  "description": "Don't Starve Together dedicated server, installed anonymously with SteamCMD. A world with caves runs as two servers on the same node, the overworld and the caves, linked by a cluster key. Online with a Klei cluster token, on the local network without one. Its world and settings live in the server's folder. Admins are the Klei user IDs (KU_...) listed in save/Cluster_1/adminlist.txt, one per line.",
   "authors": ["Pulsar contributors"],
   "platforms": ["windows-x64", "linux-x64"],
 
@@ -26,7 +26,17 @@
     { "key": "pauseWhenEmpty", "label": "Pause when empty", "type": "enum", "options": [ { "value": "true", "label": "On" }, { "value": "false", "label": "Off" } ] },
     { "key": "intention", "label": "Play style", "type": "enum",
       "options": [ { "value": "cooperative", "label": "Cooperative" }, { "value": "social", "label": "Social" }, { "value": "competitive", "label": "Competitive" }, { "value": "madness", "label": "Madness" } ],
-      "description": "Shown in the server list." }
+      "description": "Shown in the server list." },
+    { "key": "shard", "label": "World", "type": "enum", "default": "Master", "required": true,
+      "options": [ { "value": "Master", "label": "Overworld" }, { "value": "Caves", "label": "Caves" } ],
+      "description": "A world with caves is two servers on the same node: one is the overworld, the other the caves. Set it when the server is made: each keeps its own world." },
+    { "key": "caves", "label": "Caves", "type": "enum", "default": "false", "required": true,
+      "options": [ { "value": "false", "label": "No caves" }, { "value": "true", "label": "Linked to a caves server" } ],
+      "description": "On both servers of a world with caves, with the same cluster key and shard port." },
+    { "key": "clusterKey", "label": "Cluster key", "type": "string", "secret": true, "maxLength": 64, "pattern": "^[A-Za-z0-9_-]{4,64}$",
+      "description": "The same on the overworld and the caves server: it lets them join each other." },
+    { "key": "masterPort", "label": "Shard port", "type": "integer", "default": 10888, "min": 1024, "max": 65535,
+      "description": "Where the overworld waits for the caves on this machine (127.0.0.1): the same on both servers, and different for each world with caves on the node." }
   ],
 
   "ports": [
@@ -37,9 +47,20 @@
 
   "install": { "steps": [
     { "type": "steamcmd", "appId": 343050 },
-    { "type": "ensureDirectory", "path": "save/Cluster_1/Master" }
+    { "type": "ensureDirectory", "path": "save/Cluster_1/Master" },
+    { "type": "ensureDirectory", "path": "save/Cluster_1/Caves" },
+    { "type": "writeFileIfMissing", "path": "save/Cluster_1/Master/server.ini", "content": "[SHARD]\nis_master = true\nname = Master\n" },
+    { "type": "writeFileIfMissing", "path": "save/Cluster_1/Caves/server.ini", "content": "[SHARD]\nis_master = false\nname = Caves\n" },
+    { "type": "writeFileIfMissing", "path": "save/Cluster_1/Caves/worldgenoverride.lua", "content": "return {\n  override_enabled = true,\n  preset = \"DST_CAVE\",\n}\n" }
   ] },
-  "update": { "steps": [ { "type": "steamcmd", "appId": 343050 } ] },
+  "update": { "steps": [
+    { "type": "steamcmd", "appId": 343050 },
+    { "type": "ensureDirectory", "path": "save/Cluster_1/Master" },
+    { "type": "ensureDirectory", "path": "save/Cluster_1/Caves" },
+    { "type": "writeFileIfMissing", "path": "save/Cluster_1/Master/server.ini", "content": "[SHARD]\nis_master = true\nname = Master\n" },
+    { "type": "writeFileIfMissing", "path": "save/Cluster_1/Caves/server.ini", "content": "[SHARD]\nis_master = false\nname = Caves\n" },
+    { "type": "writeFileIfMissing", "path": "save/Cluster_1/Caves/worldgenoverride.lua", "content": "return {\n  override_enabled = true,\n  preset = \"DST_CAVE\",\n}\n" }
+  ] },
 
   "runtime": {
     "windows-x64": {
@@ -50,7 +71,7 @@
         "-persistent_storage_root", "{{server.dir}}",
         "-conf_dir", "save",
         "-cluster", "Cluster_1",
-        "-shard", "Master",
+        "-shard", "{{var.shard}}",
         "-port", "{{port.game}}",
         "-players", "{{var.maxPlayers}}",
         "-steam_master_server_port", "{{port.steam}}",
@@ -69,7 +90,7 @@
         "-persistent_storage_root", "{{server.dir}}",
         "-conf_dir", "save",
         "-cluster", "Cluster_1",
-        "-shard", "Master",
+        "-shard", "{{var.shard}}",
         "-port", "{{port.game}}",
         "-players", "{{var.maxPlayers}}",
         "-steam_master_server_port", "{{port.steam}}",
@@ -92,7 +113,9 @@
     { "path": "save/Cluster_1/cluster.ini", "format": "unreal-ini", "mode": "patch", "section": "MISC",
       "set": { "console_enabled": "true" } },
     { "path": "save/Cluster_1/cluster.ini", "format": "unreal-ini", "mode": "patch", "section": "SHARD",
-      "set": { "shard_enabled": "false" } },
+      "set": { "shard_enabled": "{{var.caves}}", "bind_ip": "127.0.0.1", "master_ip": "127.0.0.1", "master_port": "{{var.masterPort}}",
+        "cluster_key": "{{var.clusterKey}}" },
+      "keepIfEmpty": ["cluster_key"] },
     { "path": "save/Cluster_1/cluster_token.txt", "format": "text", "mode": "patch",
       "set": { "content": "{{var.clusterToken}}" } }
   ],

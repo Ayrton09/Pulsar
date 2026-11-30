@@ -6635,7 +6635,7 @@
       }
     },
     "dst": {
-      "description": "Servidor dedicado de Don't Starve Together (la superficie), instalado de forma anónima con SteamCMD. En línea con un token de clúster de Klei, en la red local sin uno. Su mundo y su configuración viven en la carpeta del servidor. Los admins son los ID de usuario de Klei (KU_...) de save/Cluster_1/adminlist.txt, uno por línea.",
+      "description": "Servidor dedicado de Don't Starve Together, instalado de forma anónima con SteamCMD. Un mundo con cuevas corre como dos servidores en el mismo nodo, la superficie y las cuevas, unidos por una clave de clúster. En línea con un token de clúster de Klei, en la red local sin uno. Su mundo y su configuración viven en la carpeta del servidor. Los admins son los ID de usuario de Klei (KU_...) de save/Cluster_1/adminlist.txt, uno por línea.",
       "variables": {
         "name": {
           "label": "Nombre del servidor",
@@ -6688,6 +6688,30 @@
             "competitive": "Competitivo",
             "madness": "Locura"
           }
+        },
+        "shard": {
+          "label": "Mundo",
+          "description": "Un mundo con cuevas son dos servidores en el mismo nodo: uno es la superficie y el otro las cuevas. Se elige al crear el servidor: cada uno guarda su propio mundo.",
+          "options": {
+            "Master": "Superficie",
+            "Caves": "Cuevas"
+          }
+        },
+        "caves": {
+          "label": "Cuevas",
+          "description": "En los dos servidores de un mundo con cuevas, con la misma clave de clúster y el mismo puerto de shard.",
+          "options": {
+            "false": "Sin cuevas",
+            "true": "Unido a un servidor de cuevas"
+          }
+        },
+        "clusterKey": {
+          "label": "Clave de clúster",
+          "description": "La misma en la superficie y en el servidor de cuevas: les permite unirse."
+        },
+        "masterPort": {
+          "label": "Puerto de shard",
+          "description": "Donde la superficie espera a las cuevas en esta máquina (127.0.0.1): el mismo en los dos servidores, y distinto para cada mundo con cuevas del nodo."
         }
       },
       "ports": {

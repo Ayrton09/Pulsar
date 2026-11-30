@@ -6635,7 +6635,7 @@
       }
     },
     "dst": {
-      "description": "Servidor dedicado de Don't Starve Together (a superfície), instalado de forma anônima com o SteamCMD. Online com um token de cluster da Klei, na rede local sem um. O mundo e as configurações ficam na pasta do servidor. Os admins são os IDs de usuário da Klei (KU_...) listados em save/Cluster_1/adminlist.txt, um por linha.",
+      "description": "Servidor dedicado de Don't Starve Together, instalado de forma anônima com o SteamCMD. Um mundo com cavernas roda como dois servidores no mesmo nó, a superfície e as cavernas, ligados por uma chave de cluster. Online com um token de cluster da Klei, na rede local sem um. O mundo e as configurações ficam na pasta do servidor. Os admins são os IDs de usuário da Klei (KU_...) listados em save/Cluster_1/adminlist.txt, um por linha.",
       "variables": {
         "name": {
           "label": "Nome do servidor",
@@ -6688,6 +6688,30 @@
             "competitive": "Competitivo",
             "madness": "Loucura"
           }
+        },
+        "shard": {
+          "label": "Mundo",
+          "description": "Um mundo com cavernas são dois servidores no mesmo nó: um é a superfície, o outro as cavernas. Escolha ao criar o servidor: cada um guarda o seu próprio mundo.",
+          "options": {
+            "Master": "Superfície",
+            "Caves": "Cavernas"
+          }
+        },
+        "caves": {
+          "label": "Cavernas",
+          "description": "Nos dois servidores de um mundo com cavernas, com a mesma chave de cluster e a mesma porta de shard.",
+          "options": {
+            "false": "Sem cavernas",
+            "true": "Ligado a um servidor de cavernas"
+          }
+        },
+        "clusterKey": {
+          "label": "Chave de cluster",
+          "description": "A mesma na superfície e no servidor de cavernas: permite que se unam."
+        },
+        "masterPort": {
+          "label": "Porta de shard",
+          "description": "Onde a superfície espera as cavernas nesta máquina (127.0.0.1): a mesma nos dois servidores, e diferente para cada mundo com cavernas do nó."
         }
       },
       "ports": {
