@@ -195,6 +195,7 @@ public sealed partial class ServerHost(
             yield return AgentCapabilities.UmodPlugins;
             yield return AgentCapabilities.ThunderstorePackages;
             yield return AgentCapabilities.CatalogLists;
+            yield return AgentCapabilities.PlainLists;
             yield return AgentCapabilities.SteamBranches;
             yield return AgentCapabilities.GoldSrcRcon;
             yield return AgentCapabilities.CoverAoQuery;

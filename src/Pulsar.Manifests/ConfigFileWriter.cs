@@ -555,7 +555,9 @@ public static partial class ConfigFileWriter
         elements.Clear(); // detached, so the elements kept can go back in
         foreach (var element in kept)
         {
-            var id = (element as JsonObject)?[list.Member] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+            var id = list.Member is { } member
+                ? (element as JsonObject)?[member] is JsonValue value && value.TryGetValue<string>(out var text) ? text : null
+                : PlainId(element);
             // A listed id's object stays once; the panel's former id goes; whatever else the file holds stays.
             if (id is not null && (dropped.Contains(id) || (listed.Contains(id) && !present.Add(id))))
             {
@@ -567,9 +569,20 @@ public static partial class ConfigFileWriter
 
         foreach (var id in list.Ids.Where(id => !present.Contains(id)))
         {
-            elements.Add(new JsonObject { [list.Member] = id });
+            elements.Add(list.Member is { } member ? new JsonObject { [member] = id } : PlainElement(id));
         }
     }
+
+    /// <summary>The id an element of a list of plain ids holds: a string, or a number as it is written; null for anything else.</summary>
+    private static string? PlainId(JsonNode? element) => element is JsonValue value
+        ? value.TryGetValue<string>(out var text) ? text
+        : value.GetValueKind() == JsonValueKind.Number ? value.ToJsonString()
+        : null
+        : null;
+
+    /// <summary>An id of a list of plain ids: a number when it is all digits (a Workshop item's), a string otherwise.</summary>
+    private static JsonValue PlainElement(string id) =>
+        ulong.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? JsonValue.Create(number) : JsonValue.Create(id);
 
     /// <summary>Sets a member, or an array's element: one that exists, or the one right after its last.</summary>
     private static void SetJsonChild(RenderedConfigFile file, string key, JsonNode parent, string name, JsonNode value)

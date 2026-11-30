@@ -30,3 +30,7 @@ There the game reads commands only from a terminal (with pipes it takes none), s
 `pty`: the agent gives it a pseudo terminal of its own. Checked for real on a Linux node (Ubuntu 24.04): installed,
 started, `Players` from the console page answered (also after the agent restarted with the game running), stopped
 with `Shutdown` and deleted.
+
+## Workshop (1.5.0)
+
+**Workshop items** lists Steam Workshop maps and mods (app 304930), written as numbers in `File_IDs` of `Servers/pulsar/WorkshopDownloadConfig.json`, the file the server reads to download them at its start and to watch them for updates (`Should_Monitor_Updates`). The game's other settings in that file stay, items added there by hand stay, and an item taken out in the panel is taken out of the file. A map from the Workshop is then chosen by its name in **Map**. Checked on 2026-11-30 on Windows: with two items listed the server logged `2 workshop item(s) requested`, downloaded and installed both into `Servers/pulsar/Workshop/Steam/content/304930`, ready in 24 s; a new file holding only `File_IDs` was completed by the game.

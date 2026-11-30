@@ -44,9 +44,9 @@ public sealed class ManifestFeaturesPlatformTests
 
         Assert.Equal([ManifestValidator.WindowsX64], windows.Platforms);
         Assert.Equal([ManifestValidator.WindowsX64], windows.Runtime.Keys);
-        Assert.Equal(["Servers/pulsar/Server/Commands.dat"], windows.ConfigFileList.Select(f => f.Path));
+        Assert.Equal(["Servers/pulsar/Server/Commands.dat", "Servers/pulsar/WorkshopDownloadConfig.json"], windows.ConfigFileList.Select(f => f.Path));
         Assert.True(windows.RunsOn(ManifestValidator.WindowsX64));
-        Assert.Equal(2, manifest.ForPlatform(ManifestValidator.LinuxX64).ConfigFileList.Count);
+        Assert.Equal(3, manifest.ForPlatform(ManifestValidator.LinuxX64).ConfigFileList.Count);
         // A game that does not run on the platform is left as it is (the panel refuses it for that reason, not for a feature).
         var windowsOnly = TestManifests.Load("ao2027");
         Assert.Same(windowsOnly, windowsOnly.ForPlatform(ManifestValidator.LinuxX64));

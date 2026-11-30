@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "unturned",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "name": "Unturned",
   "description": "Unturned dedicated server, installed anonymously with SteamCMD. Its settings and world live in Servers/pulsar of the server folder; to be listed on the internet it needs a game server login token.",
   "authors": ["Pulsar contributors"],
@@ -38,7 +38,10 @@
     { "key": "decay", "label": "Decay time (s)", "type": "integer", "min": 0, "max": 31536000,
       "description": "Seconds until unattended structures and vehicles decay." },
     { "key": "loadout", "label": "Starting items", "type": "string", "maxLength": 128, "pattern": "^[0-9]+(/[0-9]+)*$",
-      "description": "Item IDs players spawn with, separated by /." }
+      "description": "Item IDs players spawn with, separated by /." },
+    { "key": "workshop", "label": "Workshop items", "type": "string", "default": "", "maxLength": 2048, "pattern": "^([0-9]+(,[0-9]+)*)?$",
+      "description": "Steam Workshop maps and mods. The server downloads them when it starts, and their updates while it runs.",
+      "workshop": { "appId": 304930, "separator": "," } }
   ],
 
   "ports": [
@@ -90,7 +93,9 @@
         "Decay": "{{var.decay}}",
         "Loadout": "{{var.loadout}}"
       },
-      "keepIfEmpty": ["Name", "Mode", "Perspective", "Owner", "Welcome", "Cycle", "Chatrate", "Timeout", "Decay", "Loadout"] }
+      "keepIfEmpty": ["Name", "Mode", "Perspective", "Owner", "Welcome", "Cycle", "Chatrate", "Timeout", "Decay", "Loadout"] },
+    { "path": "Servers/pulsar/WorkshopDownloadConfig.json", "format": "json", "mode": "patch", "set": {},
+      "lists": { "/File_IDs": { "variable": "workshop" } } }
   ],
 
   "query": { "protocol": "a2s", "port": "game" },

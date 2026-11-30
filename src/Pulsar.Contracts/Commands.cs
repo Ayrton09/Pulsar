@@ -936,6 +936,12 @@ public static class AgentCapabilities
     public const string CatalogLists = "manifest.catalog_lists";
 
     /// <summary>
+    /// Not a command: the agent writes json lists of the ids themselves and json files that hold only lists (Pulsar 1.0.54,
+    /// Unturned's Workshop items); an older one refuses manifests that use them.
+    /// </summary>
+    public const string PlainLists = "manifest.plain_lists";
+
+    /// <summary>
     /// Not a command: the agent follows the Steam branch of a server's spec (<see cref="ServerRuntimeSpec.SteamBranch"/>)
     /// and lists the game's branches in its update checks (<see cref="GameUpdateCheck.Branches"/>, Pulsar 1.0.14).
     /// </summary>

@@ -134,7 +134,7 @@ public sealed record RenderedConfigFile(string Path, ConfigFileFormat Format, Co
 }
 
 /// <summary>A json array of objects and the ids the server's variable lists now, each once (<see cref="ConfigListDefinition"/>).</summary>
-public sealed record ConfigList(string ArrayPath, string Member, IReadOnlyList<string> Ids);
+public sealed record ConfigList(string ArrayPath, string? Member, IReadOnlyList<string> Ids);
 
 /// <summary>Everything a manifest is rendered with for one server.</summary>
 /// <param name="Values">Variable values (defaults fill the gaps); checked again by the renderer, whoever sent them.</param>

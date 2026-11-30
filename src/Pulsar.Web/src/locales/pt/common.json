@@ -5811,6 +5811,10 @@
         "loadout": {
           "label": "Itens iniciais",
           "description": "IDs dos itens com que os jogadores nascem, separados por /."
+        },
+        "workshop": {
+          "label": "Itens do Workshop",
+          "description": "Mapas e mods do Steam Workshop. O servidor os baixa ao iniciar, e as atualizações enquanto está rodando."
         }
       },
       "ports": {

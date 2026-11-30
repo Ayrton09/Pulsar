@@ -948,6 +948,7 @@ public sealed partial class ServerManagement(
         && (!ManifestFeatures.UsesUmod(manifest) || Announces(connection, AgentCapabilities.UmodPlugins))
         && (!ManifestFeatures.UsesThunderstore(manifest) || Announces(connection, AgentCapabilities.ThunderstorePackages))
         && (!ManifestFeatures.UsesCatalogLists(manifest) || Announces(connection, AgentCapabilities.CatalogLists))
+        && (!ManifestFeatures.UsesPlainLists(manifest) || Announces(connection, AgentCapabilities.PlainLists))
         && (!ManifestFeatures.UsesGoldSrcRcon(manifest) || Announces(connection, AgentCapabilities.GoldSrcRcon))
         && (!ManifestFeatures.UsesCoverAoQuery(manifest) || Announces(connection, AgentCapabilities.CoverAoQuery))
         && (!ManifestFeatures.UsesReleaseUpdater(manifest) || Announces(connection, AgentCapabilities.ReleaseUpdater))

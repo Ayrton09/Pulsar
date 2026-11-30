@@ -5811,6 +5811,10 @@
         "loadout": {
           "label": "初始物品",
           "description": "玩家出生时携带的物品 ID,以 / 分隔。"
+        },
+        "workshop": {
+          "label": "创意工坊物品",
+          "description": "Steam 创意工坊的地图和模组。服务器在启动时下载它们，运行时也会下载其更新。"
         }
       },
       "ports": {

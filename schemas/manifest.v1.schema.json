@@ -187,10 +187,10 @@
     "ConfigListDefinition": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["variable", "key"],
+      "required": ["variable"],
       "properties": {
         "variable": { "type": "string", "description": "A string variable that lists Workshop items or catalog projects (workshop, curseForge or reforgerWorkshop)." },
-        "key": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$", "description": "The member of each object that holds its id (modId)." }
+        "key": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$", "description": "The member of each object that holds its id (modId). Without it (Pulsar 1.0.54), the array holds the ids themselves: numbers when they are all digits, strings otherwise." }
       }
     },
     "EnumOption": {
@@ -576,7 +576,7 @@
         "path": { "$ref": "#/$defs/RelativePath" },
         "format": { "enum": ["source-cfg", "properties", "unreal-ini", "key-value", "xml-properties", "colon", "json", "space", "text", "xml", "lua"], "description": "colon: key: value per line, # comments (SCP: Secret Laboratory). space: Key value per line, // comments (Unturned). json: members of a JSON object, each key a JSON Pointer (/gameSettings/enemyDamageFactor); patch mode only. text: the whole file is one value, the one key 'content' (Pulsar 1.0.12); patch mode only. xml: elements' text, each key the element's path from the root (/MyConfigDedicated/ServerName, Pulsar 1.0.12); patch mode only. lua: fields of the Lua table named by 'section' that the file assigns, each key a field or Table.Field (ZombieLore.Speed, Pulsar 1.0.54); patch mode only." },
         "mode": { "enum": ["patch", "managed"], "description": "patch: only the declared keys change; managed: the whole file is written by Pulsar." },
-        "set": { "type": "object", "minProperties": 1, "maxProperties": 128, "additionalProperties": { "type": "string" } },
+        "set": { "type": "object", "minProperties": 0, "maxProperties": 128, "additionalProperties": { "type": "string" }, "description": "At least one key, unless the file has lists (Pulsar 1.0.54)." },
         "section": { "type": "string", "pattern": "^[A-Za-z0-9_./:-]{1,128}$", "description": "unreal-ini: the [section] the keys go into, without its brackets. xml-properties: the root element. lua: the table the file assigns (SandboxVars)." },
         "struct": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$", "description": "unreal-ini: the keys are members of this Struct=(Key=Value,...) line instead of plain lines." },
         "keepIfEmpty": { "type": "array", "maxItems": 128, "uniqueItems": true, "items": { "type": "string" }, "description": "Keys of set whose line stays as the file has it when their value is empty (an option left unset); an empty value of another key removes its line." },

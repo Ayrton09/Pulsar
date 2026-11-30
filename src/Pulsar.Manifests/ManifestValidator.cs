@@ -1731,9 +1731,10 @@ public static partial class ManifestValidator
             {
                 context.Error($"{path}.platforms", "Some of the platforms the game runs on, each once.");
             }
-            if (file.Set.Count is 0 or > 128)
+            // A json file may write only its lists (Pulsar 1.0.54: Unturned's WorkshopDownloadConfig.json).
+            if (file.Set.Count > 128 || (file.Set.Count == 0 && file.Lists is not { Count: > 0 }))
             {
-                context.Error($"{path}.set", "Between 1 and 128 keys.");
+                context.Error($"{path}.set", "Between 1 and 128 keys (none when the file has lists).");
             }
 
             if (file.Set.Keys.Distinct(StringComparer.OrdinalIgnoreCase).Count() != file.Set.Count)
@@ -1907,9 +1908,9 @@ public static partial class ManifestValidator
                 context.Error($"{at}.variable", "A variable that lists Workshop items or catalog projects.");
             }
 
-            if (!JsonMemberPattern().IsMatch(list.Key))
+            if (list.Key is not null && !JsonMemberPattern().IsMatch(list.Key))
             {
-                context.Error($"{at}.key", "The member that holds each id ('modId').");
+                context.Error($"{at}.key", "The member that holds each id ('modId'), or none for an array of the ids themselves.");
             }
         }
     }

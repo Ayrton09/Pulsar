@@ -5811,6 +5811,10 @@
         "loadout": {
           "label": "Startgegenstände",
           "description": "Gegenstands-IDs, mit denen Spieler starten, durch / getrennt."
+        },
+        "workshop": {
+          "label": "Workshop-Inhalte",
+          "description": "Karten und Mods aus dem Steam Workshop. Der Server lädt sie beim Start herunter, und ihre Updates, während er läuft."
         }
       },
       "ports": {

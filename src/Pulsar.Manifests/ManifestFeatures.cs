@@ -84,6 +84,13 @@ public static class ManifestFeatures
         return manifest.ModList.Any(s => s.Source == ModSourceDefinition.Umod);
     }
 
+    /// <summary>A json file's list of the ids themselves, or a json file that writes only its lists (Pulsar 1.0.54).</summary>
+    public static bool UsesPlainLists(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.ConfigFileList.Any(f => f.Set.Count == 0 || f.Lists?.Values.Any(l => l.Key is null) == true);
+    }
+
     /// <summary>
     /// A variable that lists a catalog's projects for the panel's editor, or a json file's array of ids (Pulsar 1.0.14:
     /// <c>curseForge</c>, <c>reforgerWorkshop</c>, a config file's <c>lists</c>).

@@ -847,6 +847,7 @@ export const gameGroups: Record<string, Record<string, SettingsGroup>> = {
     timeout: 'advanced',
     decay: 'gameplay',
     loadout: 'gameplay',
+    workshop: 'mods',
   },
   valheim: {
     name: 'server',

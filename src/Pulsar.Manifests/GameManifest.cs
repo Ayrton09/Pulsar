@@ -819,8 +819,11 @@ public sealed record ConfigFileDefinition(string Path, ConfigFileFormat Format, 
 /// <c>.pulsar</c> folder.
 /// </summary>
 /// <param name="Variable">A string variable that lists Workshop items or catalog projects (its separator splits the ids).</param>
-/// <param name="Key">The member of each object that holds its id (<c>modId</c>).</param>
-public sealed record ConfigListDefinition(string Variable, string Key);
+/// <param name="Key">
+/// The member of each object that holds its id (<c>modId</c>). Without it (Pulsar 1.0.54), the array holds the ids
+/// themselves: numbers when they are all digits (Unturned's <c>File_IDs</c>), strings otherwise.
+/// </param>
+public sealed record ConfigListDefinition(string Variable, string? Key = null);
 
 /// <summary>
 /// A database server the game can keep its data in instead of its own files (Pulsar 1.0.37; docs/architecture/04,
