@@ -457,7 +457,9 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
                 skipped.Add(index);
             }
 
-            if (replacedBefore.Contains(path) || (existed && !ownedBefore.Contains(path)))
+            // A kept file found there is the addon's settings left by an earlier install (or its other build), not the game's:
+            // a removal must not take it for a game file to restore.
+            if (replacedBefore.Contains(path) || (existed && !ownedBefore.Contains(path) && !kept.Contains(path)))
             {
                 replaced.Add(path);
             }

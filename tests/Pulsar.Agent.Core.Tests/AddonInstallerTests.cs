@@ -91,6 +91,13 @@ public sealed class AddonInstallerTests : IDisposable
         new AddonInstaller(new DirectServerFiles(), _http).Remove(_root, kept);
         Assert.False(File.Exists(Path.Combine(_root, "RustDedicated_Data", "Managed", "Oxide.Core.dll")));
         Assert.Equal("""{ "admins": ["me"] }""", File.ReadAllText(config));
+
+        // Installed again (or its other build): the kept file it finds is its own, not a game file a removal would restore.
+        var again = await InstallAsync(kept);
+        Assert.Contains("oxide/config.json", again.Added);
+        Assert.DoesNotContain("oxide/config.json", again.Replaced);
+        Assert.Equal("""{ "admins": ["me"] }""", File.ReadAllText(config));
+        Assert.DoesNotContain("oxide/config.json", new AddonInstaller(new DirectServerFiles(), _http).Remove(_root, kept));
     }
 
     [Fact]
