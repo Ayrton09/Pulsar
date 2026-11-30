@@ -53,13 +53,18 @@ public static class ConfigListRecords
     /// <summary>Records the ids <paramref name="file"/>'s lists hold now; false when the record cannot be written.</summary>
     public static bool Write(IServerFiles files, string serverRoot, RenderedConfigFile file)
     {
-        ArgumentNullException.ThrowIfNull(files);
         ArgumentNullException.ThrowIfNull(file);
-        var lists = file.Lists.ToDictionary(list => list.ArrayPath, list => list.Ids, StringComparer.Ordinal);
+        return Write(files, serverRoot, file.Path, file.Lists.ToDictionary(list => list.ArrayPath, list => list.Ids, StringComparer.Ordinal));
+    }
+
+    /// <summary>Records what a start wrote into <paramref name="configPath"/>, by list; false when the record cannot be written.</summary>
+    public static bool Write(IServerFiles files, string serverRoot, string configPath, IReadOnlyDictionary<string, IReadOnlyList<string>> lists)
+    {
+        ArgumentNullException.ThrowIfNull(files);
         try
         {
             using var content = new MemoryStream(JsonSerializer.SerializeToUtf8Bytes(lists));
-            files.Write(serverRoot, PathOf(file.Path), content);
+            files.Write(serverRoot, PathOf(configPath), content);
             return true;
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or GameProcessException)

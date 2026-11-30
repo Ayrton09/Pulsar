@@ -40,3 +40,11 @@ copies are unused. The world (`game_*.db`) is the same file on both.
 Template 1.2.0 declared the server list ping (UDP, the game port + 1), which the game always used. A server moves to
 it only when its node has that allocation free (`ip:game port + 1`): when it does not, the move is refused and said
 why, and the server stays on its version until the allocation is added to the node or its game port changed.
+
+## Workshop mods (1.1.0)
+
+**Workshop mods** (app 440900) are a setting, in their load order. The server does not download them itself: before every start Pulsar downloads them and their updates with SteamCMD, anonymously, into the server's `steamapps/workshop/content/440900`, and writes the full path of each mod's `.pak` into `ConanSandbox/Mods/modlist.txt`, in that order. Lines added there by hand stay after them; a mod taken out of the setting goes. Players subscribe to the same mods.
+
+Only mods made for Conan Exiles Enhanced load: the server's current build skips older ones (Pippi, 880454836, was downloaded and not mounted). If Steam cannot be reached the server starts with the mods it has; a mod it does not have yet, or one that does not exist, stops the start and the console says why.
+
+Checked on 2026-11-30 on Windows with the server's current build: SteamCMD's `workshop_download_item` downloaded Better Thralls (3720904511) and Fashionist (3720921242) anonymously; with their full paths in `modlist.txt` the log showed `Mounting mod 'Better Thralls v3.6.2 (Enhanced)'` and `Mounting mod 'Fashionist v5.1.4 (Enhanced)'`, in that order. A missing item printed `ERROR! Download item 1 failed (File Not Found)` and SteamCMD still exited with 0, which Pulsar counts as a failure.

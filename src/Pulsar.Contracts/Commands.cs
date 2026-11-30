@@ -953,6 +953,9 @@ public static class AgentCapabilities
     /// </summary>
     public const string XmlLists = "manifest.xml_lists";
 
+    /// <summary>Workshop items the agent downloads with SteamCMD before a start, and lists in the game's file (Pulsar 1.1.0: Conan Exiles).</summary>
+    public const string WorkshopDownloads = "workshop.downloads";
+
     /// <summary>
     /// Not a command: the agent writes an addon's kept files only while they are missing and leaves them when it removes
     /// the addon (Pulsar 1.1.0, SourceMod's admins); an older one refuses manifests whose addons keep files.

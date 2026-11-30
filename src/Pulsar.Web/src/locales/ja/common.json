@@ -6609,6 +6609,10 @@
         },
         "motd": {
           "label": "今日のメッセージ"
+        },
+        "mods": {
+          "label": "ワークショップMOD",
+          "description": "読み込み順に並べた Steam ワークショップの MOD。サーバーが起動するたびに Pulsar が MOD とその更新をダウンロードし、ConanSandbox/Mods/modlist.txt に記載します。Conan Exiles Enhanced 用の MOD だけが読み込まれます。プレイヤーも同じ MOD をサブスクライブします。"
         }
       },
       "ports": {

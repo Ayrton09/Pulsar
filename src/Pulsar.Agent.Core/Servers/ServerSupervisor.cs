@@ -120,6 +120,8 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     private readonly List<TaskCompletionSource> _settledWaiters = [];
     private readonly Lock _gate = new(); // a start and an exclusive operation: whichever comes first keeps the other out
     private readonly Task _loop;
+    private readonly Func<ServerDefinition, CancellationToken, Task>? _prepare;
+    private CancellationTokenSource? _preparing; // the work before a start (Workshop downloads), which a stop or kill cancels
 
     private ServerDefinition _definition;
     private RuntimeState _state = RuntimeState.Offline;
@@ -158,9 +160,11 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
 
     public ServerSupervisor(ServerDefinition definition, IGameProcessManager processes, IServerEventSink events, TimeProvider clock,
         SupervisorOptions options, ILogger logger, IServerFiles? files = null, IRconConnector? rcon = null, IServerFirewall? firewall = null,
-        ServerConsole? console = null, IServerQuery? query = null, IHttpUrlReservations? urls = null)
+        ServerConsole? console = null, IServerQuery? query = null, IHttpUrlReservations? urls = null,
+        Func<ServerDefinition, CancellationToken, Task>? prepare = null)
     {
         _definition = definition;
+        _prepare = prepare;
         _processes = processes;
         _files = files ?? new DirectServerFiles();
         _rcon = rcon ?? new RconConnectors();
@@ -288,11 +292,35 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
 
     public Task<AckStatus> StartAsync(StateChangeReason reason = StateChangeReason.Requested) => Ask(tcs => new Start(tcs, reason));
 
-    public Task<AckStatus> StopAsync() => Ask(tcs => new Stop(tcs));
+    public Task<AckStatus> StopAsync()
+    {
+        CancelPreparing();
+        return Ask(tcs => new Stop(tcs));
+    }
 
     public Task<AckStatus> RestartAsync() => Ask(tcs => new Restart(tcs));
 
-    public Task<AckStatus> KillAsync() => Ask(tcs => new Kill(tcs));
+    public Task<AckStatus> KillAsync()
+    {
+        CancelPreparing();
+        return Ask(tcs => new Kill(tcs));
+    }
+
+    /// <summary>
+    /// A stop or kill does not wait behind a start's downloads (they can take minutes): they are cancelled, the start ends
+    /// with the server stopped, and the stop then finds it so.
+    /// </summary>
+    private void CancelPreparing()
+    {
+        try
+        {
+            Volatile.Read(ref _preparing)?.Cancel();
+        }
+        catch (ObjectDisposedException)
+        {
+            // The downloads ended meanwhile.
+        }
+    }
 
     /// <summary>Uses a new definition for the next start (a running process keeps the one it started with).</summary>
     public Task UpdateAsync(ServerDefinition definition) => Ask(tcs => new Update(tcs, definition));
@@ -700,13 +728,43 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         try
         {
             _console.Hide(plan.Secrets, _clock.GetUtcNow());
+            if (_prepare is not null && plan.WorkshopDownloads.Count > 0)
+            {
+                using var preparing = CancellationTokenSource.CreateLinkedTokenSource(_stopping.Token, _agentStopping.Token);
+                Volatile.Write(ref _preparing, preparing);
+                var cancelled = false;
+                try
+                {
+                    await _prepare(_definition, preparing.Token);
+                }
+                catch (OperationCanceledException) when (preparing.IsCancellationRequested
+                    && !_stopping.IsCancellationRequested && !_agentStopping.IsCancellationRequested)
+                {
+                    cancelled = true;
+                }
+                finally
+                {
+                    Volatile.Write(ref _preparing, null);
+                }
+
+                if (cancelled)
+                {
+                    // A stop or kill cancelled the downloads before the game started: stopped, as asked.
+                    _console.Note("The start was cancelled", _clock.GetUtcNow());
+                    SetDesired(false);
+                    Transition(RuntimeState.Offline, StateChangeReason.Requested);
+                    return;
+                }
+            }
+
             PrepareFiles(plan);
             process = await StartProcessAsync(spec);
         }
         catch (GameProcessException ex)
         {
             LogStartFailed(ServerId, ex.Code, ex.Message);
-            if (ex.Code.StartsWith("config.", StringComparison.Ordinal) || ex.Code.StartsWith("addon.", StringComparison.Ordinal))
+            if (ex.Code.StartsWith("config.", StringComparison.Ordinal) || ex.Code.StartsWith("addon.", StringComparison.Ordinal)
+                || ex.Code.StartsWith("workshop.", StringComparison.Ordinal))
             {
                 // A file of the server's that its user can fix (one saved as Windows-1252, say): the console says which and how.
                 _console.Note($"The game was not started: {ex.Message}", _clock.GetUtcNow());

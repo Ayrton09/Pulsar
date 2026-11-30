@@ -825,6 +825,21 @@ public static partial class ManifestValidator
                 {
                     error($"{path}.workshop.separator", "';' or ','.");
                 }
+
+                if (workshop.Download is { } download)
+                {
+                    ValidateRelativePath($"{path}.workshop.download.listFile", download.ListFile, error);
+                    if (download.Extension.Length is < 2 or > 16 || download.Extension[0] != '.' || !download.Extension[1..].All(char.IsAsciiLetterOrDigit))
+                    {
+                        error($"{path}.workshop.download.extension", "A file extension: '.' and 1-15 letters or digits (.pak).");
+                    }
+
+                    // The ids go on SteamCMD's command line: digits only, whatever the panel's editor sends.
+                    if (variable.Pattern is null || !variable.Pattern.StartsWith("^([0-9]+(", StringComparison.Ordinal))
+                    {
+                        error($"{path}.pattern", "A variable whose Workshop items the agent downloads takes ids of digits only: ^([0-9]+(,[0-9]+)*)?$.");
+                    }
+                }
             }
 
             if (variable.CurseForge is { } curseForge)

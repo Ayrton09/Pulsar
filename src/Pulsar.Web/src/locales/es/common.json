@@ -6609,6 +6609,10 @@
         },
         "motd": {
           "label": "Mensaje del día"
+        },
+        "mods": {
+          "label": "Mods del Workshop",
+          "description": "Mods del Workshop de Steam, en su orden de carga. Pulsar los descarga, con sus actualizaciones, cada vez que el servidor arranca y los anota en ConanSandbox/Mods/modlist.txt. Solo cargan los mods hechos para Conan Exiles Enhanced; los jugadores se suscriben a los mismos."
         }
       },
       "ports": {

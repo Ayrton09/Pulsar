@@ -91,6 +91,13 @@ public static class ManifestFeatures
         return manifest.ConfigFileList.Any(f => (f.Format == ConfigFileFormat.Xml && f.Lists is { Count: > 0 }) || f.Path.Contains("{{", StringComparison.Ordinal));
     }
 
+    /// <summary>Workshop items the agent downloads itself before a start (Pulsar 1.1.0: Conan Exiles' mods).</summary>
+    public static bool UsesWorkshopDownloads(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.VariableList.Any(v => v.Workshop?.Download is not null);
+    }
+
     /// <summary>An ini section's lists or first lines (Pulsar 1.1.0: Killing Floor 2's Workshop items).</summary>
     public static bool UsesIniLists(GameManifest manifest)
     {

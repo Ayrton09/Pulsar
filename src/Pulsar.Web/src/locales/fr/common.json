@@ -6609,6 +6609,10 @@
         },
         "motd": {
           "label": "Message du jour"
+        },
+        "mods": {
+          "label": "Mods du Workshop",
+          "description": "Mods du Steam Workshop, dans leur ordre de chargement. Pulsar les télécharge, avec leurs mises à jour, à chaque démarrage du serveur et les inscrit dans ConanSandbox/Mods/modlist.txt. Seuls les mods faits pour Conan Exiles Enhanced se chargent ; les joueurs s’abonnent aux mêmes."
         }
       },
       "ports": {

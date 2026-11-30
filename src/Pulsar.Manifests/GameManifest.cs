@@ -279,7 +279,18 @@ public sealed record VariableDefinition(
 /// </summary>
 /// <param name="AppId">The Steam app whose Workshop the items belong to (the game's, not its dedicated server's).</param>
 /// <param name="Separator">Between ids: <c>;</c> or <c>,</c>.</param>
-public sealed record WorkshopList(long AppId, string Separator = ";");
+/// <param name="Download">The agent downloads the items itself (Pulsar 1.1.0: Conan Exiles' server does not).</param>
+public sealed record WorkshopList(long AppId, string Separator = ";", WorkshopDownload? Download = null);
+
+/// <summary>
+/// Workshop items the agent downloads with SteamCMD before every start, anonymously, into the server's own
+/// <c>steamapps/workshop/content/&lt;appId&gt;/&lt;id&gt;</c> (Pulsar 1.1.0: Conan Exiles' mods), and lists in a file of the
+/// game's: one line per file of each item with <paramref name="Extension"/>, its full path, in the variable's order, with a
+/// prefix. Lines users added stay; those the panel no longer lists go.
+/// </summary>
+/// <param name="ListFile">The game's list (<c>ConanSandbox/Mods/modlist.txt</c>).</param>
+/// <param name="Extension">The files of an item listed (<c>.pak</c>).</param>
+public sealed record WorkshopDownload(string ListFile, string Extension);
 
 /// <summary>
 /// A string variable that lists CurseForge projects by id (Pulsar 1.0.14; ARK: Survival Ascended's mods): the panel

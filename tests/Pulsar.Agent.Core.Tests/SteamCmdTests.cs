@@ -348,6 +348,25 @@ public sealed class SteamCmdRunnerTests : IDisposable
     }
 
     [Fact]
+    public async Task AWorkshopRunWithAnItemThatFailedFailsAtOnceThoughSteamCmdExitsWithZero()
+    {
+        // Seen with the real SteamCMD (2026-11-30): the first item downloaded, the second missing, exit code 0.
+        _processes.OnStarted = (process, _) =>
+        {
+            process.Print("Success. Downloaded item 3720904511 to \"c:\\servers\\steamapps\\workshop\\content\\440900\\3720904511\" (2854371 bytes) Downloading item 1 ...\r\n");
+            process.Print("ERROR! Download item 1 failed (File Not Found).Unloading Steam API...OK\r\n");
+            process.Exit(0);
+        };
+        using var runner = Runner();
+
+        var error = await Assert.ThrowsAsync<GameProcessException>(() =>
+            runner.RunAsync(Job() with { AppId = 440900, WorkshopItems = [3720904511, 1] }, Report, TestContext.Current.CancellationToken));
+
+        Assert.Equal("steamcmd.workshop_item_unavailable", error.Code);
+        Assert.Single(_processes.Started); // not tried again: the item stays missing
+    }
+
+    [Fact]
     public async Task AnInstallStillStuckAfterItsResetFails()
     {
         var manifest = Path.Combine(_root, "server", "steamapps", "appmanifest_232330.acf");

@@ -33,6 +33,9 @@ public sealed record LaunchPlan(
     /// <summary>The lines the installed addons need in the game's files, kept before every start (<see cref="LineEditor"/>).</summary>
     public IReadOnlyList<LineEdit> LineEdits { get; init; } = [];
 
+    /// <summary>Workshop items the agent downloads and lists before every start (<see cref="WorkshopDownload"/>).</summary>
+    public IReadOnlyList<RenderedWorkshopDownload> WorkshopDownloads { get; init; } = [];
+
     /// <summary>
     /// What the console must not show: the values of secret variables, the RCON password and the game database's, of
     /// <see cref="MinimumSecretLength"/> characters or more. The agent masks them in the game's output, since some games
@@ -119,6 +122,14 @@ public enum ConfigValueKind
     Text,
     Number,
     Boolean,
+}
+
+/// <summary>Workshop items to download before the start, and the game's file that lists them (<see cref="WorkshopDownload"/>).</summary>
+/// <param name="Ids">Published file ids, each once, in the variable's order (their load order).</param>
+public sealed record RenderedWorkshopDownload(long AppId, IReadOnlyList<ulong> Ids, string ListFile, string Extension)
+{
+    /// <summary>The most items one server downloads.</summary>
+    public const int MaxItems = 128;
 }
 
 public sealed record RenderedConfigFile(string Path, ConfigFileFormat Format, ConfigFileMode Mode, IReadOnlyList<ConfigEntry> Entries)
@@ -581,6 +592,27 @@ public static partial class LaunchPlanRenderer
             Rcon = rcon,
             Query = manifest.Query is { } query ? QueryEndpointFor(query, ports) : null,
             LineEdits = [.. manifest.AddonList.Where(a => binding.Addons?.Contains(a.Key) == true).SelectMany(a => a.LineEditList)],
+            WorkshopDownloads = [.. manifest.VariableList.Where(v => v.Workshop?.Download is not null).Select(v =>
+            {
+                var ids = new List<ulong>();
+                foreach (var text in (resolved.GetValueOrDefault(v.Key) ?? "").Split(v.Workshop!.Separator, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                {
+                    // Digits only: each id goes on SteamCMD's command line.
+                    if (text.Length > 20 || !text.All(char.IsAsciiDigit) || !ulong.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var id) || id == 0)
+                    {
+                        throw new LaunchPlanException($"{v.Key}: '{text}' is not a Workshop item's id.");
+                    }
+
+                    if (!ids.Contains(id))
+                    {
+                        ids.Add(id);
+                    }
+                }
+
+                return ids.Count <= RenderedWorkshopDownload.MaxItems
+                    ? new RenderedWorkshopDownload(v.Workshop.AppId, ids, v.Workshop.Download!.ListFile, v.Workshop.Download.Extension)
+                    : throw new LaunchPlanException($"{v.Key}: at most {RenderedWorkshopDownload.MaxItems} Workshop items.");
+            })],
             UserProfile = runtime.UserProfile,
             LibraryPath = runtime.LibraryPath ?? [],
             Preload = [.. addonRuns.SelectMany(r => r.PreloadList).Distinct(StringComparer.Ordinal)],

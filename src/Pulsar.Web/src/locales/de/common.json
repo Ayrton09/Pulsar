@@ -6609,6 +6609,10 @@
         },
         "motd": {
           "label": "Nachricht des Tages"
+        },
+        "mods": {
+          "label": "Workshop-Mods",
+          "description": "Steam-Workshop-Mods in ihrer Ladereihenfolge. Pulsar lädt sie und ihre Updates bei jedem Start des Servers herunter und trägt sie in ConanSandbox/Mods/modlist.txt ein. Nur Mods für Conan Exiles Enhanced werden geladen; die Spieler abonnieren dieselben."
         }
       },
       "ports": {

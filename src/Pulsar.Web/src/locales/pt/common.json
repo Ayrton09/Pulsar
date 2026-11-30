@@ -6609,6 +6609,10 @@
         },
         "motd": {
           "label": "Mensagem do dia"
+        },
+        "mods": {
+          "label": "Mods do Workshop",
+          "description": "Mods do Steam Workshop, na ordem de carregamento. O Pulsar os baixa, com suas atualizações, sempre que o servidor inicia e os lista em ConanSandbox/Mods/modlist.txt. Só carregam os mods feitos para Conan Exiles Enhanced; os jogadores assinam os mesmos."
         }
       },
       "ports": {

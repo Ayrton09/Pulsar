@@ -58,6 +58,12 @@ public sealed class SteamCmdOptions
 public sealed record SteamCmdJob(Guid ServerId, string ServerRoot, ProcessIdentity Identity, int AppId, string? Beta, string? BetaPassword, bool Validate,
     SteamLogin? Login = null, string? ForcePlatform = null)
 {
+    /// <summary>
+    /// Workshop items of <see cref="AppId"/> downloaded instead of the app (Pulsar 1.1.0, <c>workshop_download_item</c>),
+    /// into the server's <c>steamapps/workshop/content</c>.
+    /// </summary>
+    public IReadOnlyList<ulong>? WorkshopItems { get; init; }
+
     /// <summary>The platforms <see cref="ForcePlatform"/> may name.</summary>
     public static readonly IReadOnlyList<string> Platforms = ["windows", "linux"];
 
@@ -342,7 +348,9 @@ public sealed partial class SteamCmdRunner(
         var dropped = false;
         // A Steam Guard code answers a challenge: that run signs in afresh. Otherwise the cached login spares the password.
         var cached = job.Login is { GuardCode: null } login ? logins.Load(login) : null;
-        console?.Note(job.Login is null
+        console?.Note(job.WorkshopItems is { } items
+            ? $"SteamCMD downloads {items.Count.ToString(CultureInfo.InvariantCulture)} Workshop item(s) of app {job.AppId.ToString(CultureInfo.InvariantCulture)} anonymously"
+            : job.Login is null
             ? $"SteamCMD downloads app {job.AppId.ToString(CultureInfo.InvariantCulture)} anonymously"
             : $"SteamCMD downloads app {job.AppId.ToString(CultureInfo.InvariantCulture)} with the panel's Steam account", clock.GetUtcNow());
         while (true)
@@ -400,7 +408,7 @@ public sealed partial class SteamCmdRunner(
             }
 
             await progress(InstallStages.Retrying, null);
-            if (!reset && SteamCmdOutput.NeedsReset(result.Error))
+            if (!reset && job.WorkshopItems is null && SteamCmdOutput.NeedsReset(result.Error))
             {
                 // Through the server's files: the folder is the game's to write, links included.
                 files.Delete(job.ServerRoot, $"steamapps/appmanifest_{job.AppId.ToString(CultureInfo.InvariantCulture)}.acf");
@@ -458,6 +466,18 @@ public sealed partial class SteamCmdRunner(
             {
                 arguments.Add(code);
             }
+        }
+
+        if (job.WorkshopItems is { } items)
+        {
+            // Numbers, never text: nothing of the panel's reaches the command line but digits.
+            foreach (var item in items)
+            {
+                arguments.AddRange(["+workshop_download_item", job.AppId.ToString(CultureInfo.InvariantCulture), item.ToString(CultureInfo.InvariantCulture)]);
+            }
+
+            arguments.Add("+quit");
+            return arguments;
         }
 
         arguments.AddRange(["+app_update", job.AppId.ToString(CultureInfo.InvariantCulture)]);
@@ -645,7 +665,9 @@ public sealed partial class SteamCmdRunner(
             var exitCode = await process.Exited.WaitAsync(linked.Token);
             await process.DisposeAsync();
             await pump;
-            return new RunResult(output.Succeeded && exitCode == 0, exitCode == _layout.SelfUpdateExitCode && !output.Succeeded, exitCode, output.Error,
+            // Workshop items: every one downloaded, and no error, since SteamCMD still exits with 0 after "ERROR! Download item".
+            var succeeded = job.WorkshopItems is { } items ? output.Successes >= items.Count && output.Error is null : output.Succeeded;
+            return new RunResult(succeeded && exitCode == 0, exitCode == _layout.SelfUpdateExitCode && !output.Succeeded, exitCode, output.Error,
                 output.Message, [.. output.Tail], Stalled: false);
         }
         catch (OperationCanceledException)
@@ -791,6 +813,9 @@ public sealed partial class SteamCmdRunner(
 
         public bool Succeeded { get; private set; }
 
+        /// <summary>The Success lines: one per Workshop item downloaded (SteamCMD exits with 0 even after one failed).</summary>
+        public int Successes { get; private set; }
+
         /// <summary>The error as printed, to classify it: never logged or reported.</summary>
         public string? Error { get; private set; }
 
@@ -823,6 +848,7 @@ public sealed partial class SteamCmdRunner(
                     break;
                 case SteamCmdLine.Success:
                     Succeeded = true;
+                    Successes++;
                     break;
                 case SteamCmdLine.Failure failure:
                     (Error, Message) = (failure.Message, Cut(redact(line.Trim())));

@@ -6609,6 +6609,10 @@
         },
         "motd": {
           "label": "오늘의 메시지"
+        },
+        "mods": {
+          "label": "워크숍 모드",
+          "description": "로드 순서대로 나열한 Steam 워크숍 모드입니다. 서버가 시작될 때마다 Pulsar가 모드와 업데이트를 내려받아 ConanSandbox/Mods/modlist.txt에 적습니다. Conan Exiles Enhanced용 모드만 로드되며, 플레이어도 같은 모드를 구독합니다."
         }
       },
       "ports": {

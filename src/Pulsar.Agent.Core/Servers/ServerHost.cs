@@ -100,6 +100,8 @@ public sealed partial class ServerHost(
     IHttpUrlReservations? urls = null) : IHostedService, IServerEventSink, IGameHostRecords, IDisposable
 {
     private readonly IHttpUrlReservations _urls = urls ?? new NoHttpUrlReservations();
+    private readonly WorkshopDownloader _workshop = new((job, console, cancellationToken) => steamCmd.RunAsync(job, (_, _) => Task.CompletedTask, console, cancellationToken),
+        files, clock);
 
     // The panel waits for the ack: deleting a remote copy gets a bounded time.
     private static readonly TimeSpan s_remoteDeleteTimeout = TimeSpan.FromSeconds(20);
@@ -198,6 +200,7 @@ public sealed partial class ServerHost(
             yield return AgentCapabilities.PlainLists;
             yield return AgentCapabilities.IniLists;
             yield return AgentCapabilities.XmlLists;
+            yield return AgentCapabilities.WorkshopDownloads;
             yield return AgentCapabilities.AddonKeep;
             yield return AgentCapabilities.AddonLayouts;
             yield return AgentCapabilities.SteamBranches;
@@ -2208,7 +2211,8 @@ public sealed partial class ServerHost(
         var console = new ServerConsole(new ConsoleBuffer(clock, options.ConsoleBufferCapacity), log);
         // Games run in host processes when the agent has them; installs keep running SteamCMD itself (doc 06).
         var supervisor = new ServerSupervisor(definition, (IGameProcessManager?)Hosts ?? processes, this, clock, supervisorOptions,
-            loggerFactory.CreateLogger<ServerSupervisor>(), files, rcon, firewall, console, query, _urls);
+            loggerFactory.CreateLogger<ServerSupervisor>(), files, rcon, firewall, console, query, _urls,
+            prepare: (current, cancellationToken) => _workshop.PrepareAsync(current, console, cancellationToken));
         _servers[serverId] = new Server(spec.ShortId, Parse(spec), spec, rconPassword, supervisor);
         return supervisor;
     }

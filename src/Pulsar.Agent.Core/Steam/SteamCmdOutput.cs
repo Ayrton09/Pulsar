@@ -60,7 +60,8 @@ public static partial class SteamCmdOutput
             return new SteamCmdLine.Progress(stage, Math.Round(percent, 2), done, total);
         }
 
-        if (text.StartsWith("Success!", StringComparison.Ordinal))
+        // "Success. Downloaded item 3720904511 to ..." for a Workshop item (workshop_download_item).
+        if (text.StartsWith("Success!", StringComparison.Ordinal) || text.StartsWith("Success. Downloaded item", StringComparison.Ordinal))
         {
             return new SteamCmdLine.Success();
         }
@@ -111,6 +112,13 @@ public static partial class SteamCmdOutput
         if (error.Contains("disk", StringComparison.OrdinalIgnoreCase) || error.Contains("state is 0x202", StringComparison.OrdinalIgnoreCase))
         {
             return ("steamcmd.disk", false);
+        }
+
+        // "ERROR! Download item 1 failed (File Not Found).": no such item, or a private one; it stays so.
+        if (error.Contains("Download item", StringComparison.OrdinalIgnoreCase)
+            && (error.Contains("File Not Found", StringComparison.OrdinalIgnoreCase) || error.Contains("Access Denied", StringComparison.OrdinalIgnoreCase)))
+        {
+            return ("steamcmd.workshop_item_unavailable", false);
         }
 
         if (error.Contains("No subscription", StringComparison.OrdinalIgnoreCase) || error.Contains("Invalid platform", StringComparison.OrdinalIgnoreCase)

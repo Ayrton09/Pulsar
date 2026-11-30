@@ -6609,6 +6609,10 @@
         },
         "motd": {
           "label": "每日消息"
+        },
+        "mods": {
+          "label": "创意工坊模组",
+          "description": "按加载顺序排列的 Steam 创意工坊模组。服务器每次启动时，Pulsar 都会下载这些模组及其更新，并写入 ConanSandbox/Mods/modlist.txt。只有为 Conan Exiles Enhanced 制作的模组会加载；玩家需订阅相同的模组。"
         }
       },
       "ports": {
