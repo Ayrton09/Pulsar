@@ -11,11 +11,16 @@ development panel and agent:
   are not in the download), and the same version is not downloaded again (`.pulsar/bedrock-version.txt`).
 - This release accepts players only over NetherNet: with `transport=raknet` it starts but says players cannot connect.
   NetherNet listens on one dual-stack TCP socket on the game port (`Accepting clients on [::]:19132`) for the
-  handshake; the game traffic then goes over UDP, on any free port unless **UDP ports** (`server-udp-ports`) sets a
-  range. Behind a router or a firewall, players from outside need the TCP port and that UDP range opened there:
-  Pulsar's firewall rules cover the game port only.
+  handshake; the game traffic then goes over UDP. `server-udp-ports` takes one port shared by every player (Mojang's
+  `server.properties` notes), so template 1.4.0 sets it to the game port's number and the game port declares TCP and
+  UDP: Pulsar's firewall rules and the router rule for the game port cover both. Checked on 2026-11-30 with 1.26.66.1:
+  the server starts with `server-udp-ports` equal to `server-port`; the UDP socket is only opened once a player joins.
 - LAN visibility takes UDP port 7551 whatever the game port is, so it is off by default: turn it on for one server of
   the machine at most.
+- Backups: `save hold` answers `Saving...` at once, but files are ready only once `save query` says `Data saved. Files
+  are now ready to be copied.` (a query sent right after the hold answered `A previous save has not been completed.`,
+  one 3 s later was ready). The hook cannot ask again, so template 1.4.0 waits 15 s after `save hold` before copying,
+  then sends `save resume`.
 - Ready on `Server started.` in about 4 s; `stop` saves and exits with code 0 in about 2 s. The console is a pseudo
   console (`pty`); commands typed in the panel run as in the game's own window.
 - The server signs in to Microsoft's signaling service at start, so it needs the internet.

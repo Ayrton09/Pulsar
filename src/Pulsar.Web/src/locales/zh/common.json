@@ -2974,7 +2974,7 @@
       }
     },
     "ark-sa": {
-      "description": "ARK: Survival Ascended 专用服务器，通过 SteamCMD 匿名安装（约 12 GB）。除非获得发行商的许可，专用服务器仅限个人非商业用途；请阅读此游戏的 README。",
+      "description": "ARK: Survival Ascended 专用服务器，通过 SteamCMD 匿名安装（约 12 GB）。除非获得发行商的许可，专用服务器仅限个人非商业用途；请阅读此游戏的 README。游戏要求的管理员密码（enablecheats）就是服务器的 RCON 密码：请在服务器的“设置”中的“RCON 密码”处设置。",
       "variables": {
         "sessionName": {
           "label": "服务器名称",
@@ -5372,6 +5372,10 @@
           "label": "加入密码",
           "description": "玩家需要输入密码才能加入。留空则为公开服务器。"
         },
+        "gslt": {
+          "label": "Game Server Login Token",
+          "description": "可选：让服务器在 Steam 服务器列表中有固定的身份。请在 https://steamcommunity.com/dev/managegameservers 创建（应用 440）。"
+        },
         "timeLimit": {
           "label": "地图时间限制（分钟）",
           "description": "切换地图前的分钟数。0 表示不限制。"
@@ -6154,16 +6158,12 @@
             "Dropped": "消息被静默丢弃",
             "Disabled": "对所有人关闭"
           }
-        },
-        "udpPorts": {
-          "label": "UDP 端口",
-          "description": "游戏流量使用的 UDP 端口，例如 49152-49200；留空表示任意空闲端口。如果在路由器或防火墙之后，请在那里为网络外的玩家开放该范围。"
         }
       },
       "ports": {
         "game": {
           "label": "游戏",
-          "description": "玩家通过 TCP（IPv4 和 IPv6）连接到这里，之后游戏流量走 UDP（见 UDP 端口）。"
+          "description": "玩家通过 TCP（IPv4 和 IPv6）连接到这里；之后游戏本身通过同一端口号的 UDP 通信。"
         }
       }
     },
@@ -6425,6 +6425,10 @@
         "game": {
           "label": "游戏",
           "description": "玩家从此处连接。"
+        },
+        "pinger": {
+          "label": "服务器列表 Ping",
+          "description": "游戏的服务器列表在此检查服务器是否在线。"
         },
         "query": {
           "label": "Steam query",
@@ -7273,7 +7277,7 @@
       }
     },
     "terraria": {
-      "description": "通过社区服务器 TShock 运行的 Terraria 专用服务器,从 TShock 的 GitHub 发布版安装,所需的 .NET 运行时放在服务器文件夹中。TShock 增加了账号、组和权限;设置位于 tshock/config.json。",
+      "description": "通过社区服务器 TShock 运行的 Terraria 专用服务器,从 TShock 的 GitHub 发布版安装,所需的 .NET 运行时放在服务器文件夹中。TShock 增加了账号、组和权限;设置位于 tshock/config.json。要成为第一个管理员，请加入游戏，并输入 /setup 加上服务器启动时控制台显示的代码。",
       "variables": {
         "name": {
           "label": "服务器名称",

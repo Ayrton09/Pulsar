@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "minecraft-bedrock",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "name": "Minecraft: Bedrock Edition",
   "description": "Minecraft: Bedrock Edition's dedicated server, downloaded from Mojang (its program signed by Microsoft). Players on Windows, consoles and phones join with the same version of the game.",
   "authors": ["Pulsar contributors"],
@@ -35,9 +35,6 @@
       "description": "Add players with 'allowlist add <gamertag>' in the console." },
     { "key": "lanVisibility", "label": "Visible on the local network", "type": "boolean", "default": false,
       "description": "Players on this network see it in their Friends tab. It takes UDP port 7551: turn it on for one server of the machine at most." },
-    { "key": "udpPorts", "label": "UDP ports", "type": "string", "maxLength": 200,
-      "pattern": "^[0-9A-Fa-f.:\\[\\]-]{1,100}(,[0-9A-Fa-f.:\\[\\]-]{1,100}){0,7}$",
-      "description": "The UDP ports the game traffic uses, such as 49152-49200; empty: any free port. Behind a router or firewall, open that range there for players outside your network." },
     { "key": "levelName", "label": "World", "type": "string", "maxLength": 64, "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,63}$",
       "description": "The world's folder in worlds/. A new name starts a new world." },
     { "key": "levelSeed", "label": "World seed", "type": "string", "maxLength": 64, "pattern": "^[^\\\\]{1,64}$",
@@ -70,8 +67,8 @@
   ],
 
   "ports": [
-    { "name": "game", "label": "Game", "protocols": ["tcp"], "default": 19132,
-      "description": "Players connect here over TCP, IPv4 and IPv6; the game itself then goes over UDP (see UDP ports)." }
+    { "name": "game", "label": "Game", "protocols": ["tcp", "udp"], "default": 19132,
+      "description": "Players connect here over TCP, IPv4 and IPv6; the game itself then goes over UDP on the same port number." }
   ],
 
   "install": { "steps": [ { "type": "minecraftBedrock", "versionVar": "version" } ] },
@@ -96,7 +93,7 @@
       "set": {
         "transport": "nethernet",
         "server-port": "{{port.game}}",
-        "server-udp-ports": "{{var.udpPorts}}",
+        "server-udp-ports": "{{port.game}}",
         "enable-lan-visibility": "{{var.lanVisibility}}",
         "server-name": "{{var.serverName}}",
         "max-players": "{{var.maxPlayers}}",
@@ -116,7 +113,7 @@
         "texturepack-required": "{{var.texturepackRequired}}",
         "chat-restriction": "{{var.chatRestriction}}"
       },
-      "keepIfEmpty": ["server-name", "server-udp-ports", "level-name", "level-seed", "view-distance", "tick-distance", "allow-cheats", "force-gamemode", "default-player-permission-level",
+      "keepIfEmpty": ["server-name", "level-name", "level-seed", "view-distance", "tick-distance", "allow-cheats", "force-gamemode", "default-player-permission-level",
         "player-idle-timeout", "max-threads", "texturepack-required", "chat-restriction"] }
   ],
 
@@ -129,7 +126,7 @@
 
   "backup": {
     "include": ["worlds/**", "server.properties", "allowlist.json", "permissions.json"],
-    "save": { "commands": ["save hold"], "confirmation": "Saving\\.\\.\\.", "timeoutSeconds": 60, "resume": ["save resume"] }
+    "save": { "commands": ["save hold"], "waitSeconds": 15, "resume": ["save resume"] }
   },
   "commands": {
     "broadcast": "say {{message}}",

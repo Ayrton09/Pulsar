@@ -2974,7 +2974,7 @@
       }
     },
     "ark-sa": {
-      "description": "ARK: Survival Ascended 전용 서버입니다. SteamCMD로 익명 설치됩니다(약 12 GB). 전용 서버는 퍼블리셔의 라이선스가 없으면 개인 비상업적 용도로만 사용할 수 있습니다. 이 게임의 README를 읽어 보세요.",
+      "description": "ARK: Survival Ascended 전용 서버입니다. SteamCMD로 익명 설치됩니다(약 12 GB). 전용 서버는 퍼블리셔의 라이선스가 없으면 개인 비상업적 용도로만 사용할 수 있습니다. 이 게임의 README를 읽어 보세요. 게임이 요구하는 관리자 비밀번호(enablecheats)는 서버의 RCON 비밀번호입니다. 서버의 설정에서 RCON 비밀번호를 정하세요.",
       "variables": {
         "sessionName": {
           "label": "서버 이름",
@@ -5372,6 +5372,10 @@
           "label": "접속 비밀번호",
           "description": "접속하려면 필요합니다. 비워 두면 누구나 접속할 수 있는 공개 서버가 됩니다."
         },
+        "gslt": {
+          "label": "Game Server Login Token",
+          "description": "선택 사항: Steam 서버 목록에서 서버에 고정된 ID를 줍니다. https://steamcommunity.com/dev/managegameservers 에서 만드세요(앱 440)."
+        },
         "timeLimit": {
           "label": "맵 제한 시간(분)",
           "description": "맵이 바뀌기까지의 시간(분)입니다. 0은 제한 없음입니다."
@@ -6154,16 +6158,12 @@
             "Dropped": "메시지를 조용히 버림",
             "Disabled": "모두에게 꺼짐"
           }
-        },
-        "udpPorts": {
-          "label": "UDP 포트",
-          "description": "게임 트래픽이 쓰는 UDP 포트(예: 49152-49200). 비우면 비어 있는 아무 포트. 라우터나 방화벽 뒤에 있다면 네트워크 밖 플레이어를 위해 그 범위를 열어 두세요."
         }
       },
       "ports": {
         "game": {
           "label": "게임",
-          "description": "플레이어는 여기로 TCP(IPv4와 IPv6)로 접속하고, 그다음 게임은 UDP로 진행됩니다(UDP 포트 참고)."
+          "description": "플레이어는 여기에 TCP(IPv4와 IPv6)로 접속하고, 이후 게임은 같은 포트 번호의 UDP로 통신합니다."
         }
       }
     },
@@ -6425,6 +6425,10 @@
         "game": {
           "label": "게임",
           "description": "플레이어가 여기로 접속합니다."
+        },
+        "pinger": {
+          "label": "서버 목록 핑",
+          "description": "게임의 서버 목록이 여기서 서버가 켜져 있는지 확인합니다."
         },
         "query": {
           "label": "Steam query",
@@ -7273,7 +7277,7 @@
       }
     },
     "terraria": {
-      "description": "커뮤니티 서버인 TShock을 통한 Terraria 전용 서버입니다. TShock의 GitHub 릴리스에서, 필요한 .NET 런타임과 함께 서버 폴더에 설치됩니다. TShock은 계정, 그룹, 권한을 추가하며 설정은 tshock/config.json입니다.",
+      "description": "커뮤니티 서버인 TShock을 통한 Terraria 전용 서버입니다. TShock의 GitHub 릴리스에서, 필요한 .NET 런타임과 함께 서버 폴더에 설치됩니다. TShock은 계정, 그룹, 권한을 추가하며 설정은 tshock/config.json입니다. 첫 관리자가 되려면 게임에 접속해 서버가 시작될 때 콘솔에 표시되는 코드와 함께 /setup 을 입력하세요.",
       "variables": {
         "name": {
           "label": "서버 이름",

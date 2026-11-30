@@ -2974,7 +2974,7 @@
       }
     },
     "ark-sa": {
-      "description": "ARK: Survival Ascended の専用サーバーです。SteamCMD で匿名インストールされます(約 12 GB)。専用サーバーは、パブリッシャーのライセンスがない限り個人の非商用利用に限られます。このゲームの README をお読みください。",
+      "description": "ARK: Survival Ascended の専用サーバーです。SteamCMD で匿名インストールされます(約 12 GB)。専用サーバーは、パブリッシャーのライセンスがない限り個人の非商用利用に限られます。このゲームの README をお読みください。 ゲームが求める管理者パスワード(enablecheats)は、サーバーの RCON パスワードです。サーバーの「設定」の「RCON パスワード」で設定してください。",
       "variables": {
         "sessionName": {
           "label": "サーバー名",
@@ -5372,6 +5372,10 @@
           "label": "参加パスワード",
           "description": "参加するには必要です。空欄にすると誰でも参加できる公開サーバーになります。"
         },
+        "gslt": {
+          "label": "Game Server Login Token",
+          "description": "任意: Steam のサーバーリストでサーバーに固定の ID を与えます。https://steamcommunity.com/dev/managegameservers で作成してください(アプリ440)。"
+        },
         "timeLimit": {
           "label": "マップの制限時間(分)",
           "description": "マップが切り替わるまでの分数です。0は無制限です。"
@@ -6154,16 +6158,12 @@
             "Dropped": "メッセージを黙って破棄",
             "Disabled": "全員オフ"
           }
-        },
-        "udpPorts": {
-          "label": "UDP ポート",
-          "description": "ゲーム通信に使う UDP ポート（例: 49152-49200）。空欄なら空いている任意のポート。ルーターやファイアウォールの内側では、ネットワーク外のプレイヤーのためにその範囲を開けてください。"
         }
       },
       "ports": {
         "game": {
           "label": "ゲーム",
-          "description": "プレイヤーはここに TCP（IPv4 と IPv6）で接続し、その後のゲーム通信は UDP で行われます（UDP ポートを参照）。"
+          "description": "プレイヤーはここに TCP(IPv4 と IPv6)で接続します。その後、ゲーム自体は同じポート番号の UDP で通信します。"
         }
       }
     },
@@ -6425,6 +6425,10 @@
         "game": {
           "label": "ゲーム",
           "description": "プレイヤーはここに接続します。"
+        },
+        "pinger": {
+          "label": "サーバーリストの Ping",
+          "description": "ゲームのサーバーリストが、サーバーが稼働しているかをここで確認します。"
         },
         "query": {
           "label": "Steam query",
@@ -7273,7 +7277,7 @@
       }
     },
     "terraria": {
-      "description": "TShock(コミュニティサーバー)経由の Terraria 専用サーバーです。TShock の GitHub リリースから、必要な .NET ランタイムとともにサーバーのフォルダーにインストールされます。TShock はアカウント、グループ、権限を追加します。設定は tshock/config.json です。",
+      "description": "TShock(コミュニティサーバー)経由の Terraria 専用サーバーです。TShock の GitHub リリースから、必要な .NET ランタイムとともにサーバーのフォルダーにインストールされます。TShock はアカウント、グループ、権限を追加します。設定は tshock/config.json です。 最初の管理者になるには、ゲームに参加し、サーバーの起動時にコンソールに表示されるコードを付けて /setup と入力してください。",
       "variables": {
         "name": {
           "label": "サーバー名",

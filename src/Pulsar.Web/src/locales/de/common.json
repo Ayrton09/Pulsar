@@ -2974,7 +2974,7 @@
       }
     },
     "ark-sa": {
-      "description": "Dedizierter Server für ARK: Survival Ascended, anonym mit SteamCMD installiert (ca. 12 GB). Dedizierte Server sind für den privaten, nicht kommerziellen Gebrauch, sofern Sie keine Lizenz des Publishers haben; lesen Sie die README dieses Spiels.",
+      "description": "Dedizierter Server für ARK: Survival Ascended, anonym mit SteamCMD installiert (ca. 12 GB). Dedizierte Server sind für den privaten, nicht kommerziellen Gebrauch, sofern Sie keine Lizenz des Publishers haben; lesen Sie die README dieses Spiels. Das Admin-Passwort, nach dem das Spiel fragt (enablecheats), ist das RCON-Passwort des Servers: Legen Sie eines in seinen Einstellungen unter RCON-Passwort fest.",
       "variables": {
         "sessionName": {
           "label": "Servername",
@@ -5372,6 +5372,10 @@
           "label": "Beitrittspasswort",
           "description": "Spieler brauchen es zum Beitreten. Leer lassen für einen öffentlichen Server."
         },
+        "gslt": {
+          "label": "Game Server Login Token",
+          "description": "Optional: Gibt dem Server eine dauerhafte Identität in der Serverliste von Steam. Erstellen Sie einen unter https://steamcommunity.com/dev/managegameservers (App 440)."
+        },
         "timeLimit": {
           "label": "Zeitlimit pro Karte (Min.)",
           "description": "Minuten bis zum Kartenwechsel. 0: keine Begrenzung."
@@ -6154,16 +6158,12 @@
             "Dropped": "Nachrichten stillschweigend verworfen",
             "Disabled": "Für alle ausgeschaltet"
           }
-        },
-        "udpPorts": {
-          "label": "UDP-Ports",
-          "description": "Die UDP-Ports für den Spielverkehr, etwa 49152-49200; leer: ein beliebiger freier Port. Hinter einem Router oder einer Firewall öffne diesen Bereich dort für Spieler außerhalb deines Netzwerks."
         }
       },
       "ports": {
         "game": {
           "label": "Spiel",
-          "description": "Spieler verbinden sich hier über TCP, IPv4 und IPv6; das Spiel selbst läuft danach über UDP (siehe UDP-Ports)."
+          "description": "Spieler verbinden sich hier über TCP, IPv4 und IPv6; das Spiel selbst läuft danach über UDP auf derselben Portnummer."
         }
       }
     },
@@ -6425,6 +6425,10 @@
         "game": {
           "label": "Spiel",
           "description": "Hier verbinden sich die Spieler."
+        },
+        "pinger": {
+          "label": "Ping der Serverliste",
+          "description": "Hier prüft die Serverliste des Spiels, ob der Server läuft."
         },
         "query": {
           "label": "Steam query",
@@ -7273,7 +7277,7 @@
       }
     },
     "terraria": {
-      "description": "Dedizierter Terraria-Server über TShock, den Community-Server, aus den GitHub-Releases von TShock installiert, mit der benötigten .NET-Laufzeit im Ordner des Servers. TShock fügt Konten, Gruppen und Berechtigungen hinzu; die Einstellungen stehen in tshock/config.json.",
+      "description": "Dedizierter Terraria-Server über TShock, den Community-Server, aus den GitHub-Releases von TShock installiert, mit der benötigten .NET-Laufzeit im Ordner des Servers. TShock fügt Konten, Gruppen und Berechtigungen hinzu; die Einstellungen stehen in tshock/config.json. Um sein erster Admin zu werden, treten Sie dem Spiel bei und geben Sie /setup mit dem Code ein, den die Konsole beim Start des Servers zeigt.",
       "variables": {
         "name": {
           "label": "Servername",

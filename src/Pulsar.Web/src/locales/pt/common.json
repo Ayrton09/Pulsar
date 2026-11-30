@@ -2974,7 +2974,7 @@
       }
     },
     "ark-sa": {
-      "description": "Servidor dedicado de ARK: Survival Ascended, instalado anonimamente com o SteamCMD (cerca de 12 GB). Servidores dedicados são para uso pessoal e não comercial, a menos que você tenha uma licença da publicadora; leia o README deste jogo.",
+      "description": "Servidor dedicado de ARK: Survival Ascended, instalado anonimamente com o SteamCMD (cerca de 12 GB). Servidores dedicados são para uso pessoal e não comercial, a menos que você tenha uma licença da publicadora; leia o README deste jogo. A senha de admin que o jogo pede (enablecheats) é a senha RCON do servidor: escolha uma nas Configurações dele, em Senha RCON.",
       "variables": {
         "sessionName": {
           "label": "Nome do servidor",
@@ -5372,6 +5372,10 @@
           "label": "Senha de entrada",
           "description": "Os jogadores precisam dela para entrar. Deixe vazio para um servidor público."
         },
+        "gslt": {
+          "label": "Token de login do servidor de jogo",
+          "description": "Opcional: dá ao servidor uma identidade fixa na lista de servidores da Steam. Crie um em https://steamcommunity.com/dev/managegameservers (app 440)."
+        },
         "timeLimit": {
           "label": "Limite de tempo do mapa (min)",
           "description": "Minutos até o mapa mudar. 0: sem limite."
@@ -6154,16 +6158,12 @@
             "Dropped": "Mensagens descartadas em silêncio",
             "Disabled": "Desligado para todos"
           }
-        },
-        "udpPorts": {
-          "label": "Portas UDP",
-          "description": "As portas UDP usadas pelo tráfego do jogo, como 49152-49200; vazio: qualquer porta livre. Atrás de um roteador ou firewall, abra essa faixa lá para os jogadores de fora da sua rede."
         }
       },
       "ports": {
         "game": {
           "label": "Jogo",
-          "description": "Os jogadores se conectam aqui por TCP, IPv4 e IPv6; depois o jogo vai por UDP (veja Portas UDP)."
+          "description": "Os jogadores se conectam aqui por TCP, em IPv4 e IPv6; depois o jogo usa UDP no mesmo número de porta."
         }
       }
     },
@@ -6425,6 +6425,10 @@
         "game": {
           "label": "Jogo",
           "description": "Os jogadores se conectam aqui."
+        },
+        "pinger": {
+          "label": "Ping da lista de servidores",
+          "description": "A lista de servidores do jogo verifica aqui se o servidor está no ar."
         },
         "query": {
           "label": "Steam query",
@@ -7273,7 +7277,7 @@
       }
     },
     "terraria": {
-      "description": "Servidor dedicado de Terraria via TShock, o servidor da comunidade, instalado dos releases do GitHub do TShock com o runtime do .NET de que precisa na pasta do servidor. O TShock adiciona contas, grupos e permissões; as configurações ficam em tshock/config.json.",
+      "description": "Servidor dedicado de Terraria via TShock, o servidor da comunidade, instalado dos releases do GitHub do TShock com o runtime do .NET de que precisa na pasta do servidor. O TShock adiciona contas, grupos e permissões; as configurações ficam em tshock/config.json. Para ser o primeiro admin, entre no jogo e digite /setup com o código que o console mostra quando o servidor inicia.",
       "variables": {
         "name": {
           "label": "Nome do servidor",
