@@ -948,6 +948,12 @@ public static class AgentCapabilities
     public const string IniLists = "manifest.ini_lists";
 
     /// <summary>
+    /// Not a command: the agent writes an xml file's lists, one child element per id (Pulsar 1.1.0, Space Engineers' mods
+    /// and administrators); an older one refuses manifests that use them.
+    /// </summary>
+    public const string XmlLists = "manifest.xml_lists";
+
+    /// <summary>
     /// Not a command: the agent writes an addon's kept files only while they are missing and leaves them when it removes
     /// the addon (Pulsar 1.1.0, SourceMod's admins); an older one refuses manifests whose addons keep files.
     /// </summary>

@@ -683,6 +683,25 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AMissingXmlFileThatOnlyListsIsLeftForTheGameToMake()
+    {
+        // Space Engineers' world (1.1.0): made at its first start, it gets the panel's mods from the next one.
+        var supervisor = Supervisor(new RconReadiness(60), change: plan => plan with
+        {
+            ConfigFiles = [new RenderedConfigFile("Saves/World/Sandbox_config.sbc", ConfigFileFormat.Xml, ConfigFileMode.Patch, [])
+            {
+                Lists = [new ConfigList("/MyObjectBuilder_WorldConfiguration/Mods", "ModItem/PublishedFileId", ["3842780236"])],
+            }],
+        });
+
+        await supervisor.StartAsync();
+        await _events.WaitForAsync(RuntimeState.Starting);
+        await supervisor.FlushAsync();
+
+        Assert.False(File.Exists(Path.Combine(_root, "Saves", "World", "Sandbox_config.sbc")));
+    }
+
+    [Fact]
     public async Task AFolderInPlaceOfTheListRecordDoesNotStopTheStart()
     {
         // The server's account can put anything in its .pulsar folder: then the panel's former ids just stay.

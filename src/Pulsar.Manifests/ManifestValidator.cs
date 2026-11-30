@@ -1769,7 +1769,16 @@ public static partial class ManifestValidator
         {
             var file = files[i];
             var path = $"configFiles[{i}]";
-            ValidateRelativePath($"{path}.path", file.Path, context.Error);
+            // A folder named by a variable (1.1.0: Space Engineers' world, Saves/{{var.world}}): checked as a path with it
+            // filled in, and filled in only with one name at render time.
+            var placeholders = Placeholders.Parse(file.Path, out var malformedPath);
+            if (malformedPath || placeholders.Any(p => p is not ["var", var key] || !context.Variables.TryGetValue(key, out var variable)
+                    || variable.Type != VariableType.String || (variable.Default is null && !variable.Required)))
+            {
+                context.Error($"{path}.path", "Only {{var.<key>}} of a string variable that always has a value may be in a path.");
+            }
+
+            ValidateRelativePath($"{path}.path", placeholders.Count == 0 ? file.Path : Placeholders.Replace(file.Path, _ => "name"), context.Error);
             if (file.Platforms is { } platforms && (platforms.Count == 0 || platforms.Distinct(StringComparer.Ordinal).Count() != platforms.Count
                     || platforms.Any(p => !gamePlatforms.Contains(p))))
             {
@@ -1955,6 +1964,39 @@ public static partial class ManifestValidator
             return;
         }
 
+        if (file.Format == ConfigFileFormat.Xml && lists.Count <= 8)
+        {
+            // An xml file's lists (Pulsar 1.1.0): an element of the file's root, one child element per id.
+            string[] paths = [.. file.Set.Keys, .. lists.Keys];
+            var roots = paths.Select(k => k.Split('/').ElementAtOrDefault(1)).Distinct(StringComparer.Ordinal).Count();
+            foreach (var (path_, list) in lists)
+            {
+                var at = $"{path}.lists.{path_}";
+                if (!XmlPathPattern().IsMatch(path_) || roots > 1)
+                {
+                    context.Error(at, "An element's path from the file's root, the same root as the other keys.");
+                }
+
+                if (paths.Count(p => p.Equals(path_, StringComparison.Ordinal)) > 1
+                    || paths.Any(p => p.StartsWith(path_ + "/", StringComparison.Ordinal) || path_.StartsWith(p + "/", StringComparison.Ordinal)))
+                {
+                    context.Error(at, "A list's element is its own: no other key or list is it, or inside it, or holds it.");
+                }
+
+                if (!context.Variables.TryGetValue(list.Variable, out var variable) || variable.ListSeparator is null)
+                {
+                    context.Error($"{at}.variable", "A variable that lists Workshop items or catalog projects.");
+                }
+
+                if (list.Key is null || !XmlItemPattern().IsMatch(list.Key))
+                {
+                    context.Error($"{at}.key", "The element each id is written in (unsignedLong).");
+                }
+            }
+
+            return;
+        }
+
         if (file.Format == ConfigFileFormat.UnrealIni && file.Struct is null && lists.Count <= 8)
         {
             // An ini section's lists (Pulsar 1.1.0): each a key of its own, one line per id.
@@ -1982,7 +2024,7 @@ public static partial class ManifestValidator
 
         if (file.Format != ConfigFileFormat.Json || lists.Count > 8)
         {
-            context.Error($"{path}.lists", "At most 8 lists, in a 'json' file or an 'unreal-ini' section without a struct.");
+            context.Error($"{path}.lists", "At most 8 lists, in a 'json' or 'xml' file or an 'unreal-ini' section without a struct.");
             return;
         }
 
@@ -2268,6 +2310,9 @@ public static partial class ManifestValidator
 
     [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_]{0,63}\z", RegexOptions.CultureInvariant)]
     private static partial Regex LuaNamePattern();
+
+    [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_.-]{0,63}(/[A-Za-z_][A-Za-z0-9_.-]{0,63})?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex XmlItemPattern();
 
     [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_]{0,63}(\.[A-Za-z_][A-Za-z0-9_]{0,63})?\z", RegexOptions.CultureInvariant)]
     private static partial Regex LuaKeyPattern();

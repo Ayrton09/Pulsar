@@ -7380,6 +7380,10 @@
         "autoSave": {
           "label": "Autoguardado cada (min)",
           "description": "Se toma al crear un mundo nuevo."
+        },
+        "mods": {
+          "label": "Mods del Workshop",
+          "description": "Mods del Steam Workshop que carga el mundo, bajados al arrancar el servidor. Se agregan a la lista propia del mundo cuando existe: en un mundo nuevo, desde su segundo arranque."
         }
       },
       "ports": {

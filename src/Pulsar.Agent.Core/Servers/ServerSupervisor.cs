@@ -956,7 +956,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
 
                 // A missing file the plan has nothing for (a json file that only lists, with nothing listed) stays missing:
                 // the game makes it with its own defaults.
-                if (existing is null && file.Entries.Count == 0 && file.Lists.All(l => l.Ids.Count == 0))
+                if (existing is null && file.Entries.Count == 0 && (file.Format == ConfigFileFormat.Xml || file.Lists.All(l => l.Ids.Count == 0)))
                 {
                     continue;
                 }

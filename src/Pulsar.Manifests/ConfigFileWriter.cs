@@ -84,7 +84,7 @@ public static partial class ConfigFileWriter
 
         if (file.Format == ConfigFileFormat.Xml)
         {
-            return XmlElements(file, existing);
+            return XmlElements(file, existing, listed);
         }
 
         if (file.Format == ConfigFileFormat.Lua)
@@ -331,9 +331,9 @@ public static partial class ConfigFileWriter
     /// is added at the end of its parent, an empty value removes the element, an element with elements of its own is never
     /// replaced by text. Read without DTDs or external entities; a missing file starts as the root alone.
     /// </summary>
-    private static string XmlElements(RenderedConfigFile file, string? existing)
+    private static string XmlElements(RenderedConfigFile file, string? existing, IReadOnlyDictionary<string, IReadOnlyList<string>>? listed = null)
     {
-        var rootName = file.Entries.Select(e => e.Key.Split('/')[1]).FirstOrDefault() ?? "root";
+        var rootName = file.Entries.Select(e => e.Key).Concat(file.Lists.Select(l => l.ArrayPath)).Select(k => k.Split('/')[1]).FirstOrDefault() ?? "root";
         XDocument document;
         try
         {
@@ -406,6 +406,11 @@ public static partial class ConfigFileWriter
             {
                 element.Value = entry.Value;
             }
+        }
+
+        foreach (var list in file.Lists)
+        {
+            MergeXmlList(root, list, listed?.GetValueOrDefault(list.ArrayPath) ?? []);
         }
 
         using var stream = new MemoryStream();

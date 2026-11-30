@@ -198,7 +198,7 @@
       "required": ["variable"],
       "properties": {
         "variable": { "type": "string", "description": "A string variable that lists Workshop items or catalog projects (workshop, curseForge or reforgerWorkshop)." },
-        "key": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,63}$", "description": "The member of each object that holds its id (modId). Without it (Pulsar 1.1.0), the array holds the ids themselves: numbers when they are all digits, strings otherwise." }
+        "key": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_.-]{0,63}(/[A-Za-z_][A-Za-z0-9_.-]{0,63})?$", "description": "json: the member of each object that holds its id (modId); without it (Pulsar 1.1.0), the array holds the ids themselves, numbers when they are all digits. xml (Pulsar 1.1.0): the element each id is written in (unsignedLong), or Item/Child for an item whose child holds it (ModItem/PublishedFileId)." }
       }
     },
     "EnumOption": {

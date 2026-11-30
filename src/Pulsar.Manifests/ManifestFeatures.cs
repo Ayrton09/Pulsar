@@ -84,6 +84,13 @@ public static class ManifestFeatures
         return manifest.ModList.Any(s => s.Source == ModSourceDefinition.Umod);
     }
 
+    /// <summary>An xml file's lists (Pulsar 1.1.0: Space Engineers' mods and administrators).</summary>
+    public static bool UsesXmlLists(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.ConfigFileList.Any(f => (f.Format == ConfigFileFormat.Xml && f.Lists is { Count: > 0 }) || f.Path.Contains("{{", StringComparison.Ordinal));
+    }
+
     /// <summary>An ini section's lists or first lines (Pulsar 1.1.0: Killing Floor 2's Workshop items).</summary>
     public static bool UsesIniLists(GameManifest manifest)
     {

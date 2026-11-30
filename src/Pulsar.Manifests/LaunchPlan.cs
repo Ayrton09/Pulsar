@@ -516,7 +516,13 @@ public static partial class LaunchPlanRenderer
                 : null;
 
         // A key kept when empty (an option left unset) is not written at all: its line stays as the file has it.
-        var configFiles = manifest.ConfigFileList.Where(file => file.WrittenOn(platform)).Select(file => new RenderedConfigFile(file.Path, file.Format, file.Mode,
+        // A path's variables (1.1.0, Space Engineers' world) each fill one name: no separator, no way up or out.
+        string PathOf(string template) => Placeholders.Parse(template, out _).Count == 0 ? template : Placeholders.Replace(template, p =>
+            Placeholder(p) is { Length: > 0 and <= 128 } name && name.IndexOfAny(['/', '\\', ':']) < 0 && name.Trim('.', ' ').Length > 0 && name == name.Trim()
+                ? name
+                : throw new LaunchPlanException($"{template}: a variable in it is not one name of a folder or file."));
+
+        var configFiles = manifest.ConfigFileList.Where(file => file.WrittenOn(platform)).Select(file => new RenderedConfigFile(PathOf(file.Path), file.Format, file.Mode,
         [
             .. file.Set.Where(entry => file.KeepIfEmpty?.Contains(entry.Key, StringComparer.OrdinalIgnoreCase) != true
                     || Setting(entry.Value).Length > 0 || Former(entry.Value) is not null)

@@ -7380,6 +7380,10 @@
         "autoSave": {
           "label": "Automatisch speichern alle (Min.)",
           "description": "Wird beim Erstellen einer neuen Welt übernommen."
+        },
+        "mods": {
+          "label": "Workshop-Mods",
+          "description": "Steam-Workshop-Mods, die die Welt lädt, beim Start des Servers heruntergeladen. Sie kommen in die eigene Liste der Welt, sobald sie existiert: bei einer neuen Welt ab ihrem zweiten Start."
         }
       },
       "ports": {

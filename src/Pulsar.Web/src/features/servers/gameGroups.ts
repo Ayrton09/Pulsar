@@ -773,6 +773,7 @@ export const gameGroups: Record<string, Record<string, SettingsGroup>> = {
     grinderSpeed: 'gameplay',
     hostility: 'gameplay',
     autoSave: 'advanced',
+    mods: 'mods',
   },
   squad: {
     name: 'server',
