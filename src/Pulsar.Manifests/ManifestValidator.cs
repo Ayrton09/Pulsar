@@ -834,7 +834,6 @@ public static partial class ManifestValidator
 
                 if (workshop.Download is { } download)
                 {
-
                     ValidateRelativePath($"{path}.workshop.download.listFile", download.ListFile, error);
                     if (download.Extension.Length is < 2 or > 16 || download.Extension[0] != '.' || !download.Extension[1..].All(char.IsAsciiLetterOrDigit))
                     {
