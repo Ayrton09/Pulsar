@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "terraria",
-  "version": "1.1.1",
+  "version": "1.2.0",
   "name": "Terraria",
   "description": "Terraria dedicated server through TShock, its community server, installed from TShock's GitHub releases with the .NET runtime it needs in the server's folder. TShock adds accounts, groups and permissions; its settings are tshock/config.json. To become its first admin, join the game and type /setup with the code the console shows when the server starts.",
   "authors": ["Pulsar contributors"],
@@ -54,6 +54,7 @@
       "executable": "TShock.Server.exe",
       "arguments": [
         "-config", "serverconfig.txt",
+        "-ip", "{{port.game.ip}}",
         "-port", "{{port.game}}",
         "-maxplayers", "{{var.maxPlayers}}",
         "-world", "worlds/{{var.world}}.wld",
@@ -69,6 +70,7 @@
       "executable": "TShock.Server",
       "arguments": [
         "-config", "serverconfig.txt",
+        "-ip", "{{port.game.ip}}",
         "-port", "{{port.game}}",
         "-maxplayers", "{{var.maxPlayers}}",
         "-world", "worlds/{{var.world}}.wld",

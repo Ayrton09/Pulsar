@@ -2,9 +2,9 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "space-engineers",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "name": "Space Engineers",
-  "description": "Space Engineers dedicated server, installed anonymously with SteamCMD. Its settings and saves live in the instance folder of the server; a new world starts from one of the game's scenarios.",
+  "description": "Space Engineers dedicated server, installed anonymously with SteamCMD. Its settings and saves live in the instance folder of the server; a new world starts from one of the game's scenarios. Admins are the SteamID64s of the Administrators list in instance/SpaceEngineers-Dedicated.cfg.",
   "authors": ["Pulsar contributors"],
   "platforms": ["windows-x64"],
 

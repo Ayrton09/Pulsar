@@ -2800,7 +2800,7 @@
   },
   "gameText": {
     "7dtd": {
-      "description": "7 Days to Die の専用サーバーです。SteamCMD で匿名インストールされます(約 17 GB)。設定は pulsar-serverconfig.xml にあります。これはゲーム本来の serverconfig.xml のコピーで、アップデートでは上書きされません。",
+      "description": "7 Days to Die の専用サーバーです。SteamCMD で匿名インストールされます(約 17 GB)。設定は pulsar-serverconfig.xml にあります。これはゲーム本来の serverconfig.xml のコピーで、アップデートでは上書きされません。 誰かを管理者にするには、コンソールで admin add、その名前、0 と入力します。管理者は UserData/Saves/serveradmin.xml に保存されます。",
       "variables": {
         "serverName": {
           "label": "サーバー名",
@@ -4798,7 +4798,7 @@
       }
     },
     "rust": {
-      "description": "Rust の専用サーバーです。SteamCMD で匿名インストールされます(約 6 GB)。新しいマップの生成には数分と多くのメモリが必要です。",
+      "description": "Rust の専用サーバーです。SteamCMD で匿名インストールされます(約 6 GB)。新しいマップの生成には数分と多くのメモリが必要です。 自分をオーナーにするには、コンソールで ownerid と自分の SteamID64 を入力し、保存するために server.writecfg を入力します。",
       "variables": {
         "hostname": {
           "label": "サーバー名",
@@ -4956,7 +4956,7 @@
       }
     },
     "scpsl": {
-      "description": "LocalAdmin によって実行される SCP: Secret Laboratory の専用サーバーです。SteamCMD で匿名インストールされます(約 1 GB)。設定はサーバーのフォルダーの config/config に保存され(config_gameplay.txt はゲーム標準のテンプレートから始まります)、プラグイン(LabAPI、EXILED)は profile/AppData/Roaming に置かれます。LocalAdmin は自身の設定とログを、サーバーを実行するアカウントの profile に保存します。",
+      "description": "LocalAdmin によって実行される SCP: Secret Laboratory の専用サーバーです。SteamCMD で匿名インストールされます(約 1 GB)。設定はサーバーのフォルダーの config/config に保存され(config_gameplay.txt はゲーム標準のテンプレートから始まります)、プラグイン(LabAPI、EXILED)は profile/AppData/Roaming に置かれます。LocalAdmin は自身の設定とログを、サーバーを実行するアカウントの profile に保存します。 スタッフのロールは config/config/config_remoteadmin.txt で与えます。このファイルはサーバーの初回起動時に作られます。",
       "variables": {
         "eula": {
           "label": "SCP: Secret Laboratory EULA",
@@ -5132,7 +5132,7 @@
       }
     },
     "sotf": {
-      "description": "Sons of the Forest の専用サーバーです。SteamCMD で匿名インストールされます。設定、セーブ、管理者リストはサーバーの userdata フォルダーにあります。",
+      "description": "Sons of the Forest の専用サーバーです。SteamCMD で匿名インストールされます。設定、セーブ、管理者リストはサーバーの userdata フォルダーにあります。 オーナーは userdata/ownerswhitelist.txt に 1 行に 1 つずつ書かれた SteamID64 です。",
       "variables": {
         "name": {
           "label": "サーバー名",
@@ -5641,7 +5641,7 @@
       }
     },
     "valheim": {
-      "description": "Valheim の専用サーバーです。SteamCMD で匿名インストールされます(約 2 GB)。ワールドはサーバーフォルダーに保存されます。",
+      "description": "Valheim の専用サーバーです。SteamCMD で匿名インストールされます(約 2 GB)。ワールドはサーバーフォルダーに保存されます。 管理者は saves/adminlist.txt に 1 行に 1 つずつ書かれた SteamID64 です。",
       "variables": {
         "name": {
           "label": "サーバー名",
@@ -5776,7 +5776,7 @@
       }
     },
     "vrising": {
-      "description": "V Rising の専用サーバーです。SteamCMD で匿名インストールされます。設定とセーブはサーバーの save-data フォルダーにあります。",
+      "description": "V Rising の専用サーバーです。SteamCMD で匿名インストールされます。設定とセーブはサーバーの save-data フォルダーにあります。 管理者は save-data/Settings/adminlist.txt に 1 行に 1 つずつ書かれた SteamID64 です。ゲーム内ではコンソールで adminauth と入力します。",
       "variables": {
         "name": {
           "label": "サーバー名",
@@ -6441,7 +6441,7 @@
       }
     },
     "dst": {
-      "description": "Don't Starve Together の専用サーバー(地上)です。SteamCMD で匿名インストールされます。Klei のクラスタートークンがあればオンライン、なければローカルネットワークで動作します。ワールドと設定はサーバーのフォルダーにあります。",
+      "description": "Don't Starve Together の専用サーバー(地上)です。SteamCMD で匿名インストールされます。Klei のクラスタートークンがあればオンライン、なければローカルネットワークで動作します。ワールドと設定はサーバーのフォルダーにあります。 管理者は save/Cluster_1/adminlist.txt に 1 行に 1 つずつ書かれた Klei ユーザー ID(KU_...)です。",
       "variables": {
         "name": {
           "label": "サーバー名",
@@ -7090,7 +7090,7 @@
       }
     },
     "space-engineers": {
-      "description": "Space Engineers の専用サーバーです。SteamCMD で匿名インストールされます。設定とセーブデータはサーバーのインスタンスフォルダーにあり、新しいワールドはゲームのシナリオのいずれかから始まります。",
+      "description": "Space Engineers の専用サーバーです。SteamCMD で匿名インストールされます。設定とセーブデータはサーバーのインスタンスフォルダーにあり、新しいワールドはゲームのシナリオのいずれかから始まります。 管理者は instance/SpaceEngineers-Dedicated.cfg の Administrators リストにある SteamID64 です。",
       "variables": {
         "name": {
           "label": "サーバー名",
@@ -7195,7 +7195,7 @@
       }
     },
     "squad": {
-      "description": "Squad の専用サーバーです。SteamCMD で匿名インストールされ、RCON でコマンドを送れます。設定は SquadGame/ServerConfig フォルダーのファイルです。",
+      "description": "Squad の専用サーバーです。SteamCMD で匿名インストールされ、RCON でコマンドを送れます。設定は SquadGame/ServerConfig フォルダーのファイルです。 管理者とその予約枠は SquadGame/ServerConfig/Admins.cfg で設定します。",
       "variables": {
         "name": {
           "label": "サーバー名",

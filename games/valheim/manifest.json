@@ -2,9 +2,9 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "valheim",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "name": "Valheim",
-  "description": "Valheim dedicated server, installed anonymously with SteamCMD (about 2 GB). The world is saved in the server folder.",
+  "description": "Valheim dedicated server, installed anonymously with SteamCMD (about 2 GB). The world is saved in the server folder. Admins are the SteamID64s listed in saves/adminlist.txt, one per line.",
   "authors": ["Pulsar contributors"],
   "platforms": ["windows-x64", "linux-x64"],
 

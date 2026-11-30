@@ -2800,7 +2800,7 @@
   },
   "gameText": {
     "7dtd": {
-      "description": "Dedizierter Server für 7 Days to Die, anonym mit SteamCMD installiert (ca. 17 GB). Die Einstellungen stehen in pulsar-serverconfig.xml, einer Kopie der serverconfig.xml des Spiels, die seine Updates nicht anfassen.",
+      "description": "Dedizierter Server für 7 Days to Die, anonym mit SteamCMD installiert (ca. 17 GB). Die Einstellungen stehen in pulsar-serverconfig.xml, einer Kopie der serverconfig.xml des Spiels, die seine Updates nicht anfassen. Um jemanden zum Admin zu machen, geben Sie in der Konsole admin add, seinen Namen und 0 ein; die Admins stehen in UserData/Saves/serveradmin.xml.",
       "variables": {
         "serverName": {
           "label": "Servername",
@@ -4798,7 +4798,7 @@
       }
     },
     "rust": {
-      "description": "Dedizierter Server für Rust, anonym mit SteamCMD installiert (ca. 6 GB). Das Erzeugen einer neuen Karte dauert mehrere Minuten und braucht viel Speicher.",
+      "description": "Dedizierter Server für Rust, anonym mit SteamCMD installiert (ca. 6 GB). Das Erzeugen einer neuen Karte dauert mehrere Minuten und braucht viel Speicher. Um sich zum Besitzer zu machen, geben Sie in der Konsole ownerid und Ihre SteamID64 ein, dann server.writecfg, damit es bleibt.",
       "variables": {
         "hostname": {
           "label": "Servername",
@@ -4956,7 +4956,7 @@
       }
     },
     "scpsl": {
-      "description": "Dedizierter Server für SCP: Secret Laboratory, vom LocalAdmin ausgeführt, anonym mit SteamCMD installiert (etwa 1 GB). Die Konfiguration liegt im Ordner des Servers, in config/config (config_gameplay.txt startet als Vorlage des Spiels), die Plugins (LabAPI, EXILED) in profile/AppData/Roaming; LocalAdmin speichert eigene Einstellungen und Logs im profile des Kontos, unter dem der Server läuft.",
+      "description": "Dedizierter Server für SCP: Secret Laboratory, vom LocalAdmin ausgeführt, anonym mit SteamCMD installiert (etwa 1 GB). Die Konfiguration liegt im Ordner des Servers, in config/config (config_gameplay.txt startet als Vorlage des Spiels), die Plugins (LabAPI, EXILED) in profile/AppData/Roaming; LocalAdmin speichert eigene Einstellungen und Logs im profile des Kontos, unter dem der Server läuft. Team-Rollen werden in config/config/config_remoteadmin.txt vergeben, die der Server beim ersten Start schreibt.",
       "variables": {
         "eula": {
           "label": "EULA von SCP: Secret Laboratory",
@@ -5132,7 +5132,7 @@
       }
     },
     "sotf": {
-      "description": "Dedizierter Server für Sons of the Forest, anonym mit SteamCMD installiert. Einstellungen, Spielstände und Admin-Liste liegen im Ordner userdata des Servers.",
+      "description": "Dedizierter Server für Sons of the Forest, anonym mit SteamCMD installiert. Einstellungen, Spielstände und Admin-Liste liegen im Ordner userdata des Servers. Besitzer sind die SteamID64s in userdata/ownerswhitelist.txt, eine pro Zeile.",
       "variables": {
         "name": {
           "label": "Servername",
@@ -5641,7 +5641,7 @@
       }
     },
     "valheim": {
-      "description": "Dedizierter Server für Valheim, anonym mit SteamCMD installiert (ca. 2 GB). Die Welt wird im Serverordner gespeichert.",
+      "description": "Dedizierter Server für Valheim, anonym mit SteamCMD installiert (ca. 2 GB). Die Welt wird im Serverordner gespeichert. Admins sind die SteamID64s in saves/adminlist.txt, eine pro Zeile.",
       "variables": {
         "name": {
           "label": "Servername",
@@ -5776,7 +5776,7 @@
       }
     },
     "vrising": {
-      "description": "Dedizierter Server für V Rising, anonym mit SteamCMD installiert. Einstellungen und Spielstände liegen im Ordner save-data des Servers.",
+      "description": "Dedizierter Server für V Rising, anonym mit SteamCMD installiert. Einstellungen und Spielstände liegen im Ordner save-data des Servers. Admins sind die SteamID64s in save-data/Settings/adminlist.txt, eine pro Zeile; im Spiel geben sie in der Konsole adminauth ein.",
       "variables": {
         "name": {
           "label": "Servername",
@@ -6441,7 +6441,7 @@
       }
     },
     "dst": {
-      "description": "Dedizierter Don't-Starve-Together-Server (die Oberwelt), anonym mit SteamCMD installiert. Online mit einem Klei-Cluster-Token, ohne eines im lokalen Netzwerk. Welt und Einstellungen liegen im Ordner des Servers.",
+      "description": "Dedizierter Don't-Starve-Together-Server (die Oberwelt), anonym mit SteamCMD installiert. Online mit einem Klei-Cluster-Token, ohne eines im lokalen Netzwerk. Welt und Einstellungen liegen im Ordner des Servers. Admins sind die Klei-Benutzer-IDs (KU_...) in save/Cluster_1/adminlist.txt, eine pro Zeile.",
       "variables": {
         "name": {
           "label": "Servername",
@@ -7090,7 +7090,7 @@
       }
     },
     "space-engineers": {
-      "description": "Dedizierter Space-Engineers-Server, anonym mit SteamCMD installiert. Einstellungen und Spielstände liegen im Instanzordner des Servers; eine neue Welt startet aus einem der Szenarien des Spiels.",
+      "description": "Dedizierter Space-Engineers-Server, anonym mit SteamCMD installiert. Einstellungen und Spielstände liegen im Instanzordner des Servers; eine neue Welt startet aus einem der Szenarien des Spiels. Admins sind die SteamID64s der Liste Administrators in instance/SpaceEngineers-Dedicated.cfg.",
       "variables": {
         "name": {
           "label": "Servername",
@@ -7195,7 +7195,7 @@
       }
     },
     "squad": {
-      "description": "Dedizierter Squad-Server, anonym mit SteamCMD installiert, mit Befehlen über RCON. Die Einstellungen sind die Dateien im Ordner SquadGame/ServerConfig.",
+      "description": "Dedizierter Squad-Server, anonym mit SteamCMD installiert, mit Befehlen über RCON. Die Einstellungen sind die Dateien im Ordner SquadGame/ServerConfig. Admins und ihre reservierten Plätze werden in SquadGame/ServerConfig/Admins.cfg festgelegt.",
       "variables": {
         "name": {
           "label": "Servername",

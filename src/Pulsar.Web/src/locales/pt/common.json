@@ -2800,7 +2800,7 @@
   },
   "gameText": {
     "7dtd": {
-      "description": "Servidor dedicado de 7 Days to Die, instalado anonimamente com o SteamCMD (cerca de 17 GB). Suas configurações ficam em pulsar-serverconfig.xml, uma cópia do serverconfig.xml do jogo que as atualizações não alteram.",
+      "description": "Servidor dedicado de 7 Days to Die, instalado anonimamente com o SteamCMD (cerca de 17 GB). Suas configurações ficam em pulsar-serverconfig.xml, uma cópia do serverconfig.xml do jogo que as atualizações não alteram. Para tornar alguém admin, digite no console admin add, o nome da pessoa e 0; os admins ficam em UserData/Saves/serveradmin.xml.",
       "variables": {
         "serverName": {
           "label": "Nome do servidor",
@@ -4798,7 +4798,7 @@
       }
     },
     "rust": {
-      "description": "Servidor dedicado de Rust, instalado anonimamente com o SteamCMD (cerca de 6 GB). Gerar um mapa novo leva vários minutos e muita memória.",
+      "description": "Servidor dedicado de Rust, instalado anonimamente com o SteamCMD (cerca de 6 GB). Gerar um mapa novo leva vários minutos e muita memória. Para se tornar o dono, digite no console ownerid e seu SteamID64, depois server.writecfg para salvar.",
       "variables": {
         "hostname": {
           "label": "Nome do servidor",
@@ -4956,7 +4956,7 @@
       }
     },
     "scpsl": {
-      "description": "Servidor dedicado de SCP: Secret Laboratory executado pelo LocalAdmin, instalado de forma anônima com o SteamCMD (cerca de 1 GB). A configuração fica na pasta do servidor, em config/config (config_gameplay.txt começa como o modelo do próprio jogo), e os plugins (LabAPI, EXILED) em profile/AppData/Roaming; o LocalAdmin guarda suas próprias configurações e logs no profile da conta em que o servidor roda.",
+      "description": "Servidor dedicado de SCP: Secret Laboratory executado pelo LocalAdmin, instalado de forma anônima com o SteamCMD (cerca de 1 GB). A configuração fica na pasta do servidor, em config/config (config_gameplay.txt começa como o modelo do próprio jogo), e os plugins (LabAPI, EXILED) em profile/AppData/Roaming; o LocalAdmin guarda suas próprias configurações e logs no profile da conta em que o servidor roda. Os cargos da equipe são dados em config/config/config_remoteadmin.txt, que o servidor cria na primeira inicialização.",
       "variables": {
         "eula": {
           "label": "EULA do SCP: Secret Laboratory",
@@ -5132,7 +5132,7 @@
       }
     },
     "sotf": {
-      "description": "Servidor dedicado de Sons of the Forest, instalado anonimamente com o SteamCMD. Suas configurações, saves e lista de administradores ficam na pasta userdata do servidor.",
+      "description": "Servidor dedicado de Sons of the Forest, instalado anonimamente com o SteamCMD. Suas configurações, saves e lista de administradores ficam na pasta userdata do servidor. Os donos são os SteamID64 listados em userdata/ownerswhitelist.txt, um por linha.",
       "variables": {
         "name": {
           "label": "Nome do servidor",
@@ -5641,7 +5641,7 @@
       }
     },
     "valheim": {
-      "description": "Servidor dedicado de Valheim, instalado anonimamente com o SteamCMD (cerca de 2 GB). O mundo é salvo na pasta do servidor.",
+      "description": "Servidor dedicado de Valheim, instalado anonimamente com o SteamCMD (cerca de 2 GB). O mundo é salvo na pasta do servidor. Os admins são os SteamID64 listados em saves/adminlist.txt, um por linha.",
       "variables": {
         "name": {
           "label": "Nome do servidor",
@@ -5776,7 +5776,7 @@
       }
     },
     "vrising": {
-      "description": "Servidor dedicado de V Rising, instalado anonimamente com o SteamCMD. Suas configurações e saves ficam na pasta save-data do servidor.",
+      "description": "Servidor dedicado de V Rising, instalado anonimamente com o SteamCMD. Suas configurações e saves ficam na pasta save-data do servidor. Os admins são os SteamID64 listados em save-data/Settings/adminlist.txt, um por linha; no jogo, eles digitam adminauth no console.",
       "variables": {
         "name": {
           "label": "Nome do servidor",
@@ -6441,7 +6441,7 @@
       }
     },
     "dst": {
-      "description": "Servidor dedicado de Don't Starve Together (a superfície), instalado de forma anônima com o SteamCMD. Online com um token de cluster da Klei, na rede local sem um. O mundo e as configurações ficam na pasta do servidor.",
+      "description": "Servidor dedicado de Don't Starve Together (a superfície), instalado de forma anônima com o SteamCMD. Online com um token de cluster da Klei, na rede local sem um. O mundo e as configurações ficam na pasta do servidor. Os admins são os IDs de usuário da Klei (KU_...) listados em save/Cluster_1/adminlist.txt, um por linha.",
       "variables": {
         "name": {
           "label": "Nome do servidor",
@@ -7090,7 +7090,7 @@
       }
     },
     "space-engineers": {
-      "description": "Servidor dedicado de Space Engineers, instalado de forma anônima com o SteamCMD. As configurações e os saves ficam na pasta de instância do servidor; um mundo novo parte de um dos cenários do jogo.",
+      "description": "Servidor dedicado de Space Engineers, instalado de forma anônima com o SteamCMD. As configurações e os saves ficam na pasta de instância do servidor; um mundo novo parte de um dos cenários do jogo. Os admins são os SteamID64 da lista Administrators em instance/SpaceEngineers-Dedicated.cfg.",
       "variables": {
         "name": {
           "label": "Nome do servidor",
@@ -7195,7 +7195,7 @@
       }
     },
     "squad": {
-      "description": "Servidor dedicado de Squad, instalado de forma anônima com o SteamCMD, com comandos via RCON. As configurações são os arquivos da pasta SquadGame/ServerConfig.",
+      "description": "Servidor dedicado de Squad, instalado de forma anônima com o SteamCMD, com comandos via RCON. As configurações são os arquivos da pasta SquadGame/ServerConfig. Os admins e suas vagas reservadas são definidos em SquadGame/ServerConfig/Admins.cfg.",
       "variables": {
         "name": {
           "label": "Nome do servidor",

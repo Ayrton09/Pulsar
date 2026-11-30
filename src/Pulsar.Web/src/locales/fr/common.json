@@ -2800,7 +2800,7 @@
   },
   "gameText": {
     "7dtd": {
-      "description": "Serveur dédié de 7 Days to Die, installé anonymement avec SteamCMD (environ 17 Go). Ses réglages se trouvent dans pulsar-serverconfig.xml, une copie du serverconfig.xml du jeu que ses mises à jour ne modifient pas.",
+      "description": "Serveur dédié de 7 Days to Die, installé anonymement avec SteamCMD (environ 17 Go). Ses réglages se trouvent dans pulsar-serverconfig.xml, une copie du serverconfig.xml du jeu que ses mises à jour ne modifient pas. Pour nommer un admin, tapez dans la console admin add, son nom et 0 ; les admins sont gardés dans UserData/Saves/serveradmin.xml.",
       "variables": {
         "serverName": {
           "label": "Nom du serveur",
@@ -4798,7 +4798,7 @@
       }
     },
     "rust": {
-      "description": "Serveur dédié de Rust, installé anonymement avec SteamCMD (environ 6 Go). Générer une nouvelle carte prend plusieurs minutes et beaucoup de mémoire.",
+      "description": "Serveur dédié de Rust, installé anonymement avec SteamCMD (environ 6 Go). Générer une nouvelle carte prend plusieurs minutes et beaucoup de mémoire. Pour devenir son propriétaire, tapez dans la console ownerid et votre SteamID64, puis server.writecfg pour le garder.",
       "variables": {
         "hostname": {
           "label": "Nom du serveur",
@@ -4956,7 +4956,7 @@
       }
     },
     "scpsl": {
-      "description": "Serveur dédié de SCP: Secret Laboratory lancé par son LocalAdmin, installé anonymement avec SteamCMD (environ 1 Go). Sa configuration est conservée dans le dossier du serveur, dans config/config (config_gameplay.txt part du modèle du jeu), et ses plugins (LabAPI, EXILED) dans profile/AppData/Roaming ; LocalAdmin garde ses propres paramètres et journaux dans le profile du compte sous lequel le serveur s'exécute.",
+      "description": "Serveur dédié de SCP: Secret Laboratory lancé par son LocalAdmin, installé anonymement avec SteamCMD (environ 1 Go). Sa configuration est conservée dans le dossier du serveur, dans config/config (config_gameplay.txt part du modèle du jeu), et ses plugins (LabAPI, EXILED) dans profile/AppData/Roaming ; LocalAdmin garde ses propres paramètres et journaux dans le profile du compte sous lequel le serveur s'exécute. Les rôles du staff se donnent dans config/config/config_remoteadmin.txt, que le serveur écrit à son premier démarrage.",
       "variables": {
         "eula": {
           "label": "CLUF de SCP: Secret Laboratory",
@@ -5132,7 +5132,7 @@
       }
     },
     "sotf": {
-      "description": "Serveur dédié de Sons of the Forest, installé anonymement avec SteamCMD. Ses réglages, sauvegardes et liste d'administrateurs se trouvent dans le dossier userdata du serveur.",
+      "description": "Serveur dédié de Sons of the Forest, installé anonymement avec SteamCMD. Ses réglages, sauvegardes et liste d'administrateurs se trouvent dans le dossier userdata du serveur. Les propriétaires sont les SteamID64 listés dans userdata/ownerswhitelist.txt, un par ligne.",
       "variables": {
         "name": {
           "label": "Nom du serveur",
@@ -5641,7 +5641,7 @@
       }
     },
     "valheim": {
-      "description": "Serveur dédié de Valheim, installé anonymement avec SteamCMD (environ 2 Go). Le monde est enregistré dans le dossier du serveur.",
+      "description": "Serveur dédié de Valheim, installé anonymement avec SteamCMD (environ 2 Go). Le monde est enregistré dans le dossier du serveur. Les admins sont les SteamID64 listés dans saves/adminlist.txt, un par ligne.",
       "variables": {
         "name": {
           "label": "Nom du serveur",
@@ -5776,7 +5776,7 @@
       }
     },
     "vrising": {
-      "description": "Serveur dédié de V Rising, installé anonymement avec SteamCMD. Ses réglages et sauvegardes se trouvent dans le dossier save-data du serveur.",
+      "description": "Serveur dédié de V Rising, installé anonymement avec SteamCMD. Ses réglages et sauvegardes se trouvent dans le dossier save-data du serveur. Les admins sont les SteamID64 listés dans save-data/Settings/adminlist.txt, un par ligne ; dans le jeu, ils tapent adminauth dans la console.",
       "variables": {
         "name": {
           "label": "Nom du serveur",
@@ -6441,7 +6441,7 @@
       }
     },
     "dst": {
-      "description": "Serveur dédié de Don't Starve Together (la surface), installé anonymement avec SteamCMD. En ligne avec un jeton de cluster Klei, sur le réseau local sans jeton. Son monde et ses paramètres se trouvent dans le dossier du serveur.",
+      "description": "Serveur dédié de Don't Starve Together (la surface), installé anonymement avec SteamCMD. En ligne avec un jeton de cluster Klei, sur le réseau local sans jeton. Son monde et ses paramètres se trouvent dans le dossier du serveur. Les admins sont les identifiants Klei (KU_...) listés dans save/Cluster_1/adminlist.txt, un par ligne.",
       "variables": {
         "name": {
           "label": "Nom du serveur",
@@ -7090,7 +7090,7 @@
       }
     },
     "space-engineers": {
-      "description": "Serveur dédié de Space Engineers, installé anonymement avec SteamCMD. Ses paramètres et ses sauvegardes se trouvent dans le dossier d'instance du serveur ; un nouveau monde part d'un des scénarios du jeu.",
+      "description": "Serveur dédié de Space Engineers, installé anonymement avec SteamCMD. Ses paramètres et ses sauvegardes se trouvent dans le dossier d'instance du serveur ; un nouveau monde part d'un des scénarios du jeu. Les admins sont les SteamID64 de la liste Administrators de instance/SpaceEngineers-Dedicated.cfg.",
       "variables": {
         "name": {
           "label": "Nom du serveur",
@@ -7195,7 +7195,7 @@
       }
     },
     "squad": {
-      "description": "Serveur dédié de Squad, installé anonymement avec SteamCMD, avec des commandes via RCON. Ses paramètres sont les fichiers de son dossier SquadGame/ServerConfig.",
+      "description": "Serveur dédié de Squad, installé anonymement avec SteamCMD, avec des commandes via RCON. Ses paramètres sont les fichiers de son dossier SquadGame/ServerConfig. Les admins et leurs places réservées se règlent dans SquadGame/ServerConfig/Admins.cfg.",
       "variables": {
         "name": {
           "label": "Nom du serveur",

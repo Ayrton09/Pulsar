@@ -2800,7 +2800,7 @@
   },
   "gameText": {
     "7dtd": {
-      "description": "7 Days to Die 专用服务器，通过 SteamCMD 匿名安装（约 17 GB）。其设置位于 pulsar-serverconfig.xml，这是游戏自带 serverconfig.xml 的副本，更新不会覆盖它。",
+      "description": "7 Days to Die 专用服务器，通过 SteamCMD 匿名安装（约 17 GB）。其设置位于 pulsar-serverconfig.xml，这是游戏自带 serverconfig.xml 的副本，更新不会覆盖它。要让某人成为管理员，请在控制台输入 admin add、其名称和 0；管理员保存在 UserData/Saves/serveradmin.xml 中。",
       "variables": {
         "serverName": {
           "label": "服务器名称",
@@ -4798,7 +4798,7 @@
       }
     },
     "rust": {
-      "description": "Rust 专用服务器，通过 SteamCMD 匿名安装（约 6 GB）。生成新地图需要几分钟和大量内存。",
+      "description": "Rust 专用服务器，通过 SteamCMD 匿名安装（约 6 GB）。生成新地图需要几分钟和大量内存。要让自己成为所有者，请在控制台输入 ownerid 和你的 SteamID64，然后输入 server.writecfg 保存。",
       "variables": {
         "hostname": {
           "label": "服务器名称",
@@ -4956,7 +4956,7 @@
       }
     },
     "scpsl": {
-      "description": "由 LocalAdmin 运行的 SCP: Secret Laboratory 专用服务器,通过 SteamCMD 匿名安装(约 1 GB)。配置保存在服务器文件夹的 config/config 中(config_gameplay.txt 以游戏自带的模板开始),插件(LabAPI、EXILED)位于 profile/AppData/Roaming;LocalAdmin 将自己的设置和日志保存在运行服务器的账号的 profile 中。",
+      "description": "由 LocalAdmin 运行的 SCP: Secret Laboratory 专用服务器,通过 SteamCMD 匿名安装(约 1 GB)。配置保存在服务器文件夹的 config/config 中(config_gameplay.txt 以游戏自带的模板开始),插件(LabAPI、EXILED)位于 profile/AppData/Roaming;LocalAdmin 将自己的设置和日志保存在运行服务器的账号的 profile 中。工作人员角色在 config/config/config_remoteadmin.txt 中分配，该文件在服务器首次启动时生成。",
       "variables": {
         "eula": {
           "label": "SCP: Secret Laboratory EULA",
@@ -5132,7 +5132,7 @@
       }
     },
     "sotf": {
-      "description": "Sons of the Forest 专用服务器，通过 SteamCMD 匿名安装。其设置、存档和管理员列表位于服务器的 userdata 文件夹。",
+      "description": "Sons of the Forest 专用服务器，通过 SteamCMD 匿名安装。其设置、存档和管理员列表位于服务器的 userdata 文件夹。所有者是 userdata/ownerswhitelist.txt 中列出的 SteamID64，每行一个。",
       "variables": {
         "name": {
           "label": "服务器名称",
@@ -5641,7 +5641,7 @@
       }
     },
     "valheim": {
-      "description": "Valheim 专用服务器，通过 SteamCMD 匿名安装（约 2 GB）。世界保存在服务器文件夹中。",
+      "description": "Valheim 专用服务器，通过 SteamCMD 匿名安装（约 2 GB）。世界保存在服务器文件夹中。管理员是 saves/adminlist.txt 中列出的 SteamID64，每行一个。",
       "variables": {
         "name": {
           "label": "服务器名称",
@@ -5776,7 +5776,7 @@
       }
     },
     "vrising": {
-      "description": "V Rising 专用服务器，通过 SteamCMD 匿名安装。其设置和存档位于服务器的 save-data 文件夹。",
+      "description": "V Rising 专用服务器，通过 SteamCMD 匿名安装。其设置和存档位于服务器的 save-data 文件夹。管理员是 save-data/Settings/adminlist.txt 中列出的 SteamID64，每行一个；在游戏中他们在控制台输入 adminauth。",
       "variables": {
         "name": {
           "label": "服务器名称",
@@ -6441,7 +6441,7 @@
       }
     },
     "dst": {
-      "description": "Don't Starve Together 专用服务器(地上世界),通过 SteamCMD 匿名安装。有 Klei 集群令牌时在线运行,没有则只在局域网运行。世界和设置位于服务器文件夹中。",
+      "description": "Don't Starve Together 专用服务器(地上世界),通过 SteamCMD 匿名安装。有 Klei 集群令牌时在线运行,没有则只在局域网运行。世界和设置位于服务器文件夹中。管理员是 save/Cluster_1/adminlist.txt 中列出的 Klei 用户 ID（KU_...），每行一个。",
       "variables": {
         "name": {
           "label": "服务器名称",
@@ -7090,7 +7090,7 @@
       }
     },
     "space-engineers": {
-      "description": "Space Engineers 专用服务器,通过 SteamCMD 匿名安装。设置和存档位于服务器的实例文件夹中;新世界从游戏的某个场景开始。",
+      "description": "Space Engineers 专用服务器,通过 SteamCMD 匿名安装。设置和存档位于服务器的实例文件夹中;新世界从游戏的某个场景开始。管理员是 instance/SpaceEngineers-Dedicated.cfg 中 Administrators 列表里的 SteamID64。",
       "variables": {
         "name": {
           "label": "服务器名称",
@@ -7195,7 +7195,7 @@
       }
     },
     "squad": {
-      "description": "Squad 专用服务器,通过 SteamCMD 匿名安装,可通过 RCON 发送命令。设置为其 SquadGame/ServerConfig 文件夹中的文件。",
+      "description": "Squad 专用服务器,通过 SteamCMD 匿名安装,可通过 RCON 发送命令。设置为其 SquadGame/ServerConfig 文件夹中的文件。管理员及其预留位置在 SquadGame/ServerConfig/Admins.cfg 中设置。",
       "variables": {
         "name": {
           "label": "服务器名称",

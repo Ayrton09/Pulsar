@@ -2,9 +2,9 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "sotf",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "name": "Sons of the Forest",
-  "description": "Sons of the Forest dedicated server, installed anonymously with SteamCMD. Its settings, saves and admin list live in the userdata folder of the server.",
+  "description": "Sons of the Forest dedicated server, installed anonymously with SteamCMD. Its settings, saves and admin list live in the userdata folder of the server. Owners are the SteamID64s listed in userdata/ownerswhitelist.txt, one per line.",
   "authors": ["Pulsar contributors"],
   "platforms": ["windows-x64", "linux-x64"],
 

@@ -2800,7 +2800,7 @@
   },
   "gameText": {
     "7dtd": {
-      "description": "7 Days to Die 전용 서버입니다. SteamCMD로 익명 설치됩니다(약 17 GB). 설정은 pulsar-serverconfig.xml에 있으며, 게임 자체의 serverconfig.xml을 복사한 것이라 업데이트해도 바뀌지 않습니다.",
+      "description": "7 Days to Die 전용 서버입니다. SteamCMD로 익명 설치됩니다(약 17 GB). 설정은 pulsar-serverconfig.xml에 있으며, 게임 자체의 serverconfig.xml을 복사한 것이라 업데이트해도 바뀌지 않습니다. 누군가를 관리자로 만들려면 콘솔에 admin add, 그 이름, 0 을 입력하세요. 관리자는 UserData/Saves/serveradmin.xml 에 저장됩니다.",
       "variables": {
         "serverName": {
           "label": "서버 이름",
@@ -4798,7 +4798,7 @@
       }
     },
     "rust": {
-      "description": "Rust 전용 서버입니다. SteamCMD로 익명 설치됩니다(약 6 GB). 새 맵을 생성하는 데 몇 분과 많은 메모리가 필요합니다.",
+      "description": "Rust 전용 서버입니다. SteamCMD로 익명 설치됩니다(약 6 GB). 새 맵을 생성하는 데 몇 분과 많은 메모리가 필요합니다. 자신을 소유자로 만들려면 콘솔에 ownerid 와 자신의 SteamID64 를 입력하고, 유지하려면 server.writecfg 를 입력하세요.",
       "variables": {
         "hostname": {
           "label": "서버 이름",
@@ -4956,7 +4956,7 @@
       }
     },
     "scpsl": {
-      "description": "LocalAdmin이 실행하는 SCP: Secret Laboratory 전용 서버입니다. SteamCMD로 익명 설치됩니다(약 1GB). 설정은 서버 폴더의 config/config에 저장되고(config_gameplay.txt는 게임 기본 템플릿으로 시작합니다), 플러그인(LabAPI, EXILED)은 profile/AppData/Roaming에 있습니다. LocalAdmin은 자체 설정과 로그를 서버를 실행하는 계정의 profile에 보관합니다.",
+      "description": "LocalAdmin이 실행하는 SCP: Secret Laboratory 전용 서버입니다. SteamCMD로 익명 설치됩니다(약 1GB). 설정은 서버 폴더의 config/config에 저장되고(config_gameplay.txt는 게임 기본 템플릿으로 시작합니다), 플러그인(LabAPI, EXILED)은 profile/AppData/Roaming에 있습니다. LocalAdmin은 자체 설정과 로그를 서버를 실행하는 계정의 profile에 보관합니다. 스태프 역할은 config/config/config_remoteadmin.txt 에서 부여합니다. 이 파일은 서버가 처음 시작할 때 만들어집니다.",
       "variables": {
         "eula": {
           "label": "SCP: Secret Laboratory EULA",
@@ -5132,7 +5132,7 @@
       }
     },
     "sotf": {
-      "description": "Sons of the Forest 전용 서버입니다. SteamCMD로 익명 설치됩니다. 설정, 저장 파일, 관리자 목록은 서버의 userdata 폴더에 있습니다.",
+      "description": "Sons of the Forest 전용 서버입니다. SteamCMD로 익명 설치됩니다. 설정, 저장 파일, 관리자 목록은 서버의 userdata 폴더에 있습니다. 소유자는 userdata/ownerswhitelist.txt 에 한 줄에 하나씩 적힌 SteamID64 입니다.",
       "variables": {
         "name": {
           "label": "서버 이름",
@@ -5641,7 +5641,7 @@
       }
     },
     "valheim": {
-      "description": "Valheim 전용 서버입니다. SteamCMD로 익명 설치됩니다(약 2 GB). 월드는 서버 폴더에 저장됩니다.",
+      "description": "Valheim 전용 서버입니다. SteamCMD로 익명 설치됩니다(약 2 GB). 월드는 서버 폴더에 저장됩니다. 관리자는 saves/adminlist.txt 에 한 줄에 하나씩 적힌 SteamID64 입니다.",
       "variables": {
         "name": {
           "label": "서버 이름",
@@ -5776,7 +5776,7 @@
       }
     },
     "vrising": {
-      "description": "V Rising 전용 서버입니다. SteamCMD로 익명 설치됩니다. 설정과 저장 파일은 서버의 save-data 폴더에 있습니다.",
+      "description": "V Rising 전용 서버입니다. SteamCMD로 익명 설치됩니다. 설정과 저장 파일은 서버의 save-data 폴더에 있습니다. 관리자는 save-data/Settings/adminlist.txt 에 한 줄에 하나씩 적힌 SteamID64 입니다. 게임에서는 콘솔에 adminauth 를 입력합니다.",
       "variables": {
         "name": {
           "label": "서버 이름",
@@ -6441,7 +6441,7 @@
       }
     },
     "dst": {
-      "description": "Don't Starve Together 전용 서버(지상)입니다. SteamCMD로 익명 설치됩니다. Klei 클러스터 토큰이 있으면 온라인, 없으면 로컬 네트워크에서 실행됩니다. 월드와 설정은 서버 폴더에 있습니다.",
+      "description": "Don't Starve Together 전용 서버(지상)입니다. SteamCMD로 익명 설치됩니다. Klei 클러스터 토큰이 있으면 온라인, 없으면 로컬 네트워크에서 실행됩니다. 월드와 설정은 서버 폴더에 있습니다. 관리자는 save/Cluster_1/adminlist.txt 에 한 줄에 하나씩 적힌 Klei 사용자 ID(KU_...)입니다.",
       "variables": {
         "name": {
           "label": "서버 이름",
@@ -7090,7 +7090,7 @@
       }
     },
     "space-engineers": {
-      "description": "Space Engineers 전용 서버입니다. SteamCMD로 익명 설치됩니다. 설정과 저장 파일은 서버의 인스턴스 폴더에 있으며, 새 월드는 게임의 시나리오 중 하나로 시작합니다.",
+      "description": "Space Engineers 전용 서버입니다. SteamCMD로 익명 설치됩니다. 설정과 저장 파일은 서버의 인스턴스 폴더에 있으며, 새 월드는 게임의 시나리오 중 하나로 시작합니다. 관리자는 instance/SpaceEngineers-Dedicated.cfg 의 Administrators 목록에 있는 SteamID64 입니다.",
       "variables": {
         "name": {
           "label": "서버 이름",
@@ -7195,7 +7195,7 @@
       }
     },
     "squad": {
-      "description": "Squad 전용 서버입니다. SteamCMD로 익명 설치되며 RCON으로 명령을 보낼 수 있습니다. 설정은 SquadGame/ServerConfig 폴더의 파일입니다.",
+      "description": "Squad 전용 서버입니다. SteamCMD로 익명 설치되며 RCON으로 명령을 보낼 수 있습니다. 설정은 SquadGame/ServerConfig 폴더의 파일입니다. 관리자와 그 예약 슬롯은 SquadGame/ServerConfig/Admins.cfg 에서 설정합니다.",
       "variables": {
         "name": {
           "label": "서버 이름",

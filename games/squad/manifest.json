@@ -2,9 +2,9 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "squad",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "Squad",
-  "description": "Squad dedicated server, installed anonymously with SteamCMD, with commands over RCON. Its settings are the files of its SquadGame/ServerConfig folder.",
+  "description": "Squad dedicated server, installed anonymously with SteamCMD, with commands over RCON. Its settings are the files of its SquadGame/ServerConfig folder. Admins and their reserved slots are set in SquadGame/ServerConfig/Admins.cfg.",
   "authors": ["Pulsar contributors"],
   "platforms": ["windows-x64", "linux-x64"],
 

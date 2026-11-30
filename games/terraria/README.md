@@ -27,6 +27,10 @@ runtime, through a development panel and agent:
 
 ## Linux
 
+Template 1.2.0 passes `-ip` with the game port's address, so two servers on different addresses of one node can use
+the same port: TShock reads it into `Netplay.ServerIP` (an address it cannot parse stops the start), and `0.0.0.0`
+is every address, as before (TShock's `TShock.cs`, not run on a server yet).
+
 The template runs on Linux nodes too: the agent installs TShock's `linux-x64` release (a zip holding a tar, which
 keeps `TShock.Server` executable) and the .NET runtime's Linux build, and starts `TShock.Server` on a terminal of
 its own. Checked for real on a Linux node (Ubuntu 24.04) with TShock 6.2.1 and .NET 9.0.23: installed, world

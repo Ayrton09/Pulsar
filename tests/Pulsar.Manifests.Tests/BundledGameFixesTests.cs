@@ -105,4 +105,39 @@ public sealed class BundledGameFixesTests
         Assert.True(at >= 0);
         Assert.Equal(token, with.Arguments[at + 1]);
     }
+
+    [Theory]
+    [InlineData(ManifestValidator.WindowsX64)]
+    [InlineData(ManifestValidator.LinuxX64)]
+    public void TerrariaListensOnItsGamePortsAddress(string platform)
+    {
+        var manifest = TestManifests.Load("terraria");
+        var values = manifest.VariableList.Where(v => v.Required && v.Default is null)
+            .ToDictionary(v => v.Key, v => (string?)BundledGameSettingsTests.Sample(v), StringComparer.Ordinal);
+        var binding = new ServerBinding("abcd1234", values,
+            manifest.PortList.ToDictionary(p => p.Name, p => new PortAssignment("192.168.0.20", p.Default)), RconPassword: "rcon-secret-1",
+            Directory: platform == ManifestValidator.LinuxX64 ? "/srv/abcd1234" : @"C:\Servers\abcd1234");
+
+        var arguments = LaunchPlanRenderer.Render(manifest, platform, binding).Arguments.ToList();
+
+        Assert.Equal("192.168.0.20", arguments[arguments.IndexOf("-ip") + 1]);
+        Assert.Equal("7777", arguments[arguments.IndexOf("-port") + 1]);
+    }
+
+    [Theory]
+    [InlineData("7dtd", "UserData/Saves/serveradmin.xml")]
+    [InlineData("rust", "ownerid")]
+    [InlineData("squad", "SquadGame/ServerConfig/Admins.cfg")]
+    [InlineData("scpsl", "config/config/config_remoteadmin.txt")]
+    [InlineData("valheim", "saves/adminlist.txt")]
+    [InlineData("vrising", "save-data/Settings/adminlist.txt")]
+    [InlineData("sotf", "userdata/ownerswhitelist.txt")]
+    [InlineData("dst", "save/Cluster_1/adminlist.txt")]
+    [InlineData("space-engineers", "instance/SpaceEngineers-Dedicated.cfg")]
+    [InlineData("terraria", "/setup")]
+    [InlineData("ark-sa", "RCON password")]
+    public void TheTemplateSaysHowToBecomeAnAdmin(string game, string where)
+    {
+        Assert.Contains(where, TestManifests.Load(game).Description, StringComparison.Ordinal);
+    }
 }
