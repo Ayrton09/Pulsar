@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "cs16",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "name": "Counter-Strike 1.6",
   "description": "Counter-Strike 1.6 dedicated server (hlds), installed anonymously with SteamCMD.",
   "authors": ["Pulsar contributors"],
@@ -157,5 +157,14 @@
     "include": ["cstrike/*.cfg", "cstrike/*.txt", "cstrike/*.wad", "cstrike/addons/**", "cstrike/maps/**", "cstrike_addon/**", "cstrike_downloads/**"],
     "exclude": ["**/*.log"]
   },
-  "commands": { "broadcast": "say {{message}}", "players": { "kick": "kick \"{{player}}\"", "spaces": true } }
+  "commands": { "broadcast": "say {{message}}", "players": { "kick": "kick \"{{player}}\"", "spaces": true } },
+
+  "addons": [
+    {"key": "rehlds", "name": "ReHLDS", "license": "GPL-3.0", "url": "https://github.com/rehlds/ReHLDS", "description": "A reworked Half-Life engine for the server: faster, with fixes and an API other plugins use (ReAPI). It runs only on HLDS' pre-anniversary build: switch the server to the game's steam_legacy branch in its updates first. It replaces engine files the game's updates put back, so it is installed again after every update.", "source": {"type": "githubRelease", "repo": "rehlds/ReHLDS", "asset": "^rehlds-bin-[0-9.]+\\.zip$", "linuxAsset": "^rehlds-bin-[0-9.]+\\.zip$", "within": "bin/win32", "linuxWithin": "bin/linux32"}, "reinstallAfterUpdate": true, "steamBranch": "steam_legacy"},
+    {"key": "regamedll", "name": "ReGameDLL_CS", "license": "GPL-3.0", "url": "https://github.com/rehlds/ReGameDLL_CS", "description": "A reworked Counter-Strike game library with fixes and new settings, in cstrike/game.cfg (kept as edited). Installed again after every update, which puts the game's own back.", "source": {"type": "githubRelease", "repo": "rehlds/ReGameDLL_CS", "asset": "^regamedll-bin-[0-9.]+\\.zip$", "linuxAsset": "^regamedll-bin-[0-9.]+\\.zip$", "within": "bin/win32", "linuxWithin": "bin/linux32"}, "reinstallAfterUpdate": true, "keep": ["cstrike/game.cfg"]},
+    {"key": "metamod-r", "name": "Metamod-R", "license": "GPL-3.0", "url": "https://github.com/rehlds/Metamod-R", "description": "Plugin loader AMX Mod X and other server plugins run on (release 1.3.0.149, its SHA-256 fixed by the template, as GitHub publishes none for it). The game loads it from cstrike/liblist.gam.", "source": {"type": "githubRelease", "repo": "rehlds/Metamod-R", "tag": "1.3.0.149", "asset": "^metamod-bin-1\\.3\\.0\\.149\\.zip$", "linuxAsset": "^metamod-bin-1\\.3\\.0\\.149\\.zip$", "within": "addons/metamod", "sha256": "ede7f59c4e0220afe8c02aa348a130cce527f87d36ffdb674e37a501ce57be94"}, "target": "cstrike/addons/metamod", "keep": ["config.ini"], "lineEdits": [{"path": "cstrike/liblist.gam", "replace": "gamedll \"dlls\\mp.dll\"", "line": "gamedll \"addons\\metamod\\metamod.dll\""}, {"path": "cstrike/liblist.gam", "replace": "gamedll_linux \"dlls/cs.so\"", "line": "gamedll_linux \"addons/metamod/metamod_i386.so\""}]},
+    {"key": "amxmodx", "name": "AMX Mod X (development build)", "license": "GPL-2.0", "url": "https://www.amxmodx.org/", "description": "Admin menu, commands, bans and Pawn plugins: the latest build of its 1.10 line, the only one on GitHub. Admins go in addons/amxmodx/configs/users.ini (kept as edited); plugins of your own in a configs/plugins-<name>.ini of their own, which updates leave alone.", "source": {"type": "githubRelease", "repo": "alliedmodders/amxmodx", "asset": "^amxmodx-[0-9.]+-git[0-9]+-base-windows\\.zip$", "linuxAsset": "^amxmodx-[0-9.]+-git[0-9]+-base-linux\\.tar\\.gz$", "prerelease": true}, "target": "cstrike", "requires": ["metamod-r"], "keep": ["addons/amxmodx/configs/users.ini"], "lineEdits": [{"path": "cstrike/addons/metamod/plugins.ini", "line": "win32 addons/amxmodx/dlls/amxmodx_mm.dll"}, {"path": "cstrike/addons/metamod/plugins.ini", "line": "linux addons/amxmodx/dlls/amxmodx_mm_i386.so"}]},
+    {"key": "amxmodx-cstrike", "name": "AMX Mod X for Counter-Strike", "license": "GPL-2.0", "url": "https://www.amxmodx.org/", "description": "AMX Mod X's Counter-Strike modules and plugins (CSX stats, restrictions), with its settings for the game.", "source": {"type": "githubRelease", "repo": "alliedmodders/amxmodx", "asset": "^amxmodx-[0-9.]+-git[0-9]+-cstrike-windows\\.zip$", "linuxAsset": "^amxmodx-[0-9.]+-git[0-9]+-cstrike-linux\\.tar\\.gz$", "prerelease": true}, "target": "cstrike", "requires": ["amxmodx"]},
+    {"key": "reapi", "name": "ReAPI", "license": "GPL-3.0", "url": "https://github.com/rehlds/ReAPI", "description": "AMX Mod X module that gives plugins ReHLDS' and ReGameDLL_CS' API.", "source": {"type": "githubRelease", "repo": "rehlds/ReAPI", "asset": "^reapi-bin-[0-9.]+\\.zip$", "linuxAsset": "^reapi-bin-[0-9.]+\\.zip$"}, "target": "cstrike", "requires": ["amxmodx", "rehlds"]}
+  ]
 }

@@ -30,6 +30,12 @@ public static class ServerErrors
     public static DomainError AddonRequires(string name, string other) =>
         new("addon.requires", $"{name} needs {other} installed first.");
 
+    public static DomainError AddonSteamBranch(string name, string branch) =>
+        new("addon.steam_branch", $"{name} runs only on the game's Steam branch {branch}: switch the server to it first.");
+
+    public static DomainError SteamBranchAddon(string name, string branch) =>
+        new("server.steam_branch_addon", $"{name} runs only on the game's Steam branch {branch}: remove it before changing the branch.");
+
     public static DomainError AddonConflicts(string name, string other) =>
         new("addon.conflicts", $"{name} cannot be installed with {other}: remove it first.");
 

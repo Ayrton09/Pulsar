@@ -946,7 +946,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
         await File.WriteAllBytesAsync(path, latin, TestContext.Current.CancellationToken);
         var supervisor = Supervisor(new RconReadiness(60), change: plan => plan with
         {
-            LineEdits = [new LineEdit("game/csgo/gameinfo.gi", "Game_LowViolence csgo_lv", "Game\tcsgo/addons/metamod")],
+            LineEdits = [new LineEdit("game/csgo/gameinfo.gi", "Game\tcsgo/addons/metamod", After: "Game_LowViolence csgo_lv")],
         });
 
         await supervisor.StartAsync();

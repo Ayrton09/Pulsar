@@ -135,6 +135,12 @@ public sealed class ServerAddons(
                 return ServerErrors.AddonRequires(addon.Name, NameOf(addons, missing));
             }
 
+            // ReHLDS runs only on HLDS' pre-anniversary build: the server must be on that branch first.
+            if (addon.SteamBranch is { } branch && !string.Equals(server.SteamBranch ?? GameBranch.Public, branch, StringComparison.OrdinalIgnoreCase))
+            {
+                return ServerErrors.AddonSteamBranch(addon.Name, branch);
+            }
+
             if (addon.ConflictsList.Concat(addons.Where(a => a.ConflictsList.Contains(addon.Key)).Select(a => a.Key))
                     .FirstOrDefault(installed.Contains) is { } conflict)
             {

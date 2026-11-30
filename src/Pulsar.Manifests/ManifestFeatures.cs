@@ -165,6 +165,17 @@ public static class ManifestFeatures
         return manifest.Runtime.Values.Any(r => r.Console.Mode == ManifestConsoleMode.Pipes && (r.Stop ?? manifest.Stop).Steps.OfType<CtrlCStop>().Any());
     }
 
+    /// <summary>
+    /// Addons unpacked from a folder of their archive, checked against a SHA-256 the manifest gives, or editing lines by
+    /// replacing one or adding one at the end of a file (Pulsar 1.1.0: Counter-Strike 1.6's ReHLDS, Metamod-R, AMX Mod X).
+    /// </summary>
+    public static bool UsesAddonLayouts(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.AddonList.Any(a => (a.Source is GitHubReleaseSource github && (github.Within is not null || github.LinuxWithin is not null || github.Sha256 is not null))
+            || a.LineEditList.Any(e => e.After is null) || a.SteamBranch is not null);
+    }
+
     /// <summary>Addon files kept as the admin edited them (Pulsar 1.1.0: SourceMod's admins and settings).</summary>
     public static bool UsesAddonKeep(GameManifest manifest)
     {

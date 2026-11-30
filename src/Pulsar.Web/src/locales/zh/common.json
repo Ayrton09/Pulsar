@@ -517,7 +517,8 @@
       "download_failed": "无法安装此模组：{{detail}}",
       "bad_archive": "此模组的下载不是 Pulsar 能解压的压缩包：{{detail}}",
       "file_missing": "此模组要修改的文件缺失或过大：{{detail}}",
-      "file_too_large": "此模组的某个文件超出了 Pulsar 可读取的大小：{{detail}}"
+      "file_too_large": "此模组的某个文件超出了 Pulsar 可读取的大小：{{detail}}",
+      "steam_branch": "此模组只能在游戏的另一个 Steam 分支上运行：请先在服务器的更新中切换到该分支。"
     },
     "mods": {
       "not_found": "服务器上没有这个模组。",
@@ -730,7 +731,8 @@
       "rcon_password_unsupported": "节点的代理无法使用所选的 RCON 密码：请更新代理。",
       "rcon_password_reused": "该 RCON 密码已用于你的另一台服务器：一台服务器的插件可以进入另一台的控制台。请每台服务器使用不同的密码。",
       "rcon_password_pending": "已保存，但节点尚未接收：下次从面板启动服务器时生效。",
-      "clone_game_database": "此服务器的游戏将数据保存在数据库中，克隆暂不复制它：请先把游戏改回自己的文件再克隆。"
+      "clone_game_database": "此服务器的游戏将数据保存在数据库中，克隆暂不复制它：请先把游戏改回自己的文件再克隆。",
+      "steam_branch_addon": "已安装的模组只能在此 Steam 分支上运行：请先移除它再更改分支。"
     },
     "console": {
       "invalid_input": "命令必须是单行内容，且不含控制字符（如制表符）。",

@@ -573,6 +573,11 @@ public static partial class ManifestValidator
                 error($"{path}.keep", $"At most {AddonDefinition.MaxKeep} files, each once.");
             }
 
+            if (addon.SteamBranch is { } branch && (!BranchPattern().IsMatch(branch) || branch is "." or ".."))
+            {
+                error($"{path}.steamBranch", "A Steam branch of the game (steam_legacy).");
+            }
+
             for (var j = 0; j < addon.KeepList.Count; j++)
             {
                 ValidateRelativePath($"{path}.keep[{j}]", addon.KeepList[j], error);
@@ -592,9 +597,10 @@ public static partial class ManifestValidator
             {
                 var edit = addon.LineEditList[j];
                 ValidateRelativePath($"{path}.lineEdits[{j}].path", edit.Path, error);
-                if (!IsLine(edit.After) || !IsLine(edit.Line))
+                if ((edit.After is { } after && !IsLine(after)) || (edit.Replace is { } replaced && !IsLine(replaced)) || !IsLine(edit.Line)
+                    || (edit.After is not null && edit.Replace is not null))
                 {
-                    error($"{path}.lineEdits[{j}]", "'after' and 'line' are one line of 1 to 256 characters (tabs allowed).");
+                    error($"{path}.lineEdits[{j}]", "'line', and 'after' or 'replace' (not both; neither adds the line at the end), are one line of 1 to 256 characters (tabs allowed).");
                 }
             }
         }
@@ -682,6 +688,19 @@ public static partial class ManifestValidator
                 // What the agent unpacks is known from the manifest: a .tar.gz goes only to agents that read one.
                 error($"{path}.{name}", @"Must end with the archive's extension, which the agent unpacks: '\.zip$', '\.tar\.gz$' or '\.tgz$'.");
             }
+        }
+
+        foreach (var (name, folder) in (IEnumerable<(string, string?)>)[("within", github.Within), ("linuxWithin", github.LinuxWithin)])
+        {
+            if (folder is not null && (!IsValidRelativePath(folder) || folder.Split('/').Any(s => s.StartsWith('.'))))
+            {
+                error($"{path}.{name}", "A folder of the archive (bin/win32), unpacked as its root.");
+            }
+        }
+
+        if (github.Sha256 is { } sha256 && (github.Tag is null || sha256.Length != 64 || !sha256.All(Uri.IsHexDigit)))
+        {
+            error($"{path}.sha256", "The asset's SHA-256, 64 hexadecimal digits, with a fixed 'tag'.");
         }
 
         // A tag goes into the API's URL as one segment: '.' and '..' would be read as a path.

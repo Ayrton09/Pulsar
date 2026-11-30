@@ -347,6 +347,14 @@ public sealed partial class GameUpdates(
             return ServerErrors.SteamBranchPasswordRequired;
         }
 
+        // An installed addon that runs only on its branch (ReHLDS) keeps the server there.
+        var installed = (await ServerAddons.InstalledKeysAsync(db, server.Id, cancellationToken)).ToHashSet(StringComparer.Ordinal);
+        if (manifest.AddonList.FirstOrDefault(a => installed.Contains(a.Key) && a.SteamBranch is { } needed
+                && !string.Equals(needed, chosen.Name, StringComparison.OrdinalIgnoreCase)) is { SteamBranch: { } kept } holding)
+        {
+            return ServerErrors.SteamBranchAddon(holding.Name, kept);
+        }
+
         var before = server.SteamBranch;
         var now = clock.GetUtcNow();
         await using (var transaction = await db.Database.BeginTransactionAsync(cancellationToken))

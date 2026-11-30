@@ -517,7 +517,8 @@
       "download_failed": "Die Mod konnte nicht installiert werden: {{detail}}",
       "bad_archive": "Der Download der Mod ist kein Archiv, das Pulsar entpackt: {{detail}}",
       "file_missing": "Eine Datei, die die Mod bearbeitet, fehlt oder ist zu groß: {{detail}}",
-      "file_too_large": "Eine Datei der Mod ist größer, als Pulsar lesen kann: {{detail}}"
+      "file_too_large": "Eine Datei der Mod ist größer, als Pulsar lesen kann: {{detail}}",
+      "steam_branch": "Diese Mod läuft nur auf einem anderen Steam-Zweig des Spiels: Stellen Sie den Server zuerst in seinen Updates darauf um."
     },
     "mods": {
       "not_found": "Dieser Mod ist nicht auf dem Server.",
@@ -730,7 +731,8 @@
       "rcon_password_unsupported": "Der Agent des Knotens kann kein gewähltes RCON-Passwort verwenden: Aktualisiere den Agenten.",
       "rcon_password_reused": "Dieses RCON-Passwort ist für einen anderen deiner Server gewählt: Ein Plugin des einen käme in die Konsole des anderen. Verwende eines pro Server.",
       "rcon_password_pending": "Gespeichert, aber der Knoten hat es noch nicht übernommen: Es gilt ab dem nächsten Start aus dem Panel.",
-      "clone_game_database": "Das Spiel dieses Servers speichert seine Daten in einer Datenbank, die ein Klon noch nicht kopiert: Stellen Sie das Spiel auf seine eigenen Dateien zurück, um es zu klonen."
+      "clone_game_database": "Das Spiel dieses Servers speichert seine Daten in einer Datenbank, die ein Klon noch nicht kopiert: Stellen Sie das Spiel auf seine eigenen Dateien zurück, um es zu klonen.",
+      "steam_branch_addon": "Eine installierte Mod läuft nur auf diesem Steam-Zweig: Entfernen Sie sie, bevor Sie den Zweig wechseln."
     },
     "console": {
       "invalid_input": "Ein Befehl ist eine einzelne Zeile ohne Steuerzeichen (wie Tabulatoren).",

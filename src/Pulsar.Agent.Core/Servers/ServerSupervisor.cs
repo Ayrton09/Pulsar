@@ -977,12 +977,19 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                 string text;
                 using (var stream = _files.OpenRead(_definition.Directory, edits.Key))
                 {
-                    if (stream is null || stream.Length > ConfigFileWriter.MaximumSize)
+                    // Lines added at the end of a file make it (a Metamod plugin's in addons/metamod/plugins.ini, 1.1.0).
+                    if (stream is null && edits.All(e => e.Appends))
+                    {
+                        text = "";
+                    }
+                    else if (stream is null || stream.Length > ConfigFileWriter.MaximumSize)
                     {
                         throw new GameProcessException("addon.file_missing", $"{edits.Key}, which an installed addon edits, is missing or too large.");
                     }
-
-                    text = Utf8Text.Read(stream, edits.Key);
+                    else
+                    {
+                        text = Utf8Text.Read(stream, edits.Key);
+                    }
                 }
 
                 var edited = edits.Aggregate(text, LineEditor.Apply);

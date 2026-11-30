@@ -951,6 +951,7 @@ public sealed partial class ServerManagement(
         && (!ManifestFeatures.UsesPlainLists(manifest) || Announces(connection, AgentCapabilities.PlainLists))
         && (!ManifestFeatures.UsesIniLists(manifest) || Announces(connection, AgentCapabilities.IniLists))
         && (!ManifestFeatures.UsesAddonKeep(manifest) || Announces(connection, AgentCapabilities.AddonKeep))
+        && (!ManifestFeatures.UsesAddonLayouts(manifest) || Announces(connection, AgentCapabilities.AddonLayouts))
         && (!ManifestFeatures.UsesGoldSrcRcon(manifest) || Announces(connection, AgentCapabilities.GoldSrcRcon))
         && (!ManifestFeatures.UsesCoverAoQuery(manifest) || Announces(connection, AgentCapabilities.CoverAoQuery))
         && (!ManifestFeatures.UsesReleaseUpdater(manifest) || Announces(connection, AgentCapabilities.ReleaseUpdater))

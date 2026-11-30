@@ -517,7 +517,8 @@
       "download_failed": "The mod could not be installed: {{detail}}",
       "bad_archive": "The mod's download is not an archive Pulsar unpacks: {{detail}}",
       "file_missing": "A file the mod edits is missing or too large: {{detail}}",
-      "file_too_large": "A file of the mod is larger than Pulsar reads: {{detail}}"
+      "file_too_large": "A file of the mod is larger than Pulsar reads: {{detail}}",
+      "steam_branch": "This mod runs only on another Steam branch of the game: switch the server to it in its updates first."
     },
     "mods": {
       "not_found": "That mod is not on the server.",
@@ -730,7 +731,8 @@
       "rcon_password_unsupported": "The node's agent cannot run a server with a chosen RCON password: update the agent.",
       "rcon_password_reused": "That RCON password is chosen for another of your servers: a plugin of one would get into the other's console. Use one per server.",
       "rcon_password_pending": "Saved, but the node did not take it yet: it applies when the server is next started from the panel.",
-      "clone_game_database": "This server's game keeps its data in a database, which a clone does not copy yet: put the game back on its own files to clone it."
+      "clone_game_database": "This server's game keeps its data in a database, which a clone does not copy yet: put the game back on its own files to clone it.",
+      "steam_branch_addon": "An installed mod runs only on this Steam branch: remove it before changing the branch."
     },
     "console": {
       "invalid_input": "A command is one line without control characters (such as tabs).",

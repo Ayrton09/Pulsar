@@ -22,7 +22,7 @@ public sealed class AddonInstallerTests : IDisposable
 
     private static readonly AddonDefinition s_metamod = new("metamod", "Metamod:Source", "zlib", "https://www.metamodsource.net/",
         new GitHubReleaseSource("alliedmodders/metamod-source", "^mmsource-2\\.0\\.0-git[0-9]+-windows\\.zip$", Prerelease: true),
-        Target: "game/csgo", LineEdits: [new LineEdit("game/csgo/gameinfo.gi", "Game_LowViolence csgo_lv", "Game\tcsgo/addons/metamod")]);
+        Target: "game/csgo", LineEdits: [new LineEdit("game/csgo/gameinfo.gi", "Game\tcsgo/addons/metamod", After: "Game_LowViolence csgo_lv")]);
 
     private readonly string _root = Directory.CreateTempSubdirectory("pulsar-addons-").FullName;
     private readonly FakeHttp _http = new();
@@ -571,6 +571,48 @@ public sealed class AddonInstallerTests : IDisposable
         });
         _http.Routes[Download] = () => Redirect(AssetHost);
         _http.Routes[AssetHost] = () => Ok(zip);
+    }
+
+    [Fact]
+    public async Task AFolderOfTheArchiveIsUnpackedAsItsRootAndCheckedAgainstThePinnedHash()
+    {
+        // ReHLDS (1.1.0): bin/win32 goes into the server's folder; Metamod-R's release has no digest on GitHub, the template pins it.
+        var zip = Zip(("bin/win32/swds.dll", "rehlds engine"), ("bin/linux32/engine_i486.so", "linux engine"), ("hlsdk/x.h", "sdk"));
+        Release("3.15.0", zip, digest: null, asset: "rehlds-bin-3.15.0.zip");
+        var rehlds = new AddonDefinition("rehlds", "ReHLDS", "GPL-3.0", "https://github.com/rehlds/ReHLDS",
+            new GitHubReleaseSource("OxideMod/Oxide.Rust", "^rehlds-bin-[0-9.]+\\.zip$", Within: "bin/win32", Sha256: Sha256(zip)));
+
+        var record = await InstallAsync(rehlds);
+
+        Assert.Equal(["swds.dll"], record.Added);
+        Assert.Equal("rehlds engine", File.ReadAllText(Path.Combine(_root, "swds.dll")));
+        Assert.False(Directory.Exists(Path.Combine(_root, "hlsdk")));
+
+        // A pin that is not the asset's is refused before anything is written.
+        var wrong = rehlds with { Key = "other", Source = ((GitHubReleaseSource)rehlds.Source) with { Sha256 = new string('0', 64) } };
+        await Assert.ThrowsAsync<GameProcessException>(() => InstallAsync(wrong));
+    }
+
+    [Fact]
+    public async Task AnotherAddonsFileItWritesOverIsNeitherItsOwnNorTheGames()
+    {
+        // AMX Mod X's cstrike package over its base (1.1.0): the settings both ship stay the base's to remove.
+        Release("1.10", Zip(("addons/amxmodx/configs/plugins.ini", "base plugins"), ("addons/amxmodx/dlls/amxmodx_mm.dll", "core")),
+            asset: "amxmodx-base.zip");
+        var base_ = new AddonDefinition("amxmodx", "AMX Mod X", "GPL-2.0", "https://www.amxmodx.org/", new GitHubReleaseSource("OxideMod/Oxide.Rust", "^amxmodx-base\\.zip$"));
+        await InstallAsync(base_);
+        Release("1.10", Zip(("addons/amxmodx/configs/plugins.ini", "cstrike plugins"), ("addons/amxmodx/modules/cstrike_amxx.dll", "cs")),
+            asset: "amxmodx-cstrike.zip");
+        var cstrike = new AddonDefinition("amxmodx-cstrike", "AMX Mod X for CS", "GPL-2.0", "https://www.amxmodx.org/",
+            new GitHubReleaseSource("OxideMod/Oxide.Rust", "^amxmodx-cstrike\\.zip$"));
+
+        var record = await InstallAsync(cstrike);
+
+        Assert.Equal("cstrike plugins", File.ReadAllText(Path.Combine(_root, "addons", "amxmodx", "configs", "plugins.ini")));
+        Assert.Equal(["addons/amxmodx/modules/cstrike_amxx.dll"], record.Added);
+        Assert.Empty(record.Replaced);
+        Assert.Empty(new AddonInstaller(new DirectServerFiles(), _http).Remove(_root, cstrike));
+        Assert.True(File.Exists(Path.Combine(_root, "addons", "amxmodx", "configs", "plugins.ini")));
     }
 
     // EXILED's layout: a .tar.gz of folders and files, put into the game's AppData (Pulsar 1.0.12).

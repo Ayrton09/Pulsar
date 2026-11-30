@@ -94,7 +94,7 @@ public sealed class AddonTests
     [Fact]
     public void ALineGoesAfterItsAnchorOnceWithItsIndentationAndComesOutAgain()
     {
-        var edit = new LineEdit("game/csgo/gameinfo.gi", "Game_LowViolence csgo_lv", "Game\tcsgo/addons/metamod");
+        var edit = new LineEdit("game/csgo/gameinfo.gi", "Game\tcsgo/addons/metamod", After: "Game_LowViolence csgo_lv");
         const string gameinfo = "\t\tSearchPaths\r\n\t\t{\r\n\t\t\tGame_LowViolence\tcsgo_lv // Perfect World content override\r\n\t\t\tGame\tcsgo\r\n";
 
         var edited = LineEditor.Apply(gameinfo, edit);
@@ -105,6 +105,79 @@ public sealed class AddonTests
         Assert.Equal(gameinfo, LineEditor.Remove(edited, edit));
         Assert.Equal(gameinfo, LineEditor.Remove(gameinfo, edit));
         Assert.Throws<LaunchPlanException>(() => LineEditor.Apply("Game csgo\n", edit));
+    }
+
+    [Fact]
+    public void AReplacedLineIsPutBackWhenTheAddonGoes()
+    {
+        // Metamod-R in Counter-Strike 1.6's liblist.gam (1.1.0).
+        var edit = new LineEdit("cstrike/liblist.gam", "gamedll \"addons\\metamod\\metamod.dll\"", Replace: "gamedll \"dlls\\mp.dll\"");
+        const string liblist = "game \"Counter-Strike\"\r\ngamedll \"dlls\\mp.dll\"\r\ngamedll_linux \"dlls/cs.so\"\r\n";
+
+        var edited = LineEditor.Apply(liblist, edit);
+
+        Assert.Equal("game \"Counter-Strike\"\r\ngamedll \"addons\\metamod\\metamod.dll\"\r\ngamedll_linux \"dlls/cs.so\"\r\n", edited);
+        Assert.Equal(edited, LineEditor.Apply(edited, edit));
+        Assert.Equal(liblist, LineEditor.Remove(edited, edit));
+        Assert.Equal(liblist, LineEditor.Remove(liblist, edit));
+        Assert.Throws<LaunchPlanException>(() => LineEditor.Apply("game \"Counter-Strike\"\n", edit));
+    }
+
+    [Fact]
+    public void AnAppendedLineGoesAtTheEndOnceAndComesOutAgain()
+    {
+        // AMX Mod X in Metamod's plugins.ini (1.1.0), which may not exist yet.
+        var edit = new LineEdit("cstrike/addons/metamod/plugins.ini", "win32 addons/amxmodx/dlls/amxmodx_mm.dll");
+        Assert.True(edit.Appends);
+
+        Assert.Equal("win32 addons/amxmodx/dlls/amxmodx_mm.dll\n", LineEditor.Apply("", edit));
+        var edited = LineEditor.Apply("; plugins\nlinux addons/other.so\n", edit);
+        Assert.Equal("; plugins\nlinux addons/other.so\nwin32 addons/amxmodx/dlls/amxmodx_mm.dll\n", edited);
+        Assert.Equal(edited, LineEditor.Apply(edited, edit));
+        Assert.Equal("; plugins\nlinux addons/other.so\n", LineEditor.Remove(edited, edit));
+    }
+
+    [Theory]
+    [InlineData("""{ "path": "a.txt", "line": "x", "after": "y", "replace": "z" }""")]
+    [InlineData("""{ "path": "a.txt", "line": "", "replace": "z" }""")]
+    public void ALineEditTakesAfterOrReplaceNotBoth(string lineEdit)
+    {
+        var json = WithAddons($$"""{ "key": "x", "name": "X", "license": "MIT", "url": "https://example.com", "source": { "type": "githubRelease", "repo": "a/b", "asset": "^x\\.zip$" }, "lineEdits": [{{lineEdit}}] }""");
+
+        Assert.Contains(TestManifests.Errors(json), e => e.Path.StartsWith("addons[0].lineEdits[0]", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData(""" "within": "../x" """, "addons[0].source.within")]
+    [InlineData(""" "sha256": "ab" , "tag": "1.0" """, "addons[0].source.sha256")]
+    [InlineData(""" "sha256": "ede7f59c4e0220afe8c02aa348a130cce527f87d36ffdb674e37a501ce57be94" """, "addons[0].source.sha256")]
+    public void AFolderOfTheArchiveAndAPinnedHashAreChecked(string extra, string path)
+    {
+        var json = WithAddons($$"""{ "key": "x", "name": "X", "license": "MIT", "url": "https://example.com", "source": { "type": "githubRelease", "repo": "a/b", "asset": "^x\\.zip$", {{extra}} } }""");
+
+        Assert.Contains(TestManifests.Errors(json), e => e.Path == path);
+    }
+
+    [Fact]
+    public void CounterStrike16OffersTheReHldsStack()
+    {
+        var manifest = TestManifests.Load("cs16");
+        var addons = manifest.AddonList.ToDictionary(a => a.Key);
+
+        Assert.Equal(["amxmodx", "amxmodx-cstrike", "metamod-r", "reapi", "regamedll", "rehlds"], addons.Keys.Order(StringComparer.Ordinal));
+        Assert.True(ManifestFeatures.UsesAddonLayouts(manifest));
+        var rehlds = (GitHubReleaseSource)addons["rehlds"].Source;
+        Assert.Equal(("bin/win32", "bin/linux32"), (rehlds.Within, rehlds.LinuxWithin));
+        Assert.Equal("bin/linux32", rehlds.For(ManifestValidator.LinuxX64).Within);
+        Assert.Equal("steam_legacy", addons["rehlds"].SteamBranch);
+        Assert.True(addons["rehlds"].ReinstallAfterUpdate && addons["regamedll"].ReinstallAfterUpdate);
+        var metamod = (GitHubReleaseSource)addons["metamod-r"].Source;
+        Assert.Equal("1.3.0.149", metamod.Tag);
+        Assert.Equal(64, metamod.Sha256!.Length);
+        Assert.Equal(2, addons["metamod-r"].LineEditList.Count(e => e.Replace is not null && e.Path == "cstrike/liblist.gam"));
+        Assert.All(addons["amxmodx"].LineEditList, e => Assert.True(e.Appends));
+        Assert.Equal(["metamod-r"], addons["amxmodx"].RequiresList);
+        Assert.Equal(["amxmodx", "rehlds"], addons["reapi"].RequiresList);
     }
 
     private static string WithAddons(params string[] addons) =>

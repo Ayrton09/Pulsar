@@ -36,6 +36,9 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
     private const long MaximumExtracted = 2L * 1024 * 1024 * 1024;
     private const int MaximumEntries = 50_000;
 
+    /// <summary>The most entries the records' folder may hold when the other addons' files are looked up (a manifest has few addons).</summary>
+    private const int MaximumRecords = 256;
+
     // A .tar.gz's headers and padding, beside its files: 512 bytes each, extended headers, the end of the archive.
     private const long MaximumTarOverhead = 64L * 1024 * 1024;
 
@@ -106,7 +109,7 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
             }
 
             await progress(InstallStages.Installing, null);
-            var record = Unpack(serverDirectory, addon, release, name, sha256, download, previous, keep: keep);
+            var record = Unpack(serverDirectory, addon, release, name, sha256, download, previous, within: source.Within, keep: keep);
             Write(serverDirectory, record);
             return record;
         }
@@ -371,12 +374,19 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
             throw Failed("addon.no_asset", $"{what} {release.TagName}: {matching.Count} assets match '{source.Asset}', not one.");
         }
 
-        if (asset.Digest is not { } digest || !digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) || digest.Length != 71)
+        var published = asset.Digest is { } digest && digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) && digest.Length == 71 ? digest[7..] : null;
+        // A fixed release older than GitHub's digests: the manifest gives its SHA-256 (both must agree when GitHub has one).
+        if (source.Sha256 is { } pinned && published is not null && !pinned.Equals(published, StringComparison.OrdinalIgnoreCase))
+        {
+            throw Failed("addon.checksum_mismatch", $"{name}'s SHA-256 on GitHub is not the one the template gives: Pulsar does not install it.");
+        }
+
+        if ((published ?? source.Sha256) is not { } sha256)
         {
             throw Failed("addon.no_checksum", $"GitHub publishes no SHA-256 for {name}: Pulsar does not install it.");
         }
 
-        return (release.TagName ?? name, name, url, digest[7..]);
+        return (release.TagName ?? name, name, url, sha256);
     }
 
     private static List<GitHubAsset> Matching(GitHubRelease release, Regex pattern) =>
@@ -439,6 +449,10 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
 
         // A file counts as the game's (replaced, not removed with the addon) when it was there before the addon was.
         var ownedBefore = new HashSet<string>(previous?.Added ?? [], StringComparer.OrdinalIgnoreCase);
+        HashSet<string>? others = null;
+        HashSet<string> OtherAddonsFiles() => others ??= new HashSet<string>(files.ListFiles(serverDirectory, recordDirectory, MaximumRecords)
+            .Select(f => f.Name).Where(n => n.EndsWith(".json", StringComparison.OrdinalIgnoreCase) && !n.Equals($"{addon.Key}.json", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(n => Read(serverDirectory, n[..^5])?.Added ?? []), StringComparer.OrdinalIgnoreCase);
         var replacedBefore = new HashSet<string>(previous?.Replaced ?? [], StringComparer.OrdinalIgnoreCase);
         var added = new List<string>();
         var replaced = new List<string>();
@@ -455,6 +469,13 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
             if (existed && kept.Contains(path))
             {
                 skipped.Add(index);
+            }
+
+            // Another installed addon's file it writes over (AMX Mod X's cstrike settings over its base's): written, but neither
+            // its own (a removal leaves it to the other) nor the game's (no update restores it).
+            if (existed && !ownedBefore.Contains(path) && !replacedBefore.Contains(path) && !kept.Contains(path) && OtherAddonsFiles().Contains(path))
+            {
+                continue;
             }
 
             // A kept file found there is the addon's settings left by an earlier install (or its other build), not the game's:

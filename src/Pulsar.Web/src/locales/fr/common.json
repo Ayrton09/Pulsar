@@ -517,7 +517,8 @@
       "download_failed": "Le mod n'a pas pu être installé : {{detail}}",
       "bad_archive": "Le téléchargement du mod n'est pas une archive que Pulsar sait décompresser : {{detail}}",
       "file_missing": "Un fichier que le mod modifie est introuvable ou trop volumineux : {{detail}}",
-      "file_too_large": "Un fichier du mod est trop volumineux pour que Pulsar le lise : {{detail}}"
+      "file_too_large": "Un fichier du mod est trop volumineux pour que Pulsar le lise : {{detail}}",
+      "steam_branch": "Ce mod ne fonctionne que sur une autre branche Steam du jeu : passez d'abord le serveur sur celle-ci dans ses mises à jour."
     },
     "mods": {
       "not_found": "Ce mod n'est pas sur le serveur.",
@@ -730,7 +731,8 @@
       "rcon_password_unsupported": "L'agent du nœud ne peut pas utiliser un mot de passe RCON choisi : mettez l'agent à jour.",
       "rcon_password_reused": "Ce mot de passe RCON est déjà choisi pour un autre de vos serveurs : un plugin de l'un entrerait dans la console de l'autre. Utilisez-en un par serveur.",
       "rcon_password_pending": "Enregistré, mais le nœud ne l'a pas encore pris : il s'applique au prochain démarrage depuis le panel.",
-      "clone_game_database": "Le jeu de ce serveur garde ses données dans une base, qu'un clone ne copie pas encore : remettez le jeu sur ses propres fichiers pour le cloner."
+      "clone_game_database": "Le jeu de ce serveur garde ses données dans une base, qu'un clone ne copie pas encore : remettez le jeu sur ses propres fichiers pour le cloner.",
+      "steam_branch_addon": "Un mod installé ne fonctionne que sur cette branche Steam : retirez-le avant de changer de branche."
     },
     "console": {
       "invalid_input": "Une commande tient sur une seule ligne, sans caractères de contrôle (comme les tabulations).",

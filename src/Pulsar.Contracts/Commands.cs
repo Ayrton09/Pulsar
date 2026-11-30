@@ -954,6 +954,13 @@ public static class AgentCapabilities
     public const string AddonKeep = "addons.keep";
 
     /// <summary>
+    /// Not a command: the agent unpacks a folder of an addon's archive, checks a SHA-256 the manifest gives, replaces a line
+    /// or adds one at the end of a file, and leaves another addon's files to it (Pulsar 1.1.0, Counter-Strike 1.6's ReHLDS
+    /// and AMX Mod X); an older one refuses manifests that use them.
+    /// </summary>
+    public const string AddonLayouts = "addons.layouts";
+
+    /// <summary>
     /// Not a command: the agent follows the Steam branch of a server's spec (<see cref="ServerRuntimeSpec.SteamBranch"/>)
     /// and lists the game's branches in its update checks (<see cref="GameUpdateCheck.Branches"/>, Pulsar 1.0.14).
     /// </summary>

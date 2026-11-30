@@ -76,6 +76,7 @@
         "reinstallAfterUpdate": { "type": "boolean", "default": false, "description": "The game's updates overwrite it: its latest release is installed again after each update." },
         "lineEdits": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/LineEdit" } },
         "linux": { "$ref": "#/$defs/AddonLinuxRun" },
+        "steamBranch": { "type": "string", "pattern": "^(?!\\.\\.?$)[A-Za-z0-9_.-]{1,64}$", "description": "Pulsar 1.1.0: the game's Steam branch the addon runs on (ReHLDS: steam_legacy); installed only on a server of that branch, which keeps it meanwhile." },
         "keep": { "type": "array", "maxItems": 32, "items": { "type": "string" }, "description": "Pulsar 1.1.0: files of the archive (relative to target) written only while they are missing and never removed: settings the admin edits (SourceMod's configs/admins_simple.ini)." }
       }
     },
@@ -100,7 +101,10 @@
         "asset": { "type": "string", "maxLength": 200, "description": "Regular expression for the asset's file name, ending with its archive's extension (zip, tar.gz or tgz, then $)." },
         "linuxAsset": { "type": "string", "maxLength": 200, "description": "The asset a Linux node downloads instead, the same kind of regular expression. Required when the manifest runs on linux-x64." },
         "tag": { "type": "string", "pattern": "^(?!\\.\\.?$)[A-Za-z0-9_.-]{1,64}$", "description": "A fixed release; the latest one without it." },
-        "prerelease": { "type": "boolean", "default": false, "description": "Take the newest release even when it is marked as a pre-release." }
+        "prerelease": { "type": "boolean", "default": false, "description": "Take the newest release even when it is marked as a pre-release." },
+        "within": { "type": "string", "maxLength": 260, "description": "Pulsar 1.1.0: the archive's folder unpacked into the target as its root (ReHLDS' bin/win32)." },
+        "linuxWithin": { "type": "string", "maxLength": 260, "description": "Pulsar 1.1.0: the folder a Linux node unpacks instead (bin/linux32)." },
+        "sha256": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$", "description": "Pulsar 1.1.0, with a fixed tag: the asset's SHA-256, for a release GitHub publishes none for (both must agree when it does)." }
       }
     },
     "ThunderstoreSource": {
@@ -117,11 +121,13 @@
     "LineEdit": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["path", "after", "line"],
-      "description": "Keeps 'line' right after the first line of 'path' that reads 'after' (spaces aside), before every start.",
+      "required": ["path", "line"],
+      "description": "Keeps 'line' right after the first line of 'path' that reads 'after' (spaces aside), in place of 'replace' (Pulsar 1.1.0, put back when the addon is removed), or, with neither, at the end of the file, which is made when missing (Pulsar 1.1.0); before every start.",
+      "not": { "required": ["after", "replace"] },
       "properties": {
         "path": { "$ref": "#/$defs/RelativePath" },
         "after": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "replace": { "type": "string", "minLength": 1, "maxLength": 256 },
         "line": { "type": "string", "minLength": 1, "maxLength": 256 }
       }
     },
