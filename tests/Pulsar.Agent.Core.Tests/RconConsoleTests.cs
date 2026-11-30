@@ -664,6 +664,25 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AMissingFileThatOnlyListsAndListsNothingStaysMissing()
+    {
+        // Unturned's WorkshopDownloadConfig.json (1.0.54) with no Workshop item: the game makes it with its defaults.
+        var supervisor = Supervisor(new RconReadiness(60), change: plan => plan with
+        {
+            ConfigFiles = [new RenderedConfigFile("WorkshopDownloadConfig.json", ConfigFileFormat.Json, ConfigFileMode.Patch, [])
+            {
+                Lists = [new ConfigList("/File_IDs", null, [])],
+            }],
+        });
+
+        await supervisor.StartAsync();
+        await _events.WaitForAsync(RuntimeState.Starting);
+        await supervisor.FlushAsync();
+
+        Assert.False(File.Exists(Path.Combine(_root, "WorkshopDownloadConfig.json")));
+    }
+
+    [Fact]
     public async Task AFolderInPlaceOfTheListRecordDoesNotStopTheStart()
     {
         // The server's account can put anything in its .pulsar folder: then the panel's former ids just stay.

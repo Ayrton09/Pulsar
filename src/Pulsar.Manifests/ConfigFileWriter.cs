@@ -548,8 +548,11 @@ public static partial class ConfigFileWriter
             throw new LaunchPlanException($"{file.Path}: {list.ArrayPath} is not an array; fix the file or delete it.");
         }
 
-        var listed = new HashSet<string>(list.Ids, StringComparer.OrdinalIgnoreCase);
-        var dropped = new HashSet<string>(previous.Where(id => !listed.Contains(id)), StringComparer.OrdinalIgnoreCase);
+        // Plain ids are compared by value: 0123 is the number 123 the file holds, and listed twice it is one id.
+        var ids = list.Member is null ? list.Ids.Select(CanonicalId).Distinct(StringComparer.OrdinalIgnoreCase).ToList() : list.Ids;
+        var listed = new HashSet<string>(ids, StringComparer.OrdinalIgnoreCase);
+        var dropped = new HashSet<string>((list.Member is null ? previous.Select(CanonicalId) : previous).Where(id => !listed.Contains(id)),
+            StringComparer.OrdinalIgnoreCase);
         var present = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var kept = elements.ToList();
         elements.Clear(); // detached, so the elements kept can go back in
@@ -567,18 +570,41 @@ public static partial class ConfigFileWriter
             elements.Add(element);
         }
 
-        foreach (var id in list.Ids.Where(id => !present.Contains(id)))
+        foreach (var id in ids.Where(id => !present.Contains(id)))
         {
             elements.Add(list.Member is { } member ? new JsonObject { [member] = id } : PlainElement(id));
         }
     }
 
-    /// <summary>The id an element of a list of plain ids holds: a string, or a number as it is written; null for anything else.</summary>
-    private static string? PlainId(JsonNode? element) => element is JsonValue value
-        ? value.TryGetValue<string>(out var text) ? text
-        : value.GetValueKind() == JsonValueKind.Number ? value.ToJsonString()
-        : null
-        : null;
+    /// <summary>
+    /// The id an element of a list of plain ids holds, by value (<see cref="CanonicalId"/>): a string, or a whole number
+    /// however it is written (<c>123</c>, <c>123.0</c>, <c>1.23e2</c>); null for anything else.
+    /// </summary>
+    private static string? PlainId(JsonNode? element)
+    {
+        if (element is not JsonValue value)
+        {
+            return null;
+        }
+
+        if (value.TryGetValue<string>(out var text))
+        {
+            return CanonicalId(text);
+        }
+
+        if (value.GetValueKind() != JsonValueKind.Number)
+        {
+            return null;
+        }
+
+        return value.TryGetValue<decimal>(out var number) && number >= 0 && number <= ulong.MaxValue && number == decimal.Truncate(number)
+            ? ((ulong)number).ToString(CultureInfo.InvariantCulture)
+            : value.ToJsonString();
+    }
+
+    /// <summary>An id that is all digits as the number it is (<c>0123</c> is <c>123</c>); any other as it is.</summary>
+    private static string CanonicalId(string id) =>
+        ulong.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number) ? number.ToString(CultureInfo.InvariantCulture) : id;
 
     /// <summary>An id of a list of plain ids: a number when it is all digits (a Workshop item's), a string otherwise.</summary>
     private static JsonValue PlainElement(string id) =>

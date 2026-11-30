@@ -954,6 +954,13 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                     }
                 }
 
+                // A missing file the plan has nothing for (a json file that only lists, with nothing listed) stays missing:
+                // the game makes it with its own defaults.
+                if (existing is null && file.Entries.Count == 0 && file.Lists.All(l => l.Ids.Count == 0))
+                {
+                    continue;
+                }
+
                 // A json file's lists take out only the ids the panel wrote last time: what users added by hand stays.
                 var listed = file.Lists.Count > 0 ? ConfigListRecords.Read(_files, _definition.Directory, file.Path) : null;
                 using var content = new MemoryStream(new System.Text.UTF8Encoding(false).GetBytes(ConfigFileWriter.Apply(file, existing, listed)));

@@ -62,6 +62,31 @@ public sealed class PlainListTests
     }
 
     [Fact]
+    public void IdsAreComparedByValueSoAStartAddsNoCopies()
+    {
+        // 0123 is the number 123, listed twice it is one id; a number written as 456.0 or 4.56e2 by hand is 456.
+        var first = ConfigFileWriter.Apply(Listing("0123", "123", "456"), """{ "File_IDs": [456.0, 4.56e2] }""");
+        Assert.Equal("[456.0,123]", JsonNode.Parse(first)!["File_IDs"]!.ToJsonString());
+
+        var second = ConfigFileWriter.Apply(Listing("0123", "123", "456"), first, new Dictionary<string, IReadOnlyList<string>> { ["/File_IDs"] = ["0123", "456"] });
+        Assert.Equal(first, second);
+
+        // Taken out in the panel, written as 0123 there: the 123 in the file goes.
+        var third = ConfigFileWriter.Apply(Listing("456"), second, new Dictionary<string, IReadOnlyList<string>> { ["/File_IDs"] = ["0123", "456"] });
+        Assert.Equal("[456.0]", JsonNode.Parse(third)!["File_IDs"]!.ToJsonString());
+    }
+
+    [Fact]
+    public void AnIdTooLargeForANumberIsAString()
+    {
+        var written = ConfigFileWriter.Apply(Listing("99999999999999999999999"), "{}");
+
+        Assert.Equal("""["99999999999999999999999"]""", JsonNode.Parse(written)!["File_IDs"]!.ToJsonString());
+        Assert.Equal(written, ConfigFileWriter.Apply(Listing("99999999999999999999999"), written,
+            new Dictionary<string, IReadOnlyList<string>> { ["/File_IDs"] = ["99999999999999999999999"] }));
+    }
+
+    [Fact]
     public void AMissingFileIsMadeWithTheList()
     {
         Assert.Equal("""{"File_IDs":[2564798742]}""", JsonNode.Parse(ConfigFileWriter.Apply(Listing("2564798742"), null))!.ToJsonString());
