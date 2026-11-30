@@ -133,6 +133,48 @@ public sealed class LuaConfigTests
         Assert.Equal(text.Replace("Zombies = 4,", "Zombies = 2,", StringComparison.Ordinal), written);
     }
 
+    [Fact]
+    public void BracesCommasAndDashesInsideStringsAreText()
+    {
+        var text = "SandboxVars = {\n    LootItemRemovalList = \"Base.A,Base.B {x} -- y\",\n    Zombies = 4,\n    ZombieLore = {\n        Speed = 4,\n    },\n}\n";
+
+        var written = Apply(text, Entry("Zombies", "2"), Entry("ZombieLore.Speed", "1"), Entry("LootItemRemovalList", "Base.Axe,Base.Bat", ConfigValueKind.Text));
+
+        Assert.Equal("SandboxVars = {\n    LootItemRemovalList = \"Base.Axe,Base.Bat\",\n    Zombies = 2,\n    ZombieLore = {\n        Speed = 1,\n    },\n}\n", written);
+    }
+
+    [Fact]
+    public void ADeeperTableIsKeptAndAMissingFieldGoesAfterIt()
+    {
+        var text = "SandboxVars = {\n    Map = {\n        Inner = {\n            Speed = 9,\n        },\n        AllowMiniMap = false,\n    },\n}\n";
+
+        var written = Apply(text, Entry("Map.Speed", "1"), Entry("Map.AllowWorldMap", "true", ConfigValueKind.Boolean));
+
+        // Map.Inner.Speed is not Map.Speed: it stays, and Map.Speed is added at the end of Map.
+        Assert.Equal("SandboxVars = {\n    Map = {\n        Inner = {\n            Speed = 9,\n        },\n        AllowMiniMap = false,\n"
+            + "        Speed = 1,\n        AllowWorldMap = true,\n    },\n}\n", written);
+    }
+
+    [Fact]
+    public void ALastFieldWithoutItsCommaGetsOneBeforeAFieldIsAdded()
+    {
+        var text = "SandboxVars = {\n    Zombies = 4 -- edited by hand\n    ZombieLore = {\n        Speed = 4\n    }\n}\n";
+
+        var written = Apply(text, Entry("DayLength", "3"), Entry("ZombieLore.Toughness", "1"));
+
+        Assert.Equal("SandboxVars = {\n    Zombies = 4 -- edited by hand\n    ZombieLore = {\n        Speed = 4,\n        Toughness = 1,\n    },\n    DayLength = 3,\n}\n", written);
+    }
+
+    [Fact]
+    public void FieldsAreMatchedWithTheirCaseAsLuaReadsThem()
+    {
+        var text = "SandboxVars = {\n    zombies = 1,\n}\n";
+
+        var written = Apply(text, Entry("Zombies", "2"));
+
+        Assert.Equal("SandboxVars = {\n    zombies = 1,\n    Zombies = 2,\n}\n", written);
+    }
+
     [Theory]
     [InlineData("a\"b")]
     [InlineData("a\\b")]

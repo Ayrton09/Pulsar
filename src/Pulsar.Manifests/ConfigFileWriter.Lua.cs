@@ -18,12 +18,12 @@ public static partial class ConfigFileWriter
     {
         var root = file.Section ?? throw new LaunchPlanException($"{file.Path}: the manifest names no table.");
         var lines = Lines(existing);
-        var pending = file.Entries.ToDictionary(e => e.Key, StringComparer.OrdinalIgnoreCase);
-        var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var pending = file.Entries.ToDictionary(e => e.Key, StringComparer.Ordinal);
+        var written = new HashSet<string>(StringComparer.Ordinal);
         var output = new List<string>();
 
         // Where each table of the root closes in the output ("" is the root): missing fields go just before.
-        var closes = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        var closes = new Dictionary<string, int>(StringComparer.Ordinal);
         var stack = new List<string>();
         var rootSeen = false;
         foreach (var line in lines)
@@ -116,7 +116,7 @@ public static partial class ConfigFileWriter
         var inserts = new List<(int At, int Order, string Line)>();
         var order = 0;
         foreach (var group in missing.GroupBy(e => e.Key.Contains('.', StringComparison.Ordinal) ? e.Key[..e.Key.IndexOf('.', StringComparison.Ordinal)] : "",
-            StringComparer.OrdinalIgnoreCase))
+            StringComparer.Ordinal))
         {
             if (group.Key.Length == 0)
             {
@@ -144,12 +144,38 @@ public static partial class ConfigFileWriter
             }
         }
 
+        // The game ends every field with a comma; one edited by hand may not, and a field added after it needs one.
+        foreach (var at in inserts.Select(i => i.At).Distinct())
+        {
+            EndWithComma(output, at);
+        }
+
         foreach (var (at, _, line) in inserts.OrderByDescending(i => i.At).ThenByDescending(i => i.Order))
         {
             output.Insert(at, line);
         }
 
         return Join(output, newline);
+    }
+
+    /// <summary>Adds the comma a table's last field (or table) left out, the one before line <paramref name="at"/>.</summary>
+    private static void EndWithComma(List<string> output, int at)
+    {
+        for (var i = at - 1; i >= 0; i--)
+        {
+            var code = LuaCode(output[i]).TrimEnd();
+            if (code.Trim().Length == 0)
+            {
+                continue; // blank, or a comment only
+            }
+
+            if (!code.EndsWith(',') && !code.EndsWith('{') && !code.EndsWith(';'))
+            {
+                output[i] = code + "," + output[i][code.Length..];
+            }
+
+            return;
+        }
     }
 
     private static string LuaLine(ConfigEntry entry, string indent, string name) =>
