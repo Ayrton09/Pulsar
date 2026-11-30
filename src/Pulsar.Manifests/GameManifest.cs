@@ -763,7 +763,7 @@ public enum ConfigFileFormat
     /// named by <c>section</c>), each key a field (<c>Zombies</c>) or a field of a table inside it (<c>ZombieLore.Speed</c>):
     /// a field is replaced where it is, a missing one is added at the end of its table (and the table, or the file, made
     /// when missing); comments and the game's other fields stay. Values take their type as in <see cref="Json"/>: numbers
-    /// and booleans are written as they are, the rest as quoted strings. Patch mode only (1.0.54).
+    /// and booleans are written as they are, the rest as quoted strings. Patch mode only (1.1.0).
     /// </summary>
     Lua,
 }
@@ -798,12 +798,12 @@ public enum ConfigFileMode
 /// Arrays of a <see cref="ConfigFileFormat.Json"/> file that hold one object per id of a list variable (Pulsar 1.0.14;
 /// Arma Reforger's <c>/game/mods</c>), by the array's pointer. The panel's ids are merged into the array, not written
 /// over it: see <see cref="ConfigListDefinition"/>. In an <see cref="ConfigFileFormat.UnrealIni"/> section without a
-/// struct (Pulsar 1.0.54), by a key: one <c>Key=id</c> line per id, merged the same way (Killing Floor 2's
+/// struct (Pulsar 1.1.0), by a key: one <c>Key=id</c> line per id, merged the same way (Killing Floor 2's
 /// <c>ServerSubscribedWorkshopItems</c>).
 /// </param>
 /// <param name="First">
 /// Lines of an <see cref="ConfigFileFormat.UnrealIni"/> section without a struct that must come first among the lines
-/// of their key, which stay (Pulsar 1.0.54): Killing Floor 2's
+/// of their key, which stay (Pulsar 1.1.0): Killing Floor 2's
 /// <c>DownloadManagers=OnlineSubsystemSteamworks.SteamWorkshopDownload</c> before its other download managers.
 /// </param>
 /// <param name="Platforms">
@@ -828,7 +828,7 @@ public sealed record ConfigFileDefinition(string Path, ConfigFileFormat Format, 
 /// </summary>
 /// <param name="Variable">A string variable that lists Workshop items or catalog projects (its separator splits the ids).</param>
 /// <param name="Key">
-/// The member of each object that holds its id (<c>modId</c>). Without it (Pulsar 1.0.54), the array holds the ids
+/// The member of each object that holds its id (<c>modId</c>). Without it (Pulsar 1.1.0), the array holds the ids
 /// themselves: numbers when they are all digits (Unturned's <c>File_IDs</c>), strings otherwise.
 /// </param>
 public sealed record ConfigListDefinition(string Variable, string? Key = null);

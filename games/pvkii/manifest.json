@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "pvkii",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Pirates, Vikings, and Knights II",
   "description": "Pirates, Vikings, and Knights II dedicated server (srcds, 64-bit), installed anonymously with SteamCMD (about 6 GB).",
   "authors": ["Pulsar contributors"],
@@ -142,5 +142,12 @@
     "include": ["pvkii/cfg/**", "pvkii/addons/**", "pvkii/custom/**"],
     "exclude": ["**/*.log", "**/*.dmp"]
   },
-  "commands": { "broadcast": "say {{message}}", "players": { "kick": "kick \"{{player}}\"", "spaces": true } }
+  "commands": { "broadcast": "say {{message}}", "players": { "kick": "kick \"{{player}}\"", "spaces": true } },
+
+  "addons": [
+    {"key": "metamod", "name": "Metamod:Source", "license": "zlib", "url": "https://www.metamodsource.net/", "description": "Plugin loader SourceMod and other server plugins run on: its latest stable release.", "source": {"type": "githubRelease", "repo": "alliedmodders/metamod-source", "asset": "^mmsource-[0-9.]+-git[0-9]+-windows\\.zip$", "linuxAsset": "^mmsource-[0-9.]+-git[0-9]+-linux\\.tar\\.gz$"}, "target": "pvkii", "conflicts": ["metamod-dev"]},
+    {"key": "metamod-dev", "name": "Metamod:Source (development build)", "license": "zlib", "url": "https://www.metamodsource.net/", "description": "The latest development build of Metamod:Source (its 2.0 line), for Metamod plugins that need it. SourceMod does not load on it: it runs on the stable release.", "source": {"type": "githubRelease", "repo": "alliedmodders/metamod-source", "asset": "^mmsource-2\\.0\\.0-git[0-9]+-windows\\.zip$", "linuxAsset": "^mmsource-2\\.0\\.0-git[0-9]+-linux\\.tar\\.gz$", "prerelease": true}, "target": "pvkii"},
+    {"key": "sourcemod", "name": "SourceMod", "license": "GPL-3.0", "url": "https://www.sourcemod.net/", "description": "Admin menu, commands, bans and SourcePawn plugins: its latest stable release. Plugins go in addons/sourcemod/plugins; admins in addons/sourcemod/configs/admins_simple.ini, which updates keep.", "source": {"type": "githubRelease", "repo": "alliedmodders/sourcemod", "asset": "^sourcemod-[0-9.]+-git[0-9]+-windows\\.zip$", "linuxAsset": "^sourcemod-[0-9.]+-git[0-9]+-linux\\.tar\\.gz$"}, "target": "pvkii", "requires": ["metamod"], "conflicts": ["sourcemod-dev"], "keep": ["addons/sourcemod/configs/admins.cfg", "addons/sourcemod/configs/admins_simple.ini", "addons/sourcemod/configs/admin_groups.cfg", "addons/sourcemod/configs/admin_overrides.cfg", "addons/sourcemod/configs/adminmenu_custom.txt", "addons/sourcemod/configs/banreasons.txt", "addons/sourcemod/configs/core.cfg", "addons/sourcemod/configs/databases.cfg", "addons/sourcemod/configs/maplists.cfg", "cfg/sourcemod/sourcemod.cfg"]},
+    {"key": "sourcemod-dev", "name": "SourceMod (development build)", "license": "GPL-3.0", "url": "https://www.sourcemod.net/", "description": "The latest development build of SourceMod (its 1.13 line), for plugins that need it or a game update its stable release does not handle yet.", "source": {"type": "githubRelease", "repo": "alliedmodders/sourcemod", "asset": "^sourcemod-1\\.13\\.0-git[0-9]+-windows\\.zip$", "linuxAsset": "^sourcemod-1\\.13\\.0-git[0-9]+-linux\\.tar\\.gz$", "prerelease": true}, "target": "pvkii", "requires": ["metamod"], "keep": ["addons/sourcemod/configs/admins.cfg", "addons/sourcemod/configs/admins_simple.ini", "addons/sourcemod/configs/admin_groups.cfg", "addons/sourcemod/configs/admin_overrides.cfg", "addons/sourcemod/configs/adminmenu_custom.txt", "addons/sourcemod/configs/banreasons.txt", "addons/sourcemod/configs/core.cfg", "addons/sourcemod/configs/databases.cfg", "addons/sourcemod/configs/maplists.cfg", "cfg/sourcemod/sourcemod.cfg"]}
+  ]
 }

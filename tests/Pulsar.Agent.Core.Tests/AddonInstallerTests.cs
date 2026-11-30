@@ -76,6 +76,24 @@ public sealed class AddonInstallerTests : IDisposable
     }
 
     [Fact]
+    public async Task KeptFilesAreWrittenOnceAndStayWhenTheAddonIsUpdatedOrRemoved()
+    {
+        // SourceMod's admins (1.1.0): an update must not put the release's own file back, nor a removal take the admins away.
+        var kept = s_oxide with { Keep = ["oxide/config.json"] };
+        await InstallAsync(kept);
+        var config = Path.Combine(_root, "oxide", "config.json");
+        Assert.Equal("{}", File.ReadAllText(config));
+
+        File.WriteAllText(config, """{ "admins": ["me"] }""");
+        await InstallAsync(kept, force: true);
+        Assert.Equal("""{ "admins": ["me"] }""", File.ReadAllText(config));
+
+        new AddonInstaller(new DirectServerFiles(), _http).Remove(_root, kept);
+        Assert.False(File.Exists(Path.Combine(_root, "RustDedicated_Data", "Managed", "Oxide.Core.dll")));
+        Assert.Equal("""{ "admins": ["me"] }""", File.ReadAllText(config));
+    }
+
+    [Fact]
     public async Task RemovingAnAddonDeletesWhatItAddedAndReturnsWhatItReplaced()
     {
         await InstallAsync(s_oxide);

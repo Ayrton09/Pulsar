@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace Pulsar.Manifests.Tests;
 
 /// <summary>
-/// Pulsar 1.0.54's lists and first lines in ini sections: Killing Floor 2's Workshop items (one
+/// Pulsar 1.1.0's lists and first lines in ini sections: Killing Floor 2's Workshop items (one
 /// <c>ServerSubscribedWorkshopItems=id</c> line each) and its Workshop download manager before the others.
 /// </summary>
 public sealed class IniListTests

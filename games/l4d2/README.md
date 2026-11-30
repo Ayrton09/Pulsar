@@ -31,3 +31,7 @@ library path. Steam lists the dedicated server for Windows only until it is inst
 (`windowsFirstOnLinux`); later updates are plain Linux ones. Checked for real on a
 Linux node (Ubuntu 24.04): installed, started on c1m1_hotel ("Linux Dedicated", secure, VAC on), `status` over RCON,
 stopped with `quit` and deleted.
+
+## Metamod:Source and SourceMod (1.1.0)
+
+The **Mods** tab offers Metamod:Source and SourceMod, each as its latest stable release or its latest development build (Metamod:Source 2.0, SourceMod 1.13), from AlliedModders' GitHub releases, unpacked into `left4dead2`. A build and its other one exclude each other: remove one to install the other. SourceMod, stable or development, needs Metamod:Source's stable release. Its admins (`addons/sourcemod/configs/admins_simple.ini`) and core settings are kept as edited when it is updated, removed or switched to its other build. Checked on 2026-11-30 with Counter-Strike: Source's Windows server and the agent's installer: Metamod:Source 1.12 with SourceMod 1.12 or 1.13 loaded (`meta version`, `sm version`, 17 plugins); on Metamod:Source 2.0 SourceMod did not load (`Function CreateInterface not found`); an admin added by hand stayed through an update, a removal and an install again.

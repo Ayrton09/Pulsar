@@ -568,6 +568,16 @@ public static partial class ManifestValidator
                 }
             }
 
+            if (addon.KeepList.Count > AddonDefinition.MaxKeep || addon.KeepList.Distinct(StringComparer.OrdinalIgnoreCase).Count() != addon.KeepList.Count)
+            {
+                error($"{path}.keep", $"At most {AddonDefinition.MaxKeep} files, each once.");
+            }
+
+            for (var j = 0; j < addon.KeepList.Count; j++)
+            {
+                ValidateRelativePath($"{path}.keep[{j}]", addon.KeepList[j], error);
+            }
+
             if (addon.RequiresList.Intersect(addon.ConflictsList).Any())
             {
                 error(path, "An addon cannot both require and exclude another.");
@@ -1737,7 +1747,7 @@ public static partial class ManifestValidator
             {
                 context.Error($"{path}.platforms", "Some of the platforms the game runs on, each once.");
             }
-            // A json file may write only its lists (Pulsar 1.0.54: Unturned's WorkshopDownloadConfig.json).
+            // A json file may write only its lists (Pulsar 1.1.0: Unturned's WorkshopDownloadConfig.json).
             if (file.Set.Count > 128 || (file.Set.Count == 0 && file.Lists is not { Count: > 0 } && file.First is not { Count: > 0 }))
             {
                 context.Error($"{path}.set", "Between 1 and 128 keys (none when the file has lists or first lines).");
@@ -1880,7 +1890,7 @@ public static partial class ManifestValidator
         }
     }
 
-    /// <summary>An ini section's lines that come first among their key's (Pulsar 1.0.54): literal, and no key of 'set'.</summary>
+    /// <summary>An ini section's lines that come first among their key's (Pulsar 1.1.0): literal, and no key of 'set'.</summary>
     private static void ValidateFirstLines(ConfigFileDefinition file, string path, Context context)
     {
         if (file.First is not { Count: > 0 } first)
@@ -1919,7 +1929,7 @@ public static partial class ManifestValidator
 
         if (file.Format == ConfigFileFormat.UnrealIni && file.Struct is null && lists.Count <= 8)
         {
-            // An ini section's lists (Pulsar 1.0.54): each a key of its own, one line per id.
+            // An ini section's lists (Pulsar 1.1.0): each a key of its own, one line per id.
             foreach (var (key, list) in lists)
             {
                 var at = $"{path}.lists.{key}";

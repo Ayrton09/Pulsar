@@ -187,4 +187,33 @@ public sealed class BundledGameFixesTests
         // A map name cannot add options of its own to the URL.
         Assert.NotNull(VariableValues.Check(TestManifests.Load("kf2").VariableList.Single(v => v.Key == "customMap"), "KF-MyMap?Game=x"));
     }
+
+    [Theory]
+    [InlineData("tf2", "tf")]
+    [InlineData("css", "cstrike")]
+    [InlineData("l4d2", "left4dead2")]
+    [InlineData("hl2dm", "hl2mp")]
+    [InlineData("pvkii", "pvkii")]
+    public void SourceGamesOfferMetamodAndSourceModStableOrDevelopment(string game, string folder)
+    {
+        var manifest = TestManifests.Load(game);
+        var addons = manifest.AddonList.ToDictionary(a => a.Key);
+
+        Assert.Equal(["metamod", "metamod-dev", "sourcemod", "sourcemod-dev"], addons.Keys.Order(StringComparer.Ordinal));
+        Assert.All(addons.Values, a => Assert.Equal(folder, a.Target));
+        Assert.All(addons.Values, a => Assert.NotNull(((GitHubReleaseSource)a.Source).LinuxAsset));
+        // Stable: GitHub's latest release; development: the newest build of its line.
+        Assert.False(((GitHubReleaseSource)addons["metamod"].Source).Prerelease);
+        Assert.True(((GitHubReleaseSource)addons["metamod-dev"].Source).Prerelease);
+        Assert.Contains("2\\.0\\.0", ((GitHubReleaseSource)addons["metamod-dev"].Source).Asset, StringComparison.Ordinal);
+        Assert.Contains("1\\.13\\.0", ((GitHubReleaseSource)addons["sourcemod-dev"].Source).Asset, StringComparison.Ordinal);
+        Assert.Equal(["metamod-dev"], addons["metamod"].ConflictsList);
+        Assert.Equal(["sourcemod-dev"], addons["sourcemod"].ConflictsList);
+        // SourceMod does not load on Metamod:Source 2.0: both builds need the stable one.
+        Assert.Equal(["metamod"], addons["sourcemod"].RequiresList);
+        Assert.Equal(["metamod"], addons["sourcemod-dev"].RequiresList);
+        Assert.Contains("addons/sourcemod/configs/admins_simple.ini", addons["sourcemod"].KeepList);
+        Assert.Equal(addons["sourcemod"].KeepList, addons["sourcemod-dev"].KeepList);
+        Assert.True(ManifestFeatures.UsesAddonKeep(manifest));
+    }
 }

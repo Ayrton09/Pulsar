@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace Pulsar.Manifests.Tests;
 
 /// <summary>
-/// Pulsar 1.0.54's lists of the ids themselves in JSON files (Unturned's Workshop items in <c>File_IDs</c>): numbers when
+/// Pulsar 1.1.0's lists of the ids themselves in JSON files (Unturned's Workshop items in <c>File_IDs</c>): numbers when
 /// they are all digits, merged as the lists of objects are.
 /// </summary>
 public sealed class PlainListTests

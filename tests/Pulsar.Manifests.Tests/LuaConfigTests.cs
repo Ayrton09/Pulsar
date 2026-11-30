@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace Pulsar.Manifests.Tests;
 
-/// <summary>The <c>lua</c> configuration format (Pulsar 1.0.54): fields of a Lua table, Project Zomboid's <c>SandboxVars</c>.</summary>
+/// <summary>The <c>lua</c> configuration format (Pulsar 1.1.0): fields of a Lua table, Project Zomboid's <c>SandboxVars</c>.</summary>
 public sealed class LuaConfigTests
 {
     // As Project Zomboid (Build 42) writes it, cut short: comments in the system's language, nested tables.

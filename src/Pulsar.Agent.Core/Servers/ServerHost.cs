@@ -197,6 +197,7 @@ public sealed partial class ServerHost(
             yield return AgentCapabilities.CatalogLists;
             yield return AgentCapabilities.PlainLists;
             yield return AgentCapabilities.IniLists;
+            yield return AgentCapabilities.AddonKeep;
             yield return AgentCapabilities.SteamBranches;
             yield return AgentCapabilities.GoldSrcRcon;
             yield return AgentCapabilities.CoverAoQuery;

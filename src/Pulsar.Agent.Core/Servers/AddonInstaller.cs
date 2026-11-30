@@ -83,6 +83,8 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
             throw Failed("addon.unsupported_source", $"This agent cannot install {addon.Name} from its source.");
         }
 
+        // The addon's own kept files (its settings), unless the caller names others (a GitHub release install step's).
+        keep ??= [.. addon.KeepList.Select(k => addon.Target.Length == 0 ? k : $"{addon.Target}/{k}")];
         var source = github.For(platform);
         using var http = GitHubClient();
         var client = new VerifiedDownloader(http, s_hosts, "addon", "addons");
@@ -237,7 +239,10 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
         }
 
         var record = Read(serverDirectory, addon.Key);
-        foreach (var path in record?.Added ?? [])
+        // Its kept files are the admin's settings (SourceMod's admins): they stay, for the addon installed again or its
+        // other build.
+        var kept = new HashSet<string>(addon.KeepList.Select(k => addon.Target.Length == 0 ? k : $"{addon.Target}/{k}"), StringComparer.OrdinalIgnoreCase);
+        foreach (var path in (record?.Added ?? []).Where(p => !kept.Contains(p)))
         {
             Delete(serverDirectory, path);
         }

@@ -860,7 +860,7 @@ public static class AgentCapabilities
     public const string TextConfig = "manifest.text_config";
 
     /// <summary>
-    /// Not a command: the agent writes Pulsar 1.0.54's <c>lua</c> configuration format (fields of a Lua table, Project
+    /// Not a command: the agent writes Pulsar 1.1.0's <c>lua</c> configuration format (fields of a Lua table, Project
     /// Zomboid's <c>SandboxVars</c>); an older one refuses manifests that use it.
     /// </summary>
     public const string LuaConfig = "manifest.lua_config";
@@ -936,16 +936,22 @@ public static class AgentCapabilities
     public const string CatalogLists = "manifest.catalog_lists";
 
     /// <summary>
-    /// Not a command: the agent writes json lists of the ids themselves and json files that hold only lists (Pulsar 1.0.54,
+    /// Not a command: the agent writes json lists of the ids themselves and json files that hold only lists (Pulsar 1.1.0,
     /// Unturned's Workshop items); an older one refuses manifests that use them.
     /// </summary>
     public const string PlainLists = "manifest.plain_lists";
 
     /// <summary>
     /// Not a command: the agent writes an ini section's lists (one <c>Key=id</c> line per id) and the lines that must come
-    /// first among their key's (Pulsar 1.0.54, Killing Floor 2's Workshop items); an older one refuses manifests that use them.
+    /// first among their key's (Pulsar 1.1.0, Killing Floor 2's Workshop items); an older one refuses manifests that use them.
     /// </summary>
     public const string IniLists = "manifest.ini_lists";
+
+    /// <summary>
+    /// Not a command: the agent writes an addon's kept files only while they are missing and leaves them when it removes
+    /// the addon (Pulsar 1.1.0, SourceMod's admins); an older one refuses manifests whose addons keep files.
+    /// </summary>
+    public const string AddonKeep = "addons.keep";
 
     /// <summary>
     /// Not a command: the agent follows the Steam branch of a server's spec (<see cref="ServerRuntimeSpec.SteamBranch"/>)

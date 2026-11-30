@@ -20,7 +20,7 @@ public static class ManifestFeatures
                 c.If.Split('.') is ["var", var key] && types.TryGetValue(key, out var type) && type is not (VariableType.Boolean or VariableType.String));
     }
 
-    /// <summary>The configuration format of Pulsar 1.0.54: <c>lua</c> (fields of a Lua table).</summary>
+    /// <summary>The configuration format of Pulsar 1.1.0: <c>lua</c> (fields of a Lua table).</summary>
     public static bool UsesLuaConfig(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
@@ -84,14 +84,14 @@ public static class ManifestFeatures
         return manifest.ModList.Any(s => s.Source == ModSourceDefinition.Umod);
     }
 
-    /// <summary>An ini section's lists or first lines (Pulsar 1.0.54: Killing Floor 2's Workshop items).</summary>
+    /// <summary>An ini section's lists or first lines (Pulsar 1.1.0: Killing Floor 2's Workshop items).</summary>
     public static bool UsesIniLists(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return manifest.ConfigFileList.Any(f => f.Format == ConfigFileFormat.UnrealIni && (f.Lists is { Count: > 0 } || f.First is { Count: > 0 }));
     }
 
-    /// <summary>A json file's list of the ids themselves, or a json file that writes only its lists (Pulsar 1.0.54).</summary>
+    /// <summary>A json file's list of the ids themselves, or a json file that writes only its lists (Pulsar 1.1.0).</summary>
     public static bool UsesPlainLists(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
@@ -163,6 +163,13 @@ public static class ManifestFeatures
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return manifest.Runtime.Values.Any(r => r.Console.Mode == ManifestConsoleMode.Pipes && (r.Stop ?? manifest.Stop).Steps.OfType<CtrlCStop>().Any());
+    }
+
+    /// <summary>Addon files kept as the admin edited them (Pulsar 1.1.0: SourceMod's admins and settings).</summary>
+    public static bool UsesAddonKeep(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.AddonList.Any(a => a.KeepList.Count > 0);
     }
 
     /// <summary>An addon whose asset is a .tar.gz (Pulsar 1.0.12): older agents unpack only zips.</summary>

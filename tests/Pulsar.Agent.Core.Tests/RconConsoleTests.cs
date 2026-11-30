@@ -666,7 +666,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     [Fact]
     public async Task AMissingFileThatOnlyListsAndListsNothingStaysMissing()
     {
-        // Unturned's WorkshopDownloadConfig.json (1.0.54) with no Workshop item: the game makes it with its defaults.
+        // Unturned's WorkshopDownloadConfig.json (1.1.0) with no Workshop item: the game makes it with its defaults.
         var supervisor = Supervisor(new RconReadiness(60), change: plan => plan with
         {
             ConfigFiles = [new RenderedConfigFile("WorkshopDownloadConfig.json", ConfigFileFormat.Json, ConfigFileMode.Patch, [])

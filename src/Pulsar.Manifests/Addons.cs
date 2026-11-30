@@ -15,6 +15,10 @@ namespace Pulsar.Manifests;
 /// <param name="ReinstallAfterUpdate">The game's updates overwrite it (Oxide replaces Rust's files): its latest release is installed again after every update.</param>
 /// <param name="LineEdits">Lines the addon needs in the game's files, kept there before every start while it is installed.</param>
 /// <param name="Linux">What the game needs on a Linux node to load the addon while it is installed (BepInEx's doorstop).</param>
+/// <param name="Keep">
+/// Files of the archive (relative to <see cref="Target"/>) written only while they are missing and never removed (Pulsar
+/// 1.1.0): the settings the admin edits, which a new release must not put back (SourceMod's <c>admins_simple.ini</c>).
+/// </param>
 public sealed record AddonDefinition(
     string Key,
     string Name,
@@ -27,9 +31,15 @@ public sealed record AddonDefinition(
     IReadOnlyList<string>? Conflicts = null,
     bool ReinstallAfterUpdate = false,
     IReadOnlyList<LineEdit>? LineEdits = null,
-    AddonLinuxRun? Linux = null)
+    AddonLinuxRun? Linux = null,
+    IReadOnlyList<string>? Keep = null)
 {
+    /// <summary>At most this many <see cref="Keep"/> files.</summary>
+    public const int MaxKeep = 32;
+
     public IReadOnlyList<string> RequiresList => Requires ?? [];
+
+    public IReadOnlyList<string> KeepList => Keep ?? [];
 
     public IReadOnlyList<string> ConflictsList => Conflicts ?? [];
 

@@ -31,3 +31,7 @@ The template runs on Linux nodes too: the agent's SteamCMD downloads the game's 
 `srcds_run_64` sets them. Its server connects to Steam only with Steam's `steamclient.so` in `~/.steam/sdk64`, which the
 agent copies there from its SteamCMD after every install and update. Checked for real on a Linux node (Ubuntu 24.04):
 installed, started with the configured map (secure, VAC on), `status` over RCON, stopped with `quit` and deleted.
+
+## Metamod:Source and SourceMod (1.1.0)
+
+The **Mods** tab offers Metamod:Source and SourceMod, each as its latest stable release or its latest development build (Metamod:Source 2.0, SourceMod 1.13), from AlliedModders' GitHub releases, unpacked into `tf`. A build and its other one exclude each other: remove one to install the other. SourceMod, stable or development, needs Metamod:Source's stable release. Its admins (`addons/sourcemod/configs/admins_simple.ini`) and core settings are kept as edited when it is updated, removed or switched to its other build. Checked on 2026-11-30 with Counter-Strike: Source's Windows server and the agent's installer: Metamod:Source 1.12 with SourceMod 1.12 or 1.13 loaded (`meta version`, `sm version`, 17 plugins); on Metamod:Source 2.0 SourceMod did not load (`Function CreateInterface not found`); an admin added by hand stayed through an update, a removal and an install again.
