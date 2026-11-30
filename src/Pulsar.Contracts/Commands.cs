@@ -942,6 +942,12 @@ public static class AgentCapabilities
     public const string PlainLists = "manifest.plain_lists";
 
     /// <summary>
+    /// Not a command: the agent writes an ini section's lists (one <c>Key=id</c> line per id) and the lines that must come
+    /// first among their key's (Pulsar 1.0.54, Killing Floor 2's Workshop items); an older one refuses manifests that use them.
+    /// </summary>
+    public const string IniLists = "manifest.ini_lists";
+
+    /// <summary>
     /// Not a command: the agent follows the Steam branch of a server's spec (<see cref="ServerRuntimeSpec.SteamBranch"/>)
     /// and lists the game's branches in its update checks (<see cref="GameUpdateCheck.Branches"/>, Pulsar 1.0.14).
     /// </summary>

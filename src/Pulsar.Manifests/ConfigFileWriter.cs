@@ -69,7 +69,7 @@ public static partial class ConfigFileWriter
         var newline = existing?.Contains("\r\n", StringComparison.Ordinal) == true ? "\r\n" : "\n";
         if (file.Format == ConfigFileFormat.UnrealIni)
         {
-            return Join(UnrealIni(file, file.Mode == ConfigFileMode.Patch ? existing : null), newline);
+            return Join(UnrealIni(file, file.Mode == ConfigFileMode.Patch ? existing : null, listed), newline);
         }
 
         if (file.Format == ConfigFileFormat.XmlProperties)
@@ -186,7 +186,7 @@ public static partial class ConfigFileWriter
     /// The declared keys written into their section: plain <c>Key=Value</c> lines, or the members of one
     /// <c>Struct=(...)</c> line, whose other members (the users' own settings) stay. Other sections stay as they are.
     /// </summary>
-    private static List<string> UnrealIni(RenderedConfigFile file, string? existing)
+    private static List<string> UnrealIni(RenderedConfigFile file, string? existing, IReadOnlyDictionary<string, IReadOnlyList<string>>? listed = null)
     {
         var lines = Lines(existing);
         if (existing is null && file.Mode == ConfigFileMode.Managed)
@@ -230,6 +230,15 @@ public static partial class ConfigFileWriter
         else
         {
             section = Patch(section, file.Entries, e => $"{e.Key}={e.Value}");
+            foreach (var list in file.Lists)
+            {
+                section = MergeIniList(section, list, listed?.GetValueOrDefault(list.ArrayPath) ?? []);
+            }
+
+            foreach (var (key, value) in file.First)
+            {
+                section = PutFirst(section, key, value);
+            }
         }
 
         section.AddRange(Enumerable.Repeat("", trailing));

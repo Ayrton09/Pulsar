@@ -24,3 +24,9 @@ build keeps that folder's name) with `Binaries/Win64/lib64` as its library path,
 `KFGame/Config/LinuxServer-KFGame.ini`, the file the Linux server reads. Its log is its own output there. Checked for
 real on a Linux node (Ubuntu 24.04): installed, started (ready once the Steam query answered), the server's name and
 message of the day written to `LinuxServer-KFGame.ini` by the next start, stopped with Ctrl+C and deleted.
+
+## Workshop (1.3.0)
+
+**Workshop items** lists Steam Workshop maps and mods (app 232090; collections do not work), each a `ServerSubscribedWorkshopItems=id` line in `[OnlineSubsystemSteamworks.KFWorkshopSteamworks]` of `KFGame/Config/PCServer-KFEngine.ini` (`LinuxServer-KFEngine.ini` on Linux). The template also puts `DownloadManagers=OnlineSubsystemSteamworks.SteamWorkshopDownload` first in `[IpDrv.TcpNetDriver]`, before the game's HTTP and channel download managers, so players download Workshop content from Steam. A Workshop map is started by its file name in **Custom map**; for the map vote it also needs a `KFMapSummary` section and a place in `GameMapCycles` of `PCServer-KFGame.ini`, which stay the admin's.
+
+Checked on 2026-11-30 on Windows: after its first start wrote `PCServer-KFEngine.ini`, the panel's writer added both (the download manager above `IpDrv.HTTPDownload` and `Engine.ChannelDownload`, the section at the end); the server logged `Downloading item 1559879733.`, put `KF-Chroma_Key.kfm` in `KFGame/Cache/1559879733/0`, kept the lines, and started on `KF-Chroma_Key` when that was the map of its travel URL.

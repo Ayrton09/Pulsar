@@ -131,6 +131,9 @@ public sealed record RenderedConfigFile(string Path, ConfigFileFormat Format, Co
 
     /// <inheritdoc cref="ConfigFileDefinition.Lists"/>
     public IReadOnlyList<ConfigList> Lists { get; init; } = [];
+
+    /// <inheritdoc cref="ConfigFileDefinition.First"/>
+    public IReadOnlyDictionary<string, string> First { get; init; } = new Dictionary<string, string>();
 }
 
 /// <summary>A json array of objects and the ids the server's variable lists now, each once (<see cref="ConfigListDefinition"/>).</summary>
@@ -538,11 +541,12 @@ public static partial class LaunchPlanRenderer
         {
             Section = file.Section,
             Struct = file.Struct,
+            First = file.First ?? new Dictionary<string, string>(),
             Lists = [.. (file.Lists ?? new Dictionary<string, ConfigListDefinition>()).Select(list =>
             {
                 var ids = (resolved[list.Value.Variable] ?? "").Split(definitions[list.Value.Variable].ListSeparator ?? ",",
                     StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-                if (ids.Select(id => ConfigFileWriter.ValueError(ConfigFileFormat.Json, id)).FirstOrDefault(e => e is not null) is { } error)
+                if (ids.Select(id => ConfigFileWriter.ValueError(file.Format, id)).FirstOrDefault(e => e is not null) is { } error)
                 {
                     throw new LaunchPlanException($"{file.Path} {list.Key}: {error}");
                 }

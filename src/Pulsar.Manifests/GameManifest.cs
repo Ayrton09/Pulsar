@@ -797,7 +797,14 @@ public enum ConfigFileMode
 /// <param name="Lists">
 /// Arrays of a <see cref="ConfigFileFormat.Json"/> file that hold one object per id of a list variable (Pulsar 1.0.14;
 /// Arma Reforger's <c>/game/mods</c>), by the array's pointer. The panel's ids are merged into the array, not written
-/// over it: see <see cref="ConfigListDefinition"/>.
+/// over it: see <see cref="ConfigListDefinition"/>. In an <see cref="ConfigFileFormat.UnrealIni"/> section without a
+/// struct (Pulsar 1.0.54), by a key: one <c>Key=id</c> line per id, merged the same way (Killing Floor 2's
+/// <c>ServerSubscribedWorkshopItems</c>).
+/// </param>
+/// <param name="First">
+/// Lines of an <see cref="ConfigFileFormat.UnrealIni"/> section without a struct that must come first among the lines
+/// of their key, which stay (Pulsar 1.0.54): Killing Floor 2's
+/// <c>DownloadManagers=OnlineSubsystemSteamworks.SteamWorkshopDownload</c> before its other download managers.
 /// </param>
 /// <param name="Platforms">
 /// The platforms the file is written on; null: all. Palworld reads its settings from
@@ -805,7 +812,8 @@ public enum ConfigFileMode
 /// </param>
 public sealed record ConfigFileDefinition(string Path, ConfigFileFormat Format, ConfigFileMode Mode, IReadOnlyDictionary<string, string> Set,
     string? Section = null, string? Struct = null, IReadOnlyList<string>? KeepIfEmpty = null, IReadOnlyList<string>? WriteIfEmpty = null,
-    IReadOnlyDictionary<string, ConfigListDefinition>? Lists = null, IReadOnlyList<string>? Platforms = null)
+    IReadOnlyDictionary<string, ConfigListDefinition>? Lists = null, IReadOnlyList<string>? Platforms = null,
+    IReadOnlyDictionary<string, string>? First = null)
 {
     /// <summary>Whether the file is written on <paramref name="platform"/>.</summary>
     public bool WrittenOn(string platform) => Platforms is null || Platforms.Contains(platform);

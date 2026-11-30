@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "kf2",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "name": "Killing Floor 2",
   "description": "Killing Floor 2 dedicated server, installed anonymously with SteamCMD. Its settings are the PCServer files of KFGame/Config (the LinuxServer ones on Linux), which its first start writes.",
   "authors": [
@@ -201,6 +201,19 @@
       "maxLength": 64,
       "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
       "description": "A map's file name without its extension (such as KF-MyMap), uploaded to KFGame/BrewedPC/Maps; when set, the server starts on it instead of the map above."
+    },
+    {
+      "key": "workshop",
+      "label": "Workshop items",
+      "type": "string",
+      "default": "",
+      "maxLength": 2048,
+      "pattern": "^([0-9]+(,[0-9]+)*)?$",
+      "description": "Steam Workshop maps and mods (not collections). The server downloads them when it starts; start on a Workshop map by its file name in Custom map.",
+      "workshop": {
+        "appId": 232090,
+        "separator": ","
+      }
     },
     {
       "key": "mode",
@@ -574,6 +587,62 @@
         "bDisablePublicTextChat",
         "bDisableVOIP"
       ],
+      "platforms": [
+        "linux-x64"
+      ]
+    },
+    {
+      "path": "KFGame/Config/PCServer-KFEngine.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "OnlineSubsystemSteamworks.KFWorkshopSteamworks",
+      "set": {},
+      "lists": {
+        "ServerSubscribedWorkshopItems": {
+          "variable": "workshop"
+        }
+      },
+      "platforms": [
+        "windows-x64"
+      ]
+    },
+    {
+      "path": "KFGame/Config/PCServer-KFEngine.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "IpDrv.TcpNetDriver",
+      "set": {},
+      "first": {
+        "DownloadManagers": "OnlineSubsystemSteamworks.SteamWorkshopDownload"
+      },
+      "platforms": [
+        "windows-x64"
+      ]
+    },
+    {
+      "path": "KFGame/Config/LinuxServer-KFEngine.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "OnlineSubsystemSteamworks.KFWorkshopSteamworks",
+      "set": {},
+      "lists": {
+        "ServerSubscribedWorkshopItems": {
+          "variable": "workshop"
+        }
+      },
+      "platforms": [
+        "linux-x64"
+      ]
+    },
+    {
+      "path": "KFGame/Config/LinuxServer-KFEngine.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "IpDrv.TcpNetDriver",
+      "set": {},
+      "first": {
+        "DownloadManagers": "OnlineSubsystemSteamworks.SteamWorkshopDownload"
+      },
       "platforms": [
         "linux-x64"
       ]

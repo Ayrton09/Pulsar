@@ -84,6 +84,13 @@ public static class ManifestFeatures
         return manifest.ModList.Any(s => s.Source == ModSourceDefinition.Umod);
     }
 
+    /// <summary>An ini section's lists or first lines (Pulsar 1.0.54: Killing Floor 2's Workshop items).</summary>
+    public static bool UsesIniLists(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.ConfigFileList.Any(f => f.Format == ConfigFileFormat.UnrealIni && (f.Lists is { Count: > 0 } || f.First is { Count: > 0 }));
+    }
+
     /// <summary>A json file's list of the ids themselves, or a json file that writes only its lists (Pulsar 1.0.54).</summary>
     public static bool UsesPlainLists(GameManifest manifest)
     {

@@ -6810,6 +6810,10 @@
           "label": "사용자 지정 맵",
           "description": "확장자 없는 맵 파일 이름(예: KF-MyMap)으로, KFGame/BrewedPC/Maps 에 올린 것입니다. 설정하면 위의 맵 대신 이 맵으로 서버가 시작합니다."
         },
+        "workshop": {
+          "label": "워크숍 아이템",
+          "description": "Steam 워크숍의 맵과 모드(컬렉션 제외)입니다. 서버가 시작할 때 내려받습니다. 워크숍 맵으로 시작하려면 그 파일 이름을 사용자 지정 맵에 넣으세요."
+        },
         "mode": {
           "label": "게임 모드",
           "options": {

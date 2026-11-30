@@ -1719,6 +1719,12 @@ public static partial class ManifestValidator
             {
                 context.Error("configFiles", "Each file can be declared once, except an ini file's sections ('unreal-ini', 'patch', one section each).");
             }
+
+            // The agent keeps the ids a file's lists wrote per file: one of its sections has lists.
+            if (same.Count(f => f.Lists is { Count: > 0 }) > 1)
+            {
+                context.Error("configFiles", "One section of an ini file at most has lists.");
+            }
         }
 
         for (var i = 0; i < files.Count; i++)
@@ -1732,9 +1738,9 @@ public static partial class ManifestValidator
                 context.Error($"{path}.platforms", "Some of the platforms the game runs on, each once.");
             }
             // A json file may write only its lists (Pulsar 1.0.54: Unturned's WorkshopDownloadConfig.json).
-            if (file.Set.Count > 128 || (file.Set.Count == 0 && file.Lists is not { Count: > 0 }))
+            if (file.Set.Count > 128 || (file.Set.Count == 0 && file.Lists is not { Count: > 0 } && file.First is not { Count: > 0 }))
             {
-                context.Error($"{path}.set", "Between 1 and 128 keys (none when the file has lists).");
+                context.Error($"{path}.set", "Between 1 and 128 keys (none when the file has lists or first lines).");
             }
 
             if (file.Set.Keys.Distinct(StringComparer.OrdinalIgnoreCase).Count() != file.Set.Count)
@@ -1845,6 +1851,7 @@ public static partial class ManifestValidator
             }
 
             ValidateConfigLists(file, path, context);
+            ValidateFirstLines(file, path, context);
 
             foreach (var (key, value) in file.Set)
             {
@@ -1873,6 +1880,35 @@ public static partial class ManifestValidator
         }
     }
 
+    /// <summary>An ini section's lines that come first among their key's (Pulsar 1.0.54): literal, and no key of 'set'.</summary>
+    private static void ValidateFirstLines(ConfigFileDefinition file, string path, Context context)
+    {
+        if (file.First is not { Count: > 0 } first)
+        {
+            return;
+        }
+
+        if (file.Format != ConfigFileFormat.UnrealIni || file.Struct is not null || first.Count > 8)
+        {
+            context.Error($"{path}.first", "At most 8 lines, in an 'unreal-ini' section without a struct.");
+            return;
+        }
+
+        foreach (var (key, value) in first)
+        {
+            var at = $"{path}.first.{key}";
+            if (!UnrealKeyPattern().IsMatch(key) || file.Set.ContainsKey(key))
+            {
+                context.Error(at, "A key of the section that no key of 'set' is.");
+            }
+
+            if (value.Length is 0 or > 256 || Placeholders.Strip(value) != value || ConfigFileWriter.ValueError(ConfigFileFormat.UnrealIni, value) is not null)
+            {
+                context.Error(at, "A literal value (no placeholder), 1 to 256 characters, without quotes, backslashes or line breaks.");
+            }
+        }
+    }
+
     /// <summary>A json file's arrays of ids (Pulsar 1.0.14): each of a list variable, none inside a key or another list.</summary>
     private static void ValidateConfigLists(ConfigFileDefinition file, string path, Context context)
     {
@@ -1881,9 +1917,34 @@ public static partial class ManifestValidator
             return;
         }
 
+        if (file.Format == ConfigFileFormat.UnrealIni && file.Struct is null && lists.Count <= 8)
+        {
+            // An ini section's lists (Pulsar 1.0.54): each a key of its own, one line per id.
+            foreach (var (key, list) in lists)
+            {
+                var at = $"{path}.lists.{key}";
+                if (!UnrealKeyPattern().IsMatch(key) || file.Set.ContainsKey(key) || file.First?.ContainsKey(key) == true)
+                {
+                    context.Error(at, "A key of the section that no key of 'set' or 'first' is.");
+                }
+
+                if (!context.Variables.TryGetValue(list.Variable, out var variable) || variable.ListSeparator is null)
+                {
+                    context.Error($"{at}.variable", "A variable that lists Workshop items or catalog projects.");
+                }
+
+                if (list.Key is not null)
+                {
+                    context.Error($"{at}.key", "An ini list writes the ids themselves: it has no key.");
+                }
+            }
+
+            return;
+        }
+
         if (file.Format != ConfigFileFormat.Json || lists.Count > 8)
         {
-            context.Error($"{path}.lists", "At most 8 arrays, in a 'json' file.");
+            context.Error($"{path}.lists", "At most 8 lists, in a 'json' file or an 'unreal-ini' section without a struct.");
             return;
         }
 

@@ -6810,6 +6810,10 @@
           "label": "自定义地图",
           "description": "不带扩展名的地图文件名（如 KF-MyMap），上传到 KFGame/BrewedPC/Maps；设置后，服务器会在此地图上启动，而不是上面的地图。"
         },
+        "workshop": {
+          "label": "创意工坊物品",
+          "description": "Steam 创意工坊的地图和模组（不支持合集）。服务器在启动时下载它们；要在创意工坊地图上开始，请在“自定义地图”中填写其文件名。"
+        },
         "mode": {
           "label": "游戏模式",
           "options": {

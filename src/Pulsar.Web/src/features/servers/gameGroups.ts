@@ -411,6 +411,7 @@ export const gameGroups: Record<string, Record<string, SettingsGroup>> = {
     name: 'server',
     map: 'maps',
     customMap: 'maps',
+    workshop: 'mods',
     mode: 'gameplay',
     difficulty: 'gameplay',
     length: 'gameplay',

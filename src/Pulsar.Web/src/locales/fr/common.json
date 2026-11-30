@@ -6810,6 +6810,10 @@
           "label": "Carte personnalisée",
           "description": "Le nom de fichier d'une carte sans son extension (comme KF-MyMap), envoyée dans KFGame/BrewedPC/Maps ; s'il est renseigné, le serveur démarre dessus au lieu de la carte ci-dessus."
         },
+        "workshop": {
+          "label": "Éléments du Workshop",
+          "description": "Cartes et mods du Steam Workshop (pas de collections). Le serveur les télécharge au démarrage ; pour démarrer sur une carte du Workshop, indiquez son nom de fichier dans Carte personnalisée."
+        },
         "mode": {
           "label": "Mode de jeu",
           "options": {

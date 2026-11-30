@@ -6810,6 +6810,10 @@
           "label": "Eigene Karte",
           "description": "Der Dateiname einer Karte ohne Endung (etwa KF-MyMap), hochgeladen nach KFGame/BrewedPC/Maps; ist er gesetzt, startet der Server darauf statt auf der Karte oben."
         },
+        "workshop": {
+          "label": "Workshop-Inhalte",
+          "description": "Karten und Mods aus dem Steam Workshop (keine Sammlungen). Der Server lädt sie beim Start herunter; um auf einer Workshop-Karte zu starten, tragen Sie ihren Dateinamen unter Eigene Karte ein."
+        },
         "mode": {
           "label": "Spielmodus",
           "options": {

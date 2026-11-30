@@ -6810,6 +6810,10 @@
           "label": "Mapa personalizado",
           "description": "O nome do arquivo de um mapa sem a extensão (como KF-MyMap), enviado para KFGame/BrewedPC/Maps; quando definido, o servidor inicia nele em vez do mapa acima."
         },
+        "workshop": {
+          "label": "Itens do Workshop",
+          "description": "Mapas e mods do Steam Workshop (não coleções). O servidor os baixa ao iniciar; para começar num mapa do Workshop, coloque o nome do arquivo em Mapa personalizado."
+        },
         "mode": {
           "label": "Modo de jogo",
           "options": {
