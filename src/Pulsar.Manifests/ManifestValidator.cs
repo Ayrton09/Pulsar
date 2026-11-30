@@ -59,6 +59,9 @@ public static partial class ManifestValidator
         Argument,
         Environment,
         ConfigValue,
+
+        /// <summary>A console command sent once the game is ready (<see cref="ReadyDefinition"/>).</summary>
+        Command,
     }
 
     public static IReadOnlyList<ManifestError> Validate(GameManifest manifest)
@@ -257,6 +260,11 @@ public static partial class ManifestValidator
 
         ValidateMods(manifest, context);
         ValidateDatabase(manifest, Error);
+        if (manifest.Ready is { } ready)
+        {
+            ValidateReady(ready, context);
+        }
+
         return errors;
     }
 
@@ -1650,7 +1658,21 @@ public static partial class ManifestValidator
         }
     }
 
-    private static void ValidateArguments(string path, IReadOnlyList<ArgumentTemplate> arguments, Context context, IReadOnlySet<string> guardedPorts)
+    private static void ValidateReady(ReadyDefinition ready, Context context)
+    {
+        static int Count(IReadOnlyList<ArgumentTemplate> templates) =>
+            templates.Sum(t => t is ArgumentCondition c ? Count(c.Then) + Count(c.Else ?? []) : 1);
+        if (ready.Commands is null || Count(ready.Commands) > ReadyDefinition.MaxCommands)
+        {
+            context.Error("ready.commands", $"At most {ReadyDefinition.MaxCommands} commands.");
+            return;
+        }
+
+        ValidateArguments("ready.commands", ready.Commands, context, guardedPorts: s_noPorts, TemplateUse.Command);
+    }
+
+    private static void ValidateArguments(string path, IReadOnlyList<ArgumentTemplate> arguments, Context context, IReadOnlySet<string> guardedPorts,
+        TemplateUse use = TemplateUse.Argument)
     {
         if (arguments.Count > 256)
         {
@@ -1661,8 +1683,12 @@ public static partial class ManifestValidator
         {
             switch (arguments[i])
             {
+                case ArgumentText text when use == TemplateUse.Command
+                    && (text.Text.Length is 0 or > ReadyDefinition.MaxLength || text.Text.Any(char.IsControl) || char.IsWhiteSpace(text.Text[0])):
+                    context.Error($"{path}[{i}]", $"A command of 1 to {ReadyDefinition.MaxLength} characters, without control characters or leading spaces.");
+                    break;
                 case ArgumentText text:
-                    ValidateTemplate($"{path}[{i}]", text.Text, context, TemplateUse.Argument, guardedPorts);
+                    ValidateTemplate($"{path}[{i}]", text.Text, context, use, guardedPorts);
                     break;
                 case ArgumentCondition condition:
                     var guarded = guardedPorts;
@@ -1681,17 +1707,21 @@ public static partial class ManifestValidator
                         case ["port", var name] when context.Ports.ContainsKey(name):
                             guarded = new HashSet<string>(guardedPorts, StringComparer.Ordinal) { name };
                             break;
+                        // 1.1.1, ready commands only: the variable has a value, whichever ("false" too: a game rule turned off).
+                        case ["set", var key] when use == TemplateUse.Command && context.Variables.ContainsKey(key):
+                            guarded = new HashSet<string>(guardedPorts, StringComparer.Ordinal) { $"var.{key}" };
+                            break;
                         default:
                             context.Error($"{path}[{i}].if",
-                                "Must be 'var.<key>' of a variable, 'var.<key>.<sub>' of an enum with a default (or required) whose options all map it, or 'port.<name>'.");
+                                "Must be 'var.<key>' of a variable, 'var.<key>.<sub>' of an enum with a default (or required) whose options all map it, or 'port.<name>' ('set.<key>' in ready commands).");
                             break;
                     }
 
-                    ValidateArguments($"{path}[{i}].then", condition.Then, context, guarded);
+                    ValidateArguments($"{path}[{i}].then", condition.Then, context, guarded, use);
                     if (condition.Else is { } otherwise)
                     {
                         // Not guarded: the else side runs exactly when the port is not assigned.
-                        ValidateArguments($"{path}[{i}].else", otherwise, context, guardedPorts);
+                        ValidateArguments($"{path}[{i}].else", otherwise, context, guardedPorts, use);
                     }
 
                     break;
@@ -1711,6 +1741,9 @@ public static partial class ManifestValidator
         {
             switch (placeholder)
             {
+                case ["server", "dir"] when use == TemplateUse.Command:
+                    context.Error(path, "The server's folder cannot go into a command.");
+                    break;
                 case ["server", "shortId"] or ["server", "dir"]:
                     break;
                 case ["var", var key, .. var rest] when rest.Length <= 1:
@@ -1731,6 +1764,11 @@ public static partial class ManifestValidator
                     {
                         context.Error(path, $"String variable '{key}' is used in arguments, the environment or configuration files, so it needs a 'pattern'.");
                     }
+                    else if (use == TemplateUse.Command && variable.Type is not (VariableType.Enum or VariableType.Integer or VariableType.Number or VariableType.Boolean))
+                    {
+                        // A text value could end the command and start another.
+                        context.Error(path, $"Only enum, integer, number and boolean variables go into commands; '{key}' is a {variable.Type.ToString().ToLowerInvariant()}.");
+                    }
                     else if (use == TemplateUse.Environment && variable.Secret)
                     {
                         context.Error(path, $"Secret variable '{key}' cannot go into the environment (child processes inherit it).");
@@ -1749,7 +1787,11 @@ public static partial class ManifestValidator
 
                     break;
                 case ["rcon", "password"]:
-                    if (use == TemplateUse.Environment)
+                    if (use == TemplateUse.Command)
+                    {
+                        context.Error(path, "The RCON password cannot go into a command (the console shows it).");
+                    }
+                    else if (use == TemplateUse.Environment)
                     {
                         context.Error(path, "The RCON password cannot go into the environment.");
                     }

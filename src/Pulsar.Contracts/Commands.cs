@@ -959,6 +959,12 @@ public static class AgentCapabilities
     /// <summary>Not a command: the agent reads variables required while another has a value (Pulsar 1.1.0: Don't Starve Together's caves).</summary>
     public const string RequiredWhen = "manifest.required_when";
 
+    /// <summary>Not a command: the agent sends a manifest's console commands once the game is ready (Pulsar 1.1.1: Minecraft's game rules).</summary>
+    public const string ReadyCommands = "manifest.ready_commands";
+
+    /// <summary>Not a command: the agent installs Folia as a Minecraft server type (Pulsar 1.1.1).</summary>
+    public const string MinecraftFolia = "manifest.minecraft_folia";
+
     /// <summary>
     /// Not a command: the agent writes an addon's kept files only while they are missing and leaves them when it removes
     /// the addon (Pulsar 1.1.0, SourceMod's admins); an older one refuses manifests whose addons keep files.

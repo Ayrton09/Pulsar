@@ -509,10 +509,12 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                 break;
             case Ready ready when ready.Generation == _generation && _state == RuntimeState.Starting:
                 Transition(RuntimeState.Running, StateChangeReason.Ready);
+                SendReadyCommands();
                 break;
             case ReadinessTimeout timeout when timeout.Generation == _generation && _state == RuntimeState.Starting:
                 LogReadinessTimedOut(ServerId);
                 Transition(RuntimeState.Running, StateChangeReason.ReadinessTimedOut, detail: "readiness.timed_out");
+                SendReadyCommands();
                 break;
             case NextStopStep step when step.Generation == _generation && _state == RuntimeState.Stopping:
                 RunStopSteps(step.Index);
@@ -1368,6 +1370,40 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         {
             // The game may close the connection as it quits; the stop timeout kills it if it did not.
             LogStopStepFailed(ServerId, index, ex.Message);
+        }
+    }
+
+    /// <summary>
+    /// The manifest's commands for a game that just became ready (Minecraft's game rules), as if typed in its console, in
+    /// order: they show there with the game's answers. Not sent again to a game found running by a new agent.
+    /// </summary>
+    private void SendReadyCommands()
+    {
+        if (_plan is { ReadyCommands.Count: > 0 } plan)
+        {
+            _ = SendReadyCommandsAsync(plan.ReadyCommands, _generation, _watchers?.Token ?? _stopping.Token);
+        }
+    }
+
+    /// <summary>One at a time, each once the game took the one before: the console's queue holds a few lines only.</summary>
+    private async Task SendReadyCommandsAsync(IReadOnlyList<string> commands, int generation, CancellationToken cancellationToken)
+    {
+        try
+        {
+            foreach (var command in commands)
+            {
+                if (generation != Volatile.Read(ref _generation)
+                    || await SendInputAsync(command, cancellationToken) is not AckStatus.Accepted)
+                {
+                    return; // stopped, restarted, or a game that no longer reads its input: the rest would not reach it either
+                }
+
+                await Task.Delay(TimeSpan.FromMilliseconds(100), _clock, cancellationToken);
+            }
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException)
+        {
+            // Stopped, or the supervisor went away (its mailbox closed): the rest is not sent.
         }
     }
 

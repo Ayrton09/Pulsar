@@ -196,7 +196,7 @@ public sealed partial class MinecraftInstaller(IServerFiles files, HttpMessageHa
             }
 
             var resolved = await ResolveAsync(client, choice, cancellationToken);
-            if (type is MinecraftServerStep.Paper or MinecraftServerStep.Purpur)
+            if (type is MinecraftServerStep.Paper or MinecraftServerStep.Purpur or MinecraftServerStep.Folia)
             {
                 var installed = await JarHashAsync(serverDirectory, resolved.Algorithm!.Value, cancellationToken);
                 var same = installed is not null && string.Equals(installed, resolved.Checksum, StringComparison.OrdinalIgnoreCase);
@@ -222,6 +222,7 @@ public sealed partial class MinecraftInstaller(IServerFiles files, HttpMessageHa
         MinecraftServerStep.Vanilla => target.Version,
         MinecraftServerStep.Paper => $"{target.Version} (Paper {target.Build})",
         MinecraftServerStep.Purpur => $"{target.Version} (Purpur {target.Build})",
+        MinecraftServerStep.Folia => $"{target.Version} (Folia {target.Build})",
         MinecraftServerStep.Fabric => $"{target.Version} (Fabric {target.Build})",
         MinecraftServerStep.Forge => $"{target.Version} (Forge {target.Build})",
         _ => $"{target.Version} (NeoForge {target.Build})",

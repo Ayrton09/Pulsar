@@ -13,6 +13,7 @@ public sealed class MinecraftBedrockInstallerTests : IDisposable
 {
     private const string Links = "https://net-secondary.web.minecraft-services.net/api/v1.0/download/links";
     private const string Latest = "https://www.minecraft.net/bedrockdedicatedserver/bin-win/bedrock-server-1.26.52.3.zip";
+    private const string Preview = "https://www.minecraft.net/bedrockdedicatedserver/bin-win-preview/bedrock-server-1.26.70.26.zip";
 
     private readonly string _root = Directory.CreateTempSubdirectory("pulsar-bedrock-").FullName;
     private readonly FakeHttp _http = new();
@@ -76,6 +77,18 @@ public sealed class MinecraftBedrockInstallerTests : IDisposable
         Assert.Equal("server-name=Ours\n", File.ReadAllText(Path.Combine(_root, "server.properties")));
         Assert.Equal("[{\"name\":\"Steve\"}]", File.ReadAllText(Path.Combine(_root, "allowlist.json")));
         Assert.Equal("1.26.60.1", File.ReadAllText(Path.Combine(_root, ".pulsar", "bedrock-version.txt")));
+    }
+
+    [Fact]
+    public async Task PreviewFollowsMojangsLatestPreviewBuild()
+    {
+        _http.Routes[Preview] = () => Ok(Archive(("bedrock_server.exe", "server 1.26.70.26")));
+
+        await InstallAsync("preview");
+
+        Assert.Equal("server 1.26.70.26", File.ReadAllText(Path.Combine(_root, "bedrock_server.exe")));
+        Assert.Equal("1.26.70.26", File.ReadAllText(Path.Combine(_root, ".pulsar", "bedrock-version.txt")));
+        Assert.DoesNotContain(Latest, _http.Requested);
     }
 
     [Fact]
@@ -230,6 +243,7 @@ public sealed class MinecraftBedrockInstallerTests : IDisposable
             {
                 new { downloadType = "serverBedrockLinux", downloadUrl = "https://www.minecraft.net/bedrockdedicatedserver/bin-linux/bedrock-server-1.26.52.3.zip" },
                 new { downloadType = "serverBedrockWindows", downloadUrl = windows },
+                new { downloadType = "serverBedrockPreviewWindows", downloadUrl = Preview },
             },
         },
     });

@@ -36,7 +36,17 @@
         "addons": { "type": "array", "maxItems": 16, "items": { "$ref": "#/$defs/AddonDefinition" }, "description": "Mods the game supports, installed on request." },
         "commands": { "$ref": "#/$defs/CommandsDefinition" },
         "mods": { "type": "array", "maxItems": 4, "items": { "$ref": "#/$defs/ModSourceDefinition" }, "description": "Catalogs of mods the panel installs files from (Pulsar 1.0.9)." },
-        "database": { "$ref": "#/$defs/GameDatabaseDefinition" }
+        "database": { "$ref": "#/$defs/GameDatabaseDefinition" },
+        "ready": { "$ref": "#/$defs/ReadyDefinition" }
+      }
+    },
+    "ReadyDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["commands"],
+      "description": "Pulsar 1.1.1: console commands the agent sends once the game is ready, in order (Minecraft's game rules). Conditions as in arguments; only enum, integer, number and boolean variables go in.",
+      "properties": {
+        "commands": { "type": "array", "maxItems": 64, "items": { "$ref": "#/$defs/ArgumentTemplate" } }
       }
     },
     "GameDatabaseDefinition": {
@@ -461,7 +471,7 @@
       "additionalProperties": false,
       "required": ["if", "then"],
       "properties": {
-        "if": { "type": "string", "pattern": "^(var\\.[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)?|port\\.[A-Za-z][A-Za-z0-9_]*)$", "description": "A variable (a boolean when true, any other when it has a value), what an enum's chosen option maps when it is not empty (Pulsar 1.0.9), or an optional port (assigned)." },
+        "if": { "type": "string", "pattern": "^(var\\.[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)?|port\\.[A-Za-z][A-Za-z0-9_]*|set\\.[A-Za-z][A-Za-z0-9_]*)$", "description": "A variable (a boolean when true, any other when it has a value), what an enum's chosen option maps when it is not empty (Pulsar 1.0.9), an optional port (assigned), or, in ready commands only, set.<key>: the variable has any value, false too (Pulsar 1.1.1)." },
         "then": { "type": "array", "items": { "$ref": "#/$defs/ArgumentTemplate" } },
         "else": { "type": "array", "items": { "$ref": "#/$defs/ArgumentTemplate" }, "description": "What goes instead when the condition does not hold." }
       }

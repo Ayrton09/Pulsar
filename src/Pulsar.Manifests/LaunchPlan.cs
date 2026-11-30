@@ -36,6 +36,9 @@ public sealed record LaunchPlan(
     /// <summary>Workshop items the agent downloads and lists before every start (<see cref="WorkshopDownload"/>).</summary>
     public IReadOnlyList<RenderedWorkshopDownload> WorkshopDownloads { get; init; } = [];
 
+    /// <summary>Console commands sent once the game is ready (<see cref="ReadyDefinition"/>).</summary>
+    public IReadOnlyList<string> ReadyCommands { get; init; } = [];
+
     /// <summary>
     /// What the console must not show: the values of secret variables, the RCON password and the game database's, of
     /// <see cref="MinimumSecretLength"/> characters or more. The agent masks them in the game's output, since some games
@@ -415,6 +418,41 @@ public static partial class LaunchPlanRenderer
         bool IsSecret(string template) => Placeholders.Parse(template, out _).Any(p => p is ["rcon", "password"]
             || (p is ["var", var key, ..] && definitions.TryGetValue(key, out var variable) && variable.Secret));
 
+        bool Holds(string condition) => condition.Split('.') switch
+        {
+            ["var", var key] => resolved.GetValueOrDefault(key) is { Length: > 0 } flag && flag != "false",
+            ["var", var key, var sub] => definitions[key].Options?.FirstOrDefault(o => o.Value == resolved.GetValueOrDefault(key))?.Map
+                ?.GetValueOrDefault(sub) is { Length: > 0 } mapped && mapped != "false",
+            ["port", var name] => ports.ContainsKey(name),
+            ["set", var key] => resolved.GetValueOrDefault(key) is { Length: > 0 }, // ready commands: any value, false too
+            _ => false,
+        };
+
+        var readyCommands = new List<string>();
+        void AddCommands(IReadOnlyList<ArgumentTemplate> templates)
+        {
+            foreach (var template in templates)
+            {
+                switch (template)
+                {
+                    case ArgumentText text:
+                        var command = Placeholders.Replace(text.Text, Placeholder);
+                        // The validator lets only choices and numbers in; a broken value still never reaches the console.
+                        readyCommands.Add(command.Length <= ReadyDefinition.MaxLength && !command.Any(char.IsControl)
+                            ? command : throw new LaunchPlanException("A ready command is too long or has a control character."));
+                        break;
+                    case ArgumentCondition condition when Holds(condition.If):
+                        AddCommands(condition.Then);
+                        break;
+                    case ArgumentCondition condition when condition.Else is { } otherwise:
+                        AddCommands(otherwise);
+                        break;
+                }
+            }
+        }
+
+        AddCommands(manifest.Ready?.Commands ?? []);
+
         var reserved = ReservedArgumentNames(runtime.ArgumentList);
         var commands = IsCommandLine(runtime, reserved);
         var arguments = new List<string>();
@@ -441,15 +479,7 @@ public static partial class LaunchPlanRenderer
                         arguments.Add(argument);
                         break;
                     case ArgumentCondition condition:
-                        var holds = condition.If.Split('.') switch
-                        {
-                            ["var", var key] => resolved.GetValueOrDefault(key) is { Length: > 0 } flag && flag != "false",
-                            ["var", var key, var sub] => definitions[key].Options?.FirstOrDefault(o => o.Value == resolved.GetValueOrDefault(key))?.Map
-                                ?.GetValueOrDefault(sub) is { Length: > 0 } mapped && mapped != "false",
-                            ["port", var name] => ports.ContainsKey(name),
-                            _ => false,
-                        };
-                        if (holds)
+                        if (Holds(condition.If))
                         {
                             Add(condition.Then);
                         }
@@ -625,6 +655,7 @@ public static partial class LaunchPlanRenderer
                     ? new RenderedWorkshopDownload(v.Workshop.AppId, ids, v.Workshop.Download!.ListFile, v.Workshop.Download.Extension)
                     : throw new LaunchPlanException($"{v.Key}: at most {RenderedWorkshopDownload.MaxItems} Workshop items.");
             })],
+            ReadyCommands = readyCommands,
             UserProfile = runtime.UserProfile,
             LibraryPath = runtime.LibraryPath ?? [],
             Preload = [.. addonRuns.SelectMany(r => r.PreloadList).Distinct(StringComparer.Ordinal)],

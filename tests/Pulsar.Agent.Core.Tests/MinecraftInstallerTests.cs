@@ -221,6 +221,25 @@ public sealed class MinecraftInstallerTests : IDisposable
     }
 
     [Fact]
+    public async Task FoliaComesFromItsOwnProjectOfTheSameService()
+    {
+        var folia = Encoding.UTF8.GetBytes("folia 30");
+        _http.Routes["https://fill.papermc.io/v3/projects/folia"] = () => Ok(Json(new
+        {
+            project = new { id = "folia" },
+            versions = new Dictionary<string, string[]> { ["26.3"] = ["26.3"] },
+        }));
+        _http.Routes["https://fill.papermc.io/v3/projects/folia/versions/26.3/builds"] = () => Ok(Json(new object[] { PaperBuild(30, "STABLE", folia) }));
+        _http.Routes[PaperJar(30)] = () => Ok(folia);
+
+        Assert.Equal("26.3", await InstallAsync(new MinecraftChoice("latest", "folia")));
+
+        Assert.Equal(folia, File.ReadAllBytes(Path.Combine(_root, "server.jar")));
+        Assert.DoesNotContain(_http.Requested, r => r.Contains("/projects/paper", StringComparison.Ordinal));
+        Assert.Equal(new GameBuild("26.3 (Folia 30)", "26.3 (Folia 30)", false), await CheckAsync(new MinecraftChoice("latest", "folia")));
+    }
+
+    [Fact]
     public async Task PurpurIsCheckedAgainstTheMd5ItPublishes()
     {
         var purpur = Encoding.UTF8.GetBytes("purpur 2654");

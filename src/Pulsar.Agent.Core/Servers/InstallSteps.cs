@@ -202,6 +202,7 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
     {
         MinecraftServerStep.Paper => "Paper",
         MinecraftServerStep.Purpur => "Purpur",
+        MinecraftServerStep.Folia => "Folia",
         MinecraftServerStep.Fabric => "Fabric",
         MinecraftServerStep.Forge => "Forge",
         MinecraftServerStep.NeoForge => "NeoForge",

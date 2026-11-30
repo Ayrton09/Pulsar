@@ -67,6 +67,15 @@ public static class ManifestFeatures
             || manifest.Runtime.Values.SelectMany(r => Conditions(r.ArgumentList)).Any(c => c.If.Split('.') is ["var", _, _]);
     }
 
+    /// <summary>Folia among the server types (Pulsar 1.1.1).</summary>
+    public static bool UsesFolia(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        var types = (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<MinecraftServerStep>()
+            .Select(s => s.TypeVar).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        return manifest.VariableList.Any(v => types.Contains(v.Key) && v.Options?.Any(o => o.Value == MinecraftServerStep.Folia) == true);
+    }
+
     /// <summary>The mod catalogs of Pulsar 1.0.9 (<see cref="GameManifest.Mods"/>).</summary>
     public static bool UsesMods(GameManifest manifest)
     {
@@ -96,6 +105,13 @@ public static class ManifestFeatures
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return manifest.VariableList.Any(v => v.RequiredWhen is not null);
+    }
+
+    /// <summary>Console commands sent once the game is ready (Pulsar 1.1.1: Minecraft's game rules).</summary>
+    public static bool UsesReadyCommands(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.Ready is { Commands.Count: > 0 };
     }
 
     /// <summary>Workshop items the agent downloads itself before a start (Pulsar 1.1.0: Conan Exiles' mods).</summary>

@@ -177,8 +177,10 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
         {
             ("bedrock-old", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats,
                 AgentCapabilities.ManifestCommands }, true),
+            ("bedrock-no-rules", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats,
+                AgentCapabilities.MinecraftBedrock, AgentCapabilities.ManifestCommands, AgentCapabilities.PlayerCommands }, true), // 1.1.1: game rules
             ("bedrock-new", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats,
-                AgentCapabilities.MinecraftBedrock, AgentCapabilities.ManifestCommands, AgentCapabilities.PlayerCommands }, false),
+                AgentCapabilities.MinecraftBedrock, AgentCapabilities.ManifestCommands, AgentCapabilities.PlayerCommands, AgentCapabilities.ReadyCommands }, false),
         })
         {
             var node = await NodeApi.CreateAsync(admin, name);
@@ -398,7 +400,12 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
             ("types-old", older, true),
             ("types-no-mods", [.. older, AgentCapabilities.MinecraftTypes], true),
             ("types-no-packs", [.. older, AgentCapabilities.MinecraftTypes, AgentCapabilities.ChangeMods], true),
-            ("types-new", [.. older, AgentCapabilities.MinecraftTypes, AgentCapabilities.ChangeMods, AgentCapabilities.InstallModpack], false),
+            ("types-no-rules", [.. older, AgentCapabilities.MinecraftTypes, AgentCapabilities.ChangeMods, AgentCapabilities.InstallModpack], true),
+            // 1.1.1: game rules sent once the game is ready, and Folia among the types.
+            ("types-no-folia", [.. older, AgentCapabilities.MinecraftTypes, AgentCapabilities.ChangeMods, AgentCapabilities.InstallModpack,
+                AgentCapabilities.ReadyCommands], true),
+            ("types-new", [.. older, AgentCapabilities.MinecraftTypes, AgentCapabilities.ChangeMods, AgentCapabilities.InstallModpack,
+                AgentCapabilities.ReadyCommands, AgentCapabilities.MinecraftFolia], false),
         })
         {
             var node = await NodeApi.CreateAsync(admin, name);

@@ -953,6 +953,8 @@ public sealed partial class ServerManagement(
         && (!ManifestFeatures.UsesXmlLists(manifest) || Announces(connection, AgentCapabilities.XmlLists))
         && (!ManifestFeatures.UsesWorkshopDownloads(manifest) || Announces(connection, AgentCapabilities.WorkshopDownloads))
         && (!ManifestFeatures.UsesRequiredWhen(manifest) || Announces(connection, AgentCapabilities.RequiredWhen))
+        && (!ManifestFeatures.UsesReadyCommands(manifest) || Announces(connection, AgentCapabilities.ReadyCommands))
+        && (!ManifestFeatures.UsesFolia(manifest) || Announces(connection, AgentCapabilities.MinecraftFolia))
         && (!ManifestFeatures.UsesAddonKeep(manifest) || Announces(connection, AgentCapabilities.AddonKeep))
         && (!ManifestFeatures.UsesAddonLayouts(manifest) || Announces(connection, AgentCapabilities.AddonLayouts))
         && (!ManifestFeatures.UsesGoldSrcRcon(manifest) || Announces(connection, AgentCapabilities.GoldSrcRcon))

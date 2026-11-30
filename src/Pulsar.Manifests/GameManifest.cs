@@ -30,7 +30,8 @@ public sealed record GameManifest(
     IReadOnlyList<AddonDefinition>? Addons = null,
     CommandsDefinition? Commands = null,
     IReadOnlyList<ModSourceDefinition>? Mods = null,
-    GameDatabaseDefinition? Database = null)
+    GameDatabaseDefinition? Database = null,
+    ReadyDefinition? Ready = null)
 {
     /// <summary>Optional editor hint (<c>"$schema"</c>); ignored.</summary>
     [JsonPropertyName("$schema")]
@@ -448,12 +449,15 @@ public sealed record MinecraftServerStep(string? VersionVar = null, string? Type
     public const string Vanilla = "vanilla";
     public const string Paper = "paper";
     public const string Purpur = "purpur";
+
+    /// <summary>PaperMC's multithreaded server (Pulsar 1.1.1), from the same download service as Paper.</summary>
+    public const string Folia = "folia";
     public const string Fabric = "fabric";
     public const string Forge = "forge";
     public const string NeoForge = "neoforge";
 
     /// <summary>The server types the step installs.</summary>
-    public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { Vanilla, Paper, Purpur, Fabric, Forge, NeoForge };
+    public static readonly IReadOnlySet<string> Types = new HashSet<string>(StringComparer.Ordinal) { Vanilla, Paper, Purpur, Folia, Fabric, Forge, NeoForge };
 
     /// <summary>The Java arguments that start a Forge or NeoForge server (its <c>win_args.txt</c>), for <c>java @file</c>.</summary>
     public const string ArgumentsFile = ".pulsar/minecraft-args.txt";
@@ -469,6 +473,9 @@ public sealed record MinecraftServerStep(string? VersionVar = null, string? Type
 public sealed record MinecraftBedrockStep(string? VersionVar = null) : InstallStep
 {
     public const string Latest = "latest";
+
+    /// <summary>Mojang's latest preview build (Pulsar 1.1.1), for players on the game's preview app.</summary>
+    public const string Preview = "preview";
 
     /// <summary>Files of the download that are the server's settings: written only when missing.</summary>
     public static readonly IReadOnlyList<string> KeptFiles = ["server.properties", "allowlist.json", "permissions.json", "packetlimitconfig.json"];
@@ -717,6 +724,18 @@ public sealed record RconReadiness(int TimeoutSeconds) : ReadinessDefinition;
 public sealed record QueryReadiness(int TimeoutSeconds) : ReadinessDefinition;
 
 public sealed record StopDefinition(IReadOnlyList<StopStep> Steps, int TimeoutSeconds);
+
+/// <summary>
+/// Console commands the agent sends once the game is ready, in order (Pulsar 1.1.1: Minecraft's game rules, which live in
+/// the world and not in a file). Each is a template of its own, conditions included, as <see cref="RuntimeDefinition.Arguments"/>;
+/// only enum, integer, number and boolean variables go in, so a value never adds a command.
+/// </summary>
+public sealed record ReadyDefinition(IReadOnlyList<ArgumentTemplate> Commands)
+{
+    public const int MaxCommands = 64;
+
+    public const int MaxLength = 256;
+}
 
 /// <summary>Graceful stop steps, run in order; after <see cref="StopDefinition.TimeoutSeconds"/> the agent kills the tree.</summary>
 [JsonPolymorphic(TypeDiscriminatorPropertyName = "type")]

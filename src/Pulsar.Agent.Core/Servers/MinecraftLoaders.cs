@@ -19,7 +19,7 @@ namespace Pulsar.Agent.Core.Servers;
 /// </summary>
 public sealed partial class MinecraftInstaller
 {
-    private static readonly Uri s_paperProject = new("https://fill.papermc.io/v3/projects/paper");
+    private static readonly Uri s_paperProjects = new("https://fill.papermc.io/v3/projects/");
     private static readonly Uri s_purpurProject = new("https://api.purpurmc.org/v2/purpur");
     private static readonly Uri s_fabricMeta = new("https://meta.fabricmc.net/v2/");
     private static readonly Uri s_fabricMaven = new("https://maven.fabricmc.net/");
@@ -52,7 +52,7 @@ public sealed partial class MinecraftInstaller
     private static async Task<LoaderTarget> ResolveAsync(VerifiedDownloader client, MinecraftChoice choice, CancellationToken cancellationToken) =>
         choice.TypeOrVanilla switch
         {
-            MinecraftServerStep.Paper => await PaperAsync(client, choice.Version, cancellationToken),
+            MinecraftServerStep.Paper or MinecraftServerStep.Folia => await PaperAsync(client, choice.TypeOrVanilla, choice.Version, cancellationToken),
             MinecraftServerStep.Purpur => await PurpurAsync(client, choice.Version, cancellationToken),
             MinecraftServerStep.Fabric => await FabricAsync(client, choice, cancellationToken),
             MinecraftServerStep.Forge => await ForgeAsync(client, choice, cancellationToken),
@@ -66,7 +66,7 @@ public sealed partial class MinecraftInstaller
     {
         switch (target.Type)
         {
-            case MinecraftServerStep.Paper or MinecraftServerStep.Purpur:
+            case MinecraftServerStep.Paper or MinecraftServerStep.Purpur or MinecraftServerStep.Folia:
                 string checksum;
                 await using (var jar = await DownloadAsync(client, target.Download!, target.Algorithm, target.Checksum, progress, cancellationToken))
                 {
@@ -86,30 +86,32 @@ public sealed partial class MinecraftInstaller
     }
 
     /// <summary>
-    /// Paper's newest stable build of the version (or of the newest version that has one): Fill v3, PaperMC's download
-    /// service since v2 was retired, with each jar's SHA-256.
+    /// Paper's (or Folia's, 1.1.1) newest stable build of the version (or of the newest version that has one): Fill v3,
+    /// PaperMC's download service since v2 was retired, with each jar's SHA-256.
     /// </summary>
-    private static async Task<LoaderTarget> PaperAsync(VerifiedDownloader client, string? version, CancellationToken cancellationToken)
+    private static async Task<LoaderTarget> PaperAsync(VerifiedDownloader client, string type, string? version, CancellationToken cancellationToken)
     {
-        var project = await client.GetJsonAsync<PaperProject>(s_paperProject, null, cancellationToken);
+        var projectUrl = new Uri(s_paperProjects, type);
+        var name = type == MinecraftServerStep.Folia ? "Folia" : "Paper";
+        var project = await client.GetJsonAsync<PaperProject>(projectUrl, null, cancellationToken);
         // Newest first, as Fill lists them; release candidates and pre-releases are not offered.
         var known = (project.Versions ?? []).SelectMany(g => g.Value ?? []).Where(v => v is not null && !v.Contains('-', StringComparison.Ordinal)).ToList();
         var candidates = IsLatest(version) ? known.Take(MaximumPaperVersionsTried) : known.Where(v => v == version);
         foreach (var candidate in candidates)
         {
             CheckVersion(candidate);
-            var builds = await client.GetJsonAsync<PaperBuild[]>(new Uri(s_paperProject, $"paper/versions/{candidate}/builds"), null, cancellationToken);
+            var builds = await client.GetJsonAsync<PaperBuild[]>(new Uri($"{projectUrl}/versions/{candidate}/builds"), null, cancellationToken);
             if (builds.FirstOrDefault(b => b.Channel == "STABLE" && b.Downloads?.Server is { Url: not null, Checksums.Sha256: not null }) is { } build)
             {
                 var server = build.Downloads!.Server!;
-                return new LoaderTarget(MinecraftServerStep.Paper, candidate, build.Id.ToString(CultureInfo.InvariantCulture), Https(server.Url!),
+                return new LoaderTarget(type, candidate, build.Id.ToString(CultureInfo.InvariantCulture), Https(server.Url!),
                     HashAlgorithmName.SHA256, server.Checksums!.Sha256);
             }
         }
 
         throw IsLatest(version)
-            ? Failed("minecraft.no_build", "Paper has no stable build of a recent Minecraft version.")
-            : Failed("minecraft.no_build", $"Paper has no stable build of Minecraft {version}.");
+            ? Failed("minecraft.no_build", $"{name} has no stable build of a recent Minecraft version.")
+            : Failed("minecraft.no_build", $"{name} has no stable build of Minecraft {version}.");
     }
 
     /// <summary>Purpur's latest successful build of the version; it publishes only an MD5, over the same TLS as the jar.</summary>

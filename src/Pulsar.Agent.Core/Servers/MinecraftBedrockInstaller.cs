@@ -43,6 +43,8 @@ public sealed partial class MinecraftBedrockInstaller(IServerFiles files, HttpMe
     private const int MaximumEntries = 20_000;
     private const string WindowsDownload = "serverBedrockWindows";
     private const string LinuxDownload = "serverBedrockLinux";
+    private const string WindowsPreviewDownload = "serverBedrockPreviewWindows";
+    private const string LinuxPreviewDownload = "serverBedrockPreviewLinux";
 
     private static readonly HashSet<string> s_hosts = new(StringComparer.OrdinalIgnoreCase)
     {
@@ -70,8 +72,8 @@ public sealed partial class MinecraftBedrockInstaller(IServerFiles files, HttpMe
         try
         {
             await progress(InstallStages.Preparing, null);
-            var download = string.IsNullOrEmpty(version) || version == MinecraftBedrockStep.Latest
-                ? await LatestAsync(client, platform, cancellationToken)
+            var download = string.IsNullOrEmpty(version) || version is MinecraftBedrockStep.Latest or MinecraftBedrockStep.Preview
+                ? await LatestAsync(client, platform, version == MinecraftBedrockStep.Preview, cancellationToken)
                 : AddressOf(version, platform);
             var id = VersionOf(download, platform) ?? throw Failed("bedrock.unexpected_link", "Mojang listed a Bedrock server download Pulsar does not recognize.");
             if (ReadMarker(serverDirectory) == id && files.OpenRead(serverDirectory, program) is { } installed)
@@ -174,8 +176,8 @@ public sealed partial class MinecraftBedrockInstaller(IServerFiles files, HttpMe
         var client = new VerifiedDownloader(http, s_hosts, "bedrock", "the Minecraft Bedrock server") { StallTimeout = StallTimeout };
         try
         {
-            var latest = string.IsNullOrEmpty(version) || version == MinecraftBedrockStep.Latest
-                ? VersionOf(await LatestAsync(client, platform, cancellationToken), platform)!
+            var latest = string.IsNullOrEmpty(version) || version is MinecraftBedrockStep.Latest or MinecraftBedrockStep.Preview
+                ? VersionOf(await LatestAsync(client, platform, version == MinecraftBedrockStep.Preview, cancellationToken), platform)!
                 : VersionOf(AddressOf(version, platform), platform)!;
             var installed = ReadMarker(serverDirectory);
             return new GameBuild(installed, latest, installed != latest);
@@ -200,12 +202,20 @@ public sealed partial class MinecraftBedrockInstaller(IServerFiles files, HttpMe
         return match.Success ? match.Groups["version"].Value : null;
     }
 
-    private static async Task<Uri> LatestAsync(VerifiedDownloader client, string platform, CancellationToken cancellationToken)
+    /// <summary>Mojang's latest release, or its latest preview (1.1.1: the beta its preview app joins).</summary>
+    private static async Task<Uri> LatestAsync(VerifiedDownloader client, string platform, bool preview, CancellationToken cancellationToken)
     {
         var linux = platform == ManifestValidator.LinuxX64;
         var links = await client.GetJsonAsync<LinksAnswer>(LinksUrl, sha1: null, cancellationToken);
-        var url = links.Result?.Links?.FirstOrDefault(l => l.DownloadType == (linux ? LinuxDownload : WindowsDownload))?.DownloadUrl
-            ?? throw Failed("bedrock.unexpected_link", $"Mojang lists no Bedrock server for {(linux ? "Linux" : "Windows")}.");
+        var type = (linux, preview) switch
+        {
+            (true, true) => LinuxPreviewDownload,
+            (true, false) => LinuxDownload,
+            (false, true) => WindowsPreviewDownload,
+            _ => WindowsDownload,
+        };
+        var url = links.Result?.Links?.FirstOrDefault(l => l.DownloadType == type)?.DownloadUrl
+            ?? throw Failed("bedrock.unexpected_link", $"Mojang lists no Bedrock {(preview ? "preview " : "")}server for {(linux ? "Linux" : "Windows")}.");
         return Uri.TryCreate(url, UriKind.Absolute, out var uri) && VersionOf(uri, platform) is not null
             ? uri
             : throw Failed("bedrock.unexpected_link", "Mojang listed a Bedrock server download Pulsar does not recognize.");
@@ -275,11 +285,11 @@ public sealed partial class MinecraftBedrockInstaller(IServerFiles files, HttpMe
     [GeneratedRegex(@"\A[0-9]{1,4}(\.[0-9]{1,4}){2,3}\z", RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex VersionPattern();
 
-    [GeneratedRegex(@"\Ahttps://www\.minecraft\.net/bedrockdedicatedserver/bin-win/bedrock-server-(?<version>[0-9]{1,4}(\.[0-9]{1,4}){2,3})\.zip\z",
+    [GeneratedRegex(@"\Ahttps://www\.minecraft\.net/bedrockdedicatedserver/bin-win(-preview)?/bedrock-server-(?<version>[0-9]{1,4}(\.[0-9]{1,4}){2,3})\.zip\z",
         RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex DownloadPattern();
 
-    [GeneratedRegex(@"\Ahttps://www\.minecraft\.net/bedrockdedicatedserver/bin-linux/bedrock-server-(?<version>[0-9]{1,4}(\.[0-9]{1,4}){2,3})\.zip\z",
+    [GeneratedRegex(@"\Ahttps://www\.minecraft\.net/bedrockdedicatedserver/bin-linux(-preview)?/bedrock-server-(?<version>[0-9]{1,4}(\.[0-9]{1,4}){2,3})\.zip\z",
         RegexOptions.CultureInvariant, matchTimeoutMilliseconds: 1000)]
     private static partial Regex LinuxDownloadPattern();
 

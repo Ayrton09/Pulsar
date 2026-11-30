@@ -149,6 +149,20 @@ public sealed class ServerSupervisorTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ReadyCommandsAreTypedOnceTheGameIsReadyOneAfterTheOther()
+    {
+        await Running(plan => plan with { ReadyCommands = ["gamerule keep_inventory true", "gamerule spawn_radius 5"] });
+        var process = _processes.Last;
+
+        await LogTailTests.Eventually(() => process.Input.Count == 1, () => string.Join(", ", process.Input));
+        Assert.Equal(["gamerule keep_inventory true\r\n"], process.Input);
+
+        _clock.Advance(TimeSpan.FromMilliseconds(100)); // the next one only after a pause
+        await LogTailTests.Eventually(() => process.Input.Count == 2, () => string.Join(", ", process.Input));
+        Assert.Equal(["gamerule keep_inventory true\r\n", "gamerule spawn_radius 5\r\n"], process.Input);
+    }
+
+    [Fact]
     public async Task StopStepsWaitBetweenThemselves()
     {
         var supervisor = await Running(plan => plan with
