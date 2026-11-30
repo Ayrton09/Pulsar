@@ -117,6 +117,35 @@ public sealed class ServerAddonTests(PulsarApiFactory factory) : IClassFixture<P
     }
 
     [DatabaseFact]
+    public async Task AnAddonThatRunsOnlyOnASteamBranchIsInstalledOnlyThere()
+    {
+        // ReHLDS runs only on HLDS' pre-anniversary build, the game's steam_legacy branch (1.1.0).
+        using var admin = await factory.CreateAdminClientAsync();
+        var github = new FakeGitHub();
+        github.Release("rehlds/ReHLDS/releases/latest", "3.15.0.896", "rehlds-bin-3.15.0.896.zip", list: false,
+            ("bin/win32/swds.dll", "rehlds engine"), ("bin/linux32/engine_i486.so", "linux engine"));
+        await using var agent = await ConnectedAgentAsync(admin, github);
+        await GameServerTests.AllocateAsync(admin, agent.Config!.NodeId, "0.0.0.0", "27015-27030");
+        var server = await InstalledAsync(admin, agent, "cs16");
+
+        Assert.Equal("addon.steam_branch", await ProblemAsync(admin.PostAsync($"/api/v1/servers/{server}/addons/rehlds"), HttpStatusCode.Conflict));
+        Assert.DoesNotContain(github.Requested, u => u.Contains("ReHLDS", StringComparison.Ordinal));
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<IPulsarDbContext>();
+            var row = await db.Servers.SingleAsync(s => s.Id == new ServerId(server), Ct);
+            Assert.True(row.SetSteamBranch("steam_legacy", DateTimeOffset.UtcNow).IsSuccess);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        await InstallAsync(admin, server, "rehlds", "3.15.0.896");
+        var root = Path.Combine(agent.ServersRoot, (await ServerApi.GetAsync(admin, server))!.Server.ShortId);
+        Assert.Equal("rehlds engine", await File.ReadAllTextAsync(Path.Combine(root, "swds.dll"), Ct)); // bin/win32, unpacked as the root
+        Assert.False(File.Exists(Path.Combine(root, "engine_i486.so")));
+    }
+
+    [DatabaseFact]
     public async Task WhatAnAgentSaysIsInstalledIsCheckedBeforeItIsKept()
     {
         using var admin = await factory.CreateAdminClientAsync();
