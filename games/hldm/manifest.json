@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "hldm",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Half-Life Deathmatch",
   "description": "Half-Life Deathmatch dedicated server (hlds), installed anonymously with SteamCMD.",
   "authors": ["Pulsar contributors"],
@@ -136,7 +136,7 @@
   },
 
   "backup": {
-    "include": ["valve/*.cfg", "valve/*.txt", "valve/addons/**"],
+    "include": ["valve/*.cfg", "valve/*.txt", "valve/*.wad", "valve/addons/**", "valve/maps/**", "valve_addon/**", "valve_downloads/**"],
     "exclude": ["**/*.log"]
   },
   "commands": { "broadcast": "say {{message}}", "players": { "kick": "kick \"{{player}}\"", "spaces": true } }

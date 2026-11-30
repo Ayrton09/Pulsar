@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "conan-exiles",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Conan Exiles",
   "description": "Conan Exiles dedicated server, installed anonymously with SteamCMD, with commands over RCON. Its world and settings live in the server's folder.",
   "authors": ["Pulsar contributors"],
@@ -46,6 +46,8 @@
 
   "ports": [
     { "name": "game", "label": "Game", "protocols": ["udp"], "default": 7777, "description": "Players connect here." },
+    { "name": "pinger", "label": "Server list ping", "protocols": ["udp"], "default": 7778, "follows": { "port": "game", "offset": 1 },
+      "description": "The game's server list checks here that the server is up." },
     { "name": "query", "label": "Steam query", "protocols": ["udp"], "default": 27015, "description": "The server list asks here." },
     { "name": "rcon", "label": "RCON", "protocols": ["tcp"], "default": 25575, "internal": true,
       "description": "Only Pulsar uses it, on this machine: console commands." }

@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "icarus",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Icarus",
   "description": "Icarus dedicated server, installed anonymously with SteamCMD. Players launch and resume prospects from its lobby; its prospects and settings live in the server's folder.",
   "authors": ["Pulsar contributors"],
@@ -65,6 +65,7 @@
     { "path": "Icarus/Saved/Config/WindowsServer/ServerSettings.ini", "format": "unreal-ini", "mode": "patch",
       "section": "/Script/Icarus.DedicatedServerSettings",
       "set": {
+        "SessionName": "{{var.name}}",
         "MaxPlayers": "{{var.maxPlayers}}",
         "JoinPassword": "{{var.password}}",
         "AdminPassword": "{{var.adminPassword}}",
@@ -75,7 +76,7 @@
         "AllowNonAdminsToLaunchProspects": "{{var.launchProspects}}",
         "AllowNonAdminsToDeleteProspects": "{{var.deleteProspects}}"
       },
-      "keepIfEmpty": ["ResumeProspect", "LoadProspect", "AllowNonAdminsToLaunchProspects", "AllowNonAdminsToDeleteProspects"] }
+      "keepIfEmpty": ["SessionName", "ResumeProspect", "LoadProspect", "AllowNonAdminsToLaunchProspects", "AllowNonAdminsToDeleteProspects"] }
   ],
 
   "query": { "protocol": "a2s", "port": "query" },

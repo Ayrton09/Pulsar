@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "cs16",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Counter-Strike 1.6",
   "description": "Counter-Strike 1.6 dedicated server (hlds), installed anonymously with SteamCMD.",
   "authors": ["Pulsar contributors"],
@@ -154,7 +154,7 @@
   },
 
   "backup": {
-    "include": ["cstrike/*.cfg", "cstrike/*.txt", "cstrike/addons/**"],
+    "include": ["cstrike/*.cfg", "cstrike/*.txt", "cstrike/*.wad", "cstrike/addons/**", "cstrike/maps/**", "cstrike_addon/**", "cstrike_downloads/**"],
     "exclude": ["**/*.log"]
   },
   "commands": { "broadcast": "say {{message}}", "players": { "kick": "kick \"{{player}}\"", "spaces": true } }

@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "tf2",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "name": "Team Fortress 2",
   "description": "Team Fortress 2 dedicated server (srcds, the 64-bit one), installed anonymously with SteamCMD (about 15 GB).",
   "authors": ["Pulsar contributors"],
@@ -16,6 +16,8 @@
     { "key": "maxPlayers", "label": "Slots", "type": "integer", "default": 24, "min": 2, "max": 100 },
     { "key": "password", "label": "Join password", "type": "string", "secret": true, "maxLength": 32, "pattern": "^[A-Za-z0-9_-]{1,32}$",
       "description": "Players need it to join. Leave empty for a public server." },
+    { "key": "gslt", "label": "Game Server Login Token", "type": "string", "secret": true, "maxLength": 32, "pattern": "^[A-Fa-f0-9]{32}$",
+      "description": "Optional: gives the server a lasting identity in Steam's server list. Create one at https://steamcommunity.com/dev/managegameservers (app 440)." },
     { "key": "timeLimit", "label": "Map time limit (min)", "type": "integer", "min": 0, "max": 1440,
       "description": "Minutes before the map changes. 0: no limit." },
     { "key": "winLimit", "label": "Win limit", "type": "integer", "min": 0, "max": 100,
@@ -83,6 +85,7 @@
         { "if": "port.tv", "then": ["+tv_enable", "1", "+tv_port", "{{port.tv}}"] },
         "+maxplayers", "{{var.maxPlayers}}",
         "+map", "{{var.map}}",
+        { "if": "var.gslt", "then": ["+sv_setsteamaccount", "{{var.gslt}}"] },
         "+rcon_password", "{{rcon.password}}",
         "+sv_rcon_maxfailures", "5",
         "+sv_rcon_banpenalty", "30"
@@ -92,7 +95,7 @@
         "mode": "logfile+rcon",
         "logFile": "tf/console.log",
         "rcon": { "protocol": "source", "port": "game" },
-        "sensitiveCommandPrefixes": ["rcon_password", "sv_password"]
+        "sensitiveCommandPrefixes": ["rcon_password", "sv_password", "sv_setsteamaccount"]
       }
     },
     "linux-x64": {
@@ -106,6 +109,7 @@
         { "if": "port.tv", "then": ["+tv_enable", "1", "+tv_port", "{{port.tv}}"] },
         "+maxplayers", "{{var.maxPlayers}}",
         "+map", "{{var.map}}",
+        { "if": "var.gslt", "then": ["+sv_setsteamaccount", "{{var.gslt}}"] },
         "+rcon_password", "{{rcon.password}}",
         "+sv_rcon_maxfailures", "5",
         "+sv_rcon_banpenalty", "30"
@@ -115,7 +119,7 @@
         "mode": "logfile+rcon",
         "logFile": "tf/console.log",
         "rcon": { "protocol": "source", "port": "game" },
-        "sensitiveCommandPrefixes": ["rcon_password", "sv_password"]
+        "sensitiveCommandPrefixes": ["rcon_password", "sv_password", "sv_setsteamaccount"]
       }
     }
   },

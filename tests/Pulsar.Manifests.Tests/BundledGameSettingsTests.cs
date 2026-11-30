@@ -96,8 +96,9 @@ public sealed class BundledGameSettingsTests
         }
         else
         {
-            // Arma Reforger's file must have a name; AO 2027's name came with template 1.0.6, Pulsar never wrote one before.
-            Assert.Contains(game, (string[])["arma-reforger", "ao2027"]);
+            // Arma Reforger's file must have a name; AO 2027's name came with template 1.0.6 and Icarus' with 1.2.0,
+            // Pulsar never wrote one before.
+            Assert.Contains(game, (string[])["arma-reforger", "ao2027", "icarus"]);
         }
     }
 

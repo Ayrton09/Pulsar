@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "hl2dm",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Half-Life 2: Deathmatch",
   "description": "Half-Life 2: Deathmatch dedicated server (srcds), installed anonymously with SteamCMD.",
   "authors": ["Pulsar contributors"],
@@ -145,7 +145,7 @@
   },
 
   "backup": {
-    "include": ["hl2mp/cfg/**", "hl2mp/addons/**", "hl2mp/custom/**"],
+    "include": ["hl2mp/cfg/**", "hl2mp/addons/**", "hl2mp/custom/**", "hl2mp/maps/**", "hl2mp/download/**"],
     "exclude": ["**/*.log", "**/*.dmp"]
   },
   "commands": { "broadcast": "say {{message}}", "players": { "kick": "kick \"{{player}}\"", "spaces": true } }
