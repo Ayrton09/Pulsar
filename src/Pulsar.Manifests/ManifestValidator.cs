@@ -116,6 +116,12 @@ public static partial class ManifestValidator
         }
 
         var variables = ValidateVariables(manifest.VariableList, Error);
+        if (manifest.VariableList.Any(v => v.Workshop?.Download is not null) && manifest.Runtime.Values.Any(r => r.Wine))
+        {
+            // The list holds the paths of the node's files: a Windows game run with Wine on Linux would read Linux paths.
+            Error("variables", "A game run with Wine cannot have Workshop items the agent downloads.");
+        }
+
         var ports = ValidatePorts(manifest.PortList, Error);
         var context = new Context(variables, ports, Error);
 
@@ -828,6 +834,7 @@ public static partial class ManifestValidator
 
                 if (workshop.Download is { } download)
                 {
+
                     ValidateRelativePath($"{path}.workshop.download.listFile", download.ListFile, error);
                     if (download.Extension.Length is < 2 or > 16 || download.Extension[0] != '.' || !download.Extension[1..].All(char.IsAsciiLetterOrDigit))
                     {

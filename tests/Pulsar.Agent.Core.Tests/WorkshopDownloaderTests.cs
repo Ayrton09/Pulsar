@@ -122,6 +122,22 @@ public sealed class WorkshopDownloaderTests : IDisposable
     }
 
     [Fact]
+    public async Task AnItemWithoutAFileTheGameLoadsIsNotListedAndTheConsoleSaysSo()
+    {
+        var console = Console();
+        var downloader = Downloader(_ =>
+        {
+            Item(8, "readme.txt");
+            return Task.CompletedTask;
+        });
+
+        await downloader.PrepareAsync(Definition(8), console, CancellationToken.None);
+
+        Assert.False(File.Exists(Path.Combine(_root, "ConanSandbox", "Mods", "modlist.txt")));
+        Assert.Contains(console.Buffer.Read(null, 100_000), l => l.Text.Contains("Workshop item 8 has no .pak file", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void SteamCmdDownloadsEachItemAnonymouslyWithNumbersOnly()
     {
         var job = new SteamCmdJob(Guid.NewGuid(), _root, ProcessIdentity.CurrentUser, 440900, null, null, Validate: true) { WorkshopItems = [880454836, 3720904511] };

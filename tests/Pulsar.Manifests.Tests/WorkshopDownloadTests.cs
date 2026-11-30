@@ -56,6 +56,14 @@ public sealed class WorkshopDownloadTests
     }
 
     [Fact]
+    public void AGameRunWithWineDoesNotDownloadItsItemsThroughTheAgent()
+    {
+        var json = TestManifests.ChangeWithLinux("conan-exiles", m => m["runtime"]!["linux-x64"]!["wine"] = true);
+
+        Assert.Contains(TestManifests.Errors(json), e => e.Path == "variables" && e.Message.Contains("Wine", StringComparison.Ordinal));
+    }
+
+    [Fact]
     public void TheIdsAreDigitsOnly()
     {
         var json = TestManifests.ChangeWithLinux("conan-exiles", m =>

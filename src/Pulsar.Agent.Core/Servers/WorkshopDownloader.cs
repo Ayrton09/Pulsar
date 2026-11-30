@@ -17,8 +17,8 @@ public sealed class WorkshopDownloader(Func<SteamCmdJob, ServerConsole, Cancella
     /// <summary>The record of the lines the panel wrote, beside a config file's lists (<see cref="ConfigListRecords"/>).</summary>
     public const string RecordKey = "workshop";
 
-    /// <summary>The most files of one item listed.</summary>
-    private const int MaxFilesPerItem = 64;
+    /// <summary>The most entries an item's folder may hold (files and folders): more and it is not listed.</summary>
+    private const int MaxFilesPerItem = 1024;
 
     public async Task PrepareAsync(ServerDefinition definition, ServerConsole console, CancellationToken cancellationToken)
     {
@@ -35,6 +35,12 @@ public sealed class WorkshopDownloader(Func<SteamCmdJob, ServerConsole, Cancella
                 try
                 {
                     await download(job, console, cancellationToken);
+                    foreach (var id in workshop.Ids.Where(id => Files(definition.Directory, workshop, id).Count == 0))
+                    {
+                        // A mod of another game, or one whose files are in a folder of its own: the game would not load it.
+                        console.Note(string.Create(CultureInfo.InvariantCulture,
+                            $"Workshop item {id} has no {workshop.Extension} file the game can load; it is not listed"), clock.GetUtcNow());
+                    }
                 }
                 catch (GameProcessException ex)
                 {
@@ -49,7 +55,14 @@ public sealed class WorkshopDownloader(Func<SteamCmdJob, ServerConsole, Cancella
                 }
             }
 
-            WriteList(definition.Directory, workshop);
+            try
+            {
+                WriteList(definition.Directory, workshop, console);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new GameProcessException("workshop.list_failed", $"{workshop.ListFile} could not be written: {ex.Message}", ex);
+            }
         }
     }
 
@@ -75,7 +88,7 @@ public sealed class WorkshopDownloader(Func<SteamCmdJob, ServerConsole, Cancella
     private static string Folder(RenderedWorkshopDownload workshop, ulong id) =>
         string.Create(CultureInfo.InvariantCulture, $"steamapps/workshop/content/{workshop.AppId}/{id}");
 
-    private void WriteList(string serverRoot, RenderedWorkshopDownload workshop)
+    private void WriteList(string serverRoot, RenderedWorkshopDownload workshop, ServerConsole console)
     {
         var lines = workshop.Ids
             .SelectMany(id => Files(serverRoot, workshop, id).Select(name => Path.GetFullPath(Path.Combine(serverRoot, Folder(workshop, id), name))))
@@ -103,12 +116,21 @@ public sealed class WorkshopDownloader(Func<SteamCmdJob, ServerConsole, Cancella
         var text = Merge(existing, previous, lines);
         if (text != existing)
         {
+            // Recorded first, old and new: lines written without a record would stay as if users had added them.
+            if (!Record(serverRoot, workshop, [.. previous.Union(lines, StringComparer.Ordinal)]))
+            {
+                console.Note($"Pulsar could not keep which lines of {workshop.ListFile} are its own; those of mods taken out may stay", clock.GetUtcNow());
+            }
+
             using var content = new MemoryStream(new UTF8Encoding(false).GetBytes(text));
             files.Write(serverRoot, workshop.ListFile, content);
         }
 
-        ConfigListRecords.Write(files, serverRoot, workshop.ListFile, new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { [RecordKey] = lines });
+        Record(serverRoot, workshop, lines);
     }
+
+    private bool Record(string serverRoot, RenderedWorkshopDownload workshop, IReadOnlyList<string> lines) =>
+        ConfigListRecords.Write(files, serverRoot, workshop.ListFile, new Dictionary<string, IReadOnlyList<string>>(StringComparer.Ordinal) { [RecordKey] = lines });
 
     /// <summary>
     /// The panel's lines first, in its order (the game's load order), then the lines users added; those the panel wrote

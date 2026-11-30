@@ -122,6 +122,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     private readonly Task _loop;
     private readonly Func<ServerDefinition, CancellationToken, Task>? _prepare;
     private CancellationTokenSource? _preparing; // the work before a start (Workshop downloads), which a stop or kill cancels
+    private int _stopDuringStart; // a stop or kill came while a start was being set up, before _preparing existed
 
     private ServerDefinition _definition;
     private RuntimeState _state = RuntimeState.Offline;
@@ -314,7 +315,14 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     {
         try
         {
-            Volatile.Read(ref _preparing)?.Cancel();
+            if (Volatile.Read(ref _preparing) is { } preparing)
+            {
+                preparing.Cancel();
+            }
+            else
+            {
+                Interlocked.Exchange(ref _stopDuringStart, 1);
+            }
         }
         catch (ObjectDisposedException)
         {
@@ -697,6 +705,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
             }
 
             // Under the gate: an operation that checks the state from now on sees it starting.
+            Interlocked.Exchange(ref _stopDuringStart, 0);
             _exitCode = null;
             _stopReason = null;
             Transition(RuntimeState.Starting, reason);
@@ -732,6 +741,11 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
             {
                 using var preparing = CancellationTokenSource.CreateLinkedTokenSource(_stopping.Token, _agentStopping.Token);
                 Volatile.Write(ref _preparing, preparing);
+                if (Interlocked.Exchange(ref _stopDuringStart, 0) == 1)
+                {
+                    await preparing.CancelAsync();
+                }
+
                 var cancelled = false;
                 try
                 {
