@@ -4536,6 +4536,66 @@
             "Region": "Por región",
             "All": "En todas partes"
           }
+        },
+        "joinLeaveMessages": {
+          "label": "Mensajes de entrada y salida",
+          "description": "El juego avisa a todos cuando un jugador entra o sale.",
+          "options": {
+            "True": "Sí",
+            "False": "No"
+          }
+        },
+        "chatLimit": {
+          "label": "Mensajes de chat por minuto",
+          "description": "La cantidad máxima de mensajes que un jugador puede mandar por minuto."
+        },
+        "sleepAfterLogout": {
+          "label": "Los jugadores quedan en el mundo al desconectarse",
+          "description": "Quedan durmiendo donde salieron, donde otros los pueden encontrar.",
+          "options": {
+            "True": "Sí",
+            "False": "No"
+          }
+        },
+        "buildAreaLimit": {
+          "label": "Prohibido construir cerca de puntos de viaje rápido",
+          "description": "Mantiene las construcciones lejos de los puntos de viaje rápido y lugares parecidos.",
+          "options": {
+            "True": "Sí",
+            "False": "No"
+          }
+        },
+        "chooseStart": {
+          "label": "Los jugadores eligen dónde empiezan",
+          "description": "Los jugadores nuevos eligen su punto de inicio en el mapa.",
+          "options": {
+            "True": "Sí",
+            "False": "No"
+          }
+        },
+        "resourceRespawn": {
+          "label": "Intervalo de reaparición de recursos",
+          "description": "Cuánto tardan en volver los objetos que se recolectan. 1 es el valor del juego; menos es más rápido."
+        },
+        "playerRegen": {
+          "label": "Regeneración de vida de los jugadores",
+          "description": "1 es el valor del juego."
+        },
+        "palRegen": {
+          "label": "Regeneración de vida de los Pals",
+          "description": "1 es el valor del juego."
+        },
+        "resetInactiveGuilds": {
+          "label": "Limpiar gremios inactivos",
+          "description": "Si ningún miembro de un gremio entra durante las horas de abajo, se borran sus construcciones y los Pals de su base.",
+          "options": {
+            "True": "Sí",
+            "False": "No"
+          }
+        },
+        "inactiveGuildHours": {
+          "label": "Horas hasta limpiar un gremio inactivo",
+          "description": "Solo si limpiar gremios inactivos está activado."
         }
       },
       "ports": {
@@ -6617,6 +6677,10 @@
             "KF-VolterManor": "Volter Manor",
             "KF-ZedLanding": "Zed Landing"
           }
+        },
+        "customMap": {
+          "label": "Mapa custom",
+          "description": "El nombre del archivo de un mapa sin la extensión (como KF-MyMap), subido a KFGame/BrewedPC/Maps; si está puesto, el servidor arranca en ese en vez del mapa de arriba."
         },
         "mode": {
           "label": "Modo de juego",

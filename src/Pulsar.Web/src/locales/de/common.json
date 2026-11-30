@@ -4536,6 +4536,66 @@
             "Region": "Nach Region",
             "All": "Überall"
           }
+        },
+        "joinLeaveMessages": {
+          "label": "Beitritts- und Austrittsmeldungen",
+          "description": "Das Spiel meldet allen, wenn ein Spieler beitritt oder geht.",
+          "options": {
+            "True": "Ja",
+            "False": "Nein"
+          }
+        },
+        "chatLimit": {
+          "label": "Chatnachrichten pro Minute",
+          "description": "Die meisten Nachrichten, die ein Spieler pro Minute senden darf."
+        },
+        "sleepAfterLogout": {
+          "label": "Spieler bleiben nach dem Abmelden in der Welt",
+          "description": "Sie schlafen dort, wo sie gegangen sind, und andere können sie finden.",
+          "options": {
+            "True": "Ja",
+            "False": "Nein"
+          }
+        },
+        "buildAreaLimit": {
+          "label": "Kein Bauen nahe Schnellreisepunkten",
+          "description": "Hält Bauwerke von Schnellreisepunkten und ähnlichen Orten fern.",
+          "options": {
+            "True": "Ja",
+            "False": "Nein"
+          }
+        },
+        "chooseStart": {
+          "label": "Spieler wählen ihren Startpunkt",
+          "description": "Neue Spieler wählen ihren Startpunkt auf der Karte.",
+          "options": {
+            "True": "Ja",
+            "False": "Nein"
+          }
+        },
+        "resourceRespawn": {
+          "label": "Intervall für nachwachsende Ressourcen",
+          "description": "Wie lange sammelbare Objekte brauchen, um zurückzukommen. 1 ist der Wert des Spiels; weniger ist schneller."
+        },
+        "playerRegen": {
+          "label": "Lebensregeneration der Spieler",
+          "description": "1 ist der Wert des Spiels."
+        },
+        "palRegen": {
+          "label": "Lebensregeneration der Pals",
+          "description": "1 ist der Wert des Spiels."
+        },
+        "resetInactiveGuilds": {
+          "label": "Inaktive Gilden leeren",
+          "description": "Meldet sich kein Mitglied einer Gilde für die Stunden unten an, werden ihre Bauwerke und Basis-Pals gelöscht.",
+          "options": {
+            "True": "Ja",
+            "False": "Nein"
+          }
+        },
+        "inactiveGuildHours": {
+          "label": "Stunden, bis eine inaktive Gilde geleert wird",
+          "description": "Nur wenn das Leeren inaktiver Gilden an ist."
         }
       },
       "ports": {
@@ -6617,6 +6677,10 @@
             "KF-VolterManor": "Volter Manor",
             "KF-ZedLanding": "Zed Landing"
           }
+        },
+        "customMap": {
+          "label": "Eigene Karte",
+          "description": "Der Dateiname einer Karte ohne Endung (etwa KF-MyMap), hochgeladen nach KFGame/BrewedPC/Maps; ist er gesetzt, startet der Server darauf statt auf der Karte oben."
         },
         "mode": {
           "label": "Spielmodus",

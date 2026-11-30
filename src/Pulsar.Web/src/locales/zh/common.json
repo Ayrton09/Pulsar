@@ -4536,6 +4536,66 @@
             "Region": "按区域",
             "All": "所有地方"
           }
+        },
+        "joinLeaveMessages": {
+          "label": "加入和离开消息",
+          "description": "玩家加入或离开时，游戏会通知所有人。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "chatLimit": {
+          "label": "每分钟聊天消息数",
+          "description": "玩家每分钟最多可以发送的消息数。"
+        },
+        "sleepAfterLogout": {
+          "label": "玩家下线后留在世界中",
+          "description": "他们会在离开的地方睡着，其他人可以找到他们。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "buildAreaLimit": {
+          "label": "禁止在快速旅行点附近建造",
+          "description": "让建筑远离快速旅行点等地点。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "chooseStart": {
+          "label": "玩家选择起始位置",
+          "description": "新玩家在地图上选择起始地点。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "resourceRespawn": {
+          "label": "资源重生间隔",
+          "description": "可采集物体重新出现所需的时间。1 为游戏默认值；越小越快。"
+        },
+        "playerRegen": {
+          "label": "玩家生命自然恢复",
+          "description": "1 为游戏默认值。"
+        },
+        "palRegen": {
+          "label": "帕鲁生命自然恢复",
+          "description": "1 为游戏默认值。"
+        },
+        "resetInactiveGuilds": {
+          "label": "清理不活跃的公会",
+          "description": "如果公会成员在下方的小时数内都未登录，其建筑和据点帕鲁将被删除。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "inactiveGuildHours": {
+          "label": "清理不活跃公会前的小时数",
+          "description": "仅在开启清理不活跃公会时生效。"
         }
       },
       "ports": {
@@ -6617,6 +6677,10 @@
             "KF-VolterManor": "Volter Manor",
             "KF-ZedLanding": "Zed Landing"
           }
+        },
+        "customMap": {
+          "label": "自定义地图",
+          "description": "不带扩展名的地图文件名（如 KF-MyMap），上传到 KFGame/BrewedPC/Maps；设置后，服务器会在此地图上启动，而不是上面的地图。"
         },
         "mode": {
           "label": "游戏模式",

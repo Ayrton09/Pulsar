@@ -4536,6 +4536,66 @@
             "Region": "Por região",
             "All": "Em todo lugar"
           }
+        },
+        "joinLeaveMessages": {
+          "label": "Mensagens de entrada e saída",
+          "description": "O jogo avisa todos quando um jogador entra ou sai.",
+          "options": {
+            "True": "Sim",
+            "False": "Não"
+          }
+        },
+        "chatLimit": {
+          "label": "Mensagens de chat por minuto",
+          "description": "O máximo de mensagens que um jogador pode enviar por minuto."
+        },
+        "sleepAfterLogout": {
+          "label": "Os jogadores ficam no mundo ao sair",
+          "description": "Eles dormem onde saíram, onde outros podem encontrá-los.",
+          "options": {
+            "True": "Sim",
+            "False": "Não"
+          }
+        },
+        "buildAreaLimit": {
+          "label": "Proibido construir perto de pontos de viagem rápida",
+          "description": "Mantém as construções longe dos pontos de viagem rápida e lugares parecidos.",
+          "options": {
+            "True": "Sim",
+            "False": "Não"
+          }
+        },
+        "chooseStart": {
+          "label": "Os jogadores escolhem onde começam",
+          "description": "Novos jogadores escolhem o ponto de partida no mapa.",
+          "options": {
+            "True": "Sim",
+            "False": "Não"
+          }
+        },
+        "resourceRespawn": {
+          "label": "Intervalo de reaparecimento de recursos",
+          "description": "Quanto tempo os objetos coletáveis levam para voltar. 1 é o do jogo; menos é mais rápido."
+        },
+        "playerRegen": {
+          "label": "Regeneração de vida dos jogadores",
+          "description": "1 é o do jogo."
+        },
+        "palRegen": {
+          "label": "Regeneração de vida dos Pals",
+          "description": "1 é o do jogo."
+        },
+        "resetInactiveGuilds": {
+          "label": "Limpar guildas inativas",
+          "description": "Se nenhum membro de uma guilda entrar pelas horas abaixo, as construções e os Pals da base dela são apagados.",
+          "options": {
+            "True": "Sim",
+            "False": "Não"
+          }
+        },
+        "inactiveGuildHours": {
+          "label": "Horas até limpar uma guilda inativa",
+          "description": "Só quando limpar guildas inativas está ligado."
         }
       },
       "ports": {
@@ -6617,6 +6677,10 @@
             "KF-VolterManor": "Volter Manor",
             "KF-ZedLanding": "Zed Landing"
           }
+        },
+        "customMap": {
+          "label": "Mapa personalizado",
+          "description": "O nome do arquivo de um mapa sem a extensão (como KF-MyMap), enviado para KFGame/BrewedPC/Maps; quando definido, o servidor inicia nele em vez do mapa acima."
         },
         "mode": {
           "label": "Modo de jogo",

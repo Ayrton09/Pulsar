@@ -140,4 +140,51 @@ public sealed class BundledGameFixesTests
     {
         Assert.Contains(where, TestManifests.Load(game).Description, StringComparison.Ordinal);
     }
+
+    [Theory]
+    [InlineData(ManifestValidator.WindowsX64, "Pal/Saved/Config/WindowsServer/PalWorldSettings.ini")]
+    [InlineData(ManifestValidator.LinuxX64, "Pal/Saved/Config/LinuxServer/PalWorldSettings.ini")]
+    public void PalworldWritesItsNewSettingsIntoOptionSettings(string platform, string path)
+    {
+        var plan = Render("palworld", platform, new()
+        {
+            ["joinLeaveMessages"] = "True",
+            ["chatLimit"] = "20",
+            ["sleepAfterLogout"] = "False",
+            ["buildAreaLimit"] = "True",
+            ["chooseStart"] = "True",
+            ["resourceRespawn"] = "0.5",
+            ["playerRegen"] = "2",
+            ["palRegen"] = "1.5",
+            ["resetInactiveGuilds"] = "True",
+            ["inactiveGuildHours"] = "72",
+        });
+        var existing = "[/Script/Pal.PalGameWorldSettings]\nOptionSettings=(Difficulty=None,ChatPostLimitPerMinute=10,ServerName=\"Mine\")\n";
+
+        var written = ConfigFileWriter.Apply(plan.ConfigFiles.Single(f => f.Path == path), existing);
+
+        foreach (var member in (string[])["bIsShowJoinLeftMessage=True", "ChatPostLimitPerMinute=20", "bExistPlayerAfterLogout=False",
+            "bBuildAreaLimit=True", "bIsStartLocationSelectByMap=True", "CollectionObjectRespawnSpeedRate=0.5", "PlayerAutoHPRegeneRate=2",
+            "PalAutoHPRegeneRate=1.5", "bAutoResetGuildNoOnlinePlayers=True", "AutoResetGuildTimeNoOnlinePlayers=72", "Difficulty=None"])
+        {
+            Assert.Contains(member, written, StringComparison.Ordinal);
+        }
+
+        Assert.Single(written.Split('\n'), l => l.StartsWith("OptionSettings=(", StringComparison.Ordinal));
+
+        // Left unset, the file's own values stay.
+        var unset = ConfigFileWriter.Apply(Render("palworld", platform).ConfigFiles.Single(f => f.Path == path), existing);
+        Assert.Contains("ChatPostLimitPerMinute=10", unset, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(ManifestValidator.WindowsX64)]
+    [InlineData(ManifestValidator.LinuxX64)]
+    public void KillingFloor2StartsOnACustomMapWhenOneIsSet(string platform)
+    {
+        Assert.StartsWith("KF-BurningParis?Game=", Render("kf2", platform).Arguments[0], StringComparison.Ordinal);
+        Assert.StartsWith("KF-MyMap?Game=", Render("kf2", platform, new() { ["customMap"] = "KF-MyMap" }).Arguments[0], StringComparison.Ordinal);
+        // A map name cannot add options of its own to the URL.
+        Assert.NotNull(VariableValues.Check(TestManifests.Load("kf2").VariableList.Single(v => v.Key == "customMap"), "KF-MyMap?Game=x"));
+    }
 }

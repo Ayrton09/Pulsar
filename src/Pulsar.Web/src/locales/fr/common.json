@@ -4536,6 +4536,66 @@
             "Region": "Par région",
             "All": "Partout"
           }
+        },
+        "joinLeaveMessages": {
+          "label": "Messages d'arrivée et de départ",
+          "description": "Le jeu prévient tout le monde quand un joueur arrive ou part.",
+          "options": {
+            "True": "Oui",
+            "False": "Non"
+          }
+        },
+        "chatLimit": {
+          "label": "Messages de chat par minute",
+          "description": "Le nombre maximal de messages qu'un joueur peut envoyer par minute."
+        },
+        "sleepAfterLogout": {
+          "label": "Les joueurs restent dans le monde à la déconnexion",
+          "description": "Ils dorment là où ils sont partis, où d'autres peuvent les trouver.",
+          "options": {
+            "True": "Oui",
+            "False": "Non"
+          }
+        },
+        "buildAreaLimit": {
+          "label": "Pas de construction près des points de voyage rapide",
+          "description": "Tient les constructions à l'écart des points de voyage rapide et lieux semblables.",
+          "options": {
+            "True": "Oui",
+            "False": "Non"
+          }
+        },
+        "chooseStart": {
+          "label": "Les joueurs choisissent leur point de départ",
+          "description": "Les nouveaux joueurs choisissent leur point de départ sur la carte.",
+          "options": {
+            "True": "Oui",
+            "False": "Non"
+          }
+        },
+        "resourceRespawn": {
+          "label": "Délai de réapparition des ressources",
+          "description": "Le temps que mettent les objets à récolter à revenir. 1 est la valeur du jeu ; moins est plus rapide."
+        },
+        "playerRegen": {
+          "label": "Régénération de vie des joueurs",
+          "description": "1 est la valeur du jeu."
+        },
+        "palRegen": {
+          "label": "Régénération de vie des Pals",
+          "description": "1 est la valeur du jeu."
+        },
+        "resetInactiveGuilds": {
+          "label": "Vider les guildes inactives",
+          "description": "Si aucun membre d'une guilde ne se connecte pendant les heures ci-dessous, ses constructions et les Pals de sa base sont supprimés.",
+          "options": {
+            "True": "Oui",
+            "False": "Non"
+          }
+        },
+        "inactiveGuildHours": {
+          "label": "Heures avant de vider une guilde inactive",
+          "description": "Seulement si le vidage des guildes inactives est activé."
         }
       },
       "ports": {
@@ -6617,6 +6677,10 @@
             "KF-VolterManor": "Volter Manor",
             "KF-ZedLanding": "Zed Landing"
           }
+        },
+        "customMap": {
+          "label": "Carte personnalisée",
+          "description": "Le nom de fichier d'une carte sans son extension (comme KF-MyMap), envoyée dans KFGame/BrewedPC/Maps ; s'il est renseigné, le serveur démarre dessus au lieu de la carte ci-dessus."
         },
         "mode": {
           "label": "Mode de jeu",

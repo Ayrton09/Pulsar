@@ -4536,6 +4536,66 @@
             "Region": "地域ごと",
             "All": "すべての場所"
           }
+        },
+        "joinLeaveMessages": {
+          "label": "参加・退出メッセージ",
+          "description": "プレイヤーが参加または退出したときに全員に知らせます。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "chatLimit": {
+          "label": "1 分あたりのチャットメッセージ数",
+          "description": "プレイヤーが 1 分間に送れるメッセージの最大数です。"
+        },
+        "sleepAfterLogout": {
+          "label": "ログアウト後もプレイヤーがワールドに残る",
+          "description": "ログアウトした場所で眠り、他のプレイヤーに見つかることがあります。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "buildAreaLimit": {
+          "label": "ファストトラベル地点の近くに建築できない",
+          "description": "建築物をファストトラベル地点などから離します。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "chooseStart": {
+          "label": "プレイヤーが開始地点を選ぶ",
+          "description": "新しいプレイヤーがマップ上で開始地点を選びます。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "resourceRespawn": {
+          "label": "資源の再出現間隔",
+          "description": "採取できるオブジェクトが戻るまでの時間です。1 がゲームの標準で、小さいほど速くなります。"
+        },
+        "playerRegen": {
+          "label": "プレイヤーの体力自然回復",
+          "description": "1 がゲームの標準です。"
+        },
+        "palRegen": {
+          "label": "パルの体力自然回復",
+          "description": "1 がゲームの標準です。"
+        },
+        "resetInactiveGuilds": {
+          "label": "活動のないギルドを削除する",
+          "description": "ギルドのメンバーが下の時間ログインしないと、その建築物と拠点のパルが削除されます。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "inactiveGuildHours": {
+          "label": "活動のないギルドを削除するまでの時間",
+          "description": "活動のないギルドの削除がオンのときだけです。"
         }
       },
       "ports": {
@@ -6617,6 +6677,10 @@
             "KF-VolterManor": "Volter Manor",
             "KF-ZedLanding": "Zed Landing"
           }
+        },
+        "customMap": {
+          "label": "カスタムマップ",
+          "description": "拡張子なしのマップのファイル名(KF-MyMap など)で、KFGame/BrewedPC/Maps にアップロードしたものです。設定すると、上のマップの代わりにこのマップでサーバーが起動します。"
         },
         "mode": {
           "label": "ゲームモード",

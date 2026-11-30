@@ -4536,6 +4536,66 @@
             "Region": "지역별",
             "All": "모든 곳"
           }
+        },
+        "joinLeaveMessages": {
+          "label": "입장·퇴장 메시지",
+          "description": "플레이어가 들어오거나 나갈 때 모두에게 알립니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "chatLimit": {
+          "label": "분당 채팅 메시지 수",
+          "description": "플레이어가 1분에 보낼 수 있는 최대 메시지 수입니다."
+        },
+        "sleepAfterLogout": {
+          "label": "로그아웃 후에도 플레이어가 월드에 남음",
+          "description": "나간 자리에서 잠들어 있어 다른 플레이어가 찾을 수 있습니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "buildAreaLimit": {
+          "label": "빠른 이동 지점 근처 건설 금지",
+          "description": "건축물을 빠른 이동 지점 등에서 떨어뜨립니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "chooseStart": {
+          "label": "플레이어가 시작 위치를 고름",
+          "description": "새 플레이어가 지도에서 시작 지점을 고릅니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "resourceRespawn": {
+          "label": "자원 재생성 간격",
+          "description": "채집할 수 있는 오브젝트가 돌아오는 시간입니다. 1이 게임 기본값이며, 낮을수록 빠릅니다."
+        },
+        "playerRegen": {
+          "label": "플레이어 체력 자연 회복",
+          "description": "1이 게임 기본값입니다."
+        },
+        "palRegen": {
+          "label": "팰 체력 자연 회복",
+          "description": "1이 게임 기본값입니다."
+        },
+        "resetInactiveGuilds": {
+          "label": "비활성 길드 정리",
+          "description": "길드 구성원이 아래 시간 동안 접속하지 않으면 그 건축물과 거점 팰이 삭제됩니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "inactiveGuildHours": {
+          "label": "비활성 길드를 정리하기까지의 시간",
+          "description": "비활성 길드 정리가 켜져 있을 때만 적용됩니다."
         }
       },
       "ports": {
@@ -6617,6 +6677,10 @@
             "KF-VolterManor": "Volter Manor",
             "KF-ZedLanding": "Zed Landing"
           }
+        },
+        "customMap": {
+          "label": "사용자 지정 맵",
+          "description": "확장자 없는 맵 파일 이름(예: KF-MyMap)으로, KFGame/BrewedPC/Maps 에 올린 것입니다. 설정하면 위의 맵 대신 이 맵으로 서버가 시작합니다."
         },
         "mode": {
           "label": "게임 모드",

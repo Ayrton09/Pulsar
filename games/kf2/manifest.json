@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "kf2",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Killing Floor 2",
   "description": "Killing Floor 2 dedicated server, installed anonymously with SteamCMD. Its settings are the PCServer files of KFGame/Config (the LinuxServer ones on Linux), which its first start writes.",
   "authors": [
@@ -193,6 +193,14 @@
         }
       ],
       "description": "The map the server starts on; the map cycle follows."
+    },
+    {
+      "key": "customMap",
+      "label": "Custom map",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$",
+      "description": "A map's file name without its extension (such as KF-MyMap), uploaded to KFGame/BrewedPC/Maps; when set, the server starts on it instead of the map above."
     },
     {
       "key": "mode",
@@ -418,7 +426,15 @@
       "executable": "Binaries/Win64/KFServer.exe",
       "workingDirectory": "Binaries/Win64",
       "arguments": [
-        "{{var.map}}?Game={{var.mode.class}}?Difficulty={{var.difficulty}}?GameLength={{var.length}}?MaxPlayers={{var.maxPlayers}}",
+        {
+          "if": "var.customMap",
+          "then": [
+            "{{var.customMap}}?Game={{var.mode.class}}?Difficulty={{var.difficulty}}?GameLength={{var.length}}?MaxPlayers={{var.maxPlayers}}"
+          ],
+          "else": [
+            "{{var.map}}?Game={{var.mode.class}}?Difficulty={{var.difficulty}}?GameLength={{var.length}}?MaxPlayers={{var.maxPlayers}}"
+          ]
+        },
         "-Port={{port.game}}",
         "-QueryPort={{port.query}}"
       ],
@@ -433,7 +449,15 @@
       "executable": "Binaries/Win64/KFGameSteamServer.bin.x86_64",
       "workingDirectory": "Binaries/Win64",
       "arguments": [
-        "{{var.map}}?Game={{var.mode.class}}?Difficulty={{var.difficulty}}?GameLength={{var.length}}?MaxPlayers={{var.maxPlayers}}",
+        {
+          "if": "var.customMap",
+          "then": [
+            "{{var.customMap}}?Game={{var.mode.class}}?Difficulty={{var.difficulty}}?GameLength={{var.length}}?MaxPlayers={{var.maxPlayers}}"
+          ],
+          "else": [
+            "{{var.map}}?Game={{var.mode.class}}?Difficulty={{var.difficulty}}?GameLength={{var.length}}?MaxPlayers={{var.maxPlayers}}"
+          ]
+        },
         "-Port={{port.game}}",
         "-QueryPort={{port.query}}"
       ],

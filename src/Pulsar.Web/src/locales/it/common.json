@@ -4536,6 +4536,66 @@
             "Region": "Per regione",
             "All": "Ovunque"
           }
+        },
+        "joinLeaveMessages": {
+          "label": "Messaggi di entrata e uscita",
+          "description": "Il gioco avvisa tutti quando un giocatore entra o esce.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "chatLimit": {
+          "label": "Messaggi di chat al minuto",
+          "description": "Il numero massimo di messaggi che un giocatore può inviare al minuto."
+        },
+        "sleepAfterLogout": {
+          "label": "I giocatori restano nel mondo quando escono",
+          "description": "Dormono dove sono usciti, dove altri possono trovarli.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "buildAreaLimit": {
+          "label": "Niente costruzioni vicino ai punti di viaggio rapido",
+          "description": "Tiene le costruzioni lontane dai punti di viaggio rapido e luoghi simili.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "chooseStart": {
+          "label": "I giocatori scelgono dove iniziare",
+          "description": "I nuovi giocatori scelgono il punto di partenza sulla mappa.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "resourceRespawn": {
+          "label": "Intervallo di ricomparsa delle risorse",
+          "description": "Quanto tempo impiegano gli oggetti raccoglibili a tornare. 1 è il valore del gioco; meno è più veloce."
+        },
+        "playerRegen": {
+          "label": "Rigenerazione della salute dei giocatori",
+          "description": "1 è il valore del gioco."
+        },
+        "palRegen": {
+          "label": "Rigenerazione della salute dei Pal",
+          "description": "1 è il valore del gioco."
+        },
+        "resetInactiveGuilds": {
+          "label": "Svuota le gilde inattive",
+          "description": "Se nessun membro di una gilda entra per le ore qui sotto, le sue costruzioni e i Pal della base vengono eliminati.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "inactiveGuildHours": {
+          "label": "Ore prima di svuotare una gilda inattiva",
+          "description": "Solo se lo svuotamento delle gilde inattive è attivo."
         }
       },
       "ports": {
@@ -6617,6 +6677,10 @@
             "KF-VolterManor": "Volter Manor",
             "KF-ZedLanding": "Zed Landing"
           }
+        },
+        "customMap": {
+          "label": "Mappa personalizzata",
+          "description": "Il nome del file di una mappa senza estensione (come KF-MyMap), caricata in KFGame/BrewedPC/Maps; se è impostato, il server parte su questa invece della mappa sopra."
         },
         "mode": {
           "label": "Modalità di gioco",
