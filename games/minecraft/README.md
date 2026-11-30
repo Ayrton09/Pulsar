@@ -57,3 +57,35 @@ The template runs on Linux nodes too: the agent installs Adoptium's Linux Java r
 executable) and starts `java/bin/java` with the same arguments; Forge and NeoForge start from their `unix_args.txt`.
 Checked for real on a Linux node (Ubuntu 24.04) with Minecraft 26.3: a Mojang server and a Forge one installed,
 started, answered `list` from the console, stopped and were deleted.
+
+## Game rules, world and Java options (1.1.1, template 1.7.0)
+
+Compared with the other panels' Minecraft templates (their server types, `server.properties` editors and Java
+options), the template adds:
+
+- **Game rules**, set each time the server starts, once it is ready, as console commands (`ready.commands`, doc 04):
+  keep inventory, mobs changing blocks, the day and weather cycles, health regeneration, respawning at once, death and
+  advancement messages, mob spawning, fall damage, phantoms, TNT, the share of players who must sleep and the respawn
+  radius. Minecraft keeps them in the world, not in a file. Since 1.21.11 they have new names (`keep_inventory`, not
+  `keepInventory`), and a server knows only one of the two: the template sends both, so the console shows one
+  `Incorrect argument for command` for each rule set. Left empty, a rule is not touched. Checked on 2026-11-30 with
+  26.3 (new names) and 1.21.8 (old names), and through a development panel on Windows and Linux.
+- **PvP, the Nether, command blocks and monsters** moved from `server.properties` to game rules in 1.21.9: the
+  template writes the property (for older versions) and sends the rule (for newer ones).
+- The world's folder (`level-name`) and type (`level-type`: normal, superflat, large biomes, amplified, single biome),
+  and from `server.properties`: whether the server shows in the server list, refusing VPNs and proxies, console
+  commands shown to operators, chat and command spam limits (26.2 and newer), the function permission level, the
+  network compression threshold, the packet limit, region file compression, synchronous chunk writes, transferred
+  players and logging players' addresses.
+- **Java**: the memory taken at start (`-Xms`) and Aikar's garbage collector flags, which most Paper servers use.
+  Checked: the server started with both.
+- **Folia** as a server type (PaperMC's multithreaded server, for many players), from the same download service as
+  Paper with its SHA-256; it takes only plugins made for it (Modrinth's `folia` ones). Checked on a Linux node: Folia
+  26.3 build 30, ready in 14 s.
+- **Backups** take the whole folder but what an install brings back (the Java runtime, the jars, Mojang's libraries
+  and versions, the cache, logs and crash reports), so a world of any name, its data packs and every plugin's or mod's
+  files are in. Checked: a backup of a running server held the world `mundo` and its settings, 171 KB.
+
+Not offered, as other panels do: Spigot (it must be compiled, and Paper runs its plugins), Quilt, Sponge and hybrid
+servers (Mohist, Arclight: their download services are gone or publish no checksums), and proxies (Velocity,
+BungeeCord: a server of another kind, with its own settings file).

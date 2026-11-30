@@ -38,3 +38,18 @@ The template runs on Linux nodes too, with Mojang's Linux build (`bedrock_server
 Mojang's guide says) on a terminal of its own. That build has no signature to check: only Mojang's hosts over HTTPS vouch
 for it there. Checked for real on a Linux node (Ubuntu 24.04) with Bedrock 1.26.66.1: installed, started, answered
 `list` from the console, stopped with `stop` and deleted.
+
+## Game rules, preview and more settings (1.1.1, template 1.5.0)
+
+- **Game rules**, set each time the server starts, once it is ready (console commands, doc 04 "Ready commands"):
+  keep inventory, show coordinates, PvP, mobs changing blocks, fire spreading, the day and weather cycles, health
+  regeneration, respawning at once, death messages, mob spawning, fall damage, TNT, command blocks, phantoms, days
+  played, the share of players who must sleep and the respawn radius. Left empty, a rule is not touched. Checked on
+  2026-11-30 with 1.26.66.1: each rule answered `Game rule ... has been updated`.
+- **`preview`** as the version installs Mojang's latest preview build, for players on Minecraft Preview. Checked on a
+  Linux node: 1.26.70.26, ready, its rules set.
+- From `server.properties` (the keys Mojang's 1.26.66 server lists): blocking custom skins, players ignoring each
+  other, clients generating far chunks, strict movement checks, the attack range and attack type checks, the network
+  compression threshold and algorithm, and add-on errors in the console or a file.
+- Backups also take every `.properties` and `.json` file of the server, `config` (per-player permissions) and the
+  development behavior and resource packs.

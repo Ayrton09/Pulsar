@@ -108,6 +108,7 @@ Korean and Simplified Chinese**: each user picks theirs in My account (until the
 | Pirates, Vikings, and Knights II | SteamCMD | log + RCON | | yes |
 | Rust | SteamCMD | log + RCON | Oxide (uMod), Carbon, uMod plugins | yes |
 | ARK: Survival Ascended | SteamCMD | log + RCON | CurseForge mods by name | with Wine |
+| ARK: Survival Evolved | SteamCMD | log + RCON | Steam Workshop mods by name (Windows nodes) | yes |
 | Palworld | SteamCMD | console + RCON | | yes |
 | 7 Days to Die | SteamCMD | console + telnet | | yes |
 | Project Zomboid | SteamCMD | console | Steam Workshop mods | yes |
@@ -128,8 +129,8 @@ Korean and Simplified Chinese**: each user picks theirs in My account (until the
 | Soulmask | SteamCMD | console | | yes |
 | Abiotic Factor | SteamCMD | console | | with Wine |
 | Terraria | TShock's release from GitHub, with its .NET runtime | console | | yes |
-| Minecraft: Java Edition | Mojang's server, the version you choose | console | | yes |
-| Minecraft: Bedrock Edition | Mojang's server (signed by Microsoft), the version you choose | console | | yes |
+| Minecraft: Java Edition | Mojang's server, the version you choose | console | Paper, Purpur, Folia, Fabric, Forge, NeoForge; Modrinth and CurseForge mods and modpacks; game rules | yes |
+| Minecraft: Bedrock Edition | Mojang's server (signed by Microsoft), the version you choose or the preview | console | game rules | yes |
 
 On a Linux node, "with Wine" games run their Windows server with Wine when the node has it (the agent's install
 takes `--wine`).

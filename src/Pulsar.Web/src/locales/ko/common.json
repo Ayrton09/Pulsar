@@ -3175,6 +3175,279 @@
         }
       }
     },
+    "ark-se": {
+      "description": "ARK: Survival Evolved(Ascended가 아닌 오리지널 게임)의 전용 서버입니다. SteamCMD로 익명 설치됩니다(약 23GB, 공식 맵 전체 포함). 게임이 요구하는 관리자 비밀번호(enablecheats)는 서버의 RCON 비밀번호입니다. 설정의 RCON 비밀번호에서 정하세요.",
+      "variables": {
+        "sessionName": {
+          "label": "서버 이름",
+          "description": "서버 목록에서 플레이어에게 보이는 이름입니다. 비워 두면 게임 파일에 있는 이름(또는 게임 자체의 이름)을 사용합니다."
+        },
+        "map": {
+          "label": "맵",
+          "description": "공식 맵은 모두 서버에 포함되어 있습니다. 맵마다 저장 데이터가 따로 유지됩니다.",
+          "options": {
+            "TheIsland": "The Island",
+            "TheCenter": "The Center",
+            "ScorchedEarth_P": "Scorched Earth",
+            "Ragnarok": "Ragnarok",
+            "Aberration_P": "Aberration",
+            "Extinction": "Extinction",
+            "Valguero_P": "Valguero",
+            "Genesis": "Genesis: Part 1",
+            "Gen2": "Genesis: Part 2",
+            "CrystalIsles": "Crystal Isles",
+            "LostIsland": "Lost Island",
+            "Fjordur": "Fjordur",
+            "Aquatica": "Aquatica",
+            "PGARK": "절차적 생성"
+          }
+        },
+        "customMap": {
+          "label": "모드 맵",
+          "description": "모드가 추가하는 맵을 이름으로 지정합니다(해당 모드도 모드에 추가해야 합니다). 위의 맵을 대체합니다. 공식 맵을 쓰려면 비워 두세요."
+        },
+        "maxPlayers": {
+          "label": "슬롯"
+        },
+        "password": {
+          "label": "접속 비밀번호",
+          "description": "접속하려면 필요합니다. 비워 두면 누구나 접속할 수 있습니다."
+        },
+        "mods": {
+          "label": "모드",
+          "description": "쉼표로 구분한 Steam 창작마당 ID이며, 첫 번째가 가장 높은 우선순위입니다. 서버가 시작할 때 직접 다운로드하고 업데이트하며, Windows 노드에서만 가능합니다(Linux 서버는 불가). 플레이어는 접속할 때 받습니다."
+        },
+        "battleye": {
+          "label": "BattlEye 치트 방지"
+        },
+        "crossplay": {
+          "label": "Epic Games와 크로스플레이",
+          "description": "Epic Games Store 버전의 플레이어도 접속할 수 있습니다."
+        },
+        "pve": {
+          "label": "PvE",
+          "description": "플레이어와 그 공룡은 서로에게 피해를 줄 수 없습니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "tamingSpeed": {
+          "label": "길들이기 속도",
+          "description": "1이 게임 기본값이며, 3이면 세 배 빠르게 길들입니다."
+        },
+        "harvestAmount": {
+          "label": "채집량",
+          "description": "한 번 채집할 때 얻는 자원의 양입니다. 1이 게임 기본값입니다."
+        },
+        "xp": {
+          "label": "경험치",
+          "description": "얻는 경험치입니다. 1이 게임 기본값입니다."
+        },
+        "difficulty": {
+          "label": "난이도",
+          "description": "야생 공룡의 최고 레벨을 정합니다. 5는 150레벨, 1은 30레벨입니다."
+        },
+        "dayCycleSpeed": {
+          "label": "낮밤 주기 속도",
+          "description": "시간이 흐르는 속도입니다. 1이 게임 기본값입니다."
+        },
+        "dayTimeSpeed": {
+          "label": "낮 속도",
+          "description": "낮이 흐르는 속도이며 낮밤 주기 속도에 추가로 적용됩니다."
+        },
+        "nightTimeSpeed": {
+          "label": "밤 속도",
+          "description": "밤이 흐르는 속도이며 낮밤 주기 속도에 추가로 적용됩니다."
+        },
+        "autoSave": {
+          "label": "자동 저장 간격(분)"
+        },
+        "maxTamedDinos": {
+          "label": "길들인 공룡 최대 수",
+          "description": "서버 전체 기준입니다."
+        },
+        "crosshair": {
+          "label": "조준선",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "mapPlayerLocation": {
+          "label": "지도에 플레이어 표시",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "thirdPerson": {
+          "label": "3인칭 시점",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "eggHatchSpeed": {
+          "label": "알 부화 속도",
+          "description": "높을수록 알이 빨리 부화합니다. 1이 게임 기본값입니다."
+        },
+        "matingInterval": {
+          "label": "교배 간격",
+          "description": "교배 사이의 시간이며 낮을수록 빨라집니다. 1이 게임 기본값입니다."
+        },
+        "babyMatureSpeed": {
+          "label": "새끼 성장 속도",
+          "description": "높을수록 새끼가 빨리 자랍니다. 1이 게임 기본값입니다."
+        },
+        "hardcore": {
+          "label": "하드코어",
+          "description": "죽으면 캐릭터가 1레벨로 돌아갑니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "playerDamage": {
+          "label": "플레이어 피해량",
+          "description": "플레이어가 주는 피해입니다. 1이 게임 기본값입니다."
+        },
+        "playerResistance": {
+          "label": "플레이어 저항",
+          "description": "높을수록 플레이어가 받는 피해가 줄어듭니다. 1이 게임 기본값입니다."
+        },
+        "dinoDamage": {
+          "label": "야생 공룡 피해량",
+          "description": "야생 공룡이 주는 피해입니다. 1이 게임 기본값입니다."
+        },
+        "dinoResistance": {
+          "label": "야생 공룡 저항",
+          "description": "높을수록 야생 공룡이 받는 피해가 줄어듭니다. 1이 게임 기본값입니다."
+        },
+        "structureResistance": {
+          "label": "구조물 저항",
+          "description": "높을수록 구조물이 받는 피해가 줄어듭니다. 1이 게임 기본값입니다."
+        },
+        "stackSize": {
+          "label": "아이템 스택 크기",
+          "description": "모든 스택 크기에 배율을 곱합니다. 1이 게임 기본값입니다."
+        },
+        "resourceRespawn": {
+          "label": "자원 재생성 주기",
+          "description": "낮을수록 자원이 더 빨리 다시 생성됩니다. 1이 게임 기본값입니다."
+        },
+        "harvestHealth": {
+          "label": "자원 체력",
+          "description": "나무, 바위, 사체의 체력입니다. 1이 게임 기본값입니다."
+        },
+        "playerFoodDrain": {
+          "label": "플레이어 허기 소모",
+          "description": "높을수록 플레이어가 더 빨리 배고파집니다. 1이 게임 기본값입니다."
+        },
+        "playerWaterDrain": {
+          "label": "플레이어 수분 소모",
+          "description": "높을수록 플레이어가 더 빨리 목말라집니다. 1이 게임 기본값입니다."
+        },
+        "dinoFoodDrain": {
+          "label": "공룡 허기 소모",
+          "description": "높을수록 길들인 공룡이 더 빨리 배고파집니다. 1이 게임 기본값입니다."
+        },
+        "offlineRaidProtection": {
+          "label": "오프라인 습격 방지",
+          "description": "부족원이 모두 오프라인인 동안에는 습격당하지 않습니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "offlineRaidSeconds": {
+          "label": "습격 방지 시작 지연(초)",
+          "description": "마지막 구성원이 나간 뒤 보호가 시작되기까지의 초 단위 시간입니다."
+        },
+        "maxPersonalTamedDinos": {
+          "label": "부족당 길들인 공룡 최대 수",
+          "description": "0이면 제한이 꺼집니다."
+        },
+        "maxStructures": {
+          "label": "범위 내 최대 구조물 수"
+        },
+        "hitMarkers": {
+          "label": "타격 표시",
+          "description": "원거리 공격의 타격 표시입니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "maxPlayersInTribe": {
+          "label": "부족당 플레이어 수",
+          "description": "0이면 제한이 없습니다."
+        },
+        "pvpFriendlyFire": {
+          "label": "아군 피해 없음(PvP)",
+          "description": "PvP 서버에서 부족원, 그들의 공룡과 구조물이 서로에게 피해를 줄 수 없습니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "allowFlyerCarryPvE": {
+          "label": "PvE에서 비행 생물이 생물을 운반",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "alwaysAllowStructurePickup": {
+          "label": "항상 구조물 회수",
+          "description": "설치 직후 몇 초 동안만이 아닙니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "disableStructureDecayPvE": {
+          "label": "PvE에서 구조물 부식 없음",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "allowCaveBuildingPvE": {
+          "label": "PvE에서 동굴에 건설",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        },
+        "kickIdlePlayers": {
+          "label": "잠수 플레이어 추방까지 시간 (초)",
+          "description": "움직이지 않은 시간(초)입니다. 0이면 추방하지 않습니다."
+        },
+        "adminLogging": {
+          "label": "관리자 명령어를 채팅에 표시",
+          "description": "사용된 관리자 명령어를 모두가 볼 수 있습니다.",
+          "options": {
+            "True": "예",
+            "False": "아니요"
+          }
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어가 여기로 접속합니다."
+        },
+        "query": {
+          "label": "Query",
+          "description": "Steam 서버 목록이 여기로 조회합니다(플레이어가 이를 통해 서버를 찾습니다)."
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Pulsar가 사용하는 콘솔로, 이 컴퓨터에서만 쓰입니다."
+        }
+      }
+    },
     "arma-reforger": {
       "description": "Arma Reforger 전용 서버입니다. SteamCMD로 익명 설치됩니다. 설정은 server.json에, 로그·저장 파일·모드는 서버의 profile 폴더에 있습니다.",
       "variables": {
@@ -4133,11 +4406,12 @@
         },
         "serverType": {
           "label": "서버 종류",
-          "description": "Paper와 Purpur는 Bukkit 플러그인을, Fabric, Forge, NeoForge는 모드를 사용합니다. 'latest'로 두면 그 종류가 지원하는 최신 Minecraft 버전이 됩니다. 바꾸려면 업데이트가 필요하며, 업데이트가 새 종류를 설치합니다. 월드는 유지되지만 다른 종류에서는 불러오지 못할 수 있습니다. Paper와 Purpur의 월드에는 해당 데이터 팩이, 모드로 만든 월드에는 그 모드가 필요합니다. 먼저 백업하세요.",
+          "description": "Paper와 Purpur는 Bukkit 플러그인을, Folia는 전용으로 만든 플러그인만 사용합니다(월드를 여러 스레드에서 실행하며 많은 플레이어용입니다). Fabric, Forge, NeoForge는 모드를 사용합니다. 'latest'는 해당 유형이 지원하는 가장 최신 Minecraft 버전입니다. 변경하려면 업데이트가 필요하며 새 유형이 설치됩니다. 월드는 유지되지만 다른 유형에서는 불러오지 못할 수 있습니다. Paper와 Purpur의 월드에는 해당 데이터 팩이 필요하고, 모드로 만든 월드에는 그 모드가 필요합니다. 먼저 백업하세요.",
           "options": {
             "vanilla": "바닐라 (Mojang)",
             "paper": "Paper (플러그인)",
             "purpur": "Purpur (플러그인)",
+            "folia": "Folia(플러그인, 많은 플레이어)",
             "fabric": "Fabric (모드)",
             "forge": "Forge (모드)",
             "neoforge": "NeoForge (모드)"
@@ -4156,6 +4430,14 @@
         "memoryMb": {
           "label": "메모리(MB)",
           "description": "Java가 서버에 사용할 수 있는 최대 메모리입니다."
+        },
+        "minMemoryMb": {
+          "label": "시작 시 메모리(MB)",
+          "description": "Java가 시작할 때 확보하는 메모리(-Xms)입니다. 비워 두면 Java가 정합니다. 위의 메모리보다 크면 서버가 시작되지 않습니다."
+        },
+        "optimizedFlags": {
+          "label": "최적화된 Java 플래그(Aikar)",
+          "description": "대부분의 Paper 서버가 사용하는 가비지 컬렉터 설정으로, 랙 스파이크가 짧아집니다. 시작 시 메모리를 메모리와 같게 할 때 가장 좋습니다."
         },
         "difficulty": {
           "label": "난이도",
@@ -4184,7 +4466,7 @@
         },
         "pvp": {
           "label": "플레이어끼리 피해를 줄 수 있음",
-          "description": "Minecraft 1.21.8 이하에서만 적용됩니다. 새 버전은 대신 pvp 게임 규칙을 사용합니다."
+          "description": "Minecraft 1.21.8까지는 server.properties에 설정되고, 더 새로운 버전에서는 서버를 시작할 때마다 pvp 게임 규칙으로 설정됩니다."
         },
         "seed": {
           "label": "월드 시드",
@@ -4305,6 +4587,230 @@
         "resourcePackPrompt": {
           "label": "리소스 팩 메시지",
           "description": "팩이 제안될 때 플레이어에게 표시되는 텍스트입니다."
+        },
+        "levelName": {
+          "label": "월드",
+          "description": "월드 폴더입니다. 새 이름을 쓰면 새 월드가 시작되며 기존 월드는 그대로 남습니다."
+        },
+        "levelType": {
+          "label": "월드 유형",
+          "description": "월드를 만들 때만 사용됩니다.",
+          "options": {
+            "normal": "일반",
+            "flat": "슈퍼플랫",
+            "large_biomes": "거대 바이옴",
+            "amplified": "증폭",
+            "single_biome_surface": "단일 바이옴"
+          }
+        },
+        "allowNether": {
+          "label": "네더 허용",
+          "description": "플레이어가 네더 포털을 통과할 수 있습니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "enableCommandBlock": {
+          "label": "커맨드 블록",
+          "description": "커맨드 블록이 명령어를 실행합니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "spawnMonsters": {
+          "label": "몬스터 생성",
+          "description": "적대적인 몹이 나타납니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "keepInventory": {
+          "label": "죽을 때 인벤토리 유지",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "mobGriefing": {
+          "label": "몹이 블록을 변경함",
+          "description": "크리퍼가 블록을 부수고 엔더맨이 블록을 집는 등입니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "daylightCycle": {
+          "label": "낮과 밤의 주기",
+          "description": "아니요: 시간이 멈춥니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "weatherCycle": {
+          "label": "날씨 변화",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "naturalRegeneration": {
+          "label": "체력 자연 회복",
+          "description": "허기 막대가 가득 차면 플레이어가 회복합니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "immediateRespawn": {
+          "label": "즉시 리스폰",
+          "description": "사망 화면이 없습니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "showDeathMessages": {
+          "label": "채팅에 사망 메시지 표시",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "announceAdvancements": {
+          "label": "채팅에 발전 과제 표시",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "spawnMobs": {
+          "label": "몹 생성",
+          "description": "동물을 포함한 모든 몹입니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "fallDamage": {
+          "label": "낙하 피해",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "spawnPhantoms": {
+          "label": "팬텀",
+          "description": "잠을 자지 않은 플레이어에게 팬텀이 나타납니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "tntExplodes": {
+          "label": "TNT 폭발",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "sleepingPercentage": {
+          "label": "밤을 건너뛰기 위해 자는 플레이어(%)",
+          "description": "접속 중인 플레이어 기준입니다. 0이면 한 명이면 됩니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다."
+        },
+        "spawnRadius": {
+          "label": "리스폰 반경(블록)",
+          "description": "월드 스폰 지점에서 얼마나 떨어진 곳에 플레이어가 나타나는지입니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다."
+        },
+        "enableStatus": {
+          "label": "서버 목록에 표시",
+          "description": "아니요: 서버 목록에서는 오프라인으로 보이지만 플레이어는 여전히 접속할 수 있습니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "preventProxy": {
+          "label": "VPN이나 프록시를 쓰는 플레이어 거부",
+          "description": "주소가 Mojang이 확인한 주소와 다른 플레이어는 추방됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "broadcastConsoleToOps": {
+          "label": "콘솔 명령어를 운영자에게 표시",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "chatSpam": {
+          "label": "채팅 도배 제한(초)",
+          "description": "이 시간 안에 채팅을 너무 빨리 보내면 추방됩니다(26.2 이상). 0이면 추방하지 않습니다."
+        },
+        "commandSpam": {
+          "label": "명령어 도배 제한(초)",
+          "description": "명령어에도 동일합니다(26.2 이상). 0이면 추방하지 않습니다."
+        },
+        "functionPermissionLevel": {
+          "label": "함수 권한 레벨",
+          "description": "데이터 팩 함수가 실행되는 레벨입니다.",
+          "options": {
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "4": "4"
+          }
+        },
+        "networkCompression": {
+          "label": "네트워크 압축 임계값(바이트)",
+          "description": "이 크기 이상의 패킷은 압축됩니다. -1이면 압축하지 않습니다(플레이어와 같은 네트워크에 있는 서버용)."
+        },
+        "rateLimit": {
+          "label": "패킷 제한(초당)",
+          "description": "이보다 많이 보내는 플레이어는 추방됩니다. 0이면 제한이 없습니다."
+        },
+        "regionCompression": {
+          "label": "리전 파일 압축",
+          "description": "이후에 저장되는 청크에 적용됩니다.",
+          "options": {
+            "deflate": "Deflate",
+            "lz4": "LZ4(더 빠름, 더 큼)",
+            "none": "없음"
+          }
+        },
+        "syncChunkWrites": {
+          "label": "청크를 동기식으로 기록",
+          "description": "컴퓨터가 정전되어도 더 안전합니다. 아니요가 더 빠릅니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "acceptsTransfers": {
+          "label": "전송된 플레이어 수락",
+          "description": "다른 서버에서 /transfer로 보낸 플레이어입니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "logIps": {
+          "label": "플레이어 주소 기록",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
         }
       },
       "ports": {
@@ -6247,7 +6753,7 @@
         },
         "version": {
           "label": "Minecraft 버전",
-          "description": "최신 안정 버전은 'latest', 또는 1.21.50.07 같은 버전. 플레이어도 같은 버전이 필요합니다. 바꾸려면 업데이트가 필요합니다."
+          "description": "'latest'는 최신 정식 버전, 'preview'는 최신 프리뷰(Minecraft Preview 플레이어용), 또는 1.21.50.07 같은 버전입니다. 플레이어도 같은 버전이 필요합니다. 변경하려면 업데이트가 필요합니다."
         },
         "serverName": {
           "label": "서버 이름",
@@ -6348,6 +6854,218 @@
             "Dropped": "메시지를 조용히 버림",
             "Disabled": "모두에게 꺼짐"
           }
+        },
+        "disableCustomSkins": {
+          "label": "커스텀 스킨 차단",
+          "description": "마켓플레이스 또는 게임 자체의 스킨만 사용할 수 있습니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "disablePlayerInteraction": {
+          "label": "플레이어끼리 상호작용 없음",
+          "description": "클라이언트가 플레이어끼리 상호작용하지 못하게 합니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "clientSideChunks": {
+          "label": "클라이언트가 먼 청크 생성",
+          "description": "플레이어가 상호작용하는 범위 밖은 서버의 부담이 줄어듭니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "movementStrict": {
+          "label": "엄격한 이동 검사",
+          "description": "이동 치트가 줄지만 랙이 있는 플레이어의 위치 보정이 늘어납니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "attackRangeValidation": {
+          "label": "공격 범위 검사",
+          "description": "플레이어가 닿는 범위의 대상만 공격하는지 확인합니다.",
+          "options": {
+            "disabled": "끔",
+            "observe": "기록만",
+            "enforce": "강제 적용"
+          }
+        },
+        "attackRequestValidation": {
+          "label": "공격 유형 검사",
+          "description": "공격이 사용한 아이템과 일치하는지 확인합니다.",
+          "options": {
+            "disabled": "끔",
+            "observe": "기록만",
+            "enforce": "강제 적용"
+          }
+        },
+        "compressionThreshold": {
+          "label": "네트워크 압축 임계값(바이트)",
+          "description": "이 크기 이상의 패킷은 압축됩니다."
+        },
+        "compressionAlgorithm": {
+          "label": "네트워크 압축",
+          "options": {
+            "zlib": "zlib",
+            "snappy": "Snappy(CPU 사용량 적음, 대역폭 많음)"
+          }
+        },
+        "contentLogConsole": {
+          "label": "애드온 오류를 콘솔에 표시",
+          "description": "비헤이비어 팩과 리소스 팩의 오류가 콘솔에 표시됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "contentLogFile": {
+          "label": "애드온 오류를 파일에 기록",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "keepInventory": {
+          "label": "죽을 때 인벤토리 유지",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "showCoordinates": {
+          "label": "좌표 표시",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "pvp": {
+          "label": "플레이어끼리 피해를 줄 수 있음",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "mobGriefing": {
+          "label": "몹이 블록을 변경함",
+          "description": "크리퍼가 블록을 부수고 엔더맨이 블록을 집는 등입니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "fireTick": {
+          "label": "불이 번짐",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "daylightCycle": {
+          "label": "낮과 밤의 주기",
+          "description": "아니요: 시간이 멈춥니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "weatherCycle": {
+          "label": "날씨 변화",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "naturalRegeneration": {
+          "label": "체력 자연 회복",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "immediateRespawn": {
+          "label": "즉시 리스폰",
+          "description": "사망 화면이 없습니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "showDeathMessages": {
+          "label": "채팅에 사망 메시지 표시",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "spawnMobs": {
+          "label": "몹 생성",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "fallDamage": {
+          "label": "낙하 피해",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "tntExplodes": {
+          "label": "TNT 폭발",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "commandBlocks": {
+          "label": "커맨드 블록",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "spawnPhantoms": {
+          "label": "팬텀",
+          "description": "잠을 자지 않은 플레이어에게 팬텀이 나타납니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "showDaysPlayed": {
+          "label": "플레이한 일수 표시",
+          "description": "게임 규칙이며, 서버를 시작할 때마다 설정됩니다.",
+          "options": {
+            "true": "예",
+            "false": "아니요"
+          }
+        },
+        "sleepingPercentage": {
+          "label": "밤을 건너뛰기 위해 자는 플레이어(%)",
+          "description": "접속 중인 플레이어 기준입니다. 0이면 한 명이면 됩니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다."
+        },
+        "spawnRadius": {
+          "label": "리스폰 반경(블록)",
+          "description": "월드 스폰 지점에서 얼마나 떨어진 곳에 플레이어가 나타나는지입니다. 게임 규칙이며, 서버를 시작할 때마다 설정됩니다."
         }
       },
       "ports": {

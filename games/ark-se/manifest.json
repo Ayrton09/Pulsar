@@ -1,0 +1,1043 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "ark-se",
+  "version": "1.0.0",
+  "name": "ARK: Survival Evolved",
+  "description": "ARK: Survival Evolved's dedicated server (the original game, not Ascended), installed anonymously with SteamCMD (about 23 GB, every official map included). The admin password the game asks for (enablecheats) is the server's RCON password: choose one in its Settings, under RCON password.",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 40,
+    "minMemoryMb": 8192
+  },
+  "variables": [
+    {
+      "key": "sessionName",
+      "label": "Server name",
+      "type": "string",
+      "maxLength": 63,
+      "pattern": "^[^?\";\\\\]{1,63}$",
+      "description": "As players see it in the server list. Leave it empty to keep the name set in the game's files (or the game's own)."
+    },
+    {
+      "key": "map",
+      "label": "Map",
+      "type": "enum",
+      "default": "TheIsland",
+      "options": [
+        {
+          "value": "TheIsland",
+          "label": "The Island"
+        },
+        {
+          "value": "TheCenter",
+          "label": "The Center"
+        },
+        {
+          "value": "ScorchedEarth_P",
+          "label": "Scorched Earth"
+        },
+        {
+          "value": "Ragnarok",
+          "label": "Ragnarok"
+        },
+        {
+          "value": "Aberration_P",
+          "label": "Aberration"
+        },
+        {
+          "value": "Extinction",
+          "label": "Extinction"
+        },
+        {
+          "value": "Valguero_P",
+          "label": "Valguero"
+        },
+        {
+          "value": "Genesis",
+          "label": "Genesis: Part 1"
+        },
+        {
+          "value": "Gen2",
+          "label": "Genesis: Part 2"
+        },
+        {
+          "value": "CrystalIsles",
+          "label": "Crystal Isles"
+        },
+        {
+          "value": "LostIsland",
+          "label": "Lost Island"
+        },
+        {
+          "value": "Fjordur",
+          "label": "Fjordur"
+        },
+        {
+          "value": "Aquatica",
+          "label": "Aquatica"
+        },
+        {
+          "value": "PGARK",
+          "label": "Procedurally generated"
+        }
+      ],
+      "description": "Every official map comes with the server. Each map keeps its own save."
+    },
+    {
+      "key": "customMap",
+      "label": "Map from a mod",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_]{1,64}$",
+      "description": "A map a mod adds, by its name (its mod in Mods too); it replaces the map above. Leave it empty for an official map."
+    },
+    {
+      "key": "maxPlayers",
+      "label": "Slots",
+      "type": "integer",
+      "default": 70,
+      "min": 1,
+      "max": 255
+    },
+    {
+      "key": "password",
+      "label": "Join password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9_-]{1,32}$",
+      "description": "Players need it to join. Leave empty for an open server."
+    },
+    {
+      "key": "mods",
+      "label": "Mods",
+      "type": "string",
+      "default": "",
+      "maxLength": 1024,
+      "pattern": "^([0-9]{1,12}(,[0-9]{1,12})*)?$",
+      "description": "Steam Workshop ids, separated by commas, the first one with the highest priority. The server downloads and updates them itself when it starts, on Windows nodes only (its Linux server cannot); players get them when they join.",
+      "workshop": {
+        "appId": 346110,
+        "separator": ","
+      }
+    },
+    {
+      "key": "battleye",
+      "label": "BattlEye anti-cheat",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "key": "crossplay",
+      "label": "Crossplay with Epic Games",
+      "type": "boolean",
+      "default": false,
+      "description": "Players on the Epic Games Store version join too."
+    },
+    {
+      "key": "pve",
+      "label": "PvE",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ],
+      "description": "Players and their dinos cannot hurt each other."
+    },
+    {
+      "key": "tamingSpeed",
+      "label": "Taming speed",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "1 is the game's own; 3 tames three times as fast."
+    },
+    {
+      "key": "harvestAmount",
+      "label": "Harvest amount",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Resources gathered per hit. 1 is the game's own."
+    },
+    {
+      "key": "xp",
+      "label": "Experience",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Experience earned. 1 is the game's own."
+    },
+    {
+      "key": "difficulty",
+      "label": "Difficulty",
+      "type": "number",
+      "min": 1,
+      "max": 10,
+      "description": "Sets the highest wild dino level: 5 for level 150, 1 for level 30."
+    },
+    {
+      "key": "dayCycleSpeed",
+      "label": "Day cycle speed",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "How fast time passes. 1 is the game's own."
+    },
+    {
+      "key": "dayTimeSpeed",
+      "label": "Daytime speed",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "How fast the day passes, on top of the day cycle speed."
+    },
+    {
+      "key": "nightTimeSpeed",
+      "label": "Nighttime speed",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "How fast the night passes, on top of the day cycle speed."
+    },
+    {
+      "key": "autoSave",
+      "label": "Autosave every (min)",
+      "type": "integer",
+      "min": 1,
+      "max": 1440
+    },
+    {
+      "key": "maxTamedDinos",
+      "label": "Max tamed dinos",
+      "type": "integer",
+      "min": 100,
+      "max": 20000,
+      "description": "For the whole server."
+    },
+    {
+      "key": "crosshair",
+      "label": "Crosshair",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "key": "mapPlayerLocation",
+      "label": "Show players on the map",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "key": "thirdPerson",
+      "label": "Third-person view",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "key": "eggHatchSpeed",
+      "label": "Egg hatch speed",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Higher hatches eggs faster. 1 is the game's own."
+    },
+    {
+      "key": "matingInterval",
+      "label": "Mating interval",
+      "type": "number",
+      "min": 0.01,
+      "max": 100,
+      "description": "Time between matings: lower is sooner. 1 is the game's own."
+    },
+    {
+      "key": "babyMatureSpeed",
+      "label": "Baby maturation speed",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Higher grows babies faster. 1 is the game's own."
+    },
+    {
+      "key": "hardcore",
+      "label": "Hardcore",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ],
+      "description": "Player characters go back to level 1 when they die."
+    },
+    {
+      "key": "playerDamage",
+      "label": "Player damage",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Damage players deal. 1 is the game's own."
+    },
+    {
+      "key": "playerResistance",
+      "label": "Player resistance",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Higher means players take less damage. 1 is the game's own."
+    },
+    {
+      "key": "dinoDamage",
+      "label": "Wild creature damage",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Damage wild creatures deal. 1 is the game's own."
+    },
+    {
+      "key": "dinoResistance",
+      "label": "Wild creature resistance",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Higher means wild creatures take less damage. 1 is the game's own."
+    },
+    {
+      "key": "structureResistance",
+      "label": "Structure resistance",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Higher means structures take less damage. 1 is the game's own."
+    },
+    {
+      "key": "stackSize",
+      "label": "Item stack size",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Multiplies every stack size. 1 is the game's own."
+    },
+    {
+      "key": "resourceRespawn",
+      "label": "Resource respawn period",
+      "type": "number",
+      "min": 0.01,
+      "max": 100,
+      "description": "Lower respawns resources sooner. 1 is the game's own."
+    },
+    {
+      "key": "harvestHealth",
+      "label": "Harvest health",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Health of trees, rocks and carcasses. 1 is the game's own."
+    },
+    {
+      "key": "playerFoodDrain",
+      "label": "Player food drain",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Higher makes players hungrier sooner. 1 is the game's own."
+    },
+    {
+      "key": "playerWaterDrain",
+      "label": "Player water drain",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Higher makes players thirstier sooner. 1 is the game's own."
+    },
+    {
+      "key": "dinoFoodDrain",
+      "label": "Creature food drain",
+      "type": "number",
+      "min": 0.1,
+      "max": 100,
+      "description": "Higher makes tamed creatures hungrier sooner. 1 is the game's own."
+    },
+    {
+      "key": "offlineRaidProtection",
+      "label": "Offline raid protection",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ],
+      "description": "Tribes cannot be raided while all their members are offline."
+    },
+    {
+      "key": "offlineRaidSeconds",
+      "label": "Raid protection delay (s)",
+      "type": "integer",
+      "min": 0,
+      "max": 86400,
+      "description": "Seconds after the last member leaves before the protection starts."
+    },
+    {
+      "key": "maxPersonalTamedDinos",
+      "label": "Max tamed creatures per tribe",
+      "type": "integer",
+      "min": 0,
+      "max": 20000,
+      "description": "0 turns the limit off."
+    },
+    {
+      "key": "maxStructures",
+      "label": "Max structures in range",
+      "type": "integer",
+      "min": 100,
+      "max": 100000
+    },
+    {
+      "key": "hitMarkers",
+      "label": "Hit markers",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ],
+      "description": "Hit markers for ranged attacks."
+    },
+    {
+      "key": "maxPlayersInTribe",
+      "label": "Players per tribe",
+      "type": "integer",
+      "min": 0,
+      "max": 200,
+      "description": "0 means no limit."
+    },
+    {
+      "key": "pvpFriendlyFire",
+      "label": "No friendly fire (PvP)",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ],
+      "description": "Tribe-mates, their creatures and structures cannot hurt each other on PvP servers."
+    },
+    {
+      "key": "allowFlyerCarryPvE",
+      "label": "Flyers carry creatures in PvE",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "key": "alwaysAllowStructurePickup",
+      "label": "Always pick up structures",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ],
+      "description": "Not only in the first seconds after placing them."
+    },
+    {
+      "key": "disableStructureDecayPvE",
+      "label": "No structure decay in PvE",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "key": "allowCaveBuildingPvE",
+      "label": "Build in caves in PvE",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ]
+    },
+    {
+      "key": "kickIdlePlayers",
+      "label": "Kick idle players after (s)",
+      "type": "integer",
+      "min": 0,
+      "max": 86400,
+      "description": "Seconds without moving. 0: never."
+    },
+    {
+      "key": "adminLogging",
+      "label": "Admin commands in the chat",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "Yes"
+        },
+        {
+          "value": "False",
+          "label": "No"
+        }
+      ],
+      "description": "Everyone sees the admin commands used."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "udp"
+      ],
+      "default": 7777,
+      "description": "Players connect here."
+    },
+    {
+      "name": "query",
+      "label": "Query",
+      "protocols": [
+        "udp"
+      ],
+      "default": 27015,
+      "description": "Steam's server list asks here (players find the server by it)."
+    },
+    {
+      "name": "rcon",
+      "label": "RCON",
+      "protocols": [
+        "tcp"
+      ],
+      "default": 27020,
+      "internal": true,
+      "description": "The console Pulsar uses, on this machine only."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 376030
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 376030
+      }
+    ]
+  },
+  "runtime": {
+    "windows-x64": {
+      "executable": "ShooterGame/Binaries/Win64/ShooterGameServer.exe",
+      "workingDirectory": "ShooterGame/Binaries/Win64",
+      "arguments": [
+        {
+          "if": "var.customMap",
+          "then": [
+            "{{var.customMap}}?listen?Port={{port.game}}?QueryPort={{port.query}}?MaxPlayers={{var.maxPlayers}}"
+          ],
+          "else": [
+            "{{var.map}}?listen?Port={{port.game}}?QueryPort={{port.query}}?MaxPlayers={{var.maxPlayers}}"
+          ]
+        },
+        "-server",
+        "-log",
+        "-forcelogflush",
+        "-servergamelog",
+        {
+          "if": "var.mods",
+          "then": [
+            "-automanagedmods"
+          ]
+        },
+        {
+          "if": "var.battleye",
+          "then": [],
+          "else": [
+            "-NoBattlEye"
+          ]
+        },
+        {
+          "if": "var.crossplay",
+          "then": [
+            "-crossplay"
+          ]
+        }
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "logfile+rcon",
+        "logFile": "ShooterGame/Saved/Logs/ShooterGame.log",
+        "rcon": {
+          "protocol": "source",
+          "port": "rcon"
+        },
+        "sensitiveCommandPrefixes": [
+          "ServerAdminPassword",
+          "SetServerPassword",
+          "ServerPassword",
+          "SpectatorPassword"
+        ]
+      }
+    },
+    "linux-x64": {
+      "executable": "ShooterGame/Binaries/Linux/ShooterGameServer",
+      "workingDirectory": "ShooterGame/Binaries/Linux",
+      "arguments": [
+        {
+          "if": "var.customMap",
+          "then": [
+            "{{var.customMap}}?listen?Port={{port.game}}?QueryPort={{port.query}}?MaxPlayers={{var.maxPlayers}}"
+          ],
+          "else": [
+            "{{var.map}}?listen?Port={{port.game}}?QueryPort={{port.query}}?MaxPlayers={{var.maxPlayers}}"
+          ]
+        },
+        "-server",
+        "-log",
+        "-forcelogflush",
+        "-servergamelog",
+        {
+          "if": "var.battleye",
+          "then": [],
+          "else": [
+            "-NoBattlEye"
+          ]
+        },
+        {
+          "if": "var.crossplay",
+          "then": [
+            "-crossplay"
+          ]
+        }
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "logfile+rcon",
+        "logFile": "ShooterGame/Saved/Logs/ShooterGame.log",
+        "rcon": {
+          "protocol": "source",
+          "port": "rcon"
+        },
+        "sensitiveCommandPrefixes": [
+          "ServerAdminPassword",
+          "SetServerPassword",
+          "ServerPassword",
+          "SpectatorPassword"
+        ]
+      }
+    }
+  },
+  "configFiles": [
+    {
+      "path": "ShooterGame/Saved/Config/WindowsServer/GameUserSettings.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "platforms": [
+        "windows-x64"
+      ],
+      "section": "ServerSettings",
+      "set": {
+        "ServerAdminPassword": "{{rcon.password}}",
+        "RCONEnabled": "True",
+        "RCONPort": "{{port.rcon}}",
+        "ServerPassword": "{{var.password}}",
+        "ActiveMods": "{{var.mods}}",
+        "ServerPVE": "{{var.pve}}",
+        "TamingSpeedMultiplier": "{{var.tamingSpeed}}",
+        "HarvestAmountMultiplier": "{{var.harvestAmount}}",
+        "XPMultiplier": "{{var.xp}}",
+        "OverrideOfficialDifficulty": "{{var.difficulty}}",
+        "DayCycleSpeedScale": "{{var.dayCycleSpeed}}",
+        "DayTimeSpeedScale": "{{var.dayTimeSpeed}}",
+        "NightTimeSpeedScale": "{{var.nightTimeSpeed}}",
+        "AutoSavePeriodMinutes": "{{var.autoSave}}",
+        "MaxTamedDinos": "{{var.maxTamedDinos}}",
+        "ServerCrosshair": "{{var.crosshair}}",
+        "ShowMapPlayerLocation": "{{var.mapPlayerLocation}}",
+        "AllowThirdPersonPlayer": "{{var.thirdPerson}}",
+        "ServerHardcore": "{{var.hardcore}}",
+        "PlayerDamageMultiplier": "{{var.playerDamage}}",
+        "PlayerResistanceMultiplier": "{{var.playerResistance}}",
+        "DinoDamageMultiplier": "{{var.dinoDamage}}",
+        "DinoResistanceMultiplier": "{{var.dinoResistance}}",
+        "StructureResistanceMultiplier": "{{var.structureResistance}}",
+        "ItemStackSizeMultiplier": "{{var.stackSize}}",
+        "ResourcesRespawnPeriodMultiplier": "{{var.resourceRespawn}}",
+        "HarvestHealthMultiplier": "{{var.harvestHealth}}",
+        "PlayerCharacterFoodDrainMultiplier": "{{var.playerFoodDrain}}",
+        "PlayerCharacterWaterDrainMultiplier": "{{var.playerWaterDrain}}",
+        "DinoCharacterFoodDrainMultiplier": "{{var.dinoFoodDrain}}",
+        "PreventOfflinePvP": "{{var.offlineRaidProtection}}",
+        "PreventOfflinePvPInterval": "{{var.offlineRaidSeconds}}",
+        "MaxPersonalTamedDinos": "{{var.maxPersonalTamedDinos}}",
+        "TheMaxStructuresInRange": "{{var.maxStructures}}",
+        "AllowHitMarkers": "{{var.hitMarkers}}",
+        "AllowFlyerCarryPvE": "{{var.allowFlyerCarryPvE}}",
+        "AlwaysAllowStructurePickup": "{{var.alwaysAllowStructurePickup}}",
+        "DisableStructureDecayPvE": "{{var.disableStructureDecayPvE}}",
+        "AllowCaveBuildingPvE": "{{var.allowCaveBuildingPvE}}",
+        "KickIdlePlayersPeriod": "{{var.kickIdlePlayers}}",
+        "AdminLogging": "{{var.adminLogging}}"
+      },
+      "keepIfEmpty": [
+        "ServerPVE",
+        "TamingSpeedMultiplier",
+        "HarvestAmountMultiplier",
+        "XPMultiplier",
+        "OverrideOfficialDifficulty",
+        "DayCycleSpeedScale",
+        "DayTimeSpeedScale",
+        "NightTimeSpeedScale",
+        "AutoSavePeriodMinutes",
+        "MaxTamedDinos",
+        "ServerCrosshair",
+        "ShowMapPlayerLocation",
+        "AllowThirdPersonPlayer",
+        "ServerHardcore",
+        "PlayerDamageMultiplier",
+        "PlayerResistanceMultiplier",
+        "DinoDamageMultiplier",
+        "DinoResistanceMultiplier",
+        "StructureResistanceMultiplier",
+        "ItemStackSizeMultiplier",
+        "ResourcesRespawnPeriodMultiplier",
+        "HarvestHealthMultiplier",
+        "PlayerCharacterFoodDrainMultiplier",
+        "PlayerCharacterWaterDrainMultiplier",
+        "DinoCharacterFoodDrainMultiplier",
+        "PreventOfflinePvP",
+        "PreventOfflinePvPInterval",
+        "MaxPersonalTamedDinos",
+        "TheMaxStructuresInRange",
+        "AllowHitMarkers",
+        "AllowFlyerCarryPvE",
+        "AlwaysAllowStructurePickup",
+        "DisableStructureDecayPvE",
+        "AllowCaveBuildingPvE",
+        "KickIdlePlayersPeriod",
+        "AdminLogging"
+      ]
+    },
+    {
+      "path": "ShooterGame/Saved/Config/WindowsServer/GameUserSettings.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "platforms": [
+        "windows-x64"
+      ],
+      "section": "SessionSettings",
+      "set": {
+        "SessionName": "{{var.sessionName}}"
+      },
+      "keepIfEmpty": [
+        "SessionName"
+      ]
+    },
+    {
+      "path": "ShooterGame/Saved/Config/WindowsServer/GameUserSettings.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "platforms": [
+        "windows-x64"
+      ],
+      "section": "/Script/ShooterGame.ShooterGameUserSettings",
+      "set": {
+        "Version": "5"
+      }
+    },
+    {
+      "path": "ShooterGame/Saved/Config/WindowsServer/Game.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "platforms": [
+        "windows-x64"
+      ],
+      "section": "/script/shootergame.shootergamemode",
+      "set": {
+        "EggHatchSpeedMultiplier": "{{var.eggHatchSpeed}}",
+        "MatingIntervalMultiplier": "{{var.matingInterval}}",
+        "BabyMatureSpeedMultiplier": "{{var.babyMatureSpeed}}",
+        "MaxNumberOfPlayersInTribe": "{{var.maxPlayersInTribe}}",
+        "bDisableFriendlyFire": "{{var.pvpFriendlyFire}}"
+      },
+      "keepIfEmpty": [
+        "EggHatchSpeedMultiplier",
+        "MatingIntervalMultiplier",
+        "BabyMatureSpeedMultiplier",
+        "MaxNumberOfPlayersInTribe",
+        "bDisableFriendlyFire"
+      ]
+    },
+    {
+      "path": "ShooterGame/Saved/Config/LinuxServer/GameUserSettings.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "platforms": [
+        "linux-x64"
+      ],
+      "section": "ServerSettings",
+      "set": {
+        "ServerAdminPassword": "{{rcon.password}}",
+        "RCONEnabled": "True",
+        "RCONPort": "{{port.rcon}}",
+        "ServerPassword": "{{var.password}}",
+        "ServerPVE": "{{var.pve}}",
+        "TamingSpeedMultiplier": "{{var.tamingSpeed}}",
+        "HarvestAmountMultiplier": "{{var.harvestAmount}}",
+        "XPMultiplier": "{{var.xp}}",
+        "OverrideOfficialDifficulty": "{{var.difficulty}}",
+        "DayCycleSpeedScale": "{{var.dayCycleSpeed}}",
+        "DayTimeSpeedScale": "{{var.dayTimeSpeed}}",
+        "NightTimeSpeedScale": "{{var.nightTimeSpeed}}",
+        "AutoSavePeriodMinutes": "{{var.autoSave}}",
+        "MaxTamedDinos": "{{var.maxTamedDinos}}",
+        "ServerCrosshair": "{{var.crosshair}}",
+        "ShowMapPlayerLocation": "{{var.mapPlayerLocation}}",
+        "AllowThirdPersonPlayer": "{{var.thirdPerson}}",
+        "ServerHardcore": "{{var.hardcore}}",
+        "PlayerDamageMultiplier": "{{var.playerDamage}}",
+        "PlayerResistanceMultiplier": "{{var.playerResistance}}",
+        "DinoDamageMultiplier": "{{var.dinoDamage}}",
+        "DinoResistanceMultiplier": "{{var.dinoResistance}}",
+        "StructureResistanceMultiplier": "{{var.structureResistance}}",
+        "ItemStackSizeMultiplier": "{{var.stackSize}}",
+        "ResourcesRespawnPeriodMultiplier": "{{var.resourceRespawn}}",
+        "HarvestHealthMultiplier": "{{var.harvestHealth}}",
+        "PlayerCharacterFoodDrainMultiplier": "{{var.playerFoodDrain}}",
+        "PlayerCharacterWaterDrainMultiplier": "{{var.playerWaterDrain}}",
+        "DinoCharacterFoodDrainMultiplier": "{{var.dinoFoodDrain}}",
+        "PreventOfflinePvP": "{{var.offlineRaidProtection}}",
+        "PreventOfflinePvPInterval": "{{var.offlineRaidSeconds}}",
+        "MaxPersonalTamedDinos": "{{var.maxPersonalTamedDinos}}",
+        "TheMaxStructuresInRange": "{{var.maxStructures}}",
+        "AllowHitMarkers": "{{var.hitMarkers}}",
+        "AllowFlyerCarryPvE": "{{var.allowFlyerCarryPvE}}",
+        "AlwaysAllowStructurePickup": "{{var.alwaysAllowStructurePickup}}",
+        "DisableStructureDecayPvE": "{{var.disableStructureDecayPvE}}",
+        "AllowCaveBuildingPvE": "{{var.allowCaveBuildingPvE}}",
+        "KickIdlePlayersPeriod": "{{var.kickIdlePlayers}}",
+        "AdminLogging": "{{var.adminLogging}}"
+      },
+      "keepIfEmpty": [
+        "ServerPVE",
+        "TamingSpeedMultiplier",
+        "HarvestAmountMultiplier",
+        "XPMultiplier",
+        "OverrideOfficialDifficulty",
+        "DayCycleSpeedScale",
+        "DayTimeSpeedScale",
+        "NightTimeSpeedScale",
+        "AutoSavePeriodMinutes",
+        "MaxTamedDinos",
+        "ServerCrosshair",
+        "ShowMapPlayerLocation",
+        "AllowThirdPersonPlayer",
+        "ServerHardcore",
+        "PlayerDamageMultiplier",
+        "PlayerResistanceMultiplier",
+        "DinoDamageMultiplier",
+        "DinoResistanceMultiplier",
+        "StructureResistanceMultiplier",
+        "ItemStackSizeMultiplier",
+        "ResourcesRespawnPeriodMultiplier",
+        "HarvestHealthMultiplier",
+        "PlayerCharacterFoodDrainMultiplier",
+        "PlayerCharacterWaterDrainMultiplier",
+        "DinoCharacterFoodDrainMultiplier",
+        "PreventOfflinePvP",
+        "PreventOfflinePvPInterval",
+        "MaxPersonalTamedDinos",
+        "TheMaxStructuresInRange",
+        "AllowHitMarkers",
+        "AllowFlyerCarryPvE",
+        "AlwaysAllowStructurePickup",
+        "DisableStructureDecayPvE",
+        "AllowCaveBuildingPvE",
+        "KickIdlePlayersPeriod",
+        "AdminLogging"
+      ]
+    },
+    {
+      "path": "ShooterGame/Saved/Config/LinuxServer/GameUserSettings.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "platforms": [
+        "linux-x64"
+      ],
+      "section": "SessionSettings",
+      "set": {
+        "SessionName": "{{var.sessionName}}"
+      },
+      "keepIfEmpty": [
+        "SessionName"
+      ]
+    },
+    {
+      "path": "ShooterGame/Saved/Config/LinuxServer/GameUserSettings.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "platforms": [
+        "linux-x64"
+      ],
+      "section": "/Script/ShooterGame.ShooterGameUserSettings",
+      "set": {
+        "Version": "5"
+      }
+    },
+    {
+      "path": "ShooterGame/Saved/Config/LinuxServer/Game.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "platforms": [
+        "linux-x64"
+      ],
+      "section": "/script/shootergame.shootergamemode",
+      "set": {
+        "EggHatchSpeedMultiplier": "{{var.eggHatchSpeed}}",
+        "MatingIntervalMultiplier": "{{var.matingInterval}}",
+        "BabyMatureSpeedMultiplier": "{{var.babyMatureSpeed}}",
+        "MaxNumberOfPlayersInTribe": "{{var.maxPlayersInTribe}}",
+        "bDisableFriendlyFire": "{{var.pvpFriendlyFire}}"
+      },
+      "keepIfEmpty": [
+        "EggHatchSpeedMultiplier",
+        "MatingIntervalMultiplier",
+        "BabyMatureSpeedMultiplier",
+        "MaxNumberOfPlayersInTribe",
+        "bDisableFriendlyFire"
+      ]
+    }
+  ],
+  "readiness": {
+    "type": "logPattern",
+    "pattern": "Full Startup: ",
+    "timeoutSeconds": 1800
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "rconCommand",
+        "command": "SaveWorld"
+      },
+      {
+        "type": "wait",
+        "seconds": 5
+      },
+      {
+        "type": "rconCommand",
+        "command": "DoExit"
+      }
+    ],
+    "timeoutSeconds": 300
+  },
+  "backup": {
+    "include": [
+      "ShooterGame/Saved/SavedArks/**",
+      "ShooterGame/Saved/Config/WindowsServer/*.ini",
+      "ShooterGame/Saved/Config/LinuxServer/*.ini"
+    ],
+    "exclude": [
+      "**/*.log"
+    ],
+    "save": {
+      "commands": [
+        "SaveWorld"
+      ],
+      "waitSeconds": 10
+    }
+  },
+  "query": {
+    "protocol": "a2s",
+    "port": "query"
+  },
+  "commands": {
+    "broadcast": "ServerChat {{message}}"
+  }
+}

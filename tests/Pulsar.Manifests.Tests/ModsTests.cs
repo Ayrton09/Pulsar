@@ -18,7 +18,7 @@ public sealed class ModsTests
         var paper = modrinth.Types["paper"];
         Assert.Equal(("plugin", "plugins"), (paper.ProjectType, paper.Folder));
         Assert.Equal(["paper", "spigot", "bukkit"], paper.Loaders);
-        Assert.Equal(["fabric", "forge", "neoforge", "paper", "purpur"], modrinth.Types.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["fabric", "folia", "forge", "neoforge", "paper", "purpur"], modrinth.Types.Keys.Order(StringComparer.Ordinal));
         Assert.All(modrinth.Types.Where(t => t.Key is "fabric" or "forge" or "neoforge"), t => Assert.Equal(("mod", "mods"), (t.Value.ProjectType, t.Value.Folder)));
         Assert.DoesNotContain("vanilla", modrinth.Types.Keys); // Mojang's own server takes neither
         Assert.Equal(["mods", "plugins"], ModFiles.Folders(manifest).Keys.Order(StringComparer.Ordinal));

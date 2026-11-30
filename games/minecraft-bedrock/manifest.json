@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "minecraft-bedrock",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "name": "Minecraft: Bedrock Edition",
   "description": "Minecraft: Bedrock Edition's dedicated server, downloaded from Mojang (its program signed by Microsoft). Players on Windows, consoles and phones join with the same version of the game.",
   "authors": ["Pulsar contributors"],
@@ -15,8 +15,8 @@
       "options": [ { "value": "accepted", "label": "I accept it" } ],
       "description": "Mojang's terms and privacy policy: https://aka.ms/MinecraftEULA and https://go.microsoft.com/fwlink/?LinkId=521839. Using the server means accepting them." },
     { "key": "version", "label": "Minecraft version", "type": "string", "default": "latest", "maxLength": 24,
-      "pattern": "^(latest|[0-9]{1,4}(\\.[0-9]{1,4}){2,3})$",
-      "description": "'latest' for the latest release, or a version such as 1.21.50.07. Players need the same version. Changing it takes an update." },
+      "pattern": "^(latest|preview|[0-9]{1,4}(\\.[0-9]{1,4}){2,3})$",
+      "description": "'latest' for the latest release, 'preview' for the latest preview (for players on Minecraft Preview), or a release such as 1.21.50.07. Players need the same version. Changing it takes an update." },
     { "key": "serverName", "label": "Server name", "type": "string", "maxLength": 64, "pattern": "^[^;\\\\]{1,64}$",
       "description": "Shown to players in the server list. Leave it empty to keep the name set in the game's files (or the game's own)." },
     { "key": "maxPlayers", "label": "Slots", "type": "integer", "default": 10, "min": 1, "max": 200 },
@@ -63,7 +63,35 @@
       "options": [
         { "value": "None", "label": "Open" }, { "value": "Dropped", "label": "Messages dropped silently" },
         { "value": "Disabled", "label": "Turned off for everyone" }
-      ] }
+      ] },
+    { "key": "disableCustomSkins", "label": "Block custom skins", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Only skins from the Marketplace or the game itself." },
+    { "key": "disablePlayerInteraction", "label": "Players ignore each other", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Clients do not let players interact with each other." },
+    { "key": "clientSideChunks", "label": "Clients generate far chunks", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Less work for the server beyond what players interact with." },
+    { "key": "movementStrict", "label": "Strict movement checks", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Fewer movement cheats, more position corrections for players with lag." },
+    { "key": "attackRangeValidation", "label": "Attack range check", "type": "enum", "options": [{ "value": "disabled", "label": "Off" }, { "value": "observe", "label": "Log only" }, { "value": "enforce", "label": "Enforce" }], "description": "Checks that players hit only what is within reach." },
+    { "key": "attackRequestValidation", "label": "Attack type check", "type": "enum", "options": [{ "value": "disabled", "label": "Off" }, { "value": "observe", "label": "Log only" }, { "value": "enforce", "label": "Enforce" }], "description": "Checks that attacks match the item used." },
+    { "key": "compressionThreshold", "label": "Network compression threshold (bytes)", "type": "integer", "min": 0, "max": 65535, "description": "Packets this size or larger are compressed." },
+    { "key": "compressionAlgorithm", "label": "Network compression", "type": "enum", "options": [{ "value": "zlib", "label": "zlib" }, { "value": "snappy", "label": "Snappy (less CPU, more bandwidth)" }]},
+    { "key": "contentLogConsole", "label": "Add-on errors in the console", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Errors of behavior and resource packs show in the console." },
+    { "key": "contentLogFile", "label": "Add-on errors to a file", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }]},
+    { "key": "keepInventory", "label": "Keep inventory on death", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "showCoordinates", "label": "Show coordinates", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "pvp", "label": "Players can hurt each other", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "mobGriefing", "label": "Mobs change blocks", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Creepers break blocks, endermen pick them up, and so on. A game rule, set each time the server starts." },
+    { "key": "fireTick", "label": "Fire spreads", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "daylightCycle", "label": "Day and night cycle", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "No: time stays where it is. A game rule, set each time the server starts." },
+    { "key": "weatherCycle", "label": "Weather changes", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "naturalRegeneration", "label": "Health regenerates", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "immediateRespawn", "label": "Respawn at once", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "No death screen. A game rule, set each time the server starts." },
+    { "key": "showDeathMessages", "label": "Death messages in chat", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "spawnMobs", "label": "Spawn mobs", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "fallDamage", "label": "Fall damage", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "tntExplodes", "label": "TNT explodes", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "commandBlocks", "label": "Command blocks", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "spawnPhantoms", "label": "Phantoms", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Phantoms come for players who have not slept. A game rule, set each time the server starts." },
+    { "key": "showDaysPlayed", "label": "Show days played", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "sleepingPercentage", "label": "Players sleeping to skip the night (%)", "type": "integer", "min": 0, "max": 100, "description": "Of the players online. 0: one is enough. A game rule, set each time the server starts." },
+    { "key": "spawnRadius", "label": "Respawn radius (blocks)", "type": "integer", "min": 0, "max": 128, "description": "How far from the world spawn players appear. A game rule, set each time the server starts." }
   ],
 
   "ports": [
@@ -111,13 +139,47 @@
         "player-idle-timeout": "{{var.idleTimeout}}",
         "max-threads": "{{var.maxThreads}}",
         "texturepack-required": "{{var.texturepackRequired}}",
-        "chat-restriction": "{{var.chatRestriction}}"
+        "chat-restriction": "{{var.chatRestriction}}",
+        "disable-custom-skins": "{{var.disableCustomSkins}}",
+        "disable-player-interaction": "{{var.disablePlayerInteraction}}",
+        "client-side-chunk-generation-enabled": "{{var.clientSideChunks}}",
+        "server-authoritative-movement-strict": "{{var.movementStrict}}",
+        "server-authoritative-entity-attack-range-validation": "{{var.attackRangeValidation}}",
+        "server-authoritative-entity-attack-request-validation": "{{var.attackRequestValidation}}",
+        "compression-threshold": "{{var.compressionThreshold}}",
+        "compression-algorithm": "{{var.compressionAlgorithm}}",
+        "content-log-console-output-enabled": "{{var.contentLogConsole}}",
+        "content-log-file-enabled": "{{var.contentLogFile}}"
       },
       "keepIfEmpty": ["server-name", "level-name", "level-seed", "view-distance", "tick-distance", "allow-cheats", "force-gamemode", "default-player-permission-level",
-        "player-idle-timeout", "max-threads", "texturepack-required", "chat-restriction"] }
+        "player-idle-timeout", "max-threads", "texturepack-required", "chat-restriction",
+        "disable-custom-skins", "disable-player-interaction", "client-side-chunk-generation-enabled", "server-authoritative-movement-strict", "server-authoritative-entity-attack-range-validation", "server-authoritative-entity-attack-request-validation", "compression-threshold", "compression-algorithm", "content-log-console-output-enabled", "content-log-file-enabled"] }
   ],
 
   "readiness": { "type": "logPattern", "pattern": "Server started\\.", "timeoutSeconds": 300 },
+
+  "ready": {
+    "commands": [
+      { "if": "set.keepInventory", "then": ["gamerule keepinventory {{var.keepInventory}}"] },
+      { "if": "set.showCoordinates", "then": ["gamerule showcoordinates {{var.showCoordinates}}"] },
+      { "if": "set.pvp", "then": ["gamerule pvp {{var.pvp}}"] },
+      { "if": "set.mobGriefing", "then": ["gamerule mobgriefing {{var.mobGriefing}}"] },
+      { "if": "set.fireTick", "then": ["gamerule dofiretick {{var.fireTick}}"] },
+      { "if": "set.daylightCycle", "then": ["gamerule dodaylightcycle {{var.daylightCycle}}"] },
+      { "if": "set.weatherCycle", "then": ["gamerule doweathercycle {{var.weatherCycle}}"] },
+      { "if": "set.naturalRegeneration", "then": ["gamerule naturalregeneration {{var.naturalRegeneration}}"] },
+      { "if": "set.immediateRespawn", "then": ["gamerule doimmediaterespawn {{var.immediateRespawn}}"] },
+      { "if": "set.showDeathMessages", "then": ["gamerule showdeathmessages {{var.showDeathMessages}}"] },
+      { "if": "set.spawnMobs", "then": ["gamerule domobspawning {{var.spawnMobs}}"] },
+      { "if": "set.fallDamage", "then": ["gamerule falldamage {{var.fallDamage}}"] },
+      { "if": "set.tntExplodes", "then": ["gamerule tntexplodes {{var.tntExplodes}}"] },
+      { "if": "set.commandBlocks", "then": ["gamerule commandblocksenabled {{var.commandBlocks}}"] },
+      { "if": "set.spawnPhantoms", "then": ["gamerule doinsomnia {{var.spawnPhantoms}}"] },
+      { "if": "set.showDaysPlayed", "then": ["gamerule showdaysplayed {{var.showDaysPlayed}}"] },
+      { "if": "set.sleepingPercentage", "then": ["gamerule playerssleepingpercentage {{var.sleepingPercentage}}"] },
+      { "if": "set.spawnRadius", "then": ["gamerule spawnradius {{var.spawnRadius}}"] }
+    ]
+  },
 
   "stop": {
     "steps": [ { "type": "consoleCommand", "command": "stop" } ],
@@ -125,7 +187,7 @@
   },
 
   "backup": {
-    "include": ["worlds/**", "server.properties", "allowlist.json", "permissions.json"],
+    "include": ["worlds/**", "*.properties", "*.json", "config/**", "development_behavior_packs/**", "development_resource_packs/**"],
     "save": { "commands": ["save hold"], "waitSeconds": 15, "resume": ["save resume"] }
   },
   "commands": {

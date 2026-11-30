@@ -12,6 +12,7 @@ const steamApps: Readonly<Record<string, number>> = {
   '7dtd': 251570,
   'abiotic-factor': 427410,
   'ark-sa': 2399830,
+  'ark-se': 346110,
   'arma-reforger': 1874880,
   'conan-exiles': 440900,
   cs16: 10,

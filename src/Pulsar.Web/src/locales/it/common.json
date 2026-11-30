@@ -3175,6 +3175,279 @@
         }
       }
     },
+    "ark-se": {
+      "description": "Server dedicato di ARK: Survival Evolved (il gioco originale, non Ascended), installato in modo anonimo con SteamCMD (circa 23 GB, tutte le mappe ufficiali incluse). La password admin richiesta dal gioco (enablecheats) è la password RCON del server: scegline una nelle sue Impostazioni, in Password RCON.",
+      "variables": {
+        "sessionName": {
+          "label": "Nome del server",
+          "description": "Come lo vedono i giocatori nell'elenco dei server. Lascialo vuoto per mantenere il nome dei file del gioco (o quello del gioco stesso)."
+        },
+        "map": {
+          "label": "Mappa",
+          "description": "Tutte le mappe ufficiali sono incluse nel server. Ogni mappa ha il proprio salvataggio.",
+          "options": {
+            "TheIsland": "The Island",
+            "TheCenter": "The Center",
+            "ScorchedEarth_P": "Scorched Earth",
+            "Ragnarok": "Ragnarok",
+            "Aberration_P": "Aberration",
+            "Extinction": "Extinction",
+            "Valguero_P": "Valguero",
+            "Genesis": "Genesis: Part 1",
+            "Gen2": "Genesis: Part 2",
+            "CrystalIsles": "Crystal Isles",
+            "LostIsland": "Lost Island",
+            "Fjordur": "Fjordur",
+            "Aquatica": "Aquatica",
+            "PGARK": "Generata proceduralmente"
+          }
+        },
+        "customMap": {
+          "label": "Mappa da una mod",
+          "description": "Una mappa aggiunta da una mod, con il suo nome (la sua mod anche in Mod); sostituisce la mappa qui sopra. Lascialo vuoto per una mappa ufficiale."
+        },
+        "maxPlayers": {
+          "label": "Slots"
+        },
+        "password": {
+          "label": "Password di accesso",
+          "description": "I giocatori ne hanno bisogno per entrare. Lasciare vuoto per un server aperto."
+        },
+        "mods": {
+          "label": "Mod",
+          "description": "ID dello Steam Workshop separati da virgole; il primo ha la priorità più alta. Il server li scarica e li aggiorna da solo all'avvio, solo sui nodi Windows (il suo server Linux non può farlo); i giocatori li ricevono quando entrano."
+        },
+        "battleye": {
+          "label": "Anti-cheat BattlEye"
+        },
+        "crossplay": {
+          "label": "Crossplay con Epic Games",
+          "description": "Possono entrare anche i giocatori della versione Epic Games Store."
+        },
+        "pve": {
+          "label": "PvE",
+          "description": "I giocatori e i loro dino non possono farsi del male a vicenda.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "tamingSpeed": {
+          "label": "Velocità di addomesticamento",
+          "description": "1 è quella del gioco; 3 addomestica tre volte più in fretta."
+        },
+        "harvestAmount": {
+          "label": "Quantità di raccolta",
+          "description": "Risorse ottenute per colpo. 1 è quella del gioco."
+        },
+        "xp": {
+          "label": "Esperienza",
+          "description": "Esperienza guadagnata. 1 è quella del gioco."
+        },
+        "difficulty": {
+          "label": "Difficoltà",
+          "description": "Imposta il livello massimo dei dino selvatici: 5 per il livello 150, 1 per il livello 30."
+        },
+        "dayCycleSpeed": {
+          "label": "Velocità del ciclo giorno/notte",
+          "description": "Quanto in fretta passa il tempo. 1 è quella del gioco."
+        },
+        "dayTimeSpeed": {
+          "label": "Velocità del giorno",
+          "description": "Quanto in fretta passa il giorno, in aggiunta alla velocità del ciclo."
+        },
+        "nightTimeSpeed": {
+          "label": "Velocità della notte",
+          "description": "Quanto in fretta passa la notte, in aggiunta alla velocità del ciclo."
+        },
+        "autoSave": {
+          "label": "Salvataggio automatico ogni (min)"
+        },
+        "maxTamedDinos": {
+          "label": "Dino addomesticati max.",
+          "description": "Per tutto il server."
+        },
+        "crosshair": {
+          "label": "Mirino",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "mapPlayerLocation": {
+          "label": "Mostra i giocatori sulla mappa",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "thirdPerson": {
+          "label": "Vista in terza persona",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "eggHatchSpeed": {
+          "label": "Velocità di schiusa delle uova",
+          "description": "Più alto, le uova si schiudono più in fretta. 1 è quella del gioco."
+        },
+        "matingInterval": {
+          "label": "Intervallo di accoppiamento",
+          "description": "Tempo tra un accoppiamento e l'altro: più basso, prima. 1 è quello del gioco."
+        },
+        "babyMatureSpeed": {
+          "label": "Velocità di maturazione dei cuccioli",
+          "description": "Più alto, i cuccioli crescono più in fretta. 1 è quella del gioco."
+        },
+        "hardcore": {
+          "label": "Hardcore",
+          "description": "I personaggi tornano al livello 1 quando muoiono.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "playerDamage": {
+          "label": "Danni dei giocatori",
+          "description": "Danni inflitti dai giocatori. 1 è il valore del gioco."
+        },
+        "playerResistance": {
+          "label": "Resistenza dei giocatori",
+          "description": "Più alto significa che i giocatori subiscono meno danni. 1 è il valore del gioco."
+        },
+        "dinoDamage": {
+          "label": "Danni dei dino selvatici",
+          "description": "Danni inflitti dai dino selvatici. 1 è il valore del gioco."
+        },
+        "dinoResistance": {
+          "label": "Resistenza dei dino selvatici",
+          "description": "Più alto significa che i dino selvatici subiscono meno danni. 1 è il valore del gioco."
+        },
+        "structureResistance": {
+          "label": "Resistenza delle strutture",
+          "description": "Più alto significa che le strutture subiscono meno danni. 1 è il valore del gioco."
+        },
+        "stackSize": {
+          "label": "Dimensione delle pile di oggetti",
+          "description": "Moltiplica la dimensione di tutte le pile. 1 è il valore del gioco."
+        },
+        "resourceRespawn": {
+          "label": "Periodo di ricomparsa delle risorse",
+          "description": "Più basso fa ricomparire prima le risorse. 1 è il valore del gioco."
+        },
+        "harvestHealth": {
+          "label": "Salute delle risorse",
+          "description": "Salute di alberi, rocce e carcasse. 1 è il valore del gioco."
+        },
+        "playerFoodDrain": {
+          "label": "Consumo di cibo dei giocatori",
+          "description": "Più alto fa venire fame prima ai giocatori. 1 è il valore del gioco."
+        },
+        "playerWaterDrain": {
+          "label": "Consumo di acqua dei giocatori",
+          "description": "Più alto fa venire sete prima ai giocatori. 1 è il valore del gioco."
+        },
+        "dinoFoodDrain": {
+          "label": "Consumo di cibo dei dino",
+          "description": "Più alto fa venire fame prima ai dino addomesticati. 1 è il valore del gioco."
+        },
+        "offlineRaidProtection": {
+          "label": "Protezione dai raid offline",
+          "description": "Le tribù non possono essere attaccate finché tutti i loro membri sono offline.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "offlineRaidSeconds": {
+          "label": "Ritardo della protezione dai raid (s)",
+          "description": "Secondi da quando se ne va l'ultimo membro all'inizio della protezione."
+        },
+        "maxPersonalTamedDinos": {
+          "label": "Dino addomesticati max. per tribù",
+          "description": "0 disattiva il limite."
+        },
+        "maxStructures": {
+          "label": "Strutture max. nel raggio"
+        },
+        "hitMarkers": {
+          "label": "Indicatori di colpo",
+          "description": "Indicatori di colpo per gli attacchi a distanza.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "maxPlayersInTribe": {
+          "label": "Giocatori per tribù",
+          "description": "0 significa nessun limite."
+        },
+        "pvpFriendlyFire": {
+          "label": "Niente fuoco amico (PvP)",
+          "description": "Sui server PvP, i membri della tribù, i loro dino e le loro strutture non possono farsi del male a vicenda.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "allowFlyerCarryPvE": {
+          "label": "I volanti trasportano creature in PvE",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "alwaysAllowStructurePickup": {
+          "label": "Raccogli sempre le strutture",
+          "description": "Non solo nei primi secondi dopo averle piazzate.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "disableStructureDecayPvE": {
+          "label": "Nessun deterioramento delle strutture in PvE",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "allowCaveBuildingPvE": {
+          "label": "Costruire nelle grotte in PvE",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        },
+        "kickIdlePlayers": {
+          "label": "Espelli i giocatori inattivi dopo (s)",
+          "description": "Secondi senza muoversi. 0: mai."
+        },
+        "adminLogging": {
+          "label": "Comandi admin in chat",
+          "description": "Tutti vedono i comandi admin usati.",
+          "options": {
+            "True": "Sì",
+            "False": "No"
+          }
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Gioco",
+          "description": "I giocatori si connettono qui."
+        },
+        "query": {
+          "label": "Query",
+          "description": "L'elenco dei server di Steam interroga qui (così i giocatori trovano il server)."
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "La console usata da Pulsar, solo su questa macchina."
+        }
+      }
+    },
     "arma-reforger": {
       "description": "Server dedicato di Arma Reforger, installato in modo anonimo con SteamCMD. Le sue impostazioni sono in server.json, mentre log, salvataggi e mod si trovano nella cartella profile del server.",
       "variables": {
@@ -4133,11 +4406,12 @@
         },
         "serverType": {
           "label": "Tipo di server",
-          "description": "Paper e Purpur usano plugin Bukkit; Fabric, Forge e NeoForge usano mod. Con 'latest', la versione di Minecraft più recente supportata dal tipo. Cambiarlo richiede un aggiornamento, che installa il nuovo tipo. Il mondo resta, ma potrebbe non caricarsi con un altro tipo: i mondi di Paper e Purpur hanno bisogno del loro data pack, e un mondo creato con delle mod ha bisogno di quelle mod. Fai prima un backup.",
+          "description": "Paper e Purpur usano plugin Bukkit, Folia solo plugin fatti per lui (esegue il mondo su più thread, per molti giocatori); Fabric, Forge e NeoForge usano mod. Con 'latest', la versione di Minecraft più recente supportata dal tipo. Cambiarlo richiede un aggiornamento, che installa il nuovo tipo. Il mondo resta, ma potrebbe non caricarsi con un altro tipo: i mondi di Paper e Purpur hanno bisogno del loro data pack, e un mondo creato con mod ha bisogno di quelle mod. Fai prima un backup.",
           "options": {
             "vanilla": "Vanilla (Mojang)",
             "paper": "Paper (plugin)",
             "purpur": "Purpur (plugin)",
+            "folia": "Folia (plugin, molti giocatori)",
             "fabric": "Fabric (mod)",
             "forge": "Forge (mod)",
             "neoforge": "NeoForge (mod)"
@@ -4156,6 +4430,14 @@
         "memoryMb": {
           "label": "Memoria (MB)",
           "description": "La massima memoria che Java può usare per il server."
+        },
+        "minMemoryMb": {
+          "label": "Memoria all'avvio (MB)",
+          "description": "Memoria che Java prende all'avvio (-Xms). Vuoto: la scelta di Java. Non più della memoria qui sopra, altrimenti il server non si avvia."
+        },
+        "optimizedFlags": {
+          "label": "Flag Java ottimizzati (Aikar)",
+          "description": "Le impostazioni del garbage collector usate dalla maggior parte dei server Paper, per picchi di lag più brevi. Rendono meglio con la memoria all'avvio uguale alla memoria."
         },
         "difficulty": {
           "label": "Difficoltà",
@@ -4184,7 +4466,7 @@
         },
         "pvp": {
           "label": "I giocatori possono farsi del male",
-          "description": "Vale solo per Minecraft 1.21.8 e precedenti: le versioni più recenti usano invece la regola di gioco pvp."
+          "description": "Impostato in server.properties fino a Minecraft 1.21.8, e come regola di gioco pvp a ogni avvio del server nelle versioni più recenti."
         },
         "seed": {
           "label": "Seed del mondo",
@@ -4305,6 +4587,230 @@
         "resourcePackPrompt": {
           "label": "Messaggio del pacchetto risorse",
           "description": "Testo mostrato ai giocatori quando viene proposto il pacchetto."
+        },
+        "levelName": {
+          "label": "Mondo",
+          "description": "La cartella del mondo. Un nuovo nome avvia un nuovo mondo; il vecchio resta."
+        },
+        "levelType": {
+          "label": "Tipo di mondo",
+          "description": "Usato solo alla creazione del mondo.",
+          "options": {
+            "normal": "Normale",
+            "flat": "Superpiatto",
+            "large_biomes": "Biomi grandi",
+            "amplified": "Amplificato",
+            "single_biome_surface": "Bioma singolo"
+          }
+        },
+        "allowNether": {
+          "label": "Consenti il Nether",
+          "description": "I giocatori possono attraversare i portali del Nether.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "enableCommandBlock": {
+          "label": "Blocchi comando",
+          "description": "I blocchi comando eseguono i loro comandi.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "spawnMonsters": {
+          "label": "Comparsa di mostri",
+          "description": "Compaiono mob ostili.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "keepInventory": {
+          "label": "Mantieni l'inventario alla morte",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "mobGriefing": {
+          "label": "I mob modificano i blocchi",
+          "description": "I creeper distruggono blocchi, gli enderman li raccolgono e così via. Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "daylightCycle": {
+          "label": "Ciclo giorno e notte",
+          "description": "No: l'ora resta ferma. Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "weatherCycle": {
+          "label": "Cambi di meteo",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "naturalRegeneration": {
+          "label": "La salute si rigenera",
+          "description": "I giocatori guariscono quando la barra della fame è piena. Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "immediateRespawn": {
+          "label": "Rinascita immediata",
+          "description": "Nessuna schermata di morte. Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "showDeathMessages": {
+          "label": "Messaggi di morte in chat",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "announceAdvancements": {
+          "label": "Progressi in chat",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "spawnMobs": {
+          "label": "Comparsa di mob",
+          "description": "Qualsiasi mob, animali compresi. Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "fallDamage": {
+          "label": "Danni da caduta",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "spawnPhantoms": {
+          "label": "Phantom",
+          "description": "I phantom attaccano i giocatori che non hanno dormito. Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "tntExplodes": {
+          "label": "Il TNT esplode",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "sleepingPercentage": {
+          "label": "Giocatori che dormono per saltare la notte (%)",
+          "description": "Dei giocatori online. 0: ne basta uno. Una regola di gioco, impostata a ogni avvio del server."
+        },
+        "spawnRadius": {
+          "label": "Raggio di rinascita (blocchi)",
+          "description": "A che distanza dallo spawn del mondo compaiono i giocatori. Una regola di gioco, impostata a ogni avvio del server."
+        },
+        "enableStatus": {
+          "label": "Mostra nell'elenco dei server",
+          "description": "No: il server appare offline nell'elenco, ma i giocatori possono comunque entrare.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "preventProxy": {
+          "label": "Rifiuta i giocatori dietro VPN o proxy",
+          "description": "I giocatori il cui indirizzo differisce da quello visto da Mojang vengono espulsi.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "broadcastConsoleToOps": {
+          "label": "Mostra i comandi della console agli operatori",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "chatSpam": {
+          "label": "Limite di spam in chat (s)",
+          "description": "I giocatori che scrivono troppo in fretta in questo tempo vengono espulsi (26.2 e successive). 0: mai."
+        },
+        "commandSpam": {
+          "label": "Limite di spam dei comandi (s)",
+          "description": "Lo stesso per i comandi (26.2 e successive). 0: mai."
+        },
+        "functionPermissionLevel": {
+          "label": "Livello di permessi delle funzioni",
+          "description": "Il livello con cui vengono eseguite le funzioni dei data pack.",
+          "options": {
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "4": "4"
+          }
+        },
+        "networkCompression": {
+          "label": "Soglia di compressione di rete (byte)",
+          "description": "I pacchetti di questa dimensione o più grandi vengono compressi. -1: nessuno (per un server sulla stessa rete dei suoi giocatori)."
+        },
+        "rateLimit": {
+          "label": "Limite di pacchetti (al secondo)",
+          "description": "I giocatori che ne inviano di più vengono espulsi. 0: nessun limite."
+        },
+        "regionCompression": {
+          "label": "Compressione dei file di regione",
+          "description": "Per i chunk salvati da ora in poi.",
+          "options": {
+            "deflate": "Deflate",
+            "lz4": "LZ4 (più veloce, più grande)",
+            "none": "Nessuna"
+          }
+        },
+        "syncChunkWrites": {
+          "label": "Scrivi i chunk in modo sincrono",
+          "description": "Più sicuro se la macchina perde l'alimentazione; No è più veloce.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "acceptsTransfers": {
+          "label": "Accetta i giocatori trasferiti",
+          "description": "Giocatori inviati qui da un altro server con /transfer.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "logIps": {
+          "label": "Registra gli indirizzi dei giocatori",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
         }
       },
       "ports": {
@@ -6247,7 +6753,7 @@
         },
         "version": {
           "label": "Versione di Minecraft",
-          "description": "'latest' per l'ultima versione stabile, oppure una versione come 1.21.50.07. I giocatori devono avere la stessa versione. Cambiarla richiede un aggiornamento."
+          "description": "'latest' per l'ultima release, 'preview' per l'ultima anteprima (per i giocatori di Minecraft Preview), o una versione come 1.21.50.07. I giocatori hanno bisogno della stessa versione. Cambiarla richiede un aggiornamento."
         },
         "serverName": {
           "label": "Nome del server",
@@ -6348,6 +6854,218 @@
             "Dropped": "Messaggi scartati in silenzio",
             "Disabled": "Disattivata per tutti"
           }
+        },
+        "disableCustomSkins": {
+          "label": "Blocca le skin personalizzate",
+          "description": "Solo skin del Marketplace o del gioco stesso.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "disablePlayerInteraction": {
+          "label": "I giocatori si ignorano a vicenda",
+          "description": "I client non permettono ai giocatori di interagire tra loro.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "clientSideChunks": {
+          "label": "I client generano i chunk lontani",
+          "description": "Meno lavoro per il server oltre ciò con cui i giocatori interagiscono.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "movementStrict": {
+          "label": "Controlli di movimento rigorosi",
+          "description": "Meno trucchi di movimento, più correzioni di posizione per i giocatori con lag.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "attackRangeValidation": {
+          "label": "Controllo della portata d'attacco",
+          "description": "Verifica che i giocatori colpiscano solo ciò che è a portata.",
+          "options": {
+            "disabled": "Disattivato",
+            "observe": "Solo registro",
+            "enforce": "Applica"
+          }
+        },
+        "attackRequestValidation": {
+          "label": "Controllo del tipo di attacco",
+          "description": "Verifica che gli attacchi corrispondano all'oggetto usato.",
+          "options": {
+            "disabled": "Disattivato",
+            "observe": "Solo registro",
+            "enforce": "Applica"
+          }
+        },
+        "compressionThreshold": {
+          "label": "Soglia di compressione di rete (byte)",
+          "description": "I pacchetti di questa dimensione o più grandi vengono compressi."
+        },
+        "compressionAlgorithm": {
+          "label": "Compressione di rete",
+          "options": {
+            "zlib": "zlib",
+            "snappy": "Snappy (meno CPU, più banda)"
+          }
+        },
+        "contentLogConsole": {
+          "label": "Errori degli add-on nella console",
+          "description": "Gli errori dei behavior pack e dei resource pack compaiono nella console.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "contentLogFile": {
+          "label": "Errori degli add-on in un file",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "keepInventory": {
+          "label": "Mantieni l'inventario alla morte",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "showCoordinates": {
+          "label": "Mostra le coordinate",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "pvp": {
+          "label": "I giocatori possono farsi del male",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "mobGriefing": {
+          "label": "I mob modificano i blocchi",
+          "description": "I creeper distruggono blocchi, gli enderman li raccolgono e così via. Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "fireTick": {
+          "label": "Il fuoco si propaga",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "daylightCycle": {
+          "label": "Ciclo giorno e notte",
+          "description": "No: l'ora resta ferma. Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "weatherCycle": {
+          "label": "Cambi di meteo",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "naturalRegeneration": {
+          "label": "La salute si rigenera",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "immediateRespawn": {
+          "label": "Rinascita immediata",
+          "description": "Nessuna schermata di morte. Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "showDeathMessages": {
+          "label": "Messaggi di morte in chat",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "spawnMobs": {
+          "label": "Comparsa di mob",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "fallDamage": {
+          "label": "Danni da caduta",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "tntExplodes": {
+          "label": "Il TNT esplode",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "commandBlocks": {
+          "label": "Blocchi comando",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "spawnPhantoms": {
+          "label": "Phantom",
+          "description": "I phantom attaccano i giocatori che non hanno dormito. Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "showDaysPlayed": {
+          "label": "Mostra i giorni giocati",
+          "description": "Una regola di gioco, impostata a ogni avvio del server.",
+          "options": {
+            "true": "Sì",
+            "false": "No"
+          }
+        },
+        "sleepingPercentage": {
+          "label": "Giocatori che dormono per saltare la notte (%)",
+          "description": "Dei giocatori online. 0: ne basta uno. Una regola di gioco, impostata a ogni avvio del server."
+        },
+        "spawnRadius": {
+          "label": "Raggio di rinascita (blocchi)",
+          "description": "A che distanza dallo spawn del mondo compaiono i giocatori. Una regola di gioco, impostata a ogni avvio del server."
         }
       },
       "ports": {

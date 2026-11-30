@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "minecraft",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "name": "Minecraft: Java Edition",
   "description": "Minecraft: Java Edition's dedicated server, downloaded from Mojang (or Paper, Purpur, Fabric, Forge or NeoForge from their publishers), with the Java runtime its version needs (Eclipse Temurin, from Adoptium). Players need Minecraft: Java Edition of the same version, and the same mods on Fabric, Forge or NeoForge.",
   "authors": ["Pulsar contributors"],
@@ -22,11 +22,12 @@
         { "value": "vanilla", "label": "Vanilla (Mojang)", "map": { "jar": "server.jar", "argfile": "" } },
         { "value": "paper", "label": "Paper (plugins)", "map": { "jar": "server.jar", "argfile": "" } },
         { "value": "purpur", "label": "Purpur (plugins)", "map": { "jar": "server.jar", "argfile": "" } },
+        { "value": "folia", "label": "Folia (plugins, many players)", "map": { "jar": "server.jar", "argfile": "" } },
         { "value": "fabric", "label": "Fabric (mods)", "map": { "jar": "fabric-server-launch.jar", "argfile": "" } },
         { "value": "forge", "label": "Forge (mods)", "map": { "jar": "", "argfile": ".pulsar/minecraft-args.txt" } },
         { "value": "neoforge", "label": "NeoForge (mods)", "map": { "jar": "", "argfile": ".pulsar/minecraft-args.txt" } }
       ],
-      "description": "Paper and Purpur run Bukkit plugins; Fabric, Forge and NeoForge run mods. With 'latest', the newest Minecraft version the type supports. Changing it takes an update, which installs the new type. The world stays, but may not load on another type: Paper's and Purpur's worlds need their data pack, and a world made with mods needs them. Back it up first." },
+      "description": "Paper and Purpur run Bukkit plugins, Folia only plugins made for it (it runs the world on several threads, for many players); Fabric, Forge and NeoForge run mods. With 'latest', the newest Minecraft version the type supports. Changing it takes an update, which installs the new type. The world stays, but may not load on another type: Paper's and Purpur's worlds need their data pack, and a world made with mods needs them. Back it up first." },
     { "key": "loaderVersion", "label": "Loader version", "type": "string", "default": "", "maxLength": 32,
       "pattern": "^([0-9A-Za-z][0-9A-Za-z._+-]{0,31})?$",
       "description": "Fabric's loader, Forge's or NeoForge's version (such as 0.20.1, 58.1.26 or 21.1.265); empty for the recommended one. A Forge version needs its Minecraft version set too." },
@@ -35,6 +36,10 @@
     { "key": "maxPlayers", "label": "Slots", "type": "integer", "default": 20, "min": 1, "max": 500 },
     { "key": "memoryMb", "label": "Memory (MB)", "type": "integer", "default": 2048, "min": 512, "max": 65536,
       "description": "The most memory Java may use for the server." },
+    { "key": "minMemoryMb", "label": "Memory at start (MB)", "type": "integer", "min": 512, "max": 65536,
+      "description": "Memory Java takes when it starts (-Xms). Empty: Java's own choice. Not more than the memory above, or the server does not start." },
+    { "key": "optimizedFlags", "label": "Optimized Java flags (Aikar's)", "type": "boolean", "default": false,
+      "description": "The garbage collector settings most Paper servers use, for shorter lag spikes. Best with the memory at start equal to the memory." },
     { "key": "difficulty", "label": "Difficulty", "type": "enum", "default": "easy",
       "options": [
         { "value": "peaceful", "label": "Peaceful" }, { "value": "easy", "label": "Easy" },
@@ -49,7 +54,7 @@
       "description": "Turn it off only behind a proxy that checks them: anyone could join with any name." },
     { "key": "whitelist", "label": "Only players on the whitelist", "type": "boolean", "default": false },
     { "key": "pvp", "label": "Players can hurt each other", "type": "boolean", "default": true,
-      "description": "Only applies to Minecraft 1.21.8 and older: newer versions use the pvp game rule instead." },
+      "description": "Set in server.properties up to Minecraft 1.21.8, and as the pvp game rule each time the server starts on newer versions." },
     { "key": "seed", "label": "World seed", "type": "string", "default": "", "maxLength": 64, "pattern": "^[^\\\\]{0,64}$",
       "description": "Only used when the world is created." },
     { "key": "viewDistance", "label": "View distance (chunks)", "type": "integer", "default": 10, "min": 3, "max": 32 },
@@ -93,7 +98,38 @@
     { "key": "requireResourcePack", "label": "Require the resource pack", "type": "enum", "options": [ { "value": "true", "label": "Yes" }, { "value": "false", "label": "No" } ],
       "description": "Players who decline the pack are disconnected." },
     { "key": "resourcePackPrompt", "label": "Resource pack message", "type": "string", "maxLength": 120, "pattern": "^[^\\\\]{1,120}$",
-      "description": "Text shown to players when the pack is offered." }
+      "description": "Text shown to players when the pack is offered." },
+    { "key": "levelName", "label": "World", "type": "string", "maxLength": 64, "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$", "description": "The world's folder. A new name starts a new world; the old one stays." },
+    { "key": "levelType", "label": "World type", "type": "enum", "options": [{ "value": "normal", "label": "Normal" }, { "value": "flat", "label": "Superflat" }, { "value": "large_biomes", "label": "Large biomes" }, { "value": "amplified", "label": "Amplified" }, { "value": "single_biome_surface", "label": "Single biome" }], "description": "Only used when the world is created." },
+    { "key": "allowNether", "label": "Allow the Nether", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Players can go through Nether portals." },
+    { "key": "enableCommandBlock", "label": "Command blocks", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Command blocks run their commands." },
+    { "key": "spawnMonsters", "label": "Spawn monsters", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Hostile mobs appear." },
+    { "key": "keepInventory", "label": "Keep inventory on death", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "mobGriefing", "label": "Mobs change blocks", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Creepers break blocks, endermen pick them up, and so on. A game rule, set each time the server starts." },
+    { "key": "daylightCycle", "label": "Day and night cycle", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "No: time stays where it is. A game rule, set each time the server starts." },
+    { "key": "weatherCycle", "label": "Weather changes", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "naturalRegeneration", "label": "Health regenerates", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Players heal when their hunger bar is full. A game rule, set each time the server starts." },
+    { "key": "immediateRespawn", "label": "Respawn at once", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "No death screen. A game rule, set each time the server starts." },
+    { "key": "showDeathMessages", "label": "Death messages in chat", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "announceAdvancements", "label": "Advancements in chat", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "spawnMobs", "label": "Spawn mobs", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Any mob, animals included. A game rule, set each time the server starts." },
+    { "key": "fallDamage", "label": "Fall damage", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "spawnPhantoms", "label": "Phantoms", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Phantoms come for players who have not slept. A game rule, set each time the server starts." },
+    { "key": "tntExplodes", "label": "TNT explodes", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "A game rule, set each time the server starts." },
+    { "key": "sleepingPercentage", "label": "Players sleeping to skip the night (%)", "type": "integer", "min": 0, "max": 100, "description": "Of the players online. 0: one is enough. A game rule, set each time the server starts." },
+    { "key": "spawnRadius", "label": "Respawn radius (blocks)", "type": "integer", "min": 0, "max": 128, "description": "How far from the world spawn players appear. A game rule, set each time the server starts." },
+    { "key": "enableStatus", "label": "Show in the server list", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "No: the server looks offline in the server list, but players can still join." },
+    { "key": "preventProxy", "label": "Refuse players behind a VPN or proxy", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Players whose address differs from the one Mojang saw are kicked." },
+    { "key": "broadcastConsoleToOps", "label": "Show console commands to operators", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }]},
+    { "key": "chatSpam", "label": "Chat spam limit (s)", "type": "integer", "min": 0, "max": 3600, "description": "Players who chat too fast in this time are kicked (26.2 and newer). 0: never." },
+    { "key": "commandSpam", "label": "Command spam limit (s)", "type": "integer", "min": 0, "max": 3600, "description": "The same for commands (26.2 and newer). 0: never." },
+    { "key": "functionPermissionLevel", "label": "Function permission level", "type": "enum", "options": [{ "value": "1", "label": "1" }, { "value": "2", "label": "2" }, { "value": "3", "label": "3" }, { "value": "4", "label": "4" }], "description": "The level data pack functions run with." },
+    { "key": "networkCompression", "label": "Network compression threshold (bytes)", "type": "integer", "min": -1, "max": 65535, "description": "Packets this size or larger are compressed. -1: none (for a server on the same network as its players)." },
+    { "key": "rateLimit", "label": "Packet limit (per second)", "type": "integer", "min": 0, "max": 100000, "description": "Players who send more are kicked. 0: no limit." },
+    { "key": "regionCompression", "label": "Region file compression", "type": "enum", "options": [{ "value": "deflate", "label": "Deflate" }, { "value": "lz4", "label": "LZ4 (faster, larger)" }, { "value": "none", "label": "None" }], "description": "For chunks saved from then on." },
+    { "key": "syncChunkWrites", "label": "Write chunks synchronously", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Safer if the machine loses power; No is faster." },
+    { "key": "acceptsTransfers", "label": "Accept transferred players", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }], "description": "Players sent here by another server with /transfer." },
+    { "key": "logIps", "label": "Log player addresses", "type": "enum", "options": [{ "value": "true", "label": "Yes" }, { "value": "false", "label": "No" }]}
   ],
 
   "ports": [
@@ -108,6 +144,8 @@
       "executable": "java/bin/java.exe",
       "arguments": [
         "-Xmx{{var.memoryMb}}M",
+        { "if": "var.minMemoryMb", "then": ["-Xms{{var.minMemoryMb}}M"] },
+        { "if": "var.optimizedFlags", "then": ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=200", "-XX:+UnlockExperimentalVMOptions", "-XX:+DisableExplicitGC", "-XX:+AlwaysPreTouch", "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=8M", "-XX:G1ReservePercent=20", "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4", "-XX:InitiatingHeapOccupancyPercent=15", "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=32", "-XX:+PerfDisableSharedMem", "-XX:MaxTenuringThreshold=1", "-Dusing.aikars.flags=https://mcflags.emc.gs", "-Daikars.new.flags=true"] },
         "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
         { "if": "var.serverType.argfile", "then": ["@{{var.serverType.argfile}}"], "else": ["-jar", "{{var.serverType.jar}}"] },
         "--nogui"
@@ -119,6 +157,8 @@
       "executable": "java/bin/java",
       "arguments": [
         "-Xmx{{var.memoryMb}}M",
+        { "if": "var.minMemoryMb", "then": ["-Xms{{var.minMemoryMb}}M"] },
+        { "if": "var.optimizedFlags", "then": ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=200", "-XX:+UnlockExperimentalVMOptions", "-XX:+DisableExplicitGC", "-XX:+AlwaysPreTouch", "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=8M", "-XX:G1ReservePercent=20", "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4", "-XX:InitiatingHeapOccupancyPercent=15", "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=32", "-XX:+PerfDisableSharedMem", "-XX:MaxTenuringThreshold=1", "-Dusing.aikars.flags=https://mcflags.emc.gs", "-Daikars.new.flags=true"] },
         "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8",
         { "if": "var.serverType.argfile", "then": ["@{{var.serverType.argfile}}"], "else": ["-jar", "{{var.serverType.jar}}"] },
         "--nogui"
@@ -161,12 +201,53 @@
         "resource-pack": "{{var.resourcePack}}",
         "resource-pack-sha1": "{{var.resourcePackSha1}}",
         "require-resource-pack": "{{var.requireResourcePack}}",
-        "resource-pack-prompt": "{{var.resourcePackPrompt}}"
+        "resource-pack-prompt": "{{var.resourcePackPrompt}}",
+        "level-name": "{{var.levelName}}",
+        "level-type": "{{var.levelType}}",
+        "allow-nether": "{{var.allowNether}}",
+        "enable-command-block": "{{var.enableCommandBlock}}",
+        "spawn-monsters": "{{var.spawnMonsters}}",
+        "enable-status": "{{var.enableStatus}}",
+        "prevent-proxy-connections": "{{var.preventProxy}}",
+        "broadcast-console-to-ops": "{{var.broadcastConsoleToOps}}",
+        "chat-spam-threshold-seconds": "{{var.chatSpam}}",
+        "command-spam-threshold-seconds": "{{var.commandSpam}}",
+        "function-permission-level": "{{var.functionPermissionLevel}}",
+        "network-compression-threshold": "{{var.networkCompression}}",
+        "rate-limit": "{{var.rateLimit}}",
+        "region-file-compression": "{{var.regionCompression}}",
+        "sync-chunk-writes": "{{var.syncChunkWrites}}",
+        "accepts-transfers": "{{var.acceptsTransfers}}",
+        "log-ips": "{{var.logIps}}"
       },
       "keepIfEmpty": ["level-seed", "simulation-distance", "hardcore", "spawn-protection", "allow-flight", "force-gamemode", "enforce-whitelist",
         "generate-structures", "player-idle-timeout", "op-permission-level", "hide-online-players",
-        "max-tick-time", "enforce-secure-profile", "max-world-size", "entity-broadcast-range-percentage", "pause-when-empty-seconds", "resource-pack", "resource-pack-sha1", "require-resource-pack", "resource-pack-prompt"] }
+        "max-tick-time", "enforce-secure-profile", "max-world-size", "entity-broadcast-range-percentage", "pause-when-empty-seconds", "resource-pack", "resource-pack-sha1", "require-resource-pack", "resource-pack-prompt",
+        "level-name", "level-type", "allow-nether", "enable-command-block", "spawn-monsters", "enable-status", "prevent-proxy-connections", "broadcast-console-to-ops", "chat-spam-threshold-seconds", "command-spam-threshold-seconds", "function-permission-level", "network-compression-threshold", "rate-limit", "region-file-compression", "sync-chunk-writes", "accepts-transfers", "log-ips"] }
   ],
+
+  "ready": {
+    "commands": [
+      { "if": "set.pvp", "then": ["gamerule pvp {{var.pvp}}"] },
+      { "if": "set.allowNether", "then": ["gamerule allow_entering_nether_using_portals {{var.allowNether}}", "gamerule allowEnteringNetherUsingPortals {{var.allowNether}}"] },
+      { "if": "set.enableCommandBlock", "then": ["gamerule command_blocks_work {{var.enableCommandBlock}}", "gamerule enableCommandBlocks {{var.enableCommandBlock}}"] },
+      { "if": "set.spawnMonsters", "then": ["gamerule spawn_monsters {{var.spawnMonsters}}", "gamerule spawnMonsters {{var.spawnMonsters}}"] },
+      { "if": "set.keepInventory", "then": ["gamerule keep_inventory {{var.keepInventory}}", "gamerule keepInventory {{var.keepInventory}}"] },
+      { "if": "set.mobGriefing", "then": ["gamerule mob_griefing {{var.mobGriefing}}", "gamerule mobGriefing {{var.mobGriefing}}"] },
+      { "if": "set.daylightCycle", "then": ["gamerule advance_time {{var.daylightCycle}}", "gamerule doDaylightCycle {{var.daylightCycle}}"] },
+      { "if": "set.weatherCycle", "then": ["gamerule advance_weather {{var.weatherCycle}}", "gamerule doWeatherCycle {{var.weatherCycle}}"] },
+      { "if": "set.naturalRegeneration", "then": ["gamerule natural_health_regeneration {{var.naturalRegeneration}}", "gamerule naturalRegeneration {{var.naturalRegeneration}}"] },
+      { "if": "set.immediateRespawn", "then": ["gamerule immediate_respawn {{var.immediateRespawn}}", "gamerule doImmediateRespawn {{var.immediateRespawn}}"] },
+      { "if": "set.showDeathMessages", "then": ["gamerule show_death_messages {{var.showDeathMessages}}", "gamerule showDeathMessages {{var.showDeathMessages}}"] },
+      { "if": "set.announceAdvancements", "then": ["gamerule show_advancement_messages {{var.announceAdvancements}}", "gamerule announceAdvancements {{var.announceAdvancements}}"] },
+      { "if": "set.spawnMobs", "then": ["gamerule spawn_mobs {{var.spawnMobs}}", "gamerule doMobSpawning {{var.spawnMobs}}"] },
+      { "if": "set.fallDamage", "then": ["gamerule fall_damage {{var.fallDamage}}", "gamerule fallDamage {{var.fallDamage}}"] },
+      { "if": "set.spawnPhantoms", "then": ["gamerule spawn_phantoms {{var.spawnPhantoms}}", "gamerule doInsomnia {{var.spawnPhantoms}}"] },
+      { "if": "set.tntExplodes", "then": ["gamerule tnt_explodes {{var.tntExplodes}}", "gamerule tntExplodes {{var.tntExplodes}}"] },
+      { "if": "set.sleepingPercentage", "then": ["gamerule players_sleeping_percentage {{var.sleepingPercentage}}", "gamerule playersSleepingPercentage {{var.sleepingPercentage}}"] },
+      { "if": "set.spawnRadius", "then": ["gamerule respawn_radius {{var.spawnRadius}}", "gamerule spawnRadius {{var.spawnRadius}}"] }
+    ]
+  },
 
   "query": { "protocol": "minecraft", "port": "game" },
   "readiness": { "type": "logPattern", "pattern": "Done \\([0-9.,]+s\\)! For help, type", "timeoutSeconds": 600 },
@@ -177,8 +258,8 @@
   },
 
   "backup": {
-    "include": ["world/**", "world_nether/**", "world_the_end/**", "*.properties", "*.json", "*.yml", "*.yaml", "*.toml",
-      "plugins/**", "mods/**", "config/**", "defaultconfigs/**"],
+    "include": ["**"],
+    "exclude": ["java/**", "libraries/**", "versions/**", "cache/**", "logs/**", "crash-reports/**", ".fabric/**", "*.jar", "**/session.lock"],
     "save": { "commands": ["save-off", "save-all flush"], "confirmation": "INFO\\]: (System chat: )?Saved the game\\r?$", "timeoutSeconds": 120, "resume": ["save-on"] }
   },
   "commands": {
@@ -199,6 +280,7 @@
       "types": {
         "paper": { "projectType": "plugin", "loaders": ["paper", "spigot", "bukkit"], "folder": "plugins" },
         "purpur": { "projectType": "plugin", "loaders": ["purpur", "paper", "spigot", "bukkit"], "folder": "plugins" },
+        "folia": { "projectType": "plugin", "loaders": ["folia"], "folder": "plugins" },
         "fabric": { "projectType": "mod", "loaders": ["fabric"], "folder": "mods" },
         "forge": { "projectType": "mod", "loaders": ["forge"], "folder": "mods" },
         "neoforge": { "projectType": "mod", "loaders": ["neoforge"], "folder": "mods" }

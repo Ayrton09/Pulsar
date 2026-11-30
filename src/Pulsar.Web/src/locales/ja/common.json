@@ -3175,6 +3175,279 @@
         }
       }
     },
+    "ark-se": {
+      "description": "ARK: Survival Evolvedの専用サーバーです(Ascendedではなく元のゲーム)。SteamCMDで匿名インストールされます(約23GB、公式マップはすべて含まれます)。ゲームが求める管理者パスワード(enablecheats)はサーバーのRCONパスワードです。設定のRCONパスワードで決めてください。",
+      "variables": {
+        "sessionName": {
+          "label": "サーバー名",
+          "description": "サーバーリストでプレイヤーに表示される名前です。 空欄にするとゲームのファイルにある名前（またはゲーム自身の名前）を使います。"
+        },
+        "map": {
+          "label": "マップ",
+          "description": "公式マップはすべてサーバーに含まれます。マップごとに別々のセーブが保持されます。",
+          "options": {
+            "TheIsland": "The Island",
+            "TheCenter": "The Center",
+            "ScorchedEarth_P": "Scorched Earth",
+            "Ragnarok": "Ragnarok",
+            "Aberration_P": "Aberration",
+            "Extinction": "Extinction",
+            "Valguero_P": "Valguero",
+            "Genesis": "Genesis: Part 1",
+            "Gen2": "Genesis: Part 2",
+            "CrystalIsles": "Crystal Isles",
+            "LostIsland": "Lost Island",
+            "Fjordur": "Fjordur",
+            "Aquatica": "Aquatica",
+            "PGARK": "プロシージャル生成"
+          }
+        },
+        "customMap": {
+          "label": "MODのマップ",
+          "description": "MODが追加するマップを名前で指定します(そのMODもMODに追加してください)。上のマップより優先されます。公式マップを使うなら空欄にしてください。"
+        },
+        "maxPlayers": {
+          "label": "スロット数"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "参加するには必要です。空欄にすると誰でも参加できます。"
+        },
+        "mods": {
+          "label": "MOD",
+          "description": "Steam ワークショップの ID をカンマ区切りで指定します。先頭ほど優先度が高くなります。サーバーは起動時に自分でダウンロード・更新しますが、Windows ノードのみです（Linux 版サーバーはできません）。プレイヤーは参加時に受け取ります。"
+        },
+        "battleye": {
+          "label": "BattlEyeチート対策"
+        },
+        "crossplay": {
+          "label": "Epic Gamesとのクロスプレイ",
+          "description": "Epic Games Store版のプレイヤーも参加できます。"
+        },
+        "pve": {
+          "label": "PvE",
+          "description": "プレイヤーとそのディノは互いにダメージを与えられません。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "tamingSpeed": {
+          "label": "テイム速度",
+          "description": "1がゲームの標準です。3にすると3倍速でテイムできます。"
+        },
+        "harvestAmount": {
+          "label": "採取量",
+          "description": "1回の採取で得られる資源の量です。1がゲームの標準です。"
+        },
+        "xp": {
+          "label": "経験値",
+          "description": "獲得できる経験値です。1がゲームの標準です。"
+        },
+        "difficulty": {
+          "label": "難易度",
+          "description": "野生ディノの最大レベルを決めます。5でレベル150、1でレベル30です。"
+        },
+        "dayCycleSpeed": {
+          "label": "昼夜サイクルの速度",
+          "description": "時間が進む速さです。1がゲームの標準です。"
+        },
+        "dayTimeSpeed": {
+          "label": "昼の速度",
+          "description": "昼が進む速さで、昼夜サイクルの速度に上乗せされます。"
+        },
+        "nightTimeSpeed": {
+          "label": "夜の速度",
+          "description": "夜が進む速さで、昼夜サイクルの速度に上乗せされます。"
+        },
+        "autoSave": {
+          "label": "オートセーブの間隔(分)"
+        },
+        "maxTamedDinos": {
+          "label": "テイム済みディノの上限",
+          "description": "サーバー全体での上限です。"
+        },
+        "crosshair": {
+          "label": "照準",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "mapPlayerLocation": {
+          "label": "マップにプレイヤーを表示",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "thirdPerson": {
+          "label": "三人称視点",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "eggHatchSpeed": {
+          "label": "卵の孵化速度",
+          "description": "大きいほど卵が早く孵化します。1がゲームの標準です。"
+        },
+        "matingInterval": {
+          "label": "交配の間隔",
+          "description": "交配までの時間です。小さいほど早くなります。1がゲームの標準です。"
+        },
+        "babyMatureSpeed": {
+          "label": "幼体の成長速度",
+          "description": "大きいほど幼体が早く成長します。1がゲームの標準です。"
+        },
+        "hardcore": {
+          "label": "ハードコア",
+          "description": "死亡するとキャラクターがレベル1に戻ります。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "playerDamage": {
+          "label": "プレイヤーのダメージ",
+          "description": "プレイヤーが与えるダメージです。1がゲームの標準です。"
+        },
+        "playerResistance": {
+          "label": "プレイヤーの防御力",
+          "description": "大きいほどプレイヤーが受けるダメージが減ります。1がゲームの標準です。"
+        },
+        "dinoDamage": {
+          "label": "野生ディノのダメージ",
+          "description": "野生ディノが与えるダメージです。1がゲームの標準です。"
+        },
+        "dinoResistance": {
+          "label": "野生ディノの防御力",
+          "description": "大きいほど野生ディノが受けるダメージが減ります。1がゲームの標準です。"
+        },
+        "structureResistance": {
+          "label": "建造物の防御力",
+          "description": "大きいほど建造物が受けるダメージが減ります。1がゲームの標準です。"
+        },
+        "stackSize": {
+          "label": "アイテムのスタック数",
+          "description": "すべてのスタック数に倍率をかけます。1がゲームの標準です。"
+        },
+        "resourceRespawn": {
+          "label": "資源の再出現間隔",
+          "description": "小さいほど資源が早く再出現します。1がゲームの標準です。"
+        },
+        "harvestHealth": {
+          "label": "資源の耐久力",
+          "description": "木・岩・死骸の耐久力です。1がゲームの標準です。"
+        },
+        "playerFoodDrain": {
+          "label": "プレイヤーの空腹進行速度",
+          "description": "大きいほどプレイヤーが早く空腹になります。1がゲームの標準です。"
+        },
+        "playerWaterDrain": {
+          "label": "プレイヤーの水分減少速度",
+          "description": "大きいほどプレイヤーが早く喉が渇きます。1がゲームの標準です。"
+        },
+        "dinoFoodDrain": {
+          "label": "ディノの空腹進行速度",
+          "description": "大きいほどテイム済みディノが早く空腹になります。1がゲームの標準です。"
+        },
+        "offlineRaidProtection": {
+          "label": "オフライン時のレイド保護",
+          "description": "部族のメンバー全員がオフラインの間は襲撃されません。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "offlineRaidSeconds": {
+          "label": "レイド保護の開始までの時間(秒)",
+          "description": "最後のメンバーがログアウトしてから保護が始まるまでの秒数です。"
+        },
+        "maxPersonalTamedDinos": {
+          "label": "部族あたりのテイム済みディノの上限",
+          "description": "0 にすると上限がなくなります。"
+        },
+        "maxStructures": {
+          "label": "範囲内の建造物の上限"
+        },
+        "hitMarkers": {
+          "label": "ヒットマーカー",
+          "description": "遠距離攻撃のヒットマーカーです。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "maxPlayersInTribe": {
+          "label": "部族あたりのプレイヤー数",
+          "description": "0 にすると無制限です。"
+        },
+        "pvpFriendlyFire": {
+          "label": "フレンドリーファイア無効(PvP)",
+          "description": "PvPサーバーで、部族の仲間・そのディノ・建造物同士がダメージを与え合わなくなります。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "allowFlyerCarryPvE": {
+          "label": "PvEで飛行生物が生き物を運べる",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "alwaysAllowStructurePickup": {
+          "label": "常に建造物を回収できる",
+          "description": "設置した直後の数秒だけではありません。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "disableStructureDecayPvE": {
+          "label": "PvEで建造物が劣化しない",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "allowCaveBuildingPvE": {
+          "label": "PvEで洞窟に建築できる",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        },
+        "kickIdlePlayers": {
+          "label": "放置プレイヤーをキックするまで(秒)",
+          "description": "動かない秒数です。0なら行いません。"
+        },
+        "adminLogging": {
+          "label": "管理者コマンドをチャットに表示",
+          "description": "使用された管理者コマンドが全員に見えます。",
+          "options": {
+            "True": "はい",
+            "False": "いいえ"
+          }
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに接続します。"
+        },
+        "query": {
+          "label": "Query",
+          "description": "Steamのサーバーリストがここに問い合わせます(プレイヤーはこれでサーバーを見つけます)。"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Pulsarが使うコンソールで、このマシン上のみです。"
+        }
+      }
+    },
     "arma-reforger": {
       "description": "Arma Reforger の専用サーバーです。SteamCMD で匿名インストールされます。設定は server.json に、ログ、セーブ、Mod はサーバーの profile フォルダーにあります。",
       "variables": {
@@ -4133,11 +4406,12 @@
         },
         "serverType": {
           "label": "サーバーの種類",
-          "description": "Paper と Purpur は Bukkit プラグインを、Fabric、Forge、NeoForge は Mod を使います。'latest' にすると、その種類が対応する最新の Minecraft バージョンになります。変更するには更新が必要で、更新で新しい種類がインストールされます。ワールドは残りますが、別の種類では読み込めないことがあります。Paper と Purpur のワールドには専用のデータパックが、Mod で作ったワールドにはその Mod が必要です。先にバックアップしてください。",
+          "description": "PaperとPurpurはBukkitプラグインを、Foliaは専用に作られたプラグインのみを使います（ワールドを複数のスレッドで動かし、多人数向けです）。Fabric、Forge、NeoForgeはMODを使います。'latest'ではそのタイプが対応する最新のMinecraftバージョンになります。変更するとアップデートが必要になり、新しいタイプがインストールされます。ワールドは残りますが、別のタイプでは読み込めないことがあります。PaperとPurpurのワールドには専用のデータパックが必要で、MODで作ったワールドにはそのMODが必要です。先にバックアップしてください。",
           "options": {
             "vanilla": "バニラ (Mojang)",
             "paper": "Paper（プラグイン）",
             "purpur": "Purpur（プラグイン）",
+            "folia": "Folia（プラグイン、多人数向け）",
             "fabric": "Fabric（Mod）",
             "forge": "Forge（Mod）",
             "neoforge": "NeoForge（Mod）"
@@ -4156,6 +4430,14 @@
         "memoryMb": {
           "label": "メモリ(MB)",
           "description": "Javaがサーバーに使用できるメモリの上限です。"
+        },
+        "minMemoryMb": {
+          "label": "起動時のメモリ(MB)",
+          "description": "Javaが起動時に確保するメモリ(-Xms)です。空欄ならJava任せになります。上のメモリ以下にしてください。超えるとサーバーが起動しません。"
+        },
+        "optimizedFlags": {
+          "label": "最適化されたJavaフラグ(Aikar)",
+          "description": "多くのPaperサーバーが使うガベージコレクターの設定で、ラグのスパイクが短くなります。起動時のメモリをメモリと同じにすると最も効果的です。"
         },
         "difficulty": {
           "label": "難易度",
@@ -4184,7 +4466,7 @@
         },
         "pvp": {
           "label": "プレイヤー同士でダメージを与えられる",
-          "description": "Minecraft 1.21.8 以前でのみ有効です。新しいバージョンでは代わりに pvp ゲームルールを使います。"
+          "description": "Minecraft 1.21.8まではserver.propertiesで設定され、それより新しいバージョンではサーバーを起動するたびにゲームルールのpvpとして設定されます。"
         },
         "seed": {
           "label": "ワールドのシード値",
@@ -4305,6 +4587,230 @@
         "resourcePackPrompt": {
           "label": "リソースパックのメッセージ",
           "description": "パックが提示されるときにプレイヤーに表示されるテキストです。"
+        },
+        "levelName": {
+          "label": "ワールド",
+          "description": "ワールドのフォルダーです。新しい名前にすると新しいワールドが始まり、古いワールドは残ります。"
+        },
+        "levelType": {
+          "label": "ワールドタイプ",
+          "description": "ワールドの作成時にのみ使われます。",
+          "options": {
+            "normal": "通常",
+            "flat": "スーパーフラット",
+            "large_biomes": "巨大バイオーム",
+            "amplified": "アンプリファイド",
+            "single_biome_surface": "単一バイオーム"
+          }
+        },
+        "allowNether": {
+          "label": "ネザーを許可",
+          "description": "プレイヤーがネザーポータルを通れます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "enableCommandBlock": {
+          "label": "コマンドブロック",
+          "description": "コマンドブロックがコマンドを実行します。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "spawnMonsters": {
+          "label": "モンスターのスポーン",
+          "description": "敵対的なモブが出現します。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "keepInventory": {
+          "label": "死亡時にインベントリを保持",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "mobGriefing": {
+          "label": "モブがブロックを変える",
+          "description": "クリーパーがブロックを壊し、エンダーマンがブロックを持ち上げるなどします。ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "daylightCycle": {
+          "label": "昼夜のサイクル",
+          "description": "いいえ：時間が止まります。ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "weatherCycle": {
+          "label": "天候の変化",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "naturalRegeneration": {
+          "label": "体力が自然回復",
+          "description": "満腹度バーが満タンのとき、プレイヤーが回復します。ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "immediateRespawn": {
+          "label": "即時リスポーン",
+          "description": "死亡画面なし。ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "showDeathMessages": {
+          "label": "チャットに死亡メッセージを表示",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "announceAdvancements": {
+          "label": "チャットに進捗を表示",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "spawnMobs": {
+          "label": "モブのスポーン",
+          "description": "動物を含むあらゆるモブです。ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "fallDamage": {
+          "label": "落下ダメージ",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "spawnPhantoms": {
+          "label": "ファントム",
+          "description": "眠っていないプレイヤーをファントムが襲います。ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "tntExplodes": {
+          "label": "TNTが爆発",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "sleepingPercentage": {
+          "label": "夜をスキップするために眠るプレイヤー(%)",
+          "description": "オンラインのプレイヤーに対する割合です。0なら1人で足ります。ゲームルールで、サーバーを起動するたびに設定されます。"
+        },
+        "spawnRadius": {
+          "label": "リスポーン範囲(ブロック)",
+          "description": "ワールドのスポーン地点からどれだけ離れてプレイヤーが出現するかです。ゲームルールで、サーバーを起動するたびに設定されます。"
+        },
+        "enableStatus": {
+          "label": "サーバーリストに表示",
+          "description": "いいえ：サーバーリストではオフラインに見えますが、プレイヤーは参加できます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "preventProxy": {
+          "label": "VPNやプロキシ経由のプレイヤーを拒否",
+          "description": "アドレスがMojangの認識したものと異なるプレイヤーはキックされます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "broadcastConsoleToOps": {
+          "label": "コンソールのコマンドをオペレーターに表示",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "chatSpam": {
+          "label": "チャットのスパム制限(秒)",
+          "description": "この時間内にチャットを送りすぎたプレイヤーはキックされます(26.2以降)。0なら行いません。"
+        },
+        "commandSpam": {
+          "label": "コマンドのスパム制限(秒)",
+          "description": "コマンドにも同様です(26.2以降)。0なら行いません。"
+        },
+        "functionPermissionLevel": {
+          "label": "ファンクションの権限レベル",
+          "description": "データパックのファンクションが実行されるレベルです。",
+          "options": {
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "4": "4"
+          }
+        },
+        "networkCompression": {
+          "label": "ネットワーク圧縮のしきい値(バイト)",
+          "description": "このサイズ以上のパケットが圧縮されます。-1なら圧縮しません(プレイヤーと同じネットワーク上のサーバー向け)。"
+        },
+        "rateLimit": {
+          "label": "パケット制限(毎秒)",
+          "description": "これを超えて送信したプレイヤーはキックされます。0なら無制限です。"
+        },
+        "regionCompression": {
+          "label": "リージョンファイルの圧縮",
+          "description": "これ以降に保存されるチャンクに適用されます。",
+          "options": {
+            "deflate": "Deflate",
+            "lz4": "LZ4（高速、サイズ大）",
+            "none": "なし"
+          }
+        },
+        "syncChunkWrites": {
+          "label": "チャンクを同期的に書き込む",
+          "description": "マシンが電源を失う場合により安全です。「いいえ」のほうが高速です。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "acceptsTransfers": {
+          "label": "転送されたプレイヤーを受け入れる",
+          "description": "別のサーバーから/transferで送られてきたプレイヤーです。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "logIps": {
+          "label": "プレイヤーのアドレスを記録",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
         }
       },
       "ports": {
@@ -6247,7 +6753,7 @@
         },
         "version": {
           "label": "Minecraft のバージョン",
-          "description": "最新の安定版なら 'latest'、または 1.21.50.07 のようなバージョン。プレイヤーには同じバージョンが必要です。変更するには更新が必要です。"
+          "description": "'latest'は最新のリリース、'preview'は最新のプレビュー(Minecraft Previewのプレイヤー向け)、または1.21.50.07のようなバージョンです。プレイヤーも同じバージョンが必要です。変更するとアップデートが必要になります。"
         },
         "serverName": {
           "label": "サーバー名",
@@ -6348,6 +6854,218 @@
             "Dropped": "メッセージを黙って破棄",
             "Disabled": "全員オフ"
           }
+        },
+        "disableCustomSkins": {
+          "label": "カスタムスキンをブロック",
+          "description": "マーケットプレイスまたはゲーム内蔵のスキンのみ使えます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "disablePlayerInteraction": {
+          "label": "プレイヤー同士が干渉しない",
+          "description": "クライアント側でプレイヤー同士の接触を無効にします。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "clientSideChunks": {
+          "label": "クライアントが遠くのチャンクを生成",
+          "description": "プレイヤーが操作する範囲より先の処理がサーバーから減ります。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "movementStrict": {
+          "label": "厳格な移動チェック",
+          "description": "移動チートが減りますが、ラグのあるプレイヤーの位置補正が増えます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "attackRangeValidation": {
+          "label": "攻撃範囲のチェック",
+          "description": "プレイヤーが届く範囲のものだけを攻撃しているか確認します。",
+          "options": {
+            "disabled": "オフ",
+            "observe": "記録のみ",
+            "enforce": "強制"
+          }
+        },
+        "attackRequestValidation": {
+          "label": "攻撃タイプのチェック",
+          "description": "攻撃が使用したアイテムと一致しているか確認します。",
+          "options": {
+            "disabled": "オフ",
+            "observe": "記録のみ",
+            "enforce": "強制"
+          }
+        },
+        "compressionThreshold": {
+          "label": "ネットワーク圧縮のしきい値(バイト)",
+          "description": "このサイズ以上のパケットが圧縮されます。"
+        },
+        "compressionAlgorithm": {
+          "label": "ネットワーク圧縮",
+          "options": {
+            "zlib": "zlib",
+            "snappy": "Snappy（CPU負荷は低く、帯域は多め）"
+          }
+        },
+        "contentLogConsole": {
+          "label": "アドオンのエラーをコンソールに表示",
+          "description": "ビヘイビアーパックとリソースパックのエラーがコンソールに表示されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "contentLogFile": {
+          "label": "アドオンのエラーをファイルに記録",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "keepInventory": {
+          "label": "死亡時にインベントリを保持",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "showCoordinates": {
+          "label": "座標を表示",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "pvp": {
+          "label": "プレイヤー同士でダメージを与えられる",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "mobGriefing": {
+          "label": "モブがブロックを変える",
+          "description": "クリーパーがブロックを壊し、エンダーマンがブロックを持ち上げるなどします。ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "fireTick": {
+          "label": "火が燃え広がる",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "daylightCycle": {
+          "label": "昼夜のサイクル",
+          "description": "いいえ：時間が止まります。ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "weatherCycle": {
+          "label": "天候の変化",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "naturalRegeneration": {
+          "label": "体力が自然回復",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "immediateRespawn": {
+          "label": "即時リスポーン",
+          "description": "死亡画面なし。ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "showDeathMessages": {
+          "label": "チャットに死亡メッセージを表示",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "spawnMobs": {
+          "label": "モブのスポーン",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "fallDamage": {
+          "label": "落下ダメージ",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "tntExplodes": {
+          "label": "TNTが爆発",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "commandBlocks": {
+          "label": "コマンドブロック",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "spawnPhantoms": {
+          "label": "ファントム",
+          "description": "眠っていないプレイヤーをファントムが襲います。ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "showDaysPlayed": {
+          "label": "プレイ日数を表示",
+          "description": "ゲームルールで、サーバーを起動するたびに設定されます。",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          }
+        },
+        "sleepingPercentage": {
+          "label": "夜をスキップするために眠るプレイヤー(%)",
+          "description": "オンラインのプレイヤーに対する割合です。0なら1人で足ります。ゲームルールで、サーバーを起動するたびに設定されます。"
+        },
+        "spawnRadius": {
+          "label": "リスポーン範囲(ブロック)",
+          "description": "ワールドのスポーン地点からどれだけ離れてプレイヤーが出現するかです。ゲームルールで、サーバーを起動するたびに設定されます。"
         }
       },
       "ports": {

@@ -3175,6 +3175,279 @@
         }
       }
     },
+    "ark-se": {
+      "description": "ARK: Survival Evolved（原版游戏，不是 Ascended）的专用服务器，通过 SteamCMD 匿名安装（约 23 GB，包含所有官方地图）。游戏要求的管理员密码（enablecheats）就是服务器的 RCON 密码：请在其设置的 RCON 密码中设定。",
+      "variables": {
+        "sessionName": {
+          "label": "服务器名称",
+          "description": "玩家在服务器列表中看到的名称。 留空则使用游戏文件中的名称（或游戏自带的名称）。"
+        },
+        "map": {
+          "label": "地图",
+          "description": "所有官方地图都包含在服务器中。每张地图都有自己的存档。",
+          "options": {
+            "TheIsland": "The Island",
+            "TheCenter": "The Center",
+            "ScorchedEarth_P": "Scorched Earth",
+            "Ragnarok": "Ragnarok",
+            "Aberration_P": "Aberration",
+            "Extinction": "Extinction",
+            "Valguero_P": "Valguero",
+            "Genesis": "Genesis: Part 1",
+            "Gen2": "Genesis: Part 2",
+            "CrystalIsles": "Crystal Isles",
+            "LostIsland": "Lost Island",
+            "Fjordur": "Fjordur",
+            "Aquatica": "Aquatica",
+            "PGARK": "程序生成"
+          }
+        },
+        "customMap": {
+          "label": "模组地图",
+          "description": "由模组添加的地图，填写其名称（该模组也要加入模组列表）；它会替换上面的地图。使用官方地图时请留空。"
+        },
+        "maxPlayers": {
+          "label": "玩家名额"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家需要输入密码才能加入。留空则为开放服务器。"
+        },
+        "mods": {
+          "label": "模组",
+          "description": "以逗号分隔的 Steam 创意工坊 ID，第一个优先级最高。服务器在启动时自行下载和更新它们，仅限 Windows 节点（其 Linux 服务器无法做到）；玩家加入时会获取它们。"
+        },
+        "battleye": {
+          "label": "BattlEye 反作弊"
+        },
+        "crossplay": {
+          "label": "与 Epic Games 跨平台游玩",
+          "description": "Epic Games Store 版本的玩家也可以加入。"
+        },
+        "pve": {
+          "label": "PvE",
+          "description": "玩家及其恐龙无法互相伤害。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "tamingSpeed": {
+          "label": "驯服速度",
+          "description": "1 为游戏默认值；3 表示驯服速度为三倍。"
+        },
+        "harvestAmount": {
+          "label": "采集量",
+          "description": "每次采集获得的资源量。1 为游戏默认值。"
+        },
+        "xp": {
+          "label": "经验",
+          "description": "获得的经验。1 为游戏默认值。"
+        },
+        "difficulty": {
+          "label": "难度",
+          "description": "决定野生恐龙的最高等级：5 为 150 级，1 为 30 级。"
+        },
+        "dayCycleSpeed": {
+          "label": "昼夜循环速度",
+          "description": "时间流逝的快慢。1 为游戏默认值。"
+        },
+        "dayTimeSpeed": {
+          "label": "白天速度",
+          "description": "白天流逝的快慢，在昼夜循环速度的基础上叠加。"
+        },
+        "nightTimeSpeed": {
+          "label": "夜晚速度",
+          "description": "夜晚流逝的快慢，在昼夜循环速度的基础上叠加。"
+        },
+        "autoSave": {
+          "label": "自动存档间隔（分钟）"
+        },
+        "maxTamedDinos": {
+          "label": "已驯服恐龙上限",
+          "description": "针对整个服务器。"
+        },
+        "crosshair": {
+          "label": "准星",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "mapPlayerLocation": {
+          "label": "在地图上显示玩家",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "thirdPerson": {
+          "label": "第三人称视角",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "eggHatchSpeed": {
+          "label": "孵蛋速度",
+          "description": "数值越高，蛋孵化越快。1 为游戏默认值。"
+        },
+        "matingInterval": {
+          "label": "交配间隔",
+          "description": "两次交配之间的时间：数值越低越快。1 为游戏默认值。"
+        },
+        "babyMatureSpeed": {
+          "label": "幼崽成熟速度",
+          "description": "数值越高，幼崽成长越快。1 为游戏默认值。"
+        },
+        "hardcore": {
+          "label": "硬核",
+          "description": "角色死亡后会回到 1 级。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "playerDamage": {
+          "label": "玩家伤害",
+          "description": "玩家造成的伤害。1 为游戏默认值。"
+        },
+        "playerResistance": {
+          "label": "玩家抗性",
+          "description": "数值越高，玩家受到的伤害越少。1 为游戏默认值。"
+        },
+        "dinoDamage": {
+          "label": "野生恐龙伤害",
+          "description": "野生恐龙造成的伤害。1 为游戏默认值。"
+        },
+        "dinoResistance": {
+          "label": "野生恐龙抗性",
+          "description": "数值越高，野生恐龙受到的伤害越少。1 为游戏默认值。"
+        },
+        "structureResistance": {
+          "label": "建筑抗性",
+          "description": "数值越高，建筑受到的伤害越少。1 为游戏默认值。"
+        },
+        "stackSize": {
+          "label": "物品堆叠大小",
+          "description": "对所有堆叠大小应用倍率。1 为游戏默认值。"
+        },
+        "resourceRespawn": {
+          "label": "资源刷新周期",
+          "description": "数值越低，资源刷新越快。1 为游戏默认值。"
+        },
+        "harvestHealth": {
+          "label": "资源生命值",
+          "description": "树木、岩石和尸体的生命值。1 为游戏默认值。"
+        },
+        "playerFoodDrain": {
+          "label": "玩家食物消耗",
+          "description": "数值越高，玩家越快饿。1 为游戏默认值。"
+        },
+        "playerWaterDrain": {
+          "label": "玩家水分消耗",
+          "description": "数值越高，玩家越快渴。1 为游戏默认值。"
+        },
+        "dinoFoodDrain": {
+          "label": "恐龙食物消耗",
+          "description": "数值越高，已驯服的恐龙越快饿。1 为游戏默认值。"
+        },
+        "offlineRaidProtection": {
+          "label": "离线袭击保护",
+          "description": "部落所有成员离线期间不会被袭击。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "offlineRaidSeconds": {
+          "label": "袭击保护延迟（秒）",
+          "description": "最后一名成员离线后，保护生效前的秒数。"
+        },
+        "maxPersonalTamedDinos": {
+          "label": "每个部落的已驯服恐龙上限",
+          "description": "0 表示取消上限。"
+        },
+        "maxStructures": {
+          "label": "范围内最大建筑数"
+        },
+        "hitMarkers": {
+          "label": "命中标记",
+          "description": "远程攻击的命中标记。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "maxPlayersInTribe": {
+          "label": "每个部落的玩家数",
+          "description": "0 表示不限制。"
+        },
+        "pvpFriendlyFire": {
+          "label": "禁用友军伤害（PvP）",
+          "description": "在 PvP 服务器上，部落成员、其恐龙和建筑之间无法互相伤害。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "allowFlyerCarryPvE": {
+          "label": "PvE 中飞行生物可搬运生物",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "alwaysAllowStructurePickup": {
+          "label": "始终可拾取建筑",
+          "description": "不只是放置后的最初几秒。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "disableStructureDecayPvE": {
+          "label": "PvE 中建筑不会腐朽",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "allowCaveBuildingPvE": {
+          "label": "PvE 中可在洞穴建造",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        },
+        "kickIdlePlayers": {
+          "label": "踢出挂机玩家的时间 (秒)",
+          "description": "不移动的秒数。0：从不。"
+        },
+        "adminLogging": {
+          "label": "在聊天中显示管理员命令",
+          "description": "所有人都能看到使用的管理员命令。",
+          "options": {
+            "True": "是",
+            "False": "否"
+          }
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家从此处连接。"
+        },
+        "query": {
+          "label": "Query",
+          "description": "Steam 服务器列表在此查询（玩家据此找到服务器）。"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Pulsar 使用的控制台，仅限本机。"
+        }
+      }
+    },
     "arma-reforger": {
       "description": "Arma Reforger 专用服务器，通过 SteamCMD 匿名安装。其设置位于 server.json，日志、存档和模组位于服务器的 profile 文件夹。",
       "variables": {
@@ -4133,11 +4406,12 @@
         },
         "serverType": {
           "label": "服务器类型",
-          "description": "Paper 和 Purpur 运行 Bukkit 插件；Fabric、Forge 和 NeoForge 运行模组。设为 'latest' 时，使用该类型支持的最新 Minecraft 版本。更改它需要一次更新，更新会安装新类型。世界会保留，但在其他类型上可能无法加载：Paper 和 Purpur 的世界需要它们的数据包，用模组创建的世界需要那些模组。请先备份。",
+          "description": "Paper 和 Purpur 使用 Bukkit 插件，Folia 只能使用专为它制作的插件（它让世界在多个线程上运行，适合大量玩家）；Fabric、Forge 和 NeoForge 使用模组。选择 'latest' 时为该类型支持的最新 Minecraft 版本。更改需要更新，更新会安装新的类型。世界会保留，但换成其他类型后可能无法加载：Paper 和 Purpur 的世界需要它们的数据包，使用模组创建的世界需要这些模组。请先备份。",
           "options": {
             "vanilla": "原版 (Mojang)",
             "paper": "Paper（插件）",
             "purpur": "Purpur（插件）",
+            "folia": "Folia（插件，大量玩家）",
             "fabric": "Fabric（模组）",
             "forge": "Forge（模组）",
             "neoforge": "NeoForge（模组）"
@@ -4156,6 +4430,14 @@
         "memoryMb": {
           "label": "内存（MB）",
           "description": "Java 可为服务器使用的最大内存。"
+        },
+        "minMemoryMb": {
+          "label": "启动时的内存（MB）",
+          "description": "Java 启动时占用的内存（-Xms）。留空则由 Java 自行决定。不要超过上面的内存，否则服务器无法启动。"
+        },
+        "optimizedFlags": {
+          "label": "优化的 Java 参数（Aikar）",
+          "description": "大多数 Paper 服务器使用的垃圾回收器设置，可缩短卡顿峰值。启动时内存与内存相同时效果最好。"
         },
         "difficulty": {
           "label": "难度",
@@ -4184,7 +4466,7 @@
         },
         "pvp": {
           "label": "玩家之间可以互相伤害",
-          "description": "仅适用于 Minecraft 1.21.8 及更早版本:新版本改用 pvp 游戏规则。"
+          "description": "Minecraft 1.21.8 及以前在 server.properties 中设置，更新的版本则在每次服务器启动时作为 pvp 游戏规则设置。"
         },
         "seed": {
           "label": "世界种子",
@@ -4305,6 +4587,230 @@
         "resourcePackPrompt": {
           "label": "资源包提示信息",
           "description": "提示资源包时向玩家显示的文字。"
+        },
+        "levelName": {
+          "label": "世界",
+          "description": "世界的文件夹。使用新名称会开始新的世界，旧的世界仍会保留。"
+        },
+        "levelType": {
+          "label": "世界类型",
+          "description": "仅在创建世界时使用。",
+          "options": {
+            "normal": "普通",
+            "flat": "超平坦",
+            "large_biomes": "巨型生物群系",
+            "amplified": "放大化",
+            "single_biome_surface": "单一生物群系"
+          }
+        },
+        "allowNether": {
+          "label": "允许下界",
+          "description": "玩家可以通过下界传送门。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "enableCommandBlock": {
+          "label": "命令方块",
+          "description": "命令方块会执行其命令。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "spawnMonsters": {
+          "label": "生成怪物",
+          "description": "会出现敌对生物。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "keepInventory": {
+          "label": "死亡后保留物品栏",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "mobGriefing": {
+          "label": "生物改变方块",
+          "description": "苦力怕会破坏方块，末影人会拿起方块，等等。这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "daylightCycle": {
+          "label": "昼夜更替",
+          "description": "否：时间停止不变。这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "weatherCycle": {
+          "label": "天气变化",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "naturalRegeneration": {
+          "label": "生命值自然恢复",
+          "description": "饥饿条已满时玩家会恢复生命值。这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "immediateRespawn": {
+          "label": "立即重生",
+          "description": "没有死亡界面。这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "showDeathMessages": {
+          "label": "聊天中显示死亡消息",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "announceAdvancements": {
+          "label": "聊天中显示进度",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "spawnMobs": {
+          "label": "生成生物",
+          "description": "任何生物，包括动物。这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "fallDamage": {
+          "label": "坠落伤害",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "spawnPhantoms": {
+          "label": "幻翼",
+          "description": "没有睡觉的玩家会遭到幻翼袭击。这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "tntExplodes": {
+          "label": "TNT 会爆炸",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "sleepingPercentage": {
+          "label": "跳过夜晚所需的睡眠玩家（%）",
+          "description": "占在线玩家的比例。0：一人即可。这是一条游戏规则，每次服务器启动时都会设置。"
+        },
+        "spawnRadius": {
+          "label": "重生半径（方块）",
+          "description": "玩家在距世界出生点多远的范围内出现。这是一条游戏规则，每次服务器启动时都会设置。"
+        },
+        "enableStatus": {
+          "label": "在服务器列表中显示",
+          "description": "否：服务器在服务器列表中显示为离线，但玩家仍可加入。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "preventProxy": {
+          "label": "拒绝使用 VPN 或代理的玩家",
+          "description": "地址与 Mojang 所见不同的玩家会被踢出。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "broadcastConsoleToOps": {
+          "label": "向管理员显示控制台命令",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "chatSpam": {
+          "label": "聊天刷屏限制（秒）",
+          "description": "在此时间内聊天过快的玩家会被踢出（26.2 及更新版本）。0：从不。"
+        },
+        "commandSpam": {
+          "label": "命令刷屏限制（秒）",
+          "description": "命令同理（26.2 及更新版本）。0：从不。"
+        },
+        "functionPermissionLevel": {
+          "label": "函数权限等级",
+          "description": "数据包函数运行时使用的等级。",
+          "options": {
+            "1": "1",
+            "2": "2",
+            "3": "3",
+            "4": "4"
+          }
+        },
+        "networkCompression": {
+          "label": "网络压缩阈值（字节）",
+          "description": "达到或超过此大小的数据包会被压缩。-1：不压缩（适用于与玩家处于同一网络的服务器）。"
+        },
+        "rateLimit": {
+          "label": "数据包限制（每秒）",
+          "description": "发送超出此数量的玩家会被踢出。0：无限制。"
+        },
+        "regionCompression": {
+          "label": "区域文件压缩",
+          "description": "适用于此后保存的区块。",
+          "options": {
+            "deflate": "Deflate",
+            "lz4": "LZ4（更快，体积更大）",
+            "none": "无"
+          }
+        },
+        "syncChunkWrites": {
+          "label": "同步写入区块",
+          "description": "机器断电时更安全；选“否”更快。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "acceptsTransfers": {
+          "label": "接受转移的玩家",
+          "description": "由其他服务器通过 /transfer 送来的玩家。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "logIps": {
+          "label": "记录玩家地址",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
         }
       },
       "ports": {
@@ -6247,7 +6753,7 @@
         },
         "version": {
           "label": "Minecraft 版本",
-          "description": "'latest' 表示最新正式版，或填写 1.21.50.07 这样的版本。玩家需要相同版本。更改后需要更新。"
+          "description": "'latest' 表示最新正式版，'preview' 表示最新预览版（适用于 Minecraft Preview 玩家），也可以填写 1.21.50.07 这样的版本。玩家需要使用相同版本。更改需要更新。"
         },
         "serverName": {
           "label": "服务器名称",
@@ -6348,6 +6854,218 @@
             "Dropped": "消息被静默丢弃",
             "Disabled": "对所有人关闭"
           }
+        },
+        "disableCustomSkins": {
+          "label": "禁止自定义皮肤",
+          "description": "仅允许市场或游戏自带的皮肤。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "disablePlayerInteraction": {
+          "label": "玩家互不干涉",
+          "description": "客户端不允许玩家之间互动。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "clientSideChunks": {
+          "label": "客户端生成远处区块",
+          "description": "减轻服务器对玩家互动范围之外区域的负担。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "movementStrict": {
+          "label": "严格的移动检查",
+          "description": "减少移动作弊，但网络延迟的玩家会被更多地纠正位置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "attackRangeValidation": {
+          "label": "攻击距离检查",
+          "description": "检查玩家只能攻击到触及范围内的目标。",
+          "options": {
+            "disabled": "关闭",
+            "observe": "仅记录",
+            "enforce": "强制执行"
+          }
+        },
+        "attackRequestValidation": {
+          "label": "攻击类型检查",
+          "description": "检查攻击是否与所用物品相符。",
+          "options": {
+            "disabled": "关闭",
+            "observe": "仅记录",
+            "enforce": "强制执行"
+          }
+        },
+        "compressionThreshold": {
+          "label": "网络压缩阈值（字节）",
+          "description": "达到或超过此大小的数据包会被压缩。"
+        },
+        "compressionAlgorithm": {
+          "label": "网络压缩",
+          "options": {
+            "zlib": "zlib",
+            "snappy": "Snappy（占用 CPU 更少，带宽更多）"
+          }
+        },
+        "contentLogConsole": {
+          "label": "在控制台显示附加包错误",
+          "description": "行为包和资源包的错误会显示在控制台中。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "contentLogFile": {
+          "label": "将附加包错误写入文件",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "keepInventory": {
+          "label": "死亡后保留物品栏",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "showCoordinates": {
+          "label": "显示坐标",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "pvp": {
+          "label": "玩家之间可以互相伤害",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "mobGriefing": {
+          "label": "生物改变方块",
+          "description": "苦力怕会破坏方块，末影人会拿起方块，等等。这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "fireTick": {
+          "label": "火焰会蔓延",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "daylightCycle": {
+          "label": "昼夜更替",
+          "description": "否：时间停止不变。这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "weatherCycle": {
+          "label": "天气变化",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "naturalRegeneration": {
+          "label": "生命值自然恢复",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "immediateRespawn": {
+          "label": "立即重生",
+          "description": "没有死亡界面。这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "showDeathMessages": {
+          "label": "聊天中显示死亡消息",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "spawnMobs": {
+          "label": "生成生物",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "fallDamage": {
+          "label": "坠落伤害",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "tntExplodes": {
+          "label": "TNT 会爆炸",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "commandBlocks": {
+          "label": "命令方块",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "spawnPhantoms": {
+          "label": "幻翼",
+          "description": "没有睡觉的玩家会遭到幻翼袭击。这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "showDaysPlayed": {
+          "label": "显示游戏天数",
+          "description": "这是一条游戏规则，每次服务器启动时都会设置。",
+          "options": {
+            "true": "是",
+            "false": "否"
+          }
+        },
+        "sleepingPercentage": {
+          "label": "跳过夜晚所需的睡眠玩家（%）",
+          "description": "占在线玩家的比例。0：一人即可。这是一条游戏规则，每次服务器启动时都会设置。"
+        },
+        "spawnRadius": {
+          "label": "重生半径（方块）",
+          "description": "玩家在距世界出生点多远的范围内出现。这是一条游戏规则，每次服务器启动时都会设置。"
         }
       },
       "ports": {

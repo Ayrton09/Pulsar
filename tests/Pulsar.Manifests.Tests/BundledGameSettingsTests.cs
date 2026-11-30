@@ -96,9 +96,9 @@ public sealed class BundledGameSettingsTests
         }
         else
         {
-            // Arma Reforger's file must have a name; AO 2027's name came with template 1.0.6 and Icarus' with 1.2.0,
-            // Pulsar never wrote one before.
-            Assert.Contains(game, (string[])["arma-reforger", "ao2027", "icarus"]);
+            // Arma Reforger's file must have a name; AO 2027's name came with template 1.0.6, Icarus' with 1.2.0 and ARK:
+            // Survival Evolved's with its first, Pulsar never wrote one before.
+            Assert.Contains(game, (string[])["arma-reforger", "ao2027", "icarus", "ark-se"]);
         }
     }
 
@@ -161,9 +161,10 @@ public sealed class BundledGameSettingsTests
             new ServerBinding("abcd1234", values, ports, RconPassword: Rcon, Directory: @"D:\Pulsar\servers\abcd1234"));
     }
 
-    /// <summary>What the game reads: its arguments and the lines written into its files.</summary>
+    /// <summary>What the game reads: its arguments, the lines written into its files and the commands sent once it is ready.</summary>
     private static string Text(LaunchPlan plan) =>
-        string.Join('\n', plan.Arguments.Concat(plan.ConfigFiles.SelectMany(f => f.Entries.Select(e => $"{f.Path}|{e.Key}={e.Value}"))));
+        string.Join('\n', plan.Arguments.Concat(plan.ConfigFiles.SelectMany(f => f.Entries.Select(e => $"{f.Path}|{e.Key}={e.Value}")))
+            .Concat(plan.ReadyCommands.Select(c => $"ready|{c}")));
 
     private static string Flip(VariableDefinition variable) =>
         VariableValues.FromJson(variable.Default!.Value) == "true" ? "false" : "true";
