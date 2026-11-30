@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "vrising",
-  "version": "1.3.1",
+  "version": "1.4.0",
   "name": "V Rising",
   "description": "V Rising dedicated server, installed anonymously with SteamCMD. Its settings and saves live in the save-data folder of the server. Admins are the SteamID64s listed in save-data/Settings/adminlist.txt, one per line; in the game they type adminauth in the console.",
   "authors": ["Pulsar contributors"],
@@ -226,5 +226,12 @@
     "include": ["save-data/**"],
     "exclude": ["**/*.log"]
   },
-  "commands": { "broadcast": "announce {{message}}" }
+  "commands": { "broadcast": "announce {{message}}" },
+
+  "addons": [
+    {"key": "bepinex", "name": "BepInEx", "license": "LGPL-2.1", "url": "https://thunderstore.io/c/v-rising/p/BepInEx/BepInExPack_V_Rising/", "description": "The mod loader V Rising's server mods run on, as packed for V Rising on Thunderstore. Its mods go in BepInEx/plugins. Windows nodes only: on Linux the server runs with Wine, which takes no addons. Its first start takes a few minutes longer while it prepares the game's assemblies.", "source": {"type": "thunderstore", "package": "BepInEx-BepInExPack_V_Rising", "folder": "BepInExPack_V_Rising"}, "platforms": ["windows-x64"]}
+  ],
+  "mods": [
+    {"source": "thunderstore", "community": "v-rising", "category": "server", "addonTypes": true, "types": {"bepinex": {"projectType": "mod", "folder": "BepInEx", "layout": "bepinex"}}}
+  ]
 }

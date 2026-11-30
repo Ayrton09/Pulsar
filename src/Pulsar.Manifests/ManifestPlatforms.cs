@@ -120,6 +120,50 @@ public static class ManifestPlatforms
             }
         }
 
+        // An addon of other platforms (1.1.0) is not the node's; no node reads the member itself.
+        if (root["addons"] is JsonArray addons)
+        {
+            foreach (var addon in addons.OfType<JsonObject>().ToList())
+            {
+                if (addon["platforms"] is JsonArray platforms && !platforms.Any(p => p?.GetValue<string>() == platform))
+                {
+                    addons.Remove(addon);
+                }
+                else
+                {
+                    addon.Remove("platforms");
+                }
+            }
+        }
+
+        // A catalog typed by the addons (Thunderstore's BepInEx mods) keeps the types of the node's addons, and goes with none.
+        if (root["mods"] is JsonArray catalogs)
+        {
+            var kept = (root["addons"] as JsonArray ?? []).OfType<JsonObject>().Select(a => a["key"]?.GetValue<string>()).ToHashSet(StringComparer.Ordinal);
+            foreach (var catalog in catalogs.OfType<JsonObject>().ToList())
+            {
+                if (catalog["addonTypes"]?.GetValue<bool>() != true || catalog["types"] is not JsonObject types)
+                {
+                    continue;
+                }
+
+                foreach (var type in types.Select(t => t.Key).Where(k => !kept.Contains(k)).ToList())
+                {
+                    types.Remove(type);
+                }
+
+                if (types.Count == 0)
+                {
+                    catalogs.Remove(catalog);
+                }
+            }
+
+            if (catalogs.Count == 0)
+            {
+                root.Remove("mods");
+            }
+        }
+
         // A Linux node is given the step of its own app; no node reads the member itself.
         foreach (var section in (string[])["install", "update"])
         {

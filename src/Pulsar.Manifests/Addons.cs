@@ -19,6 +19,10 @@ namespace Pulsar.Manifests;
 /// The game's Steam branch the addon runs on (Pulsar 1.1.0: ReHLDS on HLDS' <c>steam_legacy</c>): it is installed only on a
 /// server of that branch, which then keeps it while the addon is installed.
 /// </param>
+/// <param name="Platforms">
+/// The platforms it is offered on; null: all the game's (Pulsar 1.1.0: V Rising's BepInEx on Windows, as its Linux
+/// server runs with Wine, which takes no addons).
+/// </param>
 /// <param name="Keep">
 /// Files of the archive (relative to <see cref="Target"/>) written only while they are missing and never removed (Pulsar
 /// 1.1.0): the settings the admin edits, which a new release must not put back (SourceMod's <c>admins_simple.ini</c>).
@@ -37,8 +41,12 @@ public sealed record AddonDefinition(
     IReadOnlyList<LineEdit>? LineEdits = null,
     AddonLinuxRun? Linux = null,
     IReadOnlyList<string>? Keep = null,
-    string? SteamBranch = null)
+    string? SteamBranch = null,
+    IReadOnlyList<string>? Platforms = null)
 {
+    /// <summary>Whether it is offered on <paramref name="platform"/>.</summary>
+    public bool RunsOn(string platform) => Platforms is null || Platforms.Contains(platform);
+
     /// <summary>At most this many <see cref="Keep"/> files.</summary>
     public const int MaxKeep = 32;
 

@@ -111,7 +111,7 @@ public sealed class ServerAddons(
         }
 
         var template = await db.GameTemplates.AsNoTracking().SingleAsync(t => t.Id == server.TemplateId, cancellationToken);
-        var addons = ServerSpecs.Parse(template).AddonList;
+        var addons = await AddonsOnNodeAsync(server, template, cancellationToken);
         if (addons.FirstOrDefault(a => a.Key == key) is not { } addon)
         {
             return ServerErrors.AddonUnknown;
@@ -181,9 +181,18 @@ public sealed class ServerAddons(
     {
         var template = await db.GameTemplates.AsNoTracking().SingleAsync(t => t.Id == server.TemplateId, cancellationToken);
         var installed = await db.ServerAddons.AsNoTracking().Where(a => a.ServerId == server.Id).ToDictionaryAsync(a => a.Key, cancellationToken);
-        return [.. ServerSpecs.Parse(template).AddonList.Select(a => new AddonView(a.Key, a.Name, a.Description, a.License, a.Url, a.RequiresList,
+        return [.. (await AddonsOnNodeAsync(server, template, cancellationToken)).Select(a => new AddonView(a.Key, a.Name, a.Description, a.License, a.Url, a.RequiresList,
             a.ConflictsList, a.ReinstallAfterUpdate, installed.GetValueOrDefault(a.Key)?.Release, installed.GetValueOrDefault(a.Key)?.InstalledAt,
             a.Source is Manifests.ThunderstoreSource ? "thunderstore" : "githubRelease"))];
+    }
+
+    /// <summary>The template's addons offered on the platform of the server's node (1.1.0: V Rising's BepInEx on Windows only).</summary>
+    private async Task<IReadOnlyList<Manifests.AddonDefinition>> AddonsOnNodeAsync(Server server, GameTemplate template,
+        CancellationToken cancellationToken)
+    {
+        var node = await db.Nodes.AsNoTracking().SingleOrDefaultAsync(n => n.Id == server.NodeId, cancellationToken);
+        var platform = node?.Platform ?? NodePlatforms.Windows;
+        return [.. ServerSpecs.Parse(template).AddonList.Where(a => a.RunsOn(platform))];
     }
 
     private static string NameOf(IReadOnlyList<Manifests.AddonDefinition> addons, string key) => addons.FirstOrDefault(a => a.Key == key)?.Name ?? key;

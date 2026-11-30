@@ -28,3 +28,9 @@ Windows files and runs `VRisingServer.exe` with Wine, in a prefix of the server'
 display. The node needs Wine (`install-pulsar-agent.sh --wine`, or `sudo apt-get install wine64` and a restart of the
 agent). Checked for real on a Linux node (Ubuntu 24.04, Wine 9.0): installed, started (ready once it answered over
 RCON), answered `announce` over RCON, stopped with Ctrl+C (the world saved on exit) and deleted.
+
+## BepInEx and mods (1.4.0)
+
+On Windows nodes the **Mods** tab offers BepInEx, from Thunderstore's `BepInEx-BepInExPack_V_Rising` (its `BepInExPack_V_Rising` folder unpacked into the server's: `winhttp.dll`, `doorstop_config.ini`, the .NET runtime it brings, `BepInEx/`), and then Thunderstore's V Rising mods of the `server` category, into `BepInEx/plugins`. Linux nodes run the server with Wine, which takes no addons, so they offer neither. At its first start BepInEx downloads Unity's base libraries for the game's Unity version from unity.bepinex.dev and generates its interop assemblies, which takes a minute or two more.
+
+Checked on 2026-11-30 on Windows with the agent's installer: BepInEx 1.733.2 installed (233 files), the server reached `Startup Completed` in 90 s, and `BepInEx/LogOutput.log` showed BepInEx 6 on Unity 2022.3.58f1 with Cpp2IL done in 29 s and the interop assemblies generated.

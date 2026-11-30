@@ -200,6 +200,15 @@ public static partial class ManifestValidator
         }
 
         ValidateAddons(manifest.AddonList, Error);
+        for (var i = 0; i < manifest.AddonList.Count; i++)
+        {
+            if (manifest.AddonList[i].Platforms is { } platforms && (platforms.Count == 0 || platforms.Distinct(StringComparer.Ordinal).Count() != platforms.Count
+                    || platforms.Any(p => !manifest.Platforms.Contains(p))))
+            {
+                Error($"addons[{i}].platforms", "Some of the platforms the game runs on, each once.");
+            }
+        }
+
         if (manifest.RunsWithWine(LinuxX64))
         {
             ValidateWineInstall(manifest, Error);
@@ -208,7 +217,7 @@ public static partial class ManifestValidator
         {
             for (var i = 0; i < manifest.AddonList.Count; i++)
             {
-                if (manifest.AddonList[i].Source is GitHubReleaseSource { LinuxAsset: null })
+                if (manifest.AddonList[i].RunsOn(LinuxX64) && manifest.AddonList[i].Source is GitHubReleaseSource { LinuxAsset: null })
                 {
                     Error($"addons[{i}].source.linuxAsset", "A manifest that runs on linux-x64 names its addon's Linux asset: the Windows one's programs do not run there.");
                 }
@@ -1330,9 +1339,9 @@ public static partial class ManifestValidator
     /// </summary>
     private static void ValidateWineInstall(GameManifest manifest, Action<string, string> error)
     {
-        if (manifest.AddonList.Count > 0)
+        if (manifest.AddonList.Any(a => a.RunsOn(LinuxX64)))
         {
-            error("addons", "A game run with Wine has no addons: they would be fetched for Linux.");
+            error("addons", "A game run with Wine has no addons on Linux (they would be fetched for Linux): name its addons' other platforms.");
         }
 
         foreach (var (section, steps) in (IEnumerable<(string, InstallDefinition?)>)[("install", manifest.Install), ("update", manifest.Update)])

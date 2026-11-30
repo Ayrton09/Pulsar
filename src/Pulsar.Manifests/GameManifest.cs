@@ -73,8 +73,24 @@ public sealed record GameManifest(
                 Platforms = [platform],
                 Runtime = new Dictionary<string, RuntimeDefinition> { [platform] = runtime },
                 ConfigFiles = [.. ConfigFileList.Where(f => f.WrittenOn(platform))],
+                Addons = [.. AddonList.Where(a => a.RunsOn(platform))],
+                Mods = ModsOn(platform),
             }
             : this;
+    }
+
+    /// <summary>The mod catalogs a node of <paramref name="platform"/> reads: one typed by addons keeps the types of the addons offered there, and goes with none.</summary>
+    private List<ModSourceDefinition>? ModsOn(string platform)
+    {
+        if (Mods is null)
+        {
+            return null;
+        }
+
+        var addons = AddonList.Where(a => a.RunsOn(platform)).Select(a => a.Key).ToHashSet(StringComparer.Ordinal);
+        List<ModSourceDefinition> kept = [.. Mods.Select(m => m.AddonTypes ? m with { Types = m.Types.Where(t => addons.Contains(t.Key)).ToDictionary() } : m)
+            .Where(m => m.Types.Count > 0)];
+        return kept.Count > 0 ? kept : null;
     }
 }
 

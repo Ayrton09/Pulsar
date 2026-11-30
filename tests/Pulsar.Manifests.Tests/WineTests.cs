@@ -115,6 +115,34 @@ public sealed class WineTests
     }
 
     [Fact]
+    public void AWindowsOnlyAddonAndItsModsReachWindowsNodesAlone()
+    {
+        // V Rising's BepInEx (1.1.0): its Linux server runs with Wine, which takes no addons.
+        var json = File.ReadAllText(TestManifests.PathOf("vrising"));
+        var manifest = TestManifests.Load("vrising");
+        Assert.Equal(["windows-x64"], manifest.AddonList.Single(a => a.Key == "bepinex").Platforms);
+
+        var linux = TestManifests.Parse(ManifestPlatforms.For(json, ManifestValidator.LinuxX64));
+        var windows = TestManifests.Parse(ManifestPlatforms.For(json, ManifestValidator.WindowsX64));
+
+        Assert.Empty(linux.AddonList);
+        Assert.Empty(linux.ModList);
+        Assert.Equal("bepinex", Assert.Single(windows.AddonList).Key);
+        Assert.Null(windows.AddonList[0].Platforms);
+        Assert.Equal(["bepinex"], Assert.Single(windows.ModList).Types.Keys);
+        Assert.Empty(manifest.ForPlatform(ManifestValidator.LinuxX64).AddonList);
+        Assert.Null(manifest.ForPlatform(ManifestValidator.LinuxX64).Mods);
+    }
+
+    [Fact]
+    public void AWineGameRefusesAnAddonLinuxWouldGet()
+    {
+        var json = TestManifests.ChangeWithLinux("vrising", m => m["addons"]![0]!.AsObject().Remove("platforms"));
+
+        Assert.Contains(TestManifests.Errors(json), e => e.Path == "addons");
+    }
+
+    [Fact]
     public void AWindowsNodeGetsTheManifestWithoutWine()
     {
         var json = File.ReadAllText(TestManifests.PathOf("vrising"));
