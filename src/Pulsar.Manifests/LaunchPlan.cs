@@ -528,7 +528,7 @@ public static partial class LaunchPlanRenderer
 
                 return new ConfigEntry(entry.Key, value, secret)
                 {
-                    Kind = file.Format == ConfigFileFormat.Json ? KindOf(entry.Value) : ConfigValueKind.Text,
+                    Kind = file.Format is ConfigFileFormat.Json or ConfigFileFormat.Lua ? KindOf(entry.Value) : ConfigValueKind.Text,
                     WriteEmpty = file.WriteIfEmpty?.Contains(entry.Key, StringComparer.Ordinal) == true,
                     Bare = file.Format == ConfigFileFormat.UnrealIni && file.Struct is not null && IsWordChoice(entry.Value),
                     Former = value.Length == 0 ? Former(entry.Value) : null,

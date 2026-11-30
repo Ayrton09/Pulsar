@@ -859,6 +859,12 @@ public static class AgentCapabilities
     /// </summary>
     public const string TextConfig = "manifest.text_config";
 
+    /// <summary>
+    /// Not a command: the agent writes Pulsar 1.0.54's <c>lua</c> configuration format (fields of a Lua table, Project
+    /// Zomboid's <c>SandboxVars</c>); an older one refuses manifests that use it.
+    /// </summary>
+    public const string LuaConfig = "manifest.lua_config";
+
     /// <summary>Not a command: the agent unpacks addons whose asset is a .tar.gz (Pulsar 1.0.12), not only zips.</summary>
     public const string TarAddons = "addons.tar_gz";
 

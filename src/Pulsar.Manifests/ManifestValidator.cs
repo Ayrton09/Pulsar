@@ -1781,9 +1781,32 @@ public static partial class ManifestValidator
                     context.Error($"{path}.mode", "'xml-properties' files are patched (the game's other settings stay).");
                 }
             }
+            else if (file.Format == ConfigFileFormat.Lua)
+            {
+                if (file.Section is null || !LuaNamePattern().IsMatch(file.Section))
+                {
+                    context.Error($"{path}.section", "The table the file assigns ('SandboxVars').");
+                }
+
+                if (file.Struct is not null)
+                {
+                    context.Error($"{path}.struct", "'struct' belongs to the 'unreal-ini' format.");
+                }
+
+                if (file.Mode != ConfigFileMode.Patch)
+                {
+                    context.Error($"{path}.mode", "'lua' files are patched (the game's other settings stay).");
+                }
+
+                // "a" set to a value leaves no table for "a.b" to go into.
+                if (file.Set.Keys.Any(k => file.Set.Keys.Any(o => o.StartsWith(k + ".", StringComparison.OrdinalIgnoreCase))))
+                {
+                    context.Error($"{path}.set", "A key cannot be inside another key's value ('a' and 'a.b').");
+                }
+            }
             else if (file.Section is not null || file.Struct is not null)
             {
-                context.Error(path, "'section' and 'struct' belong to the 'unreal-ini' and 'xml-properties' formats.");
+                context.Error(path, "'section' and 'struct' belong to the 'unreal-ini', 'xml-properties' and 'lua' formats.");
             }
 
             if (file.Format == ConfigFileFormat.Xml)
@@ -1830,6 +1853,7 @@ public static partial class ManifestValidator
                     ConfigFileFormat.UnrealIni => UnrealKeyPattern(),
                     ConfigFileFormat.Json => JsonPointerPattern(),
                     ConfigFileFormat.Xml => XmlPathPattern(),
+                    ConfigFileFormat.Lua => LuaKeyPattern(),
                     _ => PropertiesKeyPattern(),
                 };
                 if (!keyPattern.IsMatch(key))
@@ -2141,6 +2165,12 @@ public static partial class ManifestValidator
     /// <summary>An XML element's path from the root, the root and 1 to 7 names below it (no namespace prefixes).</summary>
     [GeneratedRegex(@"^(/[A-Za-z_][A-Za-z0-9_.-]{0,63}){2,8}\z", RegexOptions.CultureInvariant)]
     private static partial Regex XmlPathPattern();
+
+    [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_]{0,63}\z", RegexOptions.CultureInvariant)]
+    private static partial Regex LuaNamePattern();
+
+    [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_]{0,63}(\.[A-Za-z_][A-Za-z0-9_]{0,63})?\z", RegexOptions.CultureInvariant)]
+    private static partial Regex LuaKeyPattern();
 
     /// <summary>A JSON Pointer to an object member, 1 to 8 names deep; no escapes (<c>~</c>), so no <c>/</c> inside a name.</summary>
     [GeneratedRegex(@"^(/[A-Za-z0-9_.-]{1,64}){1,8}\z", RegexOptions.CultureInvariant)]

@@ -183,6 +183,7 @@ public sealed partial class ServerHost(
             yield return AgentCapabilities.UserProfile;
             yield return AgentCapabilities.TarAddons;
             yield return AgentCapabilities.TextConfig;
+            yield return AgentCapabilities.LuaConfig;
             yield return AgentCapabilities.GitHubReleaseInstall;
             yield return AgentCapabilities.ReleaseKeep;
             yield return AgentCapabilities.HttpUrls;

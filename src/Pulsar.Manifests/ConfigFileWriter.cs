@@ -38,6 +38,8 @@ public static partial class ConfigFileWriter
             ConfigFileFormat.SourceCfg when value.IndexOfAny(['"', ';']) >= 0 => "Quotes and semicolons are not allowed in Source configuration values.",
             // Unreal reads '\' as an escape inside quotes, and '"' would end the value early.
             ConfigFileFormat.UnrealIni when value.IndexOfAny(['"', '\\']) >= 0 => "Quotes and backslashes are not allowed in Unreal configuration values.",
+            // A Lua string is written between quotes, where '\' starts an escape.
+            ConfigFileFormat.Lua when value.IndexOfAny(['"', '\\']) >= 0 => "Quotes and backslashes are not allowed in Lua configuration values.",
             // A YAML reader takes these for a list, a map, a quoted text or a comment rather than the value as typed.
             ConfigFileFormat.Colon when value.Length > 0 && (char.IsWhiteSpace(value[0]) || char.IsWhiteSpace(value[^1]) || value[0] is '[' or '{' or '"' or '\'' or '#' or '&' or '*' or '!' or '|' or '>' or '%' or '@' or '`'
                 || value.StartsWith("- ", StringComparison.Ordinal) || value.Contains(" #", StringComparison.Ordinal) || value.Contains(": ", StringComparison.Ordinal))
@@ -83,6 +85,11 @@ public static partial class ConfigFileWriter
         if (file.Format == ConfigFileFormat.Xml)
         {
             return XmlElements(file, existing);
+        }
+
+        if (file.Format == ConfigFileFormat.Lua)
+        {
+            return Lua(file, existing, newline);
         }
 
         if (file.Format == ConfigFileFormat.Text)

@@ -939,6 +939,7 @@ public sealed partial class ServerManagement(
         && (!ManifestFeatures.UsesUserProfile(manifest) || Announces(connection, AgentCapabilities.UserProfile))
         && (!ManifestFeatures.UsesTarAddons(manifest) || Announces(connection, AgentCapabilities.TarAddons))
         && (!ManifestFeatures.UsesTextConfig(manifest) || Announces(connection, AgentCapabilities.TextConfig))
+        && (!ManifestFeatures.UsesLuaConfig(manifest) || Announces(connection, AgentCapabilities.LuaConfig))
         && (!ManifestFeatures.UsesGitHubReleaseInstall(manifest) || Announces(connection, AgentCapabilities.GitHubReleaseInstall))
         && (!ManifestFeatures.UsesDotnetRuntime(manifest) || Announces(connection, AgentCapabilities.DotnetRuntime))
         && (!ManifestFeatures.UsesMinecraftTypes(manifest) || Announces(connection, AgentCapabilities.MinecraftTypes))

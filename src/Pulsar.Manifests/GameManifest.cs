@@ -757,6 +757,15 @@ public enum ConfigFileFormat
     /// removes its element, the rest of the file stays. Patch mode only (1.0.12).
     /// </summary>
     Xml,
+
+    /// <summary>
+    /// Fields of one Lua table assigned at the top of a file (Project Zomboid's <c>SandboxVars = { ... }</c>, the table
+    /// named by <c>section</c>), each key a field (<c>Zombies</c>) or a field of a table inside it (<c>ZombieLore.Speed</c>):
+    /// a field is replaced where it is, a missing one is added at the end of its table (and the table, or the file, made
+    /// when missing); comments and the game's other fields stay. Values take their type as in <see cref="Json"/>: numbers
+    /// and booleans are written as they are, the rest as quoted strings. Patch mode only (1.0.54).
+    /// </summary>
+    Lua,
 }
 
 public enum ConfigFileMode

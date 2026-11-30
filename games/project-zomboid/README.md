@@ -17,9 +17,15 @@ published panel and a development agent:
 
 ## Options added in 1.0.8
 
-Version 1.2.0 adds 21 options to the server `.ini`: maps, announce deaths, no fire, safehouse rules (claiming, looting, entering, fire, respawn, days to claim), loot respawn, PvP status, PvP melee and firearm damage, sleep, accounts per Steam user, backups (count, at start, period), factions and the Lua checksum. The sandbox variables (zombies, loot, XP, day length) live in `SandboxVars.lua`, which Pulsar cannot patch yet.
+Version 1.2.0 adds 21 options to the server `.ini`: maps, announce deaths, no fire, safehouse rules (claiming, looting, entering, fire, respawn, days to claim), loot respawn, PvP status, PvP melee and firearm damage, sleep, accounts per Steam user, backups (count, at start, period), factions and the Lua checksum. The sandbox variables (zombies, loot, XP, day length) live in `SandboxVars.lua`: see below.
 
 They come from AMP's template for the game (and, where noted, other panels' templates or the game's documentation); they were not each tried on a real server. The test suite checks that they are written to the right file and key, and that an option left empty changes nothing.
+
+## Sandbox options (1.6.0)
+
+Template 1.6.0 sets 13 of the game's sandbox options in `zomboid/Server/pulsar_SandboxVars.lua` with the `lua` format: zombie population, distribution, respawn, speed and infection, day length, starting month, the days until water and power are cut, food and weapon loot, the experience multiplier (`MultiplierConfig.Global`) and the helicopter event. Each is left as the file has it until set. The names, choices and ranges are those of the file Build 42 writes (`VERSION = 6`); the population is set by its preset (`Zombies`), not by `ZombieConfig.PopulationMultiplier`, which the preset sets.
+
+Checked on 2026-11-30 on Windows with the server of app 380870 (Build 42): the game writes the file at its first start (about 1,000 lines, its comments in the system's language); a file patched by Pulsar's writer through the template (seven options changed, its comments and Windows line endings kept) was loaded and written back with the same values; a new file holding only Pulsar's fields, nested tables included, was completed by the game with every other option at its default, Pulsar's kept.
 
 ## Players (1.0.11)
 

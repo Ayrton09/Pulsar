@@ -20,6 +20,13 @@ public static class ManifestFeatures
                 c.If.Split('.') is ["var", var key] && types.TryGetValue(key, out var type) && type is not (VariableType.Boolean or VariableType.String));
     }
 
+    /// <summary>The configuration format of Pulsar 1.0.54: <c>lua</c> (fields of a Lua table).</summary>
+    public static bool UsesLuaConfig(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.ConfigFileList.Any(f => f.Format == ConfigFileFormat.Lua);
+    }
+
     /// <summary>The configuration formats of Pulsar 1.0.12: <c>text</c> (a file that holds one value) and <c>xml</c> (elements' text).</summary>
     public static bool UsesTextConfig(GameManifest manifest)
     {

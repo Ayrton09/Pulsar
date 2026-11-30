@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "project-zomboid",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "name": "Project Zomboid",
   "description": "Project Zomboid dedicated server, installed anonymously with SteamCMD (about 7 GB), run with the Java runtime it ships. Its world and settings live in the zomboid folder of the server.",
   "authors": ["Pulsar contributors"],
@@ -80,7 +80,26 @@
     { "key": "faction", "label": "Factions", "type": "enum", "options": [ { "value": "true", "label": "Yes" }, { "value": "false", "label": "No" } ],
       "description": "Players can create and join factions." },
     { "key": "luaChecksum", "label": "Kick clients with different Lua files", "type": "enum", "options": [ { "value": "true", "label": "Yes" }, { "value": "false", "label": "No" } ],
-      "description": "Players whose game files do not match the server's are kicked." }
+      "description": "Players whose game files do not match the server's are kicked." },
+    { "key": "zombieCount", "label": "Zombie population", "type": "enum", "options": [ { "value": "1", "label": "Insane" }, { "value": "2", "label": "Very high" }, { "value": "3", "label": "High" }, { "value": "4", "label": "Normal" }, { "value": "5", "label": "Low" }, { "value": "6", "label": "None" } ] },
+    { "key": "zombieDistribution", "label": "Zombie distribution", "type": "enum", "options": [ { "value": "1", "label": "Urban focused" }, { "value": "2", "label": "Uniform" } ] },
+    { "key": "zombieRespawn", "label": "Zombie respawn", "type": "enum", "options": [ { "value": "1", "label": "High" }, { "value": "2", "label": "Normal" }, { "value": "3", "label": "Low" }, { "value": "4", "label": "None" } ] },
+    { "key": "zombieSpeed", "label": "Zombie speed", "type": "enum", "options": [ { "value": "1", "label": "Sprinters" }, { "value": "2", "label": "Fast shamblers" }, { "value": "3", "label": "Shamblers" }, { "value": "4", "label": "Random" } ] },
+    { "key": "infection", "label": "Infection", "type": "enum", "options": [ { "value": "1", "label": "Blood and saliva" }, { "value": "2", "label": "Saliva only" }, { "value": "3", "label": "Everyone is infected" }, { "value": "4", "label": "None" } ] },
+    { "key": "dayLength", "label": "Day length", "type": "enum", "options": [ { "value": "1", "label": "15 minutes" }, { "value": "2", "label": "30 minutes" }, { "value": "3", "label": "1 hour" }, { "value": "4", "label": "1 hour 30 minutes" }, { "value": "5", "label": "2 hours" }, { "value": "6", "label": "3 hours" }, { "value": "7", "label": "4 hours" }, { "value": "8", "label": "5 hours" }, { "value": "9", "label": "6 hours" }, { "value": "10", "label": "7 hours" }, { "value": "11", "label": "8 hours" }, { "value": "12", "label": "9 hours" }, { "value": "13", "label": "10 hours" }, { "value": "14", "label": "11 hours" }, { "value": "15", "label": "12 hours" }, { "value": "16", "label": "13 hours" }, { "value": "17", "label": "14 hours" }, { "value": "18", "label": "15 hours" }, { "value": "19", "label": "16 hours" }, { "value": "20", "label": "17 hours" }, { "value": "21", "label": "18 hours" }, { "value": "22", "label": "19 hours" }, { "value": "23", "label": "20 hours" }, { "value": "24", "label": "21 hours" }, { "value": "25", "label": "22 hours" }, { "value": "26", "label": "23 hours" }, { "value": "27", "label": "Real time" } ] },
+    { "key": "startMonth", "label": "Starting month", "type": "enum", "options": [ { "value": "1", "label": "January" }, { "value": "2", "label": "February" }, { "value": "3", "label": "March" }, { "value": "4", "label": "April" }, { "value": "5", "label": "May" }, { "value": "6", "label": "June" }, { "value": "7", "label": "July" }, { "value": "8", "label": "August" }, { "value": "9", "label": "September" }, { "value": "10", "label": "October" }, { "value": "11", "label": "November" }, { "value": "12", "label": "December" } ],
+      "description": "Only used when the world is created." },
+    { "key": "waterShutDays", "label": "Days until the water is cut", "type": "integer", "min": 0, "max": 3650,
+      "description": "Counted from the game's start date." },
+    { "key": "powerShutDays", "label": "Days until the power is cut", "type": "integer", "min": 0, "max": 3650,
+      "description": "Counted from the game's start date." },
+    { "key": "foodLoot", "label": "Food loot", "type": "number", "min": 0, "max": 4,
+      "description": "How much food that can spoil is found. The game's own is 0.8." },
+    { "key": "weaponLoot", "label": "Weapon loot", "type": "number", "min": 0, "max": 4,
+      "description": "How many weapons are found. The game's own is 0.6." },
+    { "key": "xpMultiplier", "label": "Experience", "type": "number", "min": 0, "max": 1000,
+      "description": "How fast every skill levels up. 1 is the game's own." },
+    { "key": "helicopter", "label": "Helicopter event", "type": "enum", "options": [ { "value": "1", "label": "Never" }, { "value": "2", "label": "Once" }, { "value": "3", "label": "Sometimes" }, { "value": "4", "label": "Often" } ] }
   ],
 
   "ports": [
@@ -176,7 +195,24 @@
         "DoLuaChecksum": "{{var.luaChecksum}}"
       },
       "keepIfEmpty": ["PublicName", "PVP", "SafetySystem", "PauseEmpty", "Open", "AutoCreateUserInWhiteList", "GlobalChat", "VoiceEnable", "SteamVAC", "SaveWorldEveryMinutes", "PingLimit", "PublicDescription", "ServerWelcomeMessage",
-        "Map", "AnnounceDeath", "NoFire", "PlayerSafehouse", "SafehouseAllowLoot", "SafehouseAllowTrepass", "SafehouseAllowFire", "SafehouseAllowRespawn", "SafehouseDaySurvivedToClaim", "HoursForLootRespawn", "ShowSafety", "PVPMeleeDamageModifier", "PVPFirearmDamageModifier", "SleepAllowed", "SleepNeeded", "MaxAccountsPerUser", "BackupsCount", "BackupsOnStart", "BackupsPeriod", "Faction", "DoLuaChecksum"] }
+        "Map", "AnnounceDeath", "NoFire", "PlayerSafehouse", "SafehouseAllowLoot", "SafehouseAllowTrepass", "SafehouseAllowFire", "SafehouseAllowRespawn", "SafehouseDaySurvivedToClaim", "HoursForLootRespawn", "ShowSafety", "PVPMeleeDamageModifier", "PVPFirearmDamageModifier", "SleepAllowed", "SleepNeeded", "MaxAccountsPerUser", "BackupsCount", "BackupsOnStart", "BackupsPeriod", "Faction", "DoLuaChecksum"] },
+    { "path": "zomboid/Server/pulsar_SandboxVars.lua", "format": "lua", "mode": "patch", "section": "SandboxVars",
+      "set": {
+        "Zombies": "{{var.zombieCount}}",
+        "Distribution": "{{var.zombieDistribution}}",
+        "ZombieRespawn": "{{var.zombieRespawn}}",
+        "ZombieLore.Speed": "{{var.zombieSpeed}}",
+        "ZombieLore.Transmission": "{{var.infection}}",
+        "DayLength": "{{var.dayLength}}",
+        "StartMonth": "{{var.startMonth}}",
+        "WaterShutModifier": "{{var.waterShutDays}}",
+        "ElecShutModifier": "{{var.powerShutDays}}",
+        "FoodLootNew": "{{var.foodLoot}}",
+        "WeaponLootNew": "{{var.weaponLoot}}",
+        "MultiplierConfig.Global": "{{var.xpMultiplier}}",
+        "Helicopter": "{{var.helicopter}}"
+      },
+      "keepIfEmpty": ["Zombies", "Distribution", "ZombieRespawn", "ZombieLore.Speed", "ZombieLore.Transmission", "DayLength", "StartMonth", "WaterShutModifier", "ElecShutModifier", "FoodLootNew", "WeaponLootNew", "MultiplierConfig.Global", "Helicopter"] }
   ],
 
   "query": { "protocol": "a2s", "port": "game" },

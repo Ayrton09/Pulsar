@@ -4846,6 +4846,130 @@
             "true": "Ja",
             "false": "Nein"
           }
+        },
+        "zombieCount": {
+          "label": "Zombie-Population",
+          "options": {
+            "1": "Wahnsinnig",
+            "2": "Sehr hoch",
+            "3": "Hoch",
+            "4": "Normal",
+            "5": "Niedrig",
+            "6": "Keine"
+          }
+        },
+        "zombieDistribution": {
+          "label": "Verteilung der Zombies",
+          "options": {
+            "1": "Auf Städte konzentriert",
+            "2": "Gleichmäßig"
+          }
+        },
+        "zombieRespawn": {
+          "label": "Wiederkehr der Zombies",
+          "options": {
+            "1": "Hoch",
+            "2": "Normal",
+            "3": "Niedrig",
+            "4": "Keine"
+          }
+        },
+        "zombieSpeed": {
+          "label": "Geschwindigkeit der Zombies",
+          "options": {
+            "1": "Sprinter",
+            "2": "Schnelle Schlurfer",
+            "3": "Schlurfer",
+            "4": "Zufällig"
+          }
+        },
+        "infection": {
+          "label": "Ansteckung",
+          "options": {
+            "1": "Blut und Speichel",
+            "2": "Nur Speichel",
+            "3": "Alle sind infiziert",
+            "4": "Keine"
+          }
+        },
+        "dayLength": {
+          "label": "Tageslänge",
+          "options": {
+            "1": "15 Minuten",
+            "2": "30 Minuten",
+            "3": "1 Stunde",
+            "4": "1 Stunde 30 Minuten",
+            "5": "2 Stunden",
+            "6": "3 Stunden",
+            "7": "4 Stunden",
+            "8": "5 Stunden",
+            "9": "6 Stunden",
+            "10": "7 Stunden",
+            "11": "8 Stunden",
+            "12": "9 Stunden",
+            "13": "10 Stunden",
+            "14": "11 Stunden",
+            "15": "12 Stunden",
+            "16": "13 Stunden",
+            "17": "14 Stunden",
+            "18": "15 Stunden",
+            "19": "16 Stunden",
+            "20": "17 Stunden",
+            "21": "18 Stunden",
+            "22": "19 Stunden",
+            "23": "20 Stunden",
+            "24": "21 Stunden",
+            "25": "22 Stunden",
+            "26": "23 Stunden",
+            "27": "Echtzeit"
+          }
+        },
+        "startMonth": {
+          "label": "Startmonat",
+          "description": "Wird nur beim Erstellen der Welt verwendet.",
+          "options": {
+            "1": "Januar",
+            "2": "Februar",
+            "3": "März",
+            "4": "April",
+            "5": "Mai",
+            "6": "Juni",
+            "7": "Juli",
+            "8": "August",
+            "9": "September",
+            "10": "Oktober",
+            "11": "November",
+            "12": "Dezember"
+          }
+        },
+        "waterShutDays": {
+          "label": "Tage bis das Wasser abgestellt wird",
+          "description": "Gezählt ab dem Startdatum des Spiels."
+        },
+        "powerShutDays": {
+          "label": "Tage bis der Strom abgestellt wird",
+          "description": "Gezählt ab dem Startdatum des Spiels."
+        },
+        "foodLoot": {
+          "label": "Beute: Lebensmittel",
+          "description": "Wie viele verderbliche Lebensmittel man findet. Der Wert des Spiels ist 0.8."
+        },
+        "weaponLoot": {
+          "label": "Beute: Waffen",
+          "description": "Wie viele Waffen man findet. Der Wert des Spiels ist 0.6."
+        },
+        "xpMultiplier": {
+          "label": "Erfahrung",
+          "description": "Wie schnell jede Fähigkeit aufsteigt. 1 ist der Wert des Spiels."
+        },
+        "helicopter": {
+          "label": "Hubschrauber-Ereignis",
+          "options": {
+            "1": "Nie",
+            "2": "Einmal",
+            "3": "Manchmal",
+            "4": "Oft"
+          }
         }
       },
       "ports": {
