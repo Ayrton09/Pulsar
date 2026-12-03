@@ -42,6 +42,10 @@ public sealed class SteamLoginStore(AgentPaths paths, IStateProtector protector)
             File.Delete(file); // protected on another machine, or damaged: a new login replaces it
             return null;
         }
+        catch (Exception ex) when (ex is FileNotFoundException or DirectoryNotFoundException)
+        {
+            return null; // forgotten meanwhile (the panel deleted the account)
+        }
 
         if (content.Length <= StampSize || !CryptographicOperations.FixedTimeEquals(content.AsSpan(0, StampSize), Stamp(login)))
         {
