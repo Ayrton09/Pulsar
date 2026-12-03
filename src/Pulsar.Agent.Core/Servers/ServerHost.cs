@@ -339,7 +339,7 @@ public sealed partial class ServerHost(
     {
         var servers = _servers.Values.ToList();
         LogMachineSleeping(servers.Count);
-        const string Note = "[Pulsar] This machine is shutting down (Windows' fast startup) or going to sleep: stopping the server so it saves. It starts again when the machine is back.";
+        const string Note = "[Pulsar] This machine is going to sleep (or shutting down with Windows' fast startup): stopping the server so it saves. It starts again when the machine is back.";
         var stopped = await Task.WhenAll(servers.Select(s => s.Supervisor.SleepAsync(Note, budget)));
         for (var i = 0; i < servers.Count; i++)
         {
@@ -368,8 +368,8 @@ public sealed partial class ServerHost(
 
             await Task.Delay(options.ResumeDelay, clock, cancellationToken);
             var note = since is { } at
-                ? $"[Pulsar] This machine was asleep or shut down with Windows' fast startup since {at.ToLocalTime():yyyy-MM-dd HH:mm} (the game was frozen with it): restarting the server so it saves and starts fresh."
-                : "[Pulsar] This machine was asleep or shut down with Windows' fast startup (the game was frozen with it): restarting the server so it saves and starts fresh.";
+                ? $"[Pulsar] This machine was asleep (or shut down with Windows' fast startup) since {at.ToLocalTime():yyyy-MM-dd HH:mm} (the game was frozen with it): restarting the server so it saves and starts fresh."
+                : "[Pulsar] This machine was asleep (or shut down with Windows' fast startup) (the game was frozen with it): restarting the server so it saves and starts fresh.";
             LogMachineResumed(since);
             await Task.WhenAll(_servers.Values.Select(async s =>
             {

@@ -17,6 +17,8 @@ internal sealed class SystemdService : IAgentService
 
     private static string UnitFile => Path.Combine(SystemdUnits.UnitDirectory, SystemdUnits.AgentUnit);
 
+    private static string SleepUnitFile => Path.Combine(SystemdUnits.UnitDirectory, SystemdUnits.SleepUnit);
+
     public AgentServiceStatus QueryState()
     {
         var lines = SystemdUnits.Systemctl("show", SystemdUnits.AgentUnit, "-p", "LoadState", "-p", "ActiveState", "--value").Split('\n');
@@ -41,12 +43,39 @@ internal sealed class SystemdService : IAgentService
         File.Move(temporary, UnitFile, overwrite: true);
         SystemdUnits.Systemctl("daemon-reload");
         SystemdUnits.Systemctl("enable", SystemdUnits.AgentUnit);
+        EnsureSleepUnit(executable);
+    }
+
+    /// <summary>
+    /// Writes and enables <see cref="SystemdUnits.SleepUnit"/> for this executable unless it is already so: at install,
+    /// and by the running service itself when it starts (an agent installed before it had none). Returns whether it
+    /// changed anything.
+    /// </summary>
+    public static bool EnsureSleepUnit(string executable)
+    {
+        var content = SystemdUnits.SleepUnitFile(executable);
+        var wanted = Path.Combine(SystemdUnits.UnitDirectory, "sleep.target.wants", SystemdUnits.SleepUnit);
+        if (File.Exists(SleepUnitFile) && File.ReadAllText(SleepUnitFile) == content && File.Exists(wanted))
+        {
+            return false;
+        }
+
+        var temporary = SleepUnitFile + ".tmp";
+        File.WriteAllText(temporary, content);
+        File.SetUnixFileMode(temporary, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead);
+        File.Move(temporary, SleepUnitFile, overwrite: true);
+        SystemdUnits.Systemctl("daemon-reload");
+        SystemdUnits.Systemctl("enable", SystemdUnits.SleepUnit);
+        return true;
     }
 
     public bool Uninstall()
     {
         if (QueryState() == AgentServiceStatus.NotInstalled)
         {
+            // Its sleep unit may be left (the agent's own unit deleted by hand): it would run a removed agent.
+            RemoveSleepUnit();
+            SystemdUnits.Systemctl("daemon-reload");
             return true;
         }
 
@@ -63,8 +92,18 @@ internal sealed class SystemdService : IAgentService
 
         SystemdUnits.Systemctl("disable", SystemdUnits.AgentUnit);
         File.Delete(UnitFile);
+        RemoveSleepUnit();
         SystemdUnits.Systemctl("daemon-reload");
         return stopped;
+    }
+
+    private static void RemoveSleepUnit()
+    {
+        if (File.Exists(SleepUnitFile))
+        {
+            SystemdUnits.Systemctl("disable", SystemdUnits.SleepUnit);
+            File.Delete(SleepUnitFile);
+        }
     }
 
     public void Start() => SystemdUnits.Systemctl("start", "--no-block", SystemdUnits.AgentUnit);

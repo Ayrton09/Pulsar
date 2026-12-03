@@ -59,7 +59,7 @@ Explicit assumptions:
 
 ### Node
 
-- Agent without listening ports.
+- Agent without listening network ports. On Linux the service listens on one Unix socket, `/run/pulsar-agent/sleep.sock` (1.1.3), for its sleep unit: in a folder only root can open, answered only to root (the peer's credentials, from the kernel), one word (`sleep` or `wake`) per connection; a process that could reach it as root could stop the games anyway.
 - Per-server accounts without interactive/RDP/network logon; the game runs with a restricted token without privileges (no `SeShutdownPrivilege`). The token still contains `BUILTIN\Users`, so isolation comes from ACLs, not group membership. Residual risk: files a server writes into Users-writable system locations (`C:\ProgramData`, `C:\Users\Public`) are readable by the other servers.
 - ACLs: each server only sees its directory; agent directories (`%ProgramData%\Pulsar\Agent`) are SYSTEM/Administrators only.
 - Jobs with UI restrictions and no breakaway.

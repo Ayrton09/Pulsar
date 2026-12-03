@@ -156,6 +156,11 @@ internal sealed partial class LinuxAgentPlatform : IAgentPlatform
         builder.Services.AddSingleton<IServerFileManager>(services => new LinuxServerFileManager(services.GetRequiredService<ServerFileIdentity>()));
         builder.Services.AddSingleton<IVolumeSnapshots>(new NoVolumeSnapshots());
         builder.Services.AddSingleton<ISteamCmdSource, LinuxSteamCmdBootstrapper>();
+        // The service stops its games before the machine sleeps, told by its sleep unit (an agent run by hand has none).
+        if (SystemdHelpers.IsSystemdService() && IsElevated())
+        {
+            builder.Services.AddHostedService<LinuxMachineSleep>();
+        }
     }
 
     public IGameProcessManager HostProcesses(AgentPaths paths, ILoggerFactory loggers, bool development, Serilog.ILogger log)

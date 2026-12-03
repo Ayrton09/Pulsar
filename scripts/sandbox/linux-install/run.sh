@@ -201,6 +201,9 @@ check 'agent: the panel gives a node code for a new node' "$?"
 check 'agent install: exit code 0' "$?" "$(tail -3 "$report/agent-install.log")"
 systemctl is-active --quiet pulsar-agent && node_connected "$node"
 check 'agent install: the service runs and the node is connected, a linux-x64 one' "$?"
+[[ $(systemctl is-enabled pulsar-agent-sleep.service 2>/dev/null) == enabled ]] &&
+    grep -qx 'ExecStart="/opt/pulsar/agent/PulsarAgent" "sleep"' /etc/systemd/system/pulsar-agent-sleep.service
+check 'agent install: its sleep unit is enabled, for sleep.target' "$?"
 admin_api GET /api/v1/updates | jq -e --arg node "$node" '.nodes[] | select(.nodeId == $node) | .canUpdate and .hostsPanel' >/dev/null
 check 'agent install: the node takes one-click updates, and hosts this panel' "$?"
 code_part=$(jq -r .nodeCode "$agent_secrets" | cut -c15-40)
@@ -240,6 +243,7 @@ check 'agent update to an older release: refused, nothing changed' "$?" "exit co
 /opt/pulsar/install-pulsar-agent.sh --uninstall >"$report/agent-uninstall.log" 2>&1
 check 'agent uninstall: exit code 0' "$?" "$(tail -3 "$report/agent-uninstall.log")"
 [[ ! -e /opt/pulsar/agent && ! -e /etc/pulsar/agent-install.json && ! -e /etc/systemd/system/pulsar-agent.service ]] &&
+    [[ ! -e /etc/systemd/system/pulsar-agent-sleep.service && ! -e /etc/systemd/system/sleep.target.wants/pulsar-agent-sleep.service ]] &&
     ! systemctl is-active --quiet pulsar-agent
 check 'agent uninstall: the service, programs and settings are gone' "$?"
 systemctl is-active --quiet pulsar-panel && [[ -x /opt/pulsar/install-pulsar.sh && $(sign_in) == 200 ]]

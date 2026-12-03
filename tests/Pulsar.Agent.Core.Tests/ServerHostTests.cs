@@ -561,7 +561,7 @@ public sealed class ServerHostTests : IAsyncDisposable
         Assert.Equal(["quit\r\n"], game.Input); // stopped as on a shutdown: it saves
         Assert.True(game.Disposed);
         Assert.True(_store.Load(serverId)!.ResumeOnStart); // a real shutdown instead would start it with the agent
-        Assert.Contains("[Pulsar] This machine is shutting down", Text(host, serverId), StringComparison.Ordinal);
+        Assert.Contains("[Pulsar] This machine is going to sleep", Text(host, serverId), StringComparison.Ordinal);
 
         await host.RestartAfterResumeAsync(DateTimeOffset.UtcNow, TestContext.Current.CancellationToken);
 

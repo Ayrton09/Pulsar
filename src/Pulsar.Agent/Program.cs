@@ -7,6 +7,12 @@ if (args.Length > 0 && args[0] == Pulsar.Agent.Linux.GameExec.Command)
     return Pulsar.Agent.Linux.GameExec.Run(args);
 }
 
+// Run by the sleep unit around the machine's sleep.
+if (args is [Pulsar.Agent.Linux.SleepChannel.Sleep or Pulsar.Agent.Linux.SleepChannel.Wake])
+{
+    return await Pulsar.Agent.Platform.SleepCommand.RunAsync(args[0]);
+}
+
 #endif
 try
 {

@@ -68,6 +68,48 @@ public static class SystemdUnits
         return builder.ToString().ReplaceLineEndings("\n");
     }
 
+    /// <summary>The unit that tells the agent the machine goes to sleep and wakes up.</summary>
+    public const string SleepUnit = "pulsar-agent-sleep.service";
+
+    /// <summary>
+    /// How long the agent's game servers may take to stop before the machine sleeps: games slower than this are ended
+    /// (and started again when the machine wakes up). systemd waits for the unit a while longer.
+    /// </summary>
+    public static readonly TimeSpan SleepBudget = TimeSpan.FromSeconds(60);
+
+    /// <summary>
+    /// systemd's own hook into sleep (systemd.special(7), <c>sleep.target</c>): a unit wanted by <c>sleep.target</c> and
+    /// ordered before it runs, and is waited for, before the machine suspends or hibernates; it is stopped once
+    /// <c>sleep.target</c> is (the machine woke up, or the sleep failed). Its start runs <c>PulsarAgent sleep</c>, which
+    /// returns once the agent's games stopped (they would otherwise be frozen with the machine and thawed unsaved), its
+    /// stop <c>PulsarAgent wake</c>. Not logind's delay locks: logind waits for those 5 s by default.
+    /// </summary>
+    public static string SleepUnitFile(string executable)
+    {
+        ArgumentNullException.ThrowIfNull(executable);
+        return $"""
+            # Written by the Pulsar agent when it starts: it stops the game servers before the machine sleeps or hibernates,
+            # and starts them again once it wakes up.
+            [Unit]
+            Description=Pulsar Agent: game servers around sleep
+            Documentation=https://github.com/Ayrton09/Pulsar
+            Before=sleep.target
+            StopWhenUnneeded=yes
+
+            [Service]
+            Type=oneshot
+            RemainAfterExit=yes
+            ExecStart={ExecLine(executable, ["sleep"])}
+            ExecStop={ExecLine(executable, ["wake"])}
+            TimeoutStartSec={(int)SleepBudget.TotalSeconds + 30}
+            TimeoutStopSec=30
+
+            [Install]
+            WantedBy=sleep.target
+
+            """.ReplaceLineEndings("\n");
+    }
+
     /// <summary>A command line as systemd reads <c>ExecStart=</c>: each word quoted, so it comes back as it is.</summary>
     public static string ExecLine(string executable, IEnumerable<string> arguments) =>
         string.Join(' ', new[] { executable }.Concat(arguments).Select(Quote));
