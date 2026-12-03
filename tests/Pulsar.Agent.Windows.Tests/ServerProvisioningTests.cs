@@ -298,8 +298,9 @@ public sealed class ServerProvisioningTests : IDisposable
         await process.WriteInputAsync($"read {Path.Combine(servers[1].Directory, "secret.txt")}\r\n", TestContext.Current.CancellationToken);
         await output.WaitForAsync("Test server: DENIED");
         // 1.1.2: its own folder's real path resolves (Java's toRealPath, which Minecraft calls, looks it up in the servers
-        // root), while another server's folder still cannot be listed.
-        await process.WriteInputAsync($"realpath {servers[0].Directory}\r\n", TestContext.Current.CancellationToken);
+        // root), while another server's folder still cannot be listed. (From the servers root down: as SYSTEM, the test's
+        // root is in a temporary folder only SYSTEM may list; a node's, C:\PulsarServers, has parents every user lists.)
+        await process.WriteInputAsync($"realpath {servers[0].Directory}|{_root}\r\n", TestContext.Current.CancellationToken);
         await output.WaitForAsync("Test server: realpath OK");
         await process.WriteInputAsync($"list {servers[1].Directory}\r\n", TestContext.Current.CancellationToken);
         await output.WaitForAsync("Test server: DENIED");

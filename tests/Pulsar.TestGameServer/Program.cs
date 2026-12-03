@@ -210,12 +210,21 @@ while ((line = Console.ReadLine()) is not null)
             break;
         case "realpath":
             // What Java's toRealPath does on Windows (Minecraft calls it on its folder): each folder of the path is looked up
-            // by name in the one above (FindFirstFile), so every parent must let this account list it.
+            // by name in the one above (FindFirstFile), so every parent must let this account list it. "realpath <path>"
+            // walks up to the drive; "realpath <path>|<folder>" only as far as that folder (a test's servers root, whose own
+            // parents may be a temporary folder only SYSTEM lists).
             Try(() =>
             {
-                var full = Path.GetFullPath(argument);
+                var parts = argument.Split('|');
+                var full = Path.GetFullPath(parts[0]);
+                var top = parts.Length > 1 ? Path.GetFullPath(parts[1]) : null;
                 for (var current = full; Path.GetDirectoryName(current) is { } parent; current = parent)
                 {
+                    if (top is not null && current.Equals(top, StringComparison.OrdinalIgnoreCase))
+                    {
+                        break;
+                    }
+
                     if (!new DirectoryInfo(parent).EnumerateFileSystemInfos(Path.GetFileName(current)).Any())
                     {
                         throw new IOException($"{current} was not found in {parent}");
