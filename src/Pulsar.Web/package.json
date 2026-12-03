@@ -76,6 +76,6 @@
     "openapi-typescript": {
       "typescript": "$typescript"
     },
-    "minimatch@^10.0.0": "^11.0.5"
+    "minimatch@^10.0.0": "^11.0.10"
   }
 }
