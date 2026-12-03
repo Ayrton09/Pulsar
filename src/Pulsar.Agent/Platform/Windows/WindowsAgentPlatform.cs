@@ -65,7 +65,7 @@ internal sealed class WindowsAgentPlatform : IAgentPlatform
     public IGameHostLauncher HostLauncher(AgentPaths paths) =>
         new WindowsGameHostLauncher(Environment.ProcessPath!, paths.Root, null, NullLogger<WindowsGameHostLauncher>.Instance);
 
-    // The service control manager tells the service itself (AgentServiceLifetime.OnShutdown).
+    // The service control manager tells the service itself (AgentServiceLifetime.Shutdown).
     public bool MachineShuttingDown() => false;
 
     public ServerRemoval ServerRemoval(AgentPaths paths, bool development)

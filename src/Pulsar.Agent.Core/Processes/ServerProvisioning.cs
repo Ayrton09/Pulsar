@@ -18,6 +18,11 @@ public interface IServerProvisioner
 
     /// <summary>Deletes the directory (never following junctions or links out of it) and the account. Idempotent.</summary>
     void Deprovision(string serversRoot, string shortId);
+
+    /// <summary>Sets the servers root's rules again, as provisioning a server does (when the agent starts). Idempotent.</summary>
+    void SecureRoot(string serversRoot)
+    {
+    }
 }
 
 /// <param name="Directory">Absolute path of the server directory.</param>

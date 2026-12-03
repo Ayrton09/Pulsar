@@ -223,6 +223,37 @@ public sealed class ServerSupervisorTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AfterTheMachineSleptARunningGameIsStoppedAndStartedAgainByTheAgent()
+    {
+        var supervisor = await Running();
+
+        Assert.Equal(AckStatus.Accepted, await supervisor.RestartAfterResumeAsync("[Pulsar] The machine slept."));
+
+        await _events.WaitForAsync(RuntimeState.Offline, StateChangeReason.AgentStopping); // stopped as when the agent stops: it saves
+        var starting = await _events.WaitForAsync(RuntimeState.Starting, afterIndex: 2);
+        await supervisor.FlushAsync();
+        Assert.Equal(StateChangeReason.AgentStarted, starting.Reason);
+        Assert.Equal(2, _processes.Started.Count);
+        Assert.True(_events.DesiredRunning);
+        Assert.Contains("[Pulsar] The machine slept.", string.Concat(supervisor.Console.Buffer.Read(null, int.MaxValue).Select(e => e.Text)),
+            StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task AStoppedGameIsLeftAsItIsWhenTheMachineWakesUp()
+    {
+        var supervisor = await Running();
+        await supervisor.StopAsync();
+        await _events.WaitForAsync(RuntimeState.Offline, StateChangeReason.Requested);
+
+        Assert.Equal(AckStatus.AlreadyInState, await supervisor.RestartAfterResumeAsync("[Pulsar] The machine slept."));
+
+        await supervisor.FlushAsync();
+        Assert.Single(_processes.Started);
+        Assert.False(_events.DesiredRunning);
+    }
+
+    [Fact]
     public async Task RestartStopsAndStartsAgainAsOneUnit()
     {
         var supervisor = await Running();

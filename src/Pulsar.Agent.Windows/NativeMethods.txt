@@ -22,6 +22,8 @@ ChangeServiceConfig
 SC_MANAGER_CONNECT
 SERVICE_QUERY_STATUS
 SERVICE_CONTROL_STOP
+SERVICE_PRESHUTDOWN_INFO
+SERVICE_CHANGE_CONFIG
 
 // Game server processes: Job Objects, pseudo consoles, pipes, process creation (docs/architecture/06)
 CreateJobObject

@@ -545,6 +545,60 @@ public sealed class ServerHostTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task BeforeTheMachineSleepsItsGamesStopAndTheyStartAgainWhenItWakesUp()
+    {
+        // Windows' fast startup "shuts down" by hibernating: the service is told the machine sleeps, and waits for this.
+        var serverId = Stored("abcd2345");
+        var host = Host(hosted: true, options: new ServerHostOptions { ConsoleLog = null, ResumeDelay = TimeSpan.Zero });
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        await host.ExecuteAsync(Envelope(new StartServerCommand(serverId), null));
+        var game = await StartedAsync();
+        game.Print("ready\n");
+        await WaitForAsync(host, serverId, RuntimeState.Running);
+
+        await host.SleepAsync(TimeSpan.FromSeconds(10));
+
+        Assert.Equal(["quit\r\n"], game.Input); // stopped as on a shutdown: it saves
+        Assert.True(game.Disposed);
+        Assert.True(_store.Load(serverId)!.ResumeOnStart); // a real shutdown instead would start it with the agent
+        Assert.Contains("[Pulsar] This machine is shutting down", Text(host, serverId), StringComparison.Ordinal);
+
+        await host.RestartAfterResumeAsync(DateTimeOffset.UtcNow, TestContext.Current.CancellationToken);
+
+        await WaitUntilAsync(() => _games.Started.Count == 2);
+        Assert.False(_store.Load(serverId)!.ResumeOnStart);
+    }
+
+    [Fact]
+    public async Task AServerTheUserStopsRightAfterTheMachineWakesUpIsNotStartedAgainByTheWakeUp()
+    {
+        var serverId = Stored("abcd2345");
+        var host = Host(hosted: true, options: new ServerHostOptions { ConsoleLog = null, ResumeDelay = TimeSpan.FromSeconds(3) });
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        await host.ExecuteAsync(Envelope(new StartServerCommand(serverId), null));
+        var game = await StartedAsync();
+        game.Print("ready\n");
+        await WaitForAsync(host, serverId, RuntimeState.Running);
+        await host.SleepAsync(TimeSpan.FromSeconds(10));
+
+        // Within the wake-up's delay the user starts the server and stops it again.
+        var resumed = host.RestartAfterResumeAsync(DateTimeOffset.UtcNow, TestContext.Current.CancellationToken);
+        await host.ExecuteAsync(Envelope(new StartServerCommand(serverId), null));
+        await WaitUntilAsync(() => _games.Started.Count == 2);
+        _games.Last.Print("ready\n");
+        await WaitForAsync(host, serverId, RuntimeState.Running);
+        await host.ExecuteAsync(Envelope(new StopServerCommand(serverId), null));
+        await WaitForAsync(host, serverId, RuntimeState.Offline);
+        Assert.False(resumed.IsCompleted); // all of it within the wake-up's delay
+        await resumed;
+
+        // The user's stop stays a stop.
+        Assert.Equal(RuntimeState.Offline, host.Snapshots().Single(s => s.ServerId == serverId).State);
+        Assert.Equal(2, _games.Started.Count);
+        Assert.False(_store.Load(serverId)!.ResumeOnStart);
+    }
+
+    [Fact]
     public async Task AnUnenrollStopsTheServersInsteadOfLeavingThemRunning()
     {
         var serverId = Stored("abcd2345");

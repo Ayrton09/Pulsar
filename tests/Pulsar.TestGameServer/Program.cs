@@ -208,6 +208,26 @@ while ((line = Console.ReadLine()) is not null)
         case "read":
             Try(() => Console.WriteLine($"Test server: read OK {File.ReadAllText(argument).Trim()}"));
             break;
+        case "realpath":
+            // What Java's toRealPath does on Windows (Minecraft calls it on its folder): each folder of the path is looked up
+            // by name in the one above (FindFirstFile), so every parent must let this account list it.
+            Try(() =>
+            {
+                var full = Path.GetFullPath(argument);
+                for (var current = full; Path.GetDirectoryName(current) is { } parent; current = parent)
+                {
+                    if (!new DirectoryInfo(parent).EnumerateFileSystemInfos(Path.GetFileName(current)).Any())
+                    {
+                        throw new IOException($"{current} was not found in {parent}");
+                    }
+                }
+
+                Console.WriteLine("Test server: realpath OK");
+            });
+            break;
+        case "list":
+            Try(() => Console.WriteLine($"Test server: list OK {Directory.EnumerateFileSystemEntries(argument).Count()}"));
+            break;
         case "write":
             Try(() =>
             {

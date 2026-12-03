@@ -138,6 +138,9 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     private int? _exitCode;
     private bool _desiredRunning;
     private bool _restartAfterStop;
+
+    /// <summary>Why the start after a restart's stop is made: a restart asked for, or the agent's after the machine slept.</summary>
+    private StateChangeReason _restartReason = StateChangeReason.Requested;
     private bool _startInterrupted; // the agent stopped while the game's process was being created
     private StateChangeReason? _stopReason;
     private int _restartTimer;
@@ -301,6 +304,20 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
 
     public Task<AckStatus> RestartAsync() => Ask(tcs => new Restart(tcs));
 
+    /// <summary>
+    /// After the machine slept with the game in it (Pulsar 1.1.2, Windows' fast startup): a starting or running game is
+    /// stopped as when the agent stops (it saves) and started again by the agent, with <paramref name="note"/> in its
+    /// console first. Anything else is left as it is.
+    /// </summary>
+    public Task<AckStatus> RestartAfterResumeAsync(string note) => Ask(tcs => new ResumeRestart(tcs, note));
+
+    private StateChangeReason TakeRestartReason()
+    {
+        var reason = _restartReason;
+        _restartReason = StateChangeReason.Requested;
+        return reason;
+    }
+
     public Task<AckStatus> KillAsync()
     {
         CancelPreparing();
@@ -346,6 +363,22 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         await _agentStopping.CancelAsync();
         var wasRunning = await Ask(tcs => new Shutdown(tcs, budget)) == AckStatus.Accepted;
         await WaitUntilSettledAsync();
+        return wasRunning;
+    }
+
+    /// <summary>
+    /// The machine is about to sleep (Pulsar 1.1.2): a starting or running game stops as when the agent stops (it saves),
+    /// with <paramref name="note"/> in its console, within <paramref name="budget"/>. Completes when it is no longer
+    /// running; returns whether it was. Unlike <see cref="ShutdownAsync"/> the supervisor goes on: it starts the game again.
+    /// </summary>
+    public async Task<bool> SleepAsync(string note, TimeSpan budget)
+    {
+        var wasRunning = await Ask(tcs => new Sleep(tcs, budget, note)) == AckStatus.Accepted;
+        if (wasRunning)
+        {
+            await WaitUntilSettledAsync();
+        }
+
         return wasRunning;
     }
 
@@ -465,7 +498,18 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                 stop.Answer(HandleStop());
                 break;
             case Restart restart:
+                _restartReason = StateChangeReason.Requested;
                 await HandleRestartAsync(restart);
+                break;
+            case ResumeRestart resume when _state is RuntimeState.Starting or RuntimeState.Running && _process is not null:
+                _console.Write(resume.Note + "\n", _clock.GetUtcNow());
+                resume.Answer(AckStatus.Accepted);
+                _restartAfterStop = true;
+                _restartReason = StateChangeReason.AgentStarted;
+                BeginStop(StateChangeReason.AgentStopping, null);
+                break;
+            case ResumeRestart resume:
+                resume.Answer(AckStatus.AlreadyInState);
                 break;
             case Kill kill:
                 HandleKill(kill);
@@ -485,6 +529,13 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                 break;
             case Shutdown shutdown:
                 shutdown.Answer(HandleShutdown(shutdown.Budget));
+                break;
+            case Sleep sleep when _state is RuntimeState.Starting or RuntimeState.Running:
+                _console.Write(sleep.Note + "\n", _clock.GetUtcNow());
+                sleep.Answer(HandleShutdown(sleep.Budget));
+                break;
+            case Sleep sleep:
+                sleep.Answer(AckStatus.AlreadyInState);
                 break;
             case Attach attach:
                 attach.Done.TrySetResult(HandleAttach(attach));
@@ -533,7 +584,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                     if (_restartAfterStop)
                     {
                         _restartAfterStop = false;
-                        await LaunchAsync(StateChangeReason.Requested);
+                        await LaunchAsync(TakeRestartReason());
                     }
                 }
 
@@ -587,6 +638,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         Interlocked.Exchange(ref _stopPending, 0);
         SetDesired(false);
         _restartAfterStop = false;
+        _restartReason = StateChangeReason.Requested;
         _restartTimer++;
         if (_state is not (RuntimeState.Starting or RuntimeState.Running))
         {
@@ -629,6 +681,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         Interlocked.Exchange(ref _stopPending, 0);
         SetDesired(false);
         _restartAfterStop = false;
+        _restartReason = StateChangeReason.Requested;
         _restartTimer++;
         if (_process is not { } process || _state is RuntimeState.Offline or RuntimeState.Crashed)
         {
@@ -665,6 +718,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     {
         var restarting = _restartAfterStop;
         _restartAfterStop = false;
+        _restartReason = StateChangeReason.Requested;
         _restartTimer++;
         switch (_state)
         {
@@ -1832,7 +1886,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
             if (_restartAfterStop)
             {
                 _restartAfterStop = false;
-                await LaunchAsync(StateChangeReason.Requested);
+                await LaunchAsync(TakeRestartReason());
             }
 
             return;
@@ -2158,6 +2212,10 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     private sealed record Stop(TaskCompletionSource<AckStatus> Result) : Request(Result);
 
     private sealed record Restart(TaskCompletionSource<AckStatus> Result) : Request(Result);
+
+    private sealed record ResumeRestart(TaskCompletionSource<AckStatus> Result, string Note) : Request(Result);
+
+    private sealed record Sleep(TaskCompletionSource<AckStatus> Result, TimeSpan Budget, string Note) : Request(Result);
 
     private sealed record Kill(TaskCompletionSource<AckStatus> Result) : Request(Result);
 

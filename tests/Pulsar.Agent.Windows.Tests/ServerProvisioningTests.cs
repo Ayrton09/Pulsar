@@ -224,6 +224,11 @@ public sealed class ServerProvisioningTests : IDisposable
         Assert.Equal(FileSystemRights.Modify | FileSystemRights.Synchronize, rules[new SecurityIdentifier("S-1-3-4")]);
         Assert.DoesNotContain(new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null), rules.Keys);
         Assert.DoesNotContain(sid, Rules(_root).Keys);
+        // Local users (the servers' accounts) may list the root alone (1.1.2), and nothing they could inherit.
+        var listing = new DirectoryInfo(_root).GetAccessControl().GetAccessRules(true, true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>()
+            .Single(r => r.IdentityReference.Equals(new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null)));
+        Assert.Equal(FileSystemRights.ListDirectory | FileSystemRights.ReadAttributes | FileSystemRights.Synchronize, listing.FileSystemRights);
+        Assert.Equal(InheritanceFlags.None, listing.InheritanceFlags);
 
         provisioner.Deprovision(_root, shortId);
 
@@ -291,6 +296,12 @@ public sealed class ServerProvisioningTests : IDisposable
         var identity = await output.WaitForAsync("user=");
         Assert.Contains($"\\{WindowsServerAccounts.AccountName(shortIds[0])}\r", identity, StringComparison.OrdinalIgnoreCase);
         await process.WriteInputAsync($"read {Path.Combine(servers[1].Directory, "secret.txt")}\r\n", TestContext.Current.CancellationToken);
+        await output.WaitForAsync("Test server: DENIED");
+        // 1.1.2: its own folder's real path resolves (Java's toRealPath, which Minecraft calls, looks it up in the servers
+        // root), while another server's folder still cannot be listed.
+        await process.WriteInputAsync($"realpath {servers[0].Directory}\r\n", TestContext.Current.CancellationToken);
+        await output.WaitForAsync("Test server: realpath OK");
+        await process.WriteInputAsync($"list {servers[1].Directory}\r\n", TestContext.Current.CancellationToken);
         await output.WaitForAsync("Test server: DENIED");
         await process.WriteInputAsync("privileges\r\n", TestContext.Current.CancellationToken);
         var text = await output.WaitForAsync("privileges=");

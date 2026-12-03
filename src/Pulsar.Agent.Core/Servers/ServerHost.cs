@@ -21,6 +21,9 @@ public sealed class ServerHostOptions
     /// </summary>
     public TimeSpan ShutdownBudget { get; set; } = TimeSpan.FromSeconds(20);
 
+    /// <summary>How long after the machine wakes up its games start again (Pulsar 1.1.2): its network comes up first.</summary>
+    public TimeSpan ResumeDelay { get; set; } = TimeSpan.FromSeconds(15);
+
     /// <summary>How often the usage of running servers is sent to the panel.</summary>
     public TimeSpan MetricsInterval { get; set; } = TimeSpan.FromSeconds(5);
 
@@ -64,6 +67,20 @@ public sealed class ServerHostOptions
 public sealed class AgentShutdown
 {
     public bool StopServers { get; set; }
+
+    /// <summary>Set by the server host: stops the running games before the machine sleeps (Pulsar 1.1.2).</summary>
+    public Func<TimeSpan, Task>? Sleeping { get; set; }
+
+    /// <summary>
+    /// The machine is about to sleep or hibernate, which Windows' fast startup does on "Shut down": the service is not
+    /// stopped then, and its games would be frozen with the machine. Completes once they stopped, within the budget.
+    /// </summary>
+    public Task SleepAsync(TimeSpan budget) => Sleeping?.Invoke(budget) ?? Task.CompletedTask;
+
+    /// <summary>The machine woke up (Pulsar 1.1.2); the argument is when it went to sleep, when the service was told.</summary>
+    public event Action<DateTimeOffset?>? MachineResumed;
+
+    public void Resumed(DateTimeOffset? since) => MachineResumed?.Invoke(since);
 }
 
 /// <summary>
@@ -292,8 +309,104 @@ public sealed partial class ServerHost(
     public IReadOnlyList<Guid> OperationsInFlight() =>
         [.. _operations.Values.Select(o => o.Id).Concat(_unsavedResults.Keys).Concat(store.PendingResults().Select(r => r.OperationId)).Distinct()];
 
+    /// <summary>The servers stopped because the machine went to sleep: started again when it wakes up.</summary>
+    private readonly ConcurrentDictionary<Guid, byte> _asleep = new();
+
+    /// <summary>
+    /// The servers the machine's wake-up will start or restart, once its delay is over: a server the user starts, stops,
+    /// restarts or kills meanwhile is left to them.
+    /// </summary>
+    private readonly ConcurrentDictionary<Guid, byte> _resuming = new();
+
+    /// <summary>The user took a server over: whatever the machine's sleep had planned for it is dropped.</summary>
+    private void ForgetSleep(Guid serverId)
+    {
+        _resuming.TryRemove(serverId, out _);
+        if (_asleep.TryRemove(serverId, out _))
+        {
+            UpdateRecord(serverId, r => r with { ResumeOnStart = false });
+        }
+    }
+
+    private void OnMachineResumed(DateTimeOffset? since) => _ = RestartAfterResumeAsync(since, _stopping.Token);
+
+    /// <summary>
+    /// Before the machine sleeps or hibernates (Windows' fast startup "shut down"): every starting or running game stops
+    /// as when the agent stops (it saves), within <paramref name="budget"/>, and is marked to start again, when the machine
+    /// wakes up or, if it comes back from a real shutdown instead, when the agent starts.
+    /// </summary>
+    public async Task SleepAsync(TimeSpan budget)
+    {
+        var servers = _servers.Values.ToList();
+        LogMachineSleeping(servers.Count);
+        const string Note = "[Pulsar] This machine is shutting down (Windows' fast startup) or going to sleep: stopping the server so it saves. It starts again when the machine is back.";
+        var stopped = await Task.WhenAll(servers.Select(s => s.Supervisor.SleepAsync(Note, budget)));
+        for (var i = 0; i < servers.Count; i++)
+        {
+            if (stopped[i])
+            {
+                var id = servers[i].Supervisor.ServerId;
+                _asleep[id] = 0;
+                UpdateRecord(id, r => r with { ResumeOnStart = true });
+            }
+        }
+    }
+
+    /// <summary>
+    /// Restarts, in an orderly way, every game that was starting or running while the machine slept: each saves its world
+    /// (still in memory) as it stops, and starts again fresh, with new connections and its uptime from now, as after a
+    /// real shutdown. The console says why.
+    /// </summary>
+    public async Task RestartAfterResumeAsync(DateTimeOffset? since, CancellationToken cancellationToken)
+    {
+        try
+        {
+            foreach (var id in _servers.Keys)
+            {
+                _resuming[id] = 0;
+            }
+
+            await Task.Delay(options.ResumeDelay, clock, cancellationToken);
+            var note = since is { } at
+                ? $"[Pulsar] This machine was asleep or shut down with Windows' fast startup since {at.ToLocalTime():yyyy-MM-dd HH:mm} (the game was frozen with it): restarting the server so it saves and starts fresh."
+                : "[Pulsar] This machine was asleep or shut down with Windows' fast startup (the game was frozen with it): restarting the server so it saves and starts fresh.";
+            LogMachineResumed(since);
+            await Task.WhenAll(_servers.Values.Select(async s =>
+            {
+                var id = s.Supervisor.ServerId;
+                if (!_resuming.TryRemove(id, out _))
+                {
+                    // The user started, stopped, restarted or killed it since the machine woke up.
+                    return;
+                }
+
+                if (_asleep.TryRemove(id, out _))
+                {
+                    // Stopped before the machine slept: started again, as an orderly agent stop's servers are.
+                    UpdateRecord(id, r => r with { ResumeOnStart = false });
+                    await s.Supervisor.StartAsync(StateChangeReason.AgentStarted);
+                }
+                else
+                {
+                    // Frozen with the machine (it slept before the agent could stop it, or the agent was not told).
+                    await s.Supervisor.RestartAfterResumeAsync(note);
+                }
+            }));
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
     public async Task StartAsync(CancellationToken cancellationToken)
     {
+        if (shutdown is not null)
+        {
+            shutdown.Sleeping = SleepAsync;
+            shutdown.MachineResumed += OnMachineResumed;
+        }
+
+
         panel.OnConnected(DeliverPendingResultsAsync);
         panel.OnConnected(DeliverLatestStatesAsync);
         _config = configs.Load();
@@ -387,6 +500,16 @@ public sealed partial class ServerHost(
             LogLoaded(_servers.Count, serversRoot);
             try
             {
+                // Rules an earlier version left on it are brought up to date (1.1.2: games may list it).
+                provisioner.SecureRoot(serversRoot);
+            }
+            catch (Exception ex) when (ex is GameProcessException or IOException or UnauthorizedAccessException)
+            {
+                LogServersRootNotSecured(ex.Message);
+            }
+
+            try
+            {
                 backups.CleanUp(BackupsRoot);
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
@@ -417,6 +540,12 @@ public sealed partial class ServerHost(
 
     public async Task StopAsync(CancellationToken cancellationToken)
     {
+        if (shutdown is not null)
+        {
+            shutdown.Sleeping = null;
+            shutdown.MachineResumed -= OnMachineResumed;
+        }
+
         await fileCommands.StopAsync();
         // Operations end while the servers are still attached (a backup that paused its game's saving resumes it), in at
         // most a quarter of the shutdown budget; the servers get what is left.
@@ -1977,6 +2106,7 @@ public sealed partial class ServerHost(
             return new CommandAck(envelope.CommandId, AckStatus.Busy, "server.busy", "An operation is running on this server.");
         }
 
+        ForgetSleep(serverId);
         RecheckUnverifiableHost(serverId);
         if (_strandedHosts.TryGetValue(serverId, out var stranded))
         {
@@ -2387,6 +2517,15 @@ public sealed partial class ServerHost(
         // Holds secrets: never print them.
         public override string ToString() => $"Server {{ ShortId = {ShortId} }}";
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The servers root's rules could not be set again: {Reason}")]
+    private partial void LogServersRootNotSecured(string reason);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The machine is going to sleep: stopping its {Count} game servers that run")]
+    private partial void LogMachineSleeping(int count);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "The machine woke up (asleep since {Since}): starting the game servers that were running")]
+    private partial void LogMachineResumed(DateTimeOffset? since);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Agent stopping: {Count} game servers keep running in their host processes")]
     private partial void LogLeftRunning(int count);

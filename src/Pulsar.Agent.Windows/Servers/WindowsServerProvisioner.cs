@@ -7,8 +7,8 @@ namespace Pulsar.Agent.Windows.Servers;
 
 /// <summary>
 /// Server directories and accounts on Windows (docs/architecture/06, "Isolation"). The servers root is open to SYSTEM
-/// and Administrators only; each server directory adds Modify for the server's own account, so a server cannot list or
-/// read another one. OWNER RIGHTS is limited to Modify too: a server owns the files it creates but cannot change who
+/// and Administrators, and local users may only list it (1.1.2: games resolving their folder's real path need it); each
+/// server directory adds Modify for the server's own account, so a server cannot read another one. OWNER RIGHTS is limited to Modify too: a server owns the files it creates but cannot change who
 /// may read them. A development agent runs servers as the current user, who is granted the directories instead. Each
 /// provisioning checks again that neither the servers root nor the server directory is a junction or link.
 /// </summary>
@@ -25,7 +25,7 @@ public sealed partial class WindowsServerProvisioner(WindowsServerAccounts accou
     {
         ServerShortId.Validate(shortId);
         var root = Root(serversRoot);
-        Protect(root, null);
+        Protect(root, null, rootListing: true);
 
         var directory = Path.Combine(root, shortId);
         if (development)
@@ -95,7 +95,20 @@ public sealed partial class WindowsServerProvisioner(WindowsServerAccounts accou
         return Path.TrimEndingDirectorySeparator(Path.GetFullPath(serversRoot));
     }
 
-    private void Protect(string directory, SecurityIdentifier? account)
+    /// <summary>
+    /// The servers root's rules again (Pulsar 1.1.2, when the agent starts): an agent installed before 1.1.2 kept it closed
+    /// to the servers' accounts, so a game resolving its folder's real path (Minecraft's Java) was refused.
+    /// </summary>
+    public void SecureRoot(string serversRoot)
+    {
+        var root = Root(serversRoot);
+        if (Directory.Exists(root))
+        {
+            Protect(root, null, rootListing: true);
+        }
+    }
+
+    private void Protect(string directory, SecurityIdentifier? account, bool rootListing = false)
     {
         var security = new DirectorySecurity();
         security.SetAccessRuleProtection(isProtected: true, preserveInheritance: false);
@@ -109,6 +122,11 @@ public sealed partial class WindowsServerProvisioner(WindowsServerAccounts accou
         else
         {
             security.SetOwner(s_administrators);
+        }
+
+        if (rootListing)
+        {
+            security.AddAccessRule(WindowsDirectorySecurity.ServersRootListing());
         }
 
         if (account is not null)

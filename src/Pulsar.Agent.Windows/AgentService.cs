@@ -235,6 +235,45 @@ public static class AgentService
         {
             throw new Win32Exception();
         }
+
+        SetPreshutdownTimeout(service);
+    }
+
+    /// <summary>
+    /// How long Windows waits for the service to stop its games when it shuts down (Pulsar 1.1.2): the preshutdown
+    /// notification comes before Windows ends the machine's processes, the plain shutdown one only once it is ending them
+    /// (a game stopped then was ended in the middle of its save: checked with Minecraft). The default is 10 s.
+    /// </summary>
+    public static readonly TimeSpan PreshutdownTimeout = TimeSpan.FromSeconds(30);
+
+    /// <summary>
+    /// Sets <see cref="PreshutdownTimeout"/> on the installed service, as the running service itself does when it starts
+    /// (an agent installed before 1.1.2 had Windows' 10 s). SYSTEM may change its own service's configuration.
+    /// </summary>
+    public static void EnsurePreshutdownTimeout()
+    {
+        using var manager = PInvoke.OpenSCManager(null, null, PInvoke.SC_MANAGER_CONNECT);
+        if (manager.IsInvalid)
+        {
+            throw new Win32Exception();
+        }
+
+        using var service = PInvoke.OpenService(manager, Name, PInvoke.SERVICE_CHANGE_CONFIG);
+        if (service.IsInvalid)
+        {
+            throw new Win32Exception();
+        }
+
+        SetPreshutdownTimeout(service);
+    }
+
+    private static unsafe void SetPreshutdownTimeout(SafeHandle service)
+    {
+        var preshutdown = new SERVICE_PRESHUTDOWN_INFO { dwPreshutdownTimeout = (uint)PreshutdownTimeout.TotalMilliseconds };
+        if (!PInvoke.ChangeServiceConfig2W(service, SERVICE_CONFIG.SERVICE_CONFIG_PRESHUTDOWN_INFO, &preshutdown))
+        {
+            throw new Win32Exception();
+        }
     }
 
     private static CloseServiceHandleSafeHandle OpenManager()

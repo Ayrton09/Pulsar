@@ -101,7 +101,7 @@ public sealed class WindowsDirectorySecurity : IAgentDirectorySecurity
         if (info.Exists)
         {
             RefuseLink(info);
-            if (info.EnumerateFileSystemInfos("*", s_everything).Any() && !IsRestricted(info, development))
+            if (info.EnumerateFileSystemInfos("*", s_everything).Any() && !IsRestricted(info, development, serversRoot: true))
             {
                 throw new AgentException($"""
                     {directory} already holds files other accounts can open. The agent keeps its servers root to SYSTEM and Administrators, which would change who can open them.
@@ -113,7 +113,9 @@ public sealed class WindowsDirectorySecurity : IAgentDirectorySecurity
         // Only the folder itself: each server directory in it keeps its own rules (the server's account is granted there).
         try
         {
-            SetRules(directory, Rules(development));
+            var rules = Rules(development);
+            rules.AddAccessRule(ServersRootListing());
+            SetRules(directory, rules);
         }
         catch (UnsafeFolderException ex)
         {
@@ -263,7 +265,7 @@ public sealed class WindowsDirectorySecurity : IAgentDirectorySecurity
     }
 
     /// <summary>Only the agent's accounts may open it, and it does not inherit from its parent: what the agent made.</summary>
-    private static bool IsRestricted(DirectoryInfo directory, bool development)
+    private static bool IsRestricted(DirectoryInfo directory, bool development, bool serversRoot = false)
     {
         HashSet<SecurityIdentifier> trusted =
         [
@@ -278,7 +280,8 @@ public sealed class WindowsDirectorySecurity : IAgentDirectorySecurity
         var security = directory.GetAccessControl();
         return security.AreAccessRulesProtected
             && security.GetAccessRules(includeExplicit: true, includeInherited: true, typeof(SecurityIdentifier)).Cast<FileSystemAccessRule>()
-                .All(r => r.AccessControlType == AccessControlType.Deny || trusted.Contains((SecurityIdentifier)r.IdentityReference));
+                .All(r => r.AccessControlType == AccessControlType.Deny || trusted.Contains((SecurityIdentifier)r.IdentityReference)
+                    || (serversRoot && IsServersRootListing(r)));
     }
 
     private static void RefuseLink(FileSystemInfo entry)
@@ -392,6 +395,22 @@ public sealed class WindowsDirectorySecurity : IAgentDirectorySecurity
         using var identity = WindowsIdentity.GetCurrent();
         return new WindowsPrincipal(identity).IsInRole(WindowsBuiltInRole.Administrator) || identity.IsSystem;
     }
+
+    /// <summary>
+    /// The one rule the servers root has besides the agent's own (Pulsar 1.1.2): local users, the servers' accounts among
+    /// them, may list it, the folder alone, nothing inherited. A game that resolves its folder's real path (Java's
+    /// <c>toRealPath</c>, which Minecraft calls) looks its name up in the folder above, and was refused. Listing shows the
+    /// server folders' names (their short ids) and nothing more: each server folder keeps its own protected rules.
+    /// </summary>
+    public static FileSystemAccessRule ServersRootListing() =>
+        new(new SecurityIdentifier(WellKnownSidType.BuiltinUsersSid, null),
+            FileSystemRights.ListDirectory | FileSystemRights.ReadAttributes | FileSystemRights.Synchronize,
+            InheritanceFlags.None, PropagationFlags.None, AccessControlType.Allow);
+
+    private static bool IsServersRootListing(FileSystemAccessRule rule) =>
+        rule.AccessControlType == AccessControlType.Allow && !rule.IsInherited && rule.InheritanceFlags == InheritanceFlags.None
+        && rule.IdentityReference is SecurityIdentifier sid && sid.IsWellKnown(WellKnownSidType.BuiltinUsersSid)
+        && (rule.FileSystemRights & ~(FileSystemRights.ListDirectory | FileSystemRights.ReadAttributes | FileSystemRights.Synchronize)) == 0;
 
     private static void Allow(DirectorySecurity security, SecurityIdentifier sid) =>
         security.AddAccessRule(new FileSystemAccessRule(sid, FileSystemRights.FullControl,
