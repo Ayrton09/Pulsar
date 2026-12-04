@@ -2,7 +2,10 @@ using Pulsar.Contracts;
 
 namespace Pulsar.Agent.Core;
 
-/// <summary>The drives holding the servers and backups folders, with their free space (the panel warns when one is nearly full).</summary>
+/// <summary>
+/// The volumes holding the servers and backups folders (<see cref="Volumes"/>: on Linux the file system each is on, not
+/// always "/"), with their free space: the panel warns when one is nearly full, and refuses what would fill it.
+/// </summary>
 public static class DiskUsageSampler
 {
     public static IReadOnlyList<DiskUsage> Sample(string serversRoot, string backupsRoot)
@@ -10,7 +13,7 @@ public static class DiskUsageSampler
         var uses = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
         foreach (var (path, use) in new[] { (serversRoot, DiskUses.Servers), (backupsRoot, DiskUses.Backups) })
         {
-            var root = Path.GetPathRoot(Path.GetFullPath(path));
+            var root = Volumes.Of(path);
             if (!string.IsNullOrEmpty(root))
             {
                 (uses.TryGetValue(root, out var list) ? list : uses[root] = []).Add(use);

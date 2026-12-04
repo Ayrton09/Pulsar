@@ -601,18 +601,11 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
         }
     }
 
-    /// <summary>The size and the free space of the drive <paramref name="directory"/> is on; null when it has no root to ask.</summary>
-    internal static (long Total, long Free)? ProbeDrive(string directory)
-    {
-        var root = Path.GetPathRoot(Path.GetFullPath(directory));
-        if (root is not { Length: > 0 })
-        {
-            return null;
-        }
-
-        var drive = new DriveInfo(root);
-        return (drive.TotalSize, drive.AvailableFreeSpace);
-    }
+    /// <summary>
+    /// The size and the free space of the volume <paramref name="directory"/> is on (<see cref="Volumes"/>); null when it
+    /// cannot be asked (a network share): the floor is not checked there, rather than every backup refused.
+    /// </summary>
+    internal static (long Total, long Free)? ProbeDrive(string directory) => Volumes.Probe(directory);
 
     /// <summary>Whether a drive of <paramref name="total"/> bytes with <paramref name="free"/> free still has <see cref="MinFreePercent"/> % and <see cref="MinFreeBytes"/> free once <paramref name="needed"/> bytes are written.</summary>
     internal static bool KeepsFloor(long total, long free, long needed)

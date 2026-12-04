@@ -423,10 +423,10 @@ public sealed class ModpackInstaller(IServerFiles files, HttpMessageHandler hand
 
     private static void EnsureSpace(long needed)
     {
-        var temporary = Path.GetPathRoot(Path.GetFullPath(Path.GetTempPath()));
-        if (temporary is { Length: > 0 } && new DriveInfo(temporary).AvailableFreeSpace - needed < FreeSpaceMargin)
+        var temporary = Path.GetTempPath();
+        if (Volumes.Probe(temporary) is var (_, free) && free - needed < FreeSpaceMargin)
         {
-            throw Failed("modpack.disk_full", $"The node's drive {temporary} has too little free space for the modpack.");
+            throw Failed("modpack.disk_full", $"The node's drive {Volumes.Of(temporary)} has too little free space for the modpack.");
         }
     }
 

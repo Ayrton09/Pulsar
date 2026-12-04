@@ -233,7 +233,12 @@ internal sealed partial class PostgresDumps(IOptions<GameDatabaseOptions> option
     /// <summary>The panel's drive keeps <see cref="FreeFloorBytes"/> free after <paramref name="bytes"/> more.</summary>
     private static void EnsureRoom(string folder, long bytes)
     {
-        var free = new DriveInfo(Path.GetPathRoot(folder)!).AvailableFreeSpace;
+        // The volume the folder is on (on Linux not always "/"); one that cannot be asked is not held to the floor.
+        if (Pulsar.Contracts.Volumes.Probe(folder) is not var (_, free))
+        {
+            return;
+        }
+
         if (free - bytes < FreeFloorBytes)
         {
             throw new GameDatabaseDumpException(string.Create(CultureInfo.InvariantCulture,
