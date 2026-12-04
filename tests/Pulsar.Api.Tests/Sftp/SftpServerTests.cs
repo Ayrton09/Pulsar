@@ -563,6 +563,64 @@ public sealed class SftpServerTests(SftpApiFactory factory) : IClassFixture<Sftp
         await Assert.ThrowsAnyAsync<Exception>(() => Run(() => client.ListDirectory("/").ToList()));
     }
 
+    /// <summary>
+    /// A client that opens a session per transfer (FileZilla, WinSCP) is read again as often as one that keeps a session:
+    /// the 15 seconds are the connection's, not each session's (audit of 1.1.4).
+    /// </summary>
+    [DatabaseFact]
+    public async Task AConnectionOfShortSessionsIsCheckedAgainToo()
+    {
+        var scenario = await AccessScenario.CreateAsync(factory);
+        var nora = await scenario.CreateUserAsync("sftp-nora");
+        var (session, tcp) = await RawSessionAsync(await factory.PortAsync(), "sftp-nora", AccessScenario.Password);
+        using (tcp)
+        using (session)
+        {
+            // Behind the API's back: nothing ends the connection but its own check.
+            await using (var scope = factory.Services.CreateAsyncScope())
+            {
+                var db = scope.ServiceProvider.GetRequiredService<PulsarDbContext>();
+                Assert.Equal(1, await db.Users.Where(u => u.Id == new Pulsar.Domain.Common.UserId(nora.Id)).ExecuteUpdateAsync(u => u.SetProperty(x => x.IsDisabled, true), Ct));
+            }
+
+            var waited = System.Diagnostics.Stopwatch.StartNew();
+            while (session.IsConnected)
+            {
+                Assert.True(waited.Elapsed < TimeSpan.FromSeconds(40), "The connection of a disabled user is still open.");
+                try
+                {
+                    var channel = await session.OpenChannelAsync(Ct).WaitAsync(SftpApiFactory.Timeout, Ct);
+                    if (await channel.RequestAsync(new SubsystemRequestMessage { Subsystem = "sftp", WantReply = true }, Ct).WaitAsync(SftpApiFactory.Timeout, Ct))
+                    {
+                        var stream = new SshStream(channel);
+                        using var init = new SftpWriter(SftpProtocol.Init).UInt32(SftpProtocol.Version);
+                        await SendAsync(stream, init);
+                        using var path = new SftpWriter(SftpProtocol.Stat).UInt32(1).String("/");
+                        await SendAsync(stream, path);
+                    }
+
+                    await channel.CloseAsync(Ct).WaitAsync(SftpApiFactory.Timeout, Ct);
+                }
+                catch (Exception ex) when (ex is not OperationCanceledException and not Xunit.Sdk.XunitException)
+                {
+                    // The connection ended.
+                }
+
+                await Task.Delay(500, Ct);
+            }
+        }
+
+        static async Task SendAsync(SshStream stream, SftpWriter request)
+        {
+            await stream.WriteAsync(request.Packet, Ct);
+            await stream.FlushAsync(Ct);
+            var header = new byte[4];
+            await stream.ReadExactlyAsync(header, Ct).AsTask().WaitAsync(SftpApiFactory.Timeout, Ct);
+            var body = new byte[System.Buffers.Binary.BinaryPrimitives.ReadUInt32BigEndian(header)];
+            await stream.ReadExactlyAsync(body, Ct).AsTask().WaitAsync(SftpApiFactory.Timeout, Ct);
+        }
+    }
+
     [DatabaseFact]
     public async Task AdministratorsTurnItOffAndOnAndChangeTheHint()
     {

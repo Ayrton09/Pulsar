@@ -506,9 +506,23 @@ internal sealed partial class SftpAuthenticator : IDisposable
             return null;
         }
 
+        // The same for the user: a new password, "sign out everywhere" or disabling it commits, then ends the user's
+        // sessions (SftpConnections.EndUser), which misses a connection still checking its password. Either that saw this
+        // session counted, or this sees the user as it is now.
+        var db = services.GetRequiredService<PulsarDbContext>();
+        var current = await db.Users.AsNoTracking().Where(u => u.Id == user.Id).Select(u => new { u.SecurityStamp, u.IsDisabled })
+            .SingleOrDefaultAsync(CancellationToken.None);
+        if (current is null || current.IsDisabled || !string.Equals(current.SecurityStamp, identity.SecurityStamp, StringComparison.Ordinal))
+        {
+            connection.Close(SshDisconnectReason.ByApplication, "Your panel session ended. Sign in again.");
+            await FailAsync(services, user, "not_allowed", key?.Fingerprint);
+            return null;
+        }
+
+        connection.Validated(_clock.GetTimestamp());
+
         // The user row first: the audit entry is saved on its own, whatever happened to the row. A key's sign-in leaves the
         // failed count alone: it says nothing about whoever may be guessing the password.
-        var db = services.GetRequiredService<PulsarDbContext>();
         var now = _clock.GetUtcNow();
         await SignInLocks.UpdateAsync(users, db, user, u =>
         {

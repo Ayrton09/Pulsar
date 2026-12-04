@@ -11,6 +11,7 @@ internal sealed class SftpConnection : IDisposable
     private readonly CancellationTokenSource _ended = new();
     private readonly Lock _contextLock = new();
     private long _lastActivity;
+    private long _validatedAt;
     private int _closing;
     private int _channels;
     private int _subsystems;
@@ -22,6 +23,7 @@ internal sealed class SftpConnection : IDisposable
         Client = client;
         ConnectedAt = now;
         _lastActivity = now;
+        _validatedAt = now;
         CorrelationId = "sftp-" + Convert.ToHexStringLower(System.Security.Cryptography.RandomNumberGenerator.GetBytes(8));
         Context = SftpRequestContext.Anonymous(address, null, CorrelationId);
     }
@@ -69,6 +71,14 @@ internal sealed class SftpConnection : IDisposable
     public bool IsClosing => Volatile.Read(ref _closing) != 0;
 
     public void Touch(long now) => Interlocked.Exchange(ref _lastActivity, now);
+
+    /// <summary>
+    /// When its user was last read (at the sign-in, then by a request). The connection's, not each SFTP session's: a client
+    /// that opens a session per transfer is read again as often as one that keeps a session.
+    /// </summary>
+    public long ValidatedAt => Interlocked.Read(ref _validatedAt);
+
+    public void Validated(long now) => Interlocked.Exchange(ref _validatedAt, now);
 
     /// <summary>The client's SSH version, for the audit log; whoever signed in stays signed in.</summary>
     public void SetClientVersion(string? version)

@@ -78,8 +78,6 @@ internal sealed class SftpFileSystem(SftpConnection connection, IServiceScopeFac
     private static readonly TimeSpan s_revalidation = TimeSpan.FromSeconds(15);
 
     private const int MaxFolderNameLength = 64;
-    private long _validatedAt = clock.GetTimestamp();
-
     private SftpIdentity Identity => connection.Identity ?? throw new InvalidOperationException("The connection is not signed in.");
 
     /// <summary>A path as the client sees it, absolute: '.' and '..' resolved ('..' stops at the root), no empty segments.</summary>
@@ -153,10 +151,10 @@ internal sealed class SftpFileSystem(SftpConnection connection, IServiceScopeFac
         var scope = CreateScope();
         try
         {
-            if (clock.GetElapsedTime(Interlocked.Read(ref _validatedAt)) >= s_revalidation)
+            if (clock.GetElapsedTime(connection.ValidatedAt) >= s_revalidation)
             {
                 await RevalidateAsync(scope.ServiceProvider, identity);
-                Interlocked.Exchange(ref _validatedAt, clock.GetTimestamp());
+                connection.Validated(clock.GetTimestamp());
             }
 
             var permissions = await scope.ServiceProvider.GetRequiredService<IPermissionEvaluator>().GetAsync(identity.UserId, cancellationToken);
