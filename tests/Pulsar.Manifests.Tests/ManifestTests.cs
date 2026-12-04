@@ -119,6 +119,12 @@ public sealed class ManifestTests
     [InlineData("+port")]
     [InlineData("/port")]
     [InlineData("--IP")]
+    // The name ends where the engine's own reading of a word does, not only at a space or '=' (audit of 1.1.4).
+    [InlineData("-port'27099")]
+    [InlineData("-port(27099")]
+    [InlineData("-port:27099")]
+    [InlineData("+map'de_nuke")]
+    [InlineData("+tv_port{1")]
     public void ExtraArgumentsCannotOverrideWhatTheGameOrPulsarSets(string extra)
     {
         var error = Assert.Throws<LaunchPlanException>(() => RenderCs2(["-tickrate", "128", extra, "value"]));

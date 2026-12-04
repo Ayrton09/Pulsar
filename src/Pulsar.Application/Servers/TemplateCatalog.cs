@@ -129,7 +129,7 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
     public async Task<TemplateImportPreview> PreviewAsync(string content, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(content);
-        var result = ManifestParser.Parse(Encoding.UTF8.GetBytes(content));
+        var result = ManifestParser.Parse(Encoding.UTF8.GetBytes(content), asWritten: true);
         if (!result.IsValid)
         {
             return new TemplateImportPreview(false, result.Errors, null, false, null, []);
@@ -150,7 +150,7 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
     {
         ArgumentNullException.ThrowIfNull(content);
         var bytes = Encoding.UTF8.GetBytes(content);
-        var result = ManifestParser.Parse(bytes);
+        var result = ManifestParser.Parse(bytes, asWritten: true);
         if (!result.IsValid)
         {
             return ServerErrors.InvalidManifest(string.Join("; ", result.Errors));
@@ -215,7 +215,7 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
         foreach (var file in Directory.EnumerateFiles(options.BundledDirectory, "manifest.json", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
         {
             var bytes = await File.ReadAllBytesAsync(file, cancellationToken);
-            var result = ManifestParser.Parse(bytes);
+            var result = ManifestParser.Parse(bytes, asWritten: true);
             if (!result.IsValid)
             {
                 LogInvalidManifest(file, string.Join("; ", result.Errors));

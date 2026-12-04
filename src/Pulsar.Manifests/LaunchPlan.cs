@@ -346,7 +346,10 @@ public static partial class LaunchPlanRenderer
         var resolved = VariableValues.Resolve(manifest, binding.Values);
         var definitions = manifest.VariableList.ToDictionary(v => v.Key, StringComparer.Ordinal);
         var ports = BindPorts(manifest, binding.Ports ?? new Dictionary<string, PortAssignment>());
-        var rcon = runtime.Console.Rcon is { } rconDefinition ? RconEndpointFor(rconDefinition, ports, binding.RconPassword) : null;
+        var rcon = runtime.Console.Rcon is { } rconDefinition
+            ? RconEndpointFor(rconDefinition, ports, binding.RconPassword,
+                isInternal: manifest.PortList.Any(p => p.Name == rconDefinition.Port && p.Internal))
+            : null;
 
         string Placeholder(string[] parts) => parts switch
         {
@@ -731,7 +734,7 @@ public static partial class LaunchPlanRenderer
         return new QueryEndpoint(definition.Protocol, port.IpAddress, port.Port);
     }
 
-    private static RconEndpoint RconEndpointFor(RconDefinition definition, Dictionary<string, PortAssignment> ports, string? password)
+    private static RconEndpoint RconEndpointFor(RconDefinition definition, Dictionary<string, PortAssignment> ports, string? password, bool isInternal)
     {
         if (string.IsNullOrEmpty(password))
         {
@@ -743,7 +746,10 @@ public static partial class LaunchPlanRenderer
             throw NoAllocation(definition.Port);
         }
 
-        var address = port.IpAddress == PortAssignment.AnyAddress ? IPAddress.Loopback.ToString() : port.IpAddress;
+        // A port only the agent uses, on the node (PortDefinition.Internal), is reached there: its game listens on every
+        // address or on this one alone (Squad, V Rising, Soulmask and Insurgency keep their RCON to 127.0.0.1), whatever
+        // address the allocation that reserves its number has.
+        var address = isInternal || port.IpAddress == PortAssignment.AnyAddress ? IPAddress.Loopback.ToString() : port.IpAddress;
         return new RconEndpoint(definition.Protocol, address, port.Port, password);
     }
 
@@ -844,7 +850,21 @@ public static partial class LaunchPlanRenderer
     /// A switch's name without how it is written ("-port", "--port", "+port" and "/port" are "port"): many engines take one
     /// spelling for another, so an extra argument cannot set the manifest's own switch by spelling it differently.
     /// </summary>
-    private static string SwitchName(string word) => ArgumentName(word).TrimStart('-', '+', '/');
+    /// <remarks>
+    /// The name ends at the first character that is no letter, digit, '_', '.' or '-': engines end a word there too (a quote,
+    /// a bracket, a colon), so "-port'27099" sets "port" as "-port 27099" does.
+    /// </remarks>
+    private static string SwitchName(string word)
+    {
+        var name = ArgumentName(word).TrimStart('-', '+', '/');
+        var end = 0;
+        while (end < name.Length && (char.IsAsciiLetterOrDigit(name[end]) || name[end] is '_' or '.' or '-'))
+        {
+            end++;
+        }
+
+        return name[..end];
+    }
 
     private static bool IsSensitive(string setting, RuntimeDefinition runtime, bool commands) =>
         (runtime.Console.SensitiveCommandPrefixes ?? []).Any(p => setting.StartsWith(p, StringComparison.OrdinalIgnoreCase))

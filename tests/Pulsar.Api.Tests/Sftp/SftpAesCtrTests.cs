@@ -86,4 +86,20 @@ public sealed class SftpAesCtrTests
             [("aes256-gcm@openssh.com", typeof(Microsoft.DevTunnels.Ssh.Algorithms.AesGcm)), (SftpAesCtr.AlgorithmName, typeof(SftpAesCtr))],
             algorithms);
     }
+
+    /// <summary>
+    /// The library has no strict key exchange (the answer to the Terrapin attack, CVE-2023-48795). That attack needs
+    /// ChaCha20-Poly1305, or CBC with an encrypt-then-MAC: with only AES-GCM and AES-CTR, a packet cut out of the stream
+    /// breaks the decryption of the rest. The lists stay as they are until the library has strict key exchange.
+    /// </summary>
+    [Fact]
+    public void NoCipherTheTerrapinAttackWorksOnIsOffered()
+    {
+        var configuration = SftpHost.CreateConfiguration();
+
+        Assert.Equal(["ecdh-sha2-nistp384", "ecdh-sha2-nistp256"], configuration.KeyExchangeAlgorithms.Select(a => a!.Name));
+        Assert.Equal(["hmac-sha2-512-etm@openssh.com", "hmac-sha2-256-etm@openssh.com"], configuration.HmacAlgorithms.Select(a => a!.Name));
+        Assert.DoesNotContain(configuration.EncryptionAlgorithms, a => a!.Name.Contains("chacha", StringComparison.OrdinalIgnoreCase)
+            || a.Name.Contains("cbc", StringComparison.OrdinalIgnoreCase));
+    }
 }

@@ -40,7 +40,9 @@ public static partial class ManifestValidator
 
     // The .NET runtime's own settings (DOTNET_STARTUP_HOOKS, COR_PROFILER_PATH…) can load any DLL into the game's process,
     // and Linux' dynamic loader takes LD_PRELOAD, LD_AUDIT or LD_LIBRARY_PATH from anywhere. (XDG_ folders are the agent's.)
-    private static readonly string[] s_codeLoadingEnvironment = ["DOTNET_", "COR_", "CORECLR_", "LD_", "XDG_", "MONO_", "PYTHON", "PERL5", "GLIBC_"];
+    // COMPlus_ is the older spelling of DOTNET_ the runtime still reads, and COREHOST_ its host's own.
+    private static readonly string[] s_codeLoadingEnvironment =
+        ["DOTNET_", "COMPLUS_", "COREHOST_", "COR_", "CORECLR_", "LD_", "XDG_", "MONO_", "PYTHON", "PERL5", "GLIBC_"];
 
     // Other runtimes' and the C library's ways to load code or a library chosen by name: Java's agents, Node's
     // preloads, glibc's character conversion and locale modules, a shell's startup file.
@@ -171,7 +173,10 @@ public static partial class ManifestValidator
         var configFilesUseRconPassword = context.UsesRconPassword;
         foreach (var (platform, platformRuntime, argumentsUseRconPassword) in runtimes)
         {
-            if (platformRuntime.Console.Rcon is not null && !argumentsUseRconPassword && !configFilesUseRconPassword)
+            // Of the files written on this platform: a password only another platform's file takes never reaches this one.
+            var filesUseRconPassword = configFilesUseRconPassword && manifest.ConfigFileList.Any(f => f.WrittenOn(platform)
+                && (f.Set ?? new Dictionary<string, string>()).Values.Any(v => v is not null && v.Contains("{{rcon.password}}", StringComparison.Ordinal)));
+            if (platformRuntime.Console.Rcon is not null && !argumentsUseRconPassword && !filesUseRconPassword)
             {
                 Error("runtime", runtimes.Count == 1
                     ? "The game must receive the RCON password: use {{rcon.password}} in its arguments or a configuration file."
@@ -446,9 +451,11 @@ public static partial class ManifestValidator
                     context.Error($"{at}.layout", thunderstore ? "Thunderstore's packages go into BepInEx's folder: 'bepinex'." : "Only for Thunderstore.");
                 }
 
-                // A folder of its own: never the server's root, never Pulsar's, nothing hidden.
+                // A folder of its own: never the server's root, never Pulsar's (nor a short name that could be its), nothing
+                // hidden, and only the characters the schema allows.
                 if (!IsValidRelativePath(target.Folder) || target.Folder.Length > 64 || target.Folder.Split('/') is { Length: > 3 } parts
-                    || target.Folder.Split('/').Any(p => p.StartsWith('.')))
+                    || target.Folder.Split('/').Any(p => p.StartsWith('.')) || !ModFolderPattern().IsMatch(target.Folder)
+                    || PulsarFolderError(target.Folder) is not null)
                 {
                     context.Error($"{at}.folder", "A folder in the server's folder, up to three names deep (mods, plugins, oxide/plugins).");
                 }
@@ -2337,6 +2344,10 @@ public static partial class ManifestValidator
     }
 
     // \z, not $, in every pattern: '$' also matches before a final newline ("hostname\n" would write a second line).
+    // As the schema's own pattern for a mod source's folder.
+    [GeneratedRegex(@"\A[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}(/[A-Za-z0-9_-][A-Za-z0-9._-]{0,63}){0,2}\z", RegexOptions.CultureInvariant)]
+    private static partial Regex ModFolderPattern();
+
     [GeneratedRegex(@"^[a-z0-9][a-z0-9-]{1,63}\z", RegexOptions.CultureInvariant)]
     private static partial Regex KeyPattern();
 

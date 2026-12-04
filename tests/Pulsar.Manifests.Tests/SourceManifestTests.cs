@@ -55,6 +55,31 @@ public sealed class SourceManifestTests
         Assert.DoesNotContain(Rcon, plan.Rcon.ToString(), StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// A game that keeps its RCON to the node (an internal port, bound to 127.0.0.1 or to every address) is reached there
+    /// whatever address its allocation has (audit of 1.1.4: with an allocation on one address, RCON was refused, and
+    /// Soulmask, which stops and saves over RCON, was ended without saving).
+    /// </summary>
+    [Theory]
+    [InlineData("squad")]
+    [InlineData("soulmask")]
+    [InlineData("vrising")]
+    [InlineData("sandstorm")]
+    [InlineData("conan-exiles")]
+    public void AnRconPortOnlyTheAgentUsesIsReachedOnTheNodeItself(string game)
+    {
+        var manifest = TestManifests.Load(game);
+        var ports = manifest.PortList.Where(p => p.Required || p.Name == "rcon").ToDictionary(p => p.Name, p => new PortAssignment("10.0.0.5", p.Default));
+        var values = manifest.VariableList.Where(v => v.Required && v.Default is null).ToDictionary(v => v.Key, string? (_) => "Admin-secret-123");
+
+        foreach (var platform in manifest.Platforms)
+        {
+            var plan = LaunchPlanRenderer.Render(manifest, platform, new ServerBinding("abcd1234", values, ports, RconPassword: Rcon));
+
+            Assert.Equal("127.0.0.1", plan.Rcon!.Address);
+        }
+    }
+
     public static TheoryData<string, string> BadBindings() => new()
     {
         { """{}""", "Port 'game' has no allocation" },
