@@ -34,6 +34,7 @@ internal sealed partial class AgentServiceLifetime(
     private readonly TaskCompletionSource _started = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private readonly TaskCompletionSource _dispatcherEnded = new(TaskCreationOptions.RunContinuationsAsynchronously);
     private DateTimeOffset? _asleepSince;
+    private volatile bool _stopAsked;
 
     public Task WaitForStartAsync(CancellationToken cancellationToken)
     {
@@ -74,19 +75,31 @@ internal sealed partial class AgentServiceLifetime(
         return _started.Task;
     }
 
-    /// <summary>The host has stopped (whatever stopped it): the service says so, which ends the dispatcher.</summary>
+    /// <summary>
+    /// The host has stopped (whatever stopped it): the service says so, which ends the dispatcher. A stop nobody asked
+    /// for, by an agent that gave up over an error (its key could not be opened), is reported with that error: Windows
+    /// then starts the service again as its recovery says, which a stop reported as a clean one never gets.
+    /// </summary>
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        ServiceDispatcher.Report(ServiceDispatcher.Stopped);
+        ServiceDispatcher.Report(ServiceDispatcher.Stopped, exitCode: StopExitCode(_stopAsked, Environment.ExitCode));
         await _dispatcherEnded.Task.WaitAsync(TimeSpan.FromSeconds(10), cancellationToken).ConfigureAwait(false);
     }
 
-    public void StopRequested() => StopHost();
+    /// <summary>The exit code a stop is reported with: the process's own unless Windows or an administrator asked for the stop.</summary>
+    internal static int StopExitCode(bool asked, int exitCode) => asked ? 0 : exitCode;
+
+    public void StopRequested()
+    {
+        _stopAsked = true;
+        StopHost();
+    }
 
     public void Shutdown()
     {
         LogShuttingDown();
         shutdown.StopServers = true;
+        _stopAsked = true;
         StopHost();
     }
 

@@ -52,6 +52,7 @@ public static unsafe partial class ServiceDispatcher
     private const int PowerResumeAutomatic = 18; // PBT_APMRESUMEAUTOMATIC, sent on every wake-up
     private const int NoError = 0;
     private const int CallNotImplemented = 120;
+    private const int ServiceSpecificError = 1066; // ERROR_SERVICE_SPECIFIC_ERROR
 
     private static IServiceControls? s_controls;
     private static string s_name = "";
@@ -97,8 +98,16 @@ public static unsafe partial class ServiceDispatcher
         }
     }
 
-    /// <summary>Tells the service control manager the service's state; a pending state with how long the next step may take.</summary>
-    public static void Report(int state, TimeSpan waitHint = default)
+    /// <summary>
+    /// Tells the service control manager the service's state; a pending state with how long the next step may take.
+    /// </summary>
+    /// <param name="state">One of the states above.</param>
+    /// <param name="waitHint">How long a pending state's next step may take.</param>
+    /// <param name="exitCode">
+    /// With <see cref="Stopped"/>: not 0 when the service stopped itself over an error. Windows runs the service's
+    /// recovery actions (restart it) for a stop reported with an error, and takes one reported without as wanted.
+    /// </param>
+    public static void Report(int state, TimeSpan waitHint = default, int exitCode = 0)
     {
         if (s_status == IntPtr.Zero)
         {
@@ -116,9 +125,14 @@ public static unsafe partial class ServiceDispatcher
             CheckPoint = state is StartPending or StopPending ? Interlocked.Increment(ref s_checkPoint) : 0,
             WaitHint = (int)Math.Min(waitHint.TotalMilliseconds, int.MaxValue),
         };
+        (status.Win32ExitCode, status.ServiceSpecificExitCode) = ExitCodes(state, exitCode);
         Volatile.Write(ref s_state, state);
         _ = SetServiceStatus(s_status, &status);
     }
+
+    /// <summary>What a state reports as its Win32 exit code and its service-specific one: an error only for a stop that has one.</summary>
+    internal static (int Win32, int ServiceSpecific) ExitCodes(int state, int exitCode) =>
+        state == Stopped && exitCode != 0 ? (ServiceSpecificError, exitCode) : (NoError, 0);
 
     [UnmanagedCallersOnly]
     private static void ServiceMain(int argc, IntPtr* argv)

@@ -28,6 +28,9 @@ public sealed partial class CngNodeKeyStore(ILogger<CngNodeKeyStore> logger) : I
     /// <summary>Tests: creates the key in a provider (the real one by default).</summary>
     internal Func<CngProvider, string, string, NodeKeyScope, INodeKey>? CreateKey { get; init; }
 
+    /// <summary>Tests: opens the key (the real provider by default).</summary>
+    internal Func<NodeKeyReference, INodeKey>? OpenKey { get; init; }
+
     /// <summary>Tests: waits between the TPM's attempts.</summary>
     internal Action<TimeSpan> Sleep { get; init; } = Thread.Sleep;
 
@@ -104,11 +107,25 @@ public sealed partial class CngNodeKeyStore(ILogger<CngNodeKeyStore> logger) : I
     private static bool IsTransient(CryptographicException ex) => unchecked((uint)ex.HResult) is
         0x80090030 or 0x80284008 or 0x80284009 or 0x8028400A or 0x8028400B or 0x8028400D;
 
+    /// <summary>
+    /// Opens the node's key. A TPM that is not ready yet (the service starting at boot) is asked again a few times, as when
+    /// the key was made: the agent stops without its key.
+    /// </summary>
     public INodeKey Open(NodeKeyReference reference)
     {
         ArgumentNullException.ThrowIfNull(reference);
-        var key = CngKey.Open(reference.Name, Provider(reference.Storage), OpenOptions(reference.Scope));
-        return new CngNodeKey(reference, key);
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                return OpenKey is { } open ? open(reference) : new CngNodeKey(reference, CngKey.Open(reference.Name, Provider(reference.Storage), OpenOptions(reference.Scope)));
+            }
+            catch (CryptographicException ex) when (IsTransient(ex) && attempt < s_tpmRetryDelays.Length)
+            {
+                LogTpmNotReady(ex.HResult, ex.Message, attempt + 1);
+                Sleep(s_tpmRetryDelays[attempt]);
+            }
+        }
     }
 
     public void Delete(NodeKeyReference reference)

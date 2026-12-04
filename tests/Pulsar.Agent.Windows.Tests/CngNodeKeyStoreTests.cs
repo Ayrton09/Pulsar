@@ -125,6 +125,51 @@ public sealed class CngNodeKeyStoreTests
         Assert.Single(_log, l => l.Level == LogLevel.Warning);
     }
 
+    /// <summary>The service starting at boot before the TPM answers: the agent has no other key to fall back on (audit of 1.1.4).</summary>
+    [Fact]
+    public void ATpmThatIsNotReadyYetIsAskedAgainForTheKeyItHolds()
+    {
+        var attempts = 0;
+        var store = new CngNodeKeyStore(new ListLogger(_log))
+        {
+            OpenKey = _ => ++attempts < 3 ? throw new CryptographicException(DeviceNotReady) : new FakeKey(NodeKeyStorage.Tpm),
+            Sleep = _slept.Add,
+        };
+
+        using var key = store.Open(new NodeKeyReference("pulsar-node", NodeKeyScope.Machine, NodeKeyStorage.Tpm));
+
+        Assert.Equal(NodeKeyStorage.Tpm, key.Reference.Storage);
+        Assert.Equal(3, attempts);
+        Assert.Equal(2, _slept.Count);
+    }
+
+    [Fact]
+    public void AKeyThatStaysOutOfReachOrIsGoneIsAnError()
+    {
+        var attempts = 0;
+        var notReady = new CngNodeKeyStore(new ListLogger(_log)) { OpenKey = _ => { attempts++; throw new CryptographicException(DeviceNotReady); }, Sleep = _slept.Add };
+        Assert.Throws<CryptographicException>(() => notReady.Open(new NodeKeyReference("pulsar-node", NodeKeyScope.Machine, NodeKeyStorage.Tpm)));
+        Assert.Equal(4, attempts);
+
+        _slept.Clear();
+        var gone = new CngNodeKeyStore(new ListLogger(_log)) { OpenKey = _ => throw new CryptographicException(NotSupported), Sleep = _slept.Add };
+        Assert.Throws<CryptographicException>(() => gone.Open(new NodeKeyReference("pulsar-node", NodeKeyScope.Machine, NodeKeyStorage.Tpm)));
+        Assert.Empty(_slept);
+    }
+
+    /// <summary>
+    /// Windows restarts a service that stopped itself only when the stop is reported with an error: a stop reported as a
+    /// clean one is taken as wanted, whatever the service's recovery says (audit of 1.1.4).
+    /// </summary>
+    [Fact]
+    public void OnlyAStopOverAnErrorIsReportedWithOne()
+    {
+        Assert.Equal((0, 0), ServiceDispatcher.ExitCodes(ServiceDispatcher.Stopped, 0));
+        Assert.Equal((1066, 1), ServiceDispatcher.ExitCodes(ServiceDispatcher.Stopped, 1)); // ERROR_SERVICE_SPECIFIC_ERROR
+        Assert.Equal((0, 0), ServiceDispatcher.ExitCodes(ServiceDispatcher.StopPending, 1));
+        Assert.Equal((0, 0), ServiceDispatcher.ExitCodes(ServiceDispatcher.Running, 1));
+    }
+
     private CngNodeKeyStore Store(Func<CngProvider, string, INodeKey> create) =>
         new(new ListLogger(_log))
         {
