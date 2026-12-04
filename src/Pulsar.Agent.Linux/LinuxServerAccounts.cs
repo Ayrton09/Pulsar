@@ -110,7 +110,7 @@ public sealed partial class LinuxServerAccounts(ILogger<LinuxServerAccounts> log
             // becomes root's first: a later account given the same user id must not own what this one left.
             if (Libc.Lstat(existing.Account.Home) is { IsDirectory: true })
             {
-                Run("chown", ["-R", "-P", "root:root", "--", existing.Account.Home]);
+                Run("find", OwnerArguments(existing.Account.Home, "root:root", existing.Account.Uid));
             }
 
             Run("userdel", [name]);
@@ -123,6 +123,25 @@ public sealed partial class LinuxServerAccounts(ILogger<LinuxServerAccounts> log
         LogAccountDeleted(name);
         Deleted?.Invoke(name);
         return true;
+    }
+
+    /// <summary>
+    /// What <c>find</c> is run with to give <paramref name="directory"/> and what is in it to <paramref name="owner"/>:
+    /// never through a link (<c>chown -h</c> changes the link itself), on this file system only, and never a file that
+    /// has another name. A hard link is the file itself: one a game put in its folder to a file elsewhere (which a
+    /// machine with <c>fs.protected_hardlinks</c> off lets any user make) would hand that file over. Such a file changes
+    /// owner only when it is <paramref name="alsoOwnedBy"/>'s already, which that user could do anything with anyway.
+    /// </summary>
+    internal static IReadOnlyList<string> OwnerArguments(string directory, string owner, uint? alsoOwnedBy)
+    {
+        List<string> arguments = [directory, "-xdev", "(", "-type", "d", "-o", "-links", "1"];
+        if (alsoOwnedBy is { } uid)
+        {
+            arguments.AddRange(["-o", "-uid", uid.ToString(System.Globalization.CultureInfo.InvariantCulture)]);
+        }
+
+        arguments.AddRange([")", "-exec", "chown", "-h", owner, "--", "{}", "+"]);
+        return arguments;
     }
 
     private Entry? Find(string name)

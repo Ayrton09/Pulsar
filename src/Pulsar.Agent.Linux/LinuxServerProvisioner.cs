@@ -106,8 +106,9 @@ public sealed partial class LinuxServerProvisioner(LinuxServerAccounts accounts,
     /// <summary>
     /// A folder kept when its account was deleted (an unenrolled node, <see cref="LinuxServerAccounts.Delete"/>) is root's
     /// down to its last file: the server provisioned again under that name gets all of it, or its game could not read or
-    /// write its own files. <c>chown -R -P</c> never follows a link (it changes the link itself): nothing outside the
-    /// folder is touched. Run before the folder itself is given over, while nobody but root can reach what is in it.
+    /// write its own files. No link is followed (it is the link that changes owner) and a file with another name stays
+    /// root's (<see cref="LinuxServerAccounts.OwnerArguments"/>): nothing outside the folder is touched. Run before the
+    /// folder itself is given over, while nobody but root can reach what is in it.
     /// </summary>
     private void GiveKeptContent(string directory, LinuxAccount account)
     {
@@ -118,7 +119,7 @@ public sealed partial class LinuxServerProvisioner(LinuxServerAccounts accounts,
 
         try
         {
-            Run("chown", ["-R", "-P", $"{account.Uid}:{account.Gid}", "--", directory]);
+            Run("find", LinuxServerAccounts.OwnerArguments(directory, $"{account.Uid}:{account.Gid}", alsoOwnedBy: null));
         }
         catch (Win32Exception ex)
         {

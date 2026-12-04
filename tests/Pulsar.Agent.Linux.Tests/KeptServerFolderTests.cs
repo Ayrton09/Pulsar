@@ -47,4 +47,59 @@ public sealed class KeptServerFolderTests : IDisposable
         var after = Libc.Lstat(outside)!.Value;
         Assert.Equal((secret.Uid, secret.Gid), (after.Uid, after.Gid));
     }
+
+    /// <summary>
+    /// A hard link is another name of the file itself: changing its owner changes the file's, wherever its other names
+    /// are. One in a server's folder to a file elsewhere (which a machine with fs.protected_hardlinks off lets any user
+    /// make) is never given to the next account (audit of 1.1.4).
+    /// </summary>
+    [LinuxRootFact]
+    public void AHardLinkToAFileElsewhereIsNotGivenToTheNextAccount()
+    {
+        var first = Provisioner.Provision(_servers, _shortId);
+        File.WriteAllText(Path.Combine(first.Directory, "server.cfg"), "cfg");
+        // On the servers' own file system (a hard link cannot cross one), outside the server's folder: root's, and another user's.
+        var elsewhere = Directory.CreateDirectory(Path.Combine(_servers, "..", "elsewhere")).FullName;
+        var rootFile = Path.Combine(elsewhere, "root-secret");
+        var otherFile = Path.Combine(elsewhere, "other-users");
+        File.WriteAllText(rootFile, "root's");
+        File.WriteAllText(otherFile, "someone's");
+        Libc.Lchown(otherFile, 54321, 54321);
+        SystemdUnits.Run("ln", [rootFile, Path.Combine(first.Directory, "passwd")]);
+        SystemdUnits.Run("ln", [otherFile, Path.Combine(first.Directory, "theirs")]);
+        // Two names of one file of the server's own, both in its folder: its to keep.
+        var old = _accounts.Lookup(LinuxServerAccounts.AccountName(_shortId))!;
+        File.WriteAllText(Path.Combine(first.Directory, "twice-a"), "own");
+        Libc.Lchown(Path.Combine(first.Directory, "twice-a"), old.Uid, old.Gid);
+        SystemdUnits.Run("ln", [Path.Combine(first.Directory, "twice-a"), Path.Combine(first.Directory, "twice-b")]);
+
+        Assert.True(_accounts.Delete(LinuxServerAccounts.AccountName(_shortId)));
+
+        // The account is gone: nothing of the folder is left to its user id, which a later account may be given.
+        Assert.Equal(0u, Libc.Lstat(Path.Combine(first.Directory, "server.cfg"))!.Value.Uid);
+        Assert.Equal(0u, Libc.Lstat(Path.Combine(first.Directory, "twice-a"))!.Value.Uid);
+        Assert.Equal(54321u, Libc.Lstat(otherFile)!.Value.Uid);
+
+        Provisioner.Provision(_servers, _shortId);
+
+        var account = _accounts.Lookup(LinuxServerAccounts.AccountName(_shortId))!;
+        Assert.Equal(account.Uid, Libc.Lstat(Path.Combine(first.Directory, "server.cfg"))!.Value.Uid);
+        Assert.Equal(0u, Libc.Lstat(rootFile)!.Value.Uid);
+        Assert.Equal(54321u, Libc.Lstat(otherFile)!.Value.Uid);
+    }
+}
+
+/// <summary>How a folder is given to an owner: never a file that has another name (a hard link), never through a link.</summary>
+public sealed class OwnerArgumentsTests
+{
+    [Fact]
+    public void OnlyFoldersAndFilesOfOneNameChangeOwner()
+    {
+        Assert.Equal(
+            ["/srv/servers/ab12", "-xdev", "(", "-type", "d", "-o", "-links", "1", ")", "-exec", "chown", "-h", "1001:1001", "--", "{}", "+"],
+            LinuxServerAccounts.OwnerArguments("/srv/servers/ab12", "1001:1001", alsoOwnedBy: null));
+        Assert.Equal(
+            ["/srv/servers/ab12", "-xdev", "(", "-type", "d", "-o", "-links", "1", "-o", "-uid", "1001", ")", "-exec", "chown", "-h", "root:root", "--", "{}", "+"],
+            LinuxServerAccounts.OwnerArguments("/srv/servers/ab12", "root:root", alsoOwnedBy: 1001));
+    }
 }
