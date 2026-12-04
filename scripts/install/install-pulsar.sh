@@ -622,8 +622,9 @@ certificate_names() {
     local short full name address lan_line dynamic=()
     short=$(hostname -s 2>/dev/null || hostname)
     full=$(hostname -f 2>/dev/null || true)
-    [[ -n $short && $short != localhost ]] && CERT_NAMES+=("$short")
-    [[ -n $full && $full == *.* && $full != "$short" ]] && CERT_NAMES+=("$full")
+    # The machine's own names go into openssl's configuration like the --host-name ones: only what is a name is taken.
+    [[ -n $short && $short != localhost ]] && valid_host_name "$short" && CERT_NAMES+=("$short")
+    [[ -n $full && $full == *.* && $full != "$short" ]] && valid_host_name "$full" && CERT_NAMES+=("$full")
     while read -r lan_line; do
         [[ -z $lan_line ]] && continue
         CERT_IPS+=("${lan_line%% *}")

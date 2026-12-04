@@ -111,7 +111,13 @@ for part in "${parts[@]}"; do
         ;;
     esac
 done
-target_db="host=$host port=$port dbname=$database user=$user"
+# A value as libpq's conninfo reads it: in single quotes, with \ and ' escaped (a space or a quote cannot split it, or
+# add a setting of its own), as install-pulsar.sh writes it.
+conninfo_value() {
+    local value=${1//\\/\\\\}
+    printf "'%s'" "${value//\'/\\\'}"
+}
+target_db="host=$(conninfo_value "$host") port=$(conninfo_value "$port") dbname=$(conninfo_value "$database") user=$(conninfo_value "$user")"
 pg() {
     local program=$1
     shift

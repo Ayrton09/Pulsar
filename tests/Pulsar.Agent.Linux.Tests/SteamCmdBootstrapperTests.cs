@@ -69,6 +69,40 @@ public sealed class SteamCmdBootstrapperTests
         Assert.Equal(LinuxSteamCmdBootstrapper.KnownFiles.Select(f => f.Name), files.Select(f => f.Name));
     }
 
+    /// <summary>
+    /// A kept file cut short by a power cut, or damaged on the disk, is downloaded again (audit of 1.1.4: every install on
+    /// the node failed until someone deleted it by hand). With Valve's own download (PULSAR_STEAMCMD_TARBALL).
+    /// </summary>
+    [LinuxFact]
+    public async Task AKeptFileThatIsDamagedIsDownloadedAgainNotRefusedForGood()
+    {
+        if (Environment.GetEnvironmentVariable("PULSAR_STEAMCMD_TARBALL") is not { Length: > 0 } path || !File.Exists(path))
+        {
+            return;
+        }
+
+        var paths = new Pulsar.Agent.Core.AgentPaths(LinuxOnly.NewFolder());
+        var downloads = 0;
+        using var bootstrapper = new LinuxSteamCmdBootstrapper(paths, Microsoft.Extensions.Logging.Abstractions.NullLogger<LinuxSteamCmdBootstrapper>.Instance)
+        {
+            Download = _ =>
+            {
+                downloads++;
+                return Task.FromResult(File.ReadAllBytes(path));
+            },
+        };
+        var files = await bootstrapper.GetFilesAsync(TestContext.Current.CancellationToken);
+        await bootstrapper.GetFilesAsync(TestContext.Current.CancellationToken);
+        Assert.Equal(1, downloads); // kept, and checked each time
+
+        File.WriteAllBytes(files[0].Source, []);
+        var again = await bootstrapper.GetFilesAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(2, downloads);
+        Assert.True(new FileInfo(again[0].Source).Length > 0);
+        Assert.Empty(Directory.GetFiles(paths.SteamCmdDirectory, "*.download"));
+    }
+
     private static byte[] Tarball(Action<TarWriter> write)
     {
         using var buffer = new MemoryStream();

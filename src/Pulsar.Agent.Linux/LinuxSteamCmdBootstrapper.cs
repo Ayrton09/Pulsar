@@ -38,6 +38,9 @@ public sealed partial class LinuxSteamCmdBootstrapper(AgentPaths paths, ILogger<
 
     private readonly SemaphoreSlim _lock = new(1, 1);
 
+    /// <summary>Tests: Valve's download (the real one by default).</summary>
+    internal Func<CancellationToken, Task<byte[]>> Download { get; init; } = DownloadAsync;
+
     public SteamCmdLayout Layout => SteamCmdLayout.Linux;
 
     public void Dispose() => _lock.Dispose();
@@ -54,21 +57,36 @@ public sealed partial class LinuxSteamCmdBootstrapper(AgentPaths paths, ILogger<
             if (kept.All(f => File.Exists(f.Source)))
             {
                 // Checked each time: the copies are made from these files, and a server's copy can sign in to Steam.
-                foreach (var (name, sha256, _) in KnownFiles)
+                try
                 {
-                    Verify(name, await File.ReadAllBytesAsync(Local(name), cancellationToken), sha256);
-                }
+                    foreach (var (name, sha256, _) in KnownFiles)
+                    {
+                        Verify(name, await File.ReadAllBytesAsync(Local(name), cancellationToken), sha256);
+                    }
 
-                return kept;
+                    return kept;
+                }
+                catch (GameProcessException ex) when (ex.Code == "steamcmd.untrusted")
+                {
+                    // A file kept here that is no longer Valve's (cut short by a power cut, a damaged disk): never run, and
+                    // downloaded again rather than every install failing until someone deletes it by hand.
+                    LogKeptFileDiffers(ex.Message);
+                }
             }
 
-            var downloaded = Extract(await DownloadAsync(cancellationToken));
+            var downloaded = Extract(await Download(cancellationToken));
             Directory.CreateDirectory(paths.SteamCmdDirectory);
             foreach (var (name, content) in downloaded)
             {
                 var path = Local(name);
                 var partial = path + ".download";
-                await File.WriteAllBytesAsync(partial, content, cancellationToken);
+                // On the disk before it takes its name: a power cut must not leave an empty file under it.
+                await using (var file = new FileStream(partial, FileMode.Create, FileAccess.Write, FileShare.None))
+                {
+                    await file.WriteAsync(content, cancellationToken);
+                    file.Flush(flushToDisk: true);
+                }
+
                 File.Move(partial, path, overwrite: true);
             }
 
@@ -171,6 +189,9 @@ public sealed partial class LinuxSteamCmdBootstrapper(AgentPaths paths, ILogger<
             throw new GameProcessException("steamcmd.download_failed", $"SteamCMD could not be downloaded from Valve: {ex.Message}", ex);
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "A SteamCMD file kept on this node is damaged ({Reason}): downloading SteamCMD from Valve again")]
+    private partial void LogKeptFileDiffers(string reason);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "SteamCMD downloaded from Valve and verified: {Path}")]
     private partial void LogDownloaded(string path);

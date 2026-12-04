@@ -122,13 +122,47 @@ public sealed class GameCgroup(string path) : IDisposable
             }
         }
 
-        var memory = long.TryParse(ReadLines("memory.current").FirstOrDefault(), NumberStyles.None, CultureInfo.InvariantCulture, out var bytes) ? bytes : 0;
+        var current = long.TryParse(ReadLines("memory.current").FirstOrDefault(), NumberStyles.None, CultureInfo.InvariantCulture, out var bytes) ? bytes : 0;
+        var memory = MemoryInUse(current, ReadLines("memory.stat"));
         return new ProcessUsage(cpu, memory, Processes().Count, memory);
     }
 
-    /// <summary>Whether something in it was refused memory because of its cap (<c>memory.events</c>: max or oom_kill).</summary>
-    public bool ReachedMemoryLimit => ReadLines("memory.events").Any(line =>
-        line.Split(' ') is [var name, var count] && name is "max" or "oom_kill" && count != "0");
+    /// <summary>
+    /// The memory the games themselves hold, of what <c>memory.current</c> counts: without the kernel's cache of the files
+    /// they read and wrote (<c>file</c> in <c>memory.stat</c>), which fills a capped group up to its cap and is given
+    /// back the moment a game asks for memory. A world being saved is not a server out of memory. Memory-backed files
+    /// (<c>shmem</c>, which <c>file</c> includes) stay counted: with no swap they cannot be given back.
+    /// </summary>
+    internal static long MemoryInUse(long current, IEnumerable<string> stat)
+    {
+        long file = 0, shared = 0;
+        foreach (var line in stat)
+        {
+            if (line.Split(' ') is [var name, var value] && long.TryParse(value, NumberStyles.None, CultureInfo.InvariantCulture, out var amount))
+            {
+                if (name == "file")
+                {
+                    file = amount;
+                }
+                else if (name == "shmem")
+                {
+                    shared = amount;
+                }
+            }
+        }
+
+        return Math.Clamp(current - Math.Max(0, file - shared), 0, Math.Max(0, current));
+    }
+
+    /// <summary>
+    /// Whether something in it was ended for the memory its cap refuses (<c>oom_kill</c> in <c>memory.events</c>). Not
+    /// <c>max</c>: the kernel counts that each time the group reaches its cap, which giving back its file cache answers
+    /// with nothing ended, so any later crash of a game that saves files would be taken for one.
+    /// </summary>
+    public bool ReachedMemoryLimit => OomKilled(ReadLines("memory.events"));
+
+    internal static bool OomKilled(IEnumerable<string> events) =>
+        events.Any(line => line.Split(' ') is ["oom_kill", var count] && count != "0");
 
     /// <summary>Kills every process in it at once (<c>cgroup.kill</c>, Linux 5.14+; one by one before that).</summary>
     public void Kill()

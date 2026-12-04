@@ -117,8 +117,19 @@ public sealed partial class ServerFileIdentity(LinuxServerAccounts accounts, boo
         return account;
     }
 
+    // Whether this thread acts as a server's user now. An action never starts another inside it: the inner one would
+    // end by making the thread root's again, and the rest of the outer one would reach the server's folder as root.
+    [ThreadStatic]
+    private static bool t_acting;
+
     private static void Become(uint uid, uint gid)
     {
+        if (t_acting)
+        {
+            throw new InvalidOperationException("This thread already acts as a server's user: an action as one never starts another.");
+        }
+
+        t_acting = true;
         if (Syscall(SetGroupsSyscall, 0, IntPtr.Zero) != 0)
         {
             var error = Marshal.GetLastPInvokeError();
@@ -138,6 +149,7 @@ public sealed partial class ServerFileIdentity(LinuxServerAccounts accounts, boo
 
     private static void Restore()
     {
+        t_acting = false;
         _ = setfsuid(0);
         _ = setfsgid(0);
         // Root's own supplementary groups: the service's (root's) has none but root's group.

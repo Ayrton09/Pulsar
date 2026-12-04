@@ -89,6 +89,49 @@ public sealed class KeptServerFolderTests : IDisposable
     }
 }
 
+/// <summary>What a deleted server's user left in memory-backed files goes with its account (audit of 1.1.4).</summary>
+[Collection(RootTests.Name)]
+public sealed class SharedMemoryLeftoversTests
+{
+    [LinuxRootFact]
+    public void FilesInSharedMemoryOfADeletedServersUserGoWithIt()
+    {
+        var servers = Path.Combine(LinuxOnly.NewFolder(), "servers");
+        var accounts = new LinuxServerAccounts(NullLogger<LinuxServerAccounts>.Instance);
+        var shortId = "sm" + Guid.NewGuid().ToString("N")[..8];
+        var provisioner = new LinuxServerProvisioner(accounts, development: false, NullLogger<LinuxServerProvisioner>.Instance);
+        provisioner.Provision(servers, shortId);
+        var account = accounts.Lookup(LinuxServerAccounts.AccountName(shortId))!;
+        var mine = Path.Combine("/dev/shm", "pulsar-test-" + shortId);
+        var folder = Directory.CreateDirectory(mine + "-dir").FullName;
+        var roots = Path.Combine("/dev/shm", "pulsar-test-root-" + shortId);
+        try
+        {
+            File.WriteAllText(mine, "shared");
+            File.WriteAllText(Path.Combine(folder, "inside"), "shared");
+            File.WriteAllText(roots, "root's");
+            Libc.Lchown(mine, account.Uid, account.Gid);
+            Libc.Lchown(Path.Combine(folder, "inside"), account.Uid, account.Gid);
+            Libc.Lchown(folder, account.Uid, account.Gid);
+
+            provisioner.Deprovision(servers, shortId);
+
+            Assert.False(File.Exists(mine));
+            Assert.False(Directory.Exists(folder));
+            Assert.True(File.Exists(roots));
+        }
+        finally
+        {
+            File.Delete(roots);
+            File.Delete(mine);
+            if (Directory.Exists(folder))
+            {
+                Directory.Delete(folder, recursive: true);
+            }
+        }
+    }
+}
+
 /// <summary>How a folder is given to an owner: never a file that has another name (a hard link), never through a link.</summary>
 public sealed class OwnerArgumentsTests
 {

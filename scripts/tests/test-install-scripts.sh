@@ -229,6 +229,22 @@ results=$(
         ! valid_host_name "$name"
         echo "--host-name $name is refused|$?"
     done
+    # The machine's own names (audit of 1.1.4): one that is not a name never reaches openssl's configuration.
+    # shellcheck disable=SC2317,SC2016,SC2034 # called and read by certificate_names; the text is what is refused
+    (
+        hostname() { if [[ ${1:-} == -f ]]; then printf 'panel.example.com\n'; else printf 'bad $(id) name\n'; fi; }
+        lan_addresses() { :; }
+        step() { :; }
+        warn() { :; }
+        HOST_NAMES=()
+        certificate_names >/dev/null 2>&1
+        [[ " ${CERT_NAMES[*]} " == *' panel.example.com '* && ${CERT_NAMES[*]} != *id* ]]
+    )
+    echo "a machine name that is not a name is left out of the certificate|$?"
+    # backup-pulsar.sh builds the same kind of string: its values are quoted as install-pulsar.sh's are.
+    # shellcheck disable=SC2016 # the script's own text
+    [[ $(grep -c 'dbname=$(conninfo_value "$database")' "$repo/scripts/install/backup-pulsar.sh") == 1 ]]
+    echo "the backup script quotes the database's name, host and user|$?"
     [[ $(compare_versions 1.0.34 1.0.33) == 1 && $(compare_versions 1.0.9 1.0.10) == -1 && $(compare_versions 2.0.0 2.0.0) == 0 ]]
     echo "versions compare by number|$?"
     private_ipv4 192.168.0.4 && private_ipv4 10.1.2.3 && private_ipv4 172.31.0.1 && ! private_ipv4 172.32.0.1 && ! private_ipv4 100.64.0.1

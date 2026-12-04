@@ -66,6 +66,7 @@ public sealed partial class LinuxServerProvisioner(LinuxServerAccounts accounts,
             if (accounts.Lookup(LinuxServerAccounts.AccountName(shortId)) is { Uid: > 0 } account)
             {
                 DeleteTree(WineServerFolder(account.Uid));
+                DeleteShared(account.Uid);
             }
 
             accounts.Delete(LinuxServerAccounts.AccountName(shortId));
@@ -127,6 +128,74 @@ public sealed partial class LinuxServerProvisioner(LinuxServerAccounts accounts,
         }
     }
 
+    /// <summary>
+    /// What the account's processes left outside any folder of theirs, which a later account given the same user id would
+    /// own: files in memory (<c>/dev/shm</c>, Mono's and Chromium's), POSIX message queues, and System V shared memory,
+    /// semaphores and queues. Its processes are ended by now. Nothing here stops a server from being deleted.
+    /// </summary>
+    private void DeleteShared(uint uid)
+    {
+        var id = uid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        foreach (var folder in (string[])["/dev/shm", "/dev/mqueue"])
+        {
+            if (Directory.Exists(folder))
+            {
+                // find never follows a link; -delete takes what is in a folder before the folder.
+                TryRun("find", [folder, "-xdev", "-mindepth", "1", "-uid", id, "-delete"]);
+            }
+        }
+
+        foreach (var (file, flag) in (ReadOnlySpan<(string, string)>)[("/proc/sysvipc/shm", "-m"), ("/proc/sysvipc/sem", "-s"), ("/proc/sysvipc/msg", "-q")])
+        {
+            string[] lines;
+            try
+            {
+                lines = File.ReadAllLines(file);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                continue;
+            }
+
+            foreach (var item in SystemVOf(uid, lines))
+            {
+                TryRun("ipcrm", [flag, item]);
+            }
+        }
+
+        void TryRun(string program, IReadOnlyList<string> arguments)
+        {
+            try
+            {
+                Run(program, arguments);
+            }
+            catch (Win32Exception ex)
+            {
+                LogSharedLeft(id, program, ex.Message);
+            }
+        }
+    }
+
+    /// <summary>The ids of the System V objects of <paramref name="uid"/> in a <c>/proc/sysvipc</c> table (its second column is the id; one is named <c>uid</c>).</summary>
+    internal static IReadOnlyList<string> SystemVOf(uint uid, IReadOnlyList<string> table)
+    {
+        if (table.Count == 0)
+        {
+            return [];
+        }
+
+        var column = Array.IndexOf(table[0].Split(' ', StringSplitOptions.RemoveEmptyEntries), "uid");
+        if (column < 2)
+        {
+            return [];
+        }
+
+        var owner = uid.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return [.. table.Skip(1).Select(line => line.Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Where(fields => fields.Length > column && fields[column] == owner && fields[1].All(char.IsAsciiDigit))
+            .Select(fields => fields[1])];
+    }
+
     /// <summary>Where Wine's server keeps its sockets for a user (<c>/tmp/.wine-UID</c>, which Wine names whatever <c>TMPDIR</c> says).</summary>
     internal static string WineServerFolder(uint uid) => $"/tmp/.wine-{uid.ToString(System.Globalization.CultureInfo.InvariantCulture)}";
 
@@ -166,6 +235,9 @@ public sealed partial class LinuxServerProvisioner(LinuxServerAccounts accounts,
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Server {ShortId}: directory {Directory} ready for account {Account}")]
     private partial void LogProvisioned(string shortId, string directory, string account);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "What user id {Uid} left in shared memory could not all be removed ({Program}: {Reason})")]
+    private partial void LogSharedLeft(string uid, string program, string reason);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Server {ShortId}: removed from this machine")]
     private partial void LogDeprovisioned(string shortId);

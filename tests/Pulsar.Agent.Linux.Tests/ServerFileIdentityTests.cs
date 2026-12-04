@@ -99,4 +99,23 @@ public sealed class ServerFileIdentityTests : IDisposable
         var refused = Assert.Throws<FileManagerException>(() => identity.Run(ProcessIdentity.CurrentUser, () => 0));
         Assert.Equal(FileErrors.AccessDenied, refused.Code);
     }
+
+    /// <summary>
+    /// An action as a server's user that started another would be root's again when the inner one ended, for the rest of
+    /// the outer one (audit of 1.1.4): refused, and the thread is root's afterwards.
+    /// </summary>
+    [LinuxRootFact]
+    public void AnActionAsAServersUserNeverStartsAnotherInsideIt()
+    {
+        var identity = new ServerFileIdentity(_accounts, development: false, TimeProvider.System);
+        var server = Server;
+
+        Assert.Throws<InvalidOperationException>(() => identity.Run(server.Identity, () => identity.Run(server.Identity, () => 0)));
+
+        // Root's again: a file only root may make, made.
+        var rootOnly = Path.Combine(LinuxOnly.NewFolder(), "root-only");
+        File.WriteAllText(rootOnly, "x");
+        Assert.Equal(0u, Libc.Lstat(rootOnly)!.Value.Uid);
+        Assert.Equal(1, identity.Run(server.Identity, () => 1));
+    }
 }
