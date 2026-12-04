@@ -25,6 +25,9 @@ public sealed class BrowserConnections(FileTransfers transfers, SftpConnections 
 
     internal void Add(UserId user, HubCallerContext context) => _connections[context.ConnectionId] = (user, context);
 
+    /// <summary>How many connections <paramref name="user"/> has open.</summary>
+    internal int CountOf(UserId user) => _connections.Count(c => c.Value.User == user);
+
     internal void Remove(string connectionId)
     {
         _connections.TryRemove(connectionId, out _);

@@ -42,6 +42,7 @@ public sealed class AgentTransportManagement(
     AgentTransportPolicy policy,
     AgentSessionStore sessions,
     IAgentConnections connections,
+    Servers.FileTransfers transfers,
     IAuditLog audit,
     TimeProvider clock)
 {
@@ -120,6 +121,8 @@ public sealed class AgentTransportManagement(
             // certificate, though the session it left on the main endpoint was still there.
             if (connections.Find(node) is { } connection && !sessions.IsActive(connection.SessionId))
             {
+                // A file on its way through a session that had no certificate ends with that session.
+                transfers.EndNode(node);
                 connections.Disconnect(node);
             }
         }

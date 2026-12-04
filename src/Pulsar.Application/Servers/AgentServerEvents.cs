@@ -38,11 +38,14 @@ public sealed partial class AgentServerEvents(IPulsarDbContext db, IAuditLog aud
 {
     private static readonly TimeSpan s_queuedGrace = TimeSpan.FromMinutes(1);
 
+    /// <summary>How often a server's new state is taken again when its row was written meanwhile, before it is given up.</summary>
+    private const int StateChangeAttempts = 8;
+
     /// <summary>Applies a server's new state; false when the server is not this node's (nothing else of it is to be touched).</summary>
     public async Task<bool> StateChangedAsync(NodeId nodeId, ServerStateChanged change, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(change);
-        for (var attempt = 0; attempt < 3; attempt++)
+        for (var attempt = 0; attempt < StateChangeAttempts; attempt++)
         {
             var server = await db.Servers.SingleOrDefaultAsync(s => s.Id == new ServerId(change.ServerId), cancellationToken);
             if (server is null || server.NodeId != nodeId)
@@ -89,11 +92,16 @@ public sealed partial class AgentServerEvents(IPulsarDbContext db, IAuditLog aud
             }
             catch (DbUpdateConcurrencyException)
             {
-                // A user request changed the server meanwhile: take the change again on the fresh row.
+                // A user request changed the server meanwhile: take the change again on the fresh row, a moment later
+                // each time (whatever keeps writing the row gets to finish).
                 db.ChangeTracker.Clear();
+                await Task.Delay(TimeSpan.FromMilliseconds(20 * (attempt + 1)), cancellationToken);
             }
         }
 
+        // Given up: said in the log, never in silence (the panel goes on showing a server that crashed as running, with
+        // no notification of it, until the node's next change or its next connection brings its state again).
+        LogStateNotSaved(nodeId, change.ServerId, change.StateSequence);
         return true;
     }
 
@@ -517,6 +525,9 @@ public sealed partial class AgentServerEvents(IPulsarDbContext db, IAuditLog aud
         OperationOutcome.Cancelled => OperationStatus.Cancelled,
         _ => throw new ArgumentOutOfRangeException(nameof(outcome), outcome, null),
     };
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Node {NodeId}: the new state of server {ServerId} (sequence {Sequence}) could not be saved, its row kept changing; the panel shows the state before it until the node reports again")]
+    private partial void LogStateNotSaved(NodeId nodeId, Guid serverId, long sequence);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Node {NodeId} reported server {ServerId}, which is not one of its servers")]
     private partial void LogForeignServer(NodeId nodeId, Guid serverId);

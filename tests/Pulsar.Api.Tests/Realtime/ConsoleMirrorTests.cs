@@ -88,3 +88,51 @@ public sealed class ConsoleMirrorTests
         public Task RemoveFromGroupAsync(string connectionId, string groupName, CancellationToken cancellationToken = default) => Task.CompletedTask;
     }
 }
+
+/// <summary>What the audit of 1.1.4 found in the live channels, kept fixed.</summary>
+public sealed class LiveChannelLimitsTests
+{
+    /// <summary>A node counts messages, each of up to a megabyte: a watched console passes on only so many characters a second.</summary>
+    [Fact]
+    public void AConsoleHasACharacterBudgetThatFillsAgainWithTime()
+    {
+        var clock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider();
+        var mirror = new ConsoleMirrors.Mirror(new ServerId(Guid.NewGuid()), new NodeId(Guid.NewGuid()));
+
+        Assert.True(mirror.Spend(ConsoleMirrors.CharactersAtOnce, clock.GetTimestamp(), clock));
+        Assert.False(mirror.Spend(64 * 1024, clock.GetTimestamp(), clock));
+        clock.Advance(TimeSpan.FromSeconds(1));
+        Assert.True(mirror.Spend(ConsoleMirrors.CharactersPerSecond, clock.GetTimestamp(), clock));
+        Assert.False(mirror.Spend(1, clock.GetTimestamp(), clock));
+        // What an agent really sends (64 KiB, twenty times a second) always fits.
+        clock.Advance(TimeSpan.FromMilliseconds(50));
+        Assert.True(mirror.Spend(64 * 1024, clock.GetTimestamp(), clock));
+        Assert.True(mirror.ShouldLogDropped(clock.GetUtcNow()));
+        Assert.False(mirror.ShouldLogDropped(clock.GetUtcNow()));
+    }
+
+    /// <summary>A browser's connection calls the hub as a page does, not in a loop.</summary>
+    [Fact]
+    public void ABrowsersConnectionHasACallBudgetThatFillsAgainWithTime()
+    {
+        var clock = new Microsoft.Extensions.Time.Testing.FakeTimeProvider();
+        var bucket = new PanelHubLimits.Bucket();
+
+        for (var i = 0; i < PanelHubLimits.CallsAtOnce; i++)
+        {
+            Assert.True(bucket.Take(clock, out _));
+        }
+
+        Assert.False(bucket.Take(clock, out var logNow));
+        Assert.True(logNow);
+        Assert.False(bucket.Take(clock, out logNow));
+        Assert.False(logNow); // once a minute
+        clock.Advance(TimeSpan.FromSeconds(1));
+        for (var i = 0; i < PanelHubLimits.CallsPerSecond; i++)
+        {
+            Assert.True(bucket.Take(clock, out _));
+        }
+
+        Assert.False(bucket.Take(clock, out _));
+    }
+}

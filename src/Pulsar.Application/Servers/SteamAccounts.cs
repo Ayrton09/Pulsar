@@ -22,7 +22,15 @@ public interface ISteamAccountSecretProtector
 }
 
 /// <param name="Password">Null on an update keeps the current password.</param>
-public sealed record SteamAccountDefinition(string Name, string UserName, string? Password);
+public sealed record SteamAccountDefinition(string Name, string UserName, string? Password)
+{
+    // A secret: it must never reach a log through ToString.
+    private bool PrintMembers(System.Text.StringBuilder builder)
+    {
+        builder.Append(System.Globalization.CultureInfo.InvariantCulture, $"Name = {Name}, UserName = ***, Password = {(Password is null ? "null" : "***")}");
+        return true;
+    }
+}
 
 /// <param name="UserName">Null for whoever may only choose a server's account (not change the settings): a node's cached login signs in with it.</param>
 /// <param name="Servers">Servers that sign in with it.</param>
@@ -147,7 +155,17 @@ public sealed class SteamAccounts(IPulsarDbContext db, ISteamAccountSecretProtec
 
         db.SteamAccounts.Remove(account);
         audit.Record(AuditActions.SteamAccount.Deleted, metadata: new { account.Name, account.UserName }).WithTarget("steam_account", account.Id.ToString());
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex is not DbUpdateConcurrencyException)
+        {
+            // Given to a server between the check above and here: the database refuses the delete, which is the same
+            // answer, not a failure of the panel.
+            return SteamAccountErrors.InUse;
+        }
+
         await ForgetOnNodesAsync(account.Id, cancellationToken);
         return Result.Success();
     }

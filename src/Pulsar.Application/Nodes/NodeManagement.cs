@@ -352,9 +352,18 @@ public sealed class NodeManagement(
 
         db.Nodes.Remove(node);
         audit.Record(AuditActions.Node.Deleted, metadata: new { name = node.Name }).WithNode(id).WithTarget("node", id.ToString());
-        if (!await SaveNodeAsync(node, n => db.Nodes.Remove(n), cancellationToken))
+        try
         {
-            return NodeErrors.NotFound;
+            if (!await SaveNodeAsync(node, n => db.Nodes.Remove(n), cancellationToken))
+            {
+                return NodeErrors.NotFound;
+            }
+        }
+        catch (DbUpdateException ex) when (ex is not DbUpdateConcurrencyException)
+        {
+            // A server created on it between the check above and here: the database refuses the delete, which is the
+            // same answer, not a failure of the panel.
+            return NodeErrors.HasServers;
         }
 
         CutOff(id);

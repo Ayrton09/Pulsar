@@ -24,7 +24,15 @@ public sealed record EnrollmentTokenView(
 
 /// <summary>Shown once: the token and the panel key the agents pin (as for a single-use token).</summary>
 /// <param name="AgentPackage">The agent's MSI of this panel's release, for the deployment command.</param>
-public sealed record CreatedEnrollmentToken(EnrollmentTokenView Token, string Value, string PanelKeyFingerprint, string AgentPackage);
+public sealed record CreatedEnrollmentToken(EnrollmentTokenView Token, string Value, string PanelKeyFingerprint, string AgentPackage)
+{
+    // A secret: it must never reach a log through ToString.
+    private bool PrintMembers(System.Text.StringBuilder builder)
+    {
+        builder.Append(System.Globalization.CultureInfo.InvariantCulture, $"Token = {Token}, Value = ***, PanelKeyFingerprint = {PanelKeyFingerprint}, AgentPackage = {AgentPackage}");
+        return true;
+    }
+}
 
 /// <summary>
 /// Reusable enrollment tokens (Phase 14, docs/architecture/03, "Bulk enrollment"): each use enrolls a new node, so one

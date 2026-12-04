@@ -1479,7 +1479,12 @@ public sealed partial class ServerManagement(
         if (copy is { Origin: Domain.Scheduling.SequenceOrigin.Transfer, Steps: [{ Text: var move }, ..] }
             && Domain.Scheduling.ServerSequence.TryParseMove(move, out _, out var to))
         {
-            var node = await db.Nodes.AsNoTracking().Where(n => n.Id == new NodeId(to)).Select(n => n.Name).SingleOrDefaultAsync(cancellationToken);
+            // The node's name only for who may see that node, as a clone names its source only for who may see it: a
+            // server's viewer does not learn of nodes through it.
+            var seesNode = await visible.NodesAsync(cancellationToken);
+            var node = seesNode is null || seesNode(new NodeId(to))
+                ? await db.Nodes.AsNoTracking().Where(n => n.Id == new NodeId(to)).Select(n => n.Name).SingleOrDefaultAsync(cancellationToken)
+                : null;
             return new ServerCopyView(null, null, copy.Status, copy.ErrorCode, copy.Message, Transfer: true, node);
         }
 

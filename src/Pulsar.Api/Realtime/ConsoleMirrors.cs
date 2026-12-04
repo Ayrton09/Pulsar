@@ -25,6 +25,15 @@ internal sealed partial class ConsoleMirrors(
     /// <summary>Also bound entry overhead, including empty gap markers.</summary>
     public const int MaximumEntries = 4096;
 
+    /// <summary>
+    /// Characters a second of one console the panel passes on to browsers, and how many at once. An agent sends at most
+    /// 64 KiB twenty times a second for a server (docs/architecture/03); the hub's own limit counts messages, each of up
+    /// to a megabyte. A node that sent that much for a watched console would have the panel serialize it all for every
+    /// browser watching: beyond this the output is dropped, and the console shows a gap.
+    /// </summary>
+    public const int CharactersPerSecond = 2 * 1024 * 1024;
+    public const int CharactersAtOnce = 4 * 1024 * 1024;
+
     public static readonly TimeSpan UnsubscribeAfter = TimeSpan.FromSeconds(30);
     public static readonly TimeSpan ForgetAfter = TimeSpan.FromMinutes(10);
 
@@ -145,7 +154,18 @@ internal sealed partial class ConsoleMirrors(
         }
 
         // Absent in the JSON of a faulty agent: what is not an entry is no output.
-        var fresh = mirror.Add([.. (output.Entries ?? []).Where(e => e is { Text: not null })]);
+        List<ConsoleEntry> entries = [.. (output.Entries ?? []).Where(e => e is { Text: not null })];
+        if (!mirror.Spend(entries.Sum(e => (long)e.Text.Length), clock.GetTimestamp(), clock))
+        {
+            if (mirror.ShouldLogDropped(clock.GetUtcNow()))
+            {
+                LogOutputDropped(server, node);
+            }
+
+            return;
+        }
+
+        var fresh = mirror.Add(entries);
         if (fresh.Count > 0)
         {
             await hub.Clients.Group(Group(server)).ConsoleOutput(new ConsoleOutputView(output.ServerId, fresh));
@@ -302,6 +322,9 @@ internal sealed partial class ConsoleMirrors(
         }
     }
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Console output of server {ServerId} from node {NodeId} was dropped: more than the panel passes on in a second")]
+    private partial void LogOutputDropped(ServerId serverId, NodeId nodeId);
+
     [LoggerMessage(Level = LogLevel.Warning, Message = "The agent refused the console subscription of server {ServerId}: {Status} {ErrorCode}")]
     private partial void LogSubscribeRefused(ServerId serverId, AckStatus status, string? errorCode);
 
@@ -333,6 +356,46 @@ internal sealed partial class ConsoleMirrors(
 
         /// <summary>The newest sequence received; null before any output.</summary>
         public long? Last { get; private set; }
+
+        private double _budget = CharactersAtOnce;
+        private long _budgetAt;
+        private DateTimeOffset _droppedLoggedAt = DateTimeOffset.MinValue;
+
+        /// <summary>Takes <paramref name="characters"/> of the console's budget (<see cref="CharactersPerSecond"/>); false when it has not that many left.</summary>
+        public bool Spend(long characters, long now, TimeProvider clock)
+        {
+            lock (Sync)
+            {
+                if (_budgetAt != 0)
+                {
+                    _budget = Math.Min(CharactersAtOnce, _budget + clock.GetElapsedTime(_budgetAt, now).TotalSeconds * CharactersPerSecond);
+                }
+
+                _budgetAt = now;
+                if (characters > _budget)
+                {
+                    return false;
+                }
+
+                _budget -= characters;
+                return true;
+            }
+        }
+
+        /// <summary>Once a minute for a console: a node that floods it is said so in the log, without flooding the log.</summary>
+        public bool ShouldLogDropped(DateTimeOffset now)
+        {
+            lock (Sync)
+            {
+                if (now - _droppedLoggedAt < TimeSpan.FromMinutes(1))
+                {
+                    return false;
+                }
+
+                _droppedLoggedAt = now;
+                return true;
+            }
+        }
 
         /// <summary>Keeps the entries newer than <see cref="Last"/> and returns them.</summary>
         public List<ConsoleEntry> Add(IReadOnlyList<ConsoleEntry> entries)

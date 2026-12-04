@@ -434,6 +434,10 @@ public sealed partial class ServerDatabases(
     public async Task<Result> DeleteAsync(ServerId serverId, Guid databaseId, CancellationToken cancellationToken)
     {
         await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
+        // The server's lock first, then its database's, as a server being deleted takes them (DropAllAsync): the other
+        // way round, the two waited for each other until PostgreSQL ended one of them. Its game's data is there: the game
+        // goes back to its own files first, which takes the server's lock too.
+        await locks.LockServerAsync(serverId, cancellationToken);
         await locks.LockServerDatabaseAsync(new ServerDatabaseId(databaseId), cancellationToken);
         var (database, host) = await FindAsync(serverId, databaseId, tracking: true, cancellationToken);
         if (database is null || host is null)
@@ -441,8 +445,6 @@ public sealed partial class ServerDatabases(
             return DatabaseErrors.NotFound;
         }
 
-        // Its game's data is there: the game goes back to its own files first (which takes the server's lock, as this does).
-        await locks.LockServerAsync(serverId, cancellationToken);
         if (await db.Servers.AsNoTracking().AnyAsync(s => s.Id == serverId && s.GameDatabaseId == database.Id, cancellationToken))
         {
             return DatabaseErrors.InUseByGame;

@@ -211,6 +211,15 @@ internal sealed class PanelHub(
         // disabled user, or a session older than a password change, is refused even if its cookie has not been checked
         // again yet.
         connections.Add(claimed, Context);
+        // A tab each and a few devices, never hundreds: every one costs a check of the session here, and its share of
+        // every notice from then on.
+        if (connections.CountOf(claimed) > PanelHubLimits.MaxConnectionsPerUser)
+        {
+            connections.Remove(Context.ConnectionId);
+            Context.Abort();
+            return;
+        }
+
         if (await signIn.ValidateSecurityStampAsync(Context.User) is not { } user || user.Id != claimed)
         {
             connections.Remove(Context.ConnectionId);

@@ -41,6 +41,7 @@ public sealed partial class AgentAccess(
     AgentChallengeStore challenges,
     AgentSessionStore sessions,
     IAgentConnections connections,
+    Servers.FileTransfers transfers,
     IAuditLog audit,
     AgentRefusalBudget refusals,
     EnrollmentRefusalBudget enrollmentRefusals,
@@ -135,6 +136,9 @@ public sealed partial class AgentAccess(
 
         if (previous.Count > 0)
         {
+            // The key before this one is no longer the node's (a machine reinstalled, or a key someone else has): what
+            // it had open ends with it, a file on its way included, as when the node is disabled or revoked.
+            transfers.EndNode(node.Id);
             sessions.EndAll(node.Id);
             connections.Disconnect(node.Id);
         }

@@ -75,8 +75,9 @@ public sealed class PanelKeyManagement(
 
         var previous = await db.PanelSigningKeys.SingleAsync(k => k.Status == PanelSigningKeyStatus.Active, cancellationToken);
         var next = keys.CreateKey();
-        await using (var transaction = await db.Database.BeginTransactionAsync(cancellationToken))
+        try
         {
+            await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
             // Two saves: "a single active key" is a unique index, checked per statement.
             previous.StartRetiring();
             await db.SaveChangesAsync(cancellationToken);
@@ -85,6 +86,11 @@ public sealed class PanelKeyManagement(
                 .WithTarget("panel_key", next.KeyId);
             await db.SaveChangesAsync(cancellationToken);
             await transaction.CommitAsync(cancellationToken);
+        }
+        catch (DbUpdateException)
+        {
+            // Another rotation started at the same moment and won: there is one under way, which is the answer.
+            return PanelKeyErrors.RotationInProgress;
         }
 
         keys.Reload();

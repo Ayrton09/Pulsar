@@ -69,7 +69,16 @@ public sealed record DatabaseHostDefinition(
     string? UserHost,
     IReadOnlyList<Guid> NodeIds,
     bool? RequireTls = null,
-    DatabaseEngine? Engine = null);
+    DatabaseEngine? Engine = null)
+{
+    // A secret: it must never reach a log through ToString.
+    private bool PrintMembers(System.Text.StringBuilder builder)
+    {
+        builder.Append(System.Globalization.CultureInfo.InvariantCulture,
+            $"Name = {Name}, Host = {Host}, Port = {Port}, UserName = ***, Password = {(Password is null ? "null" : "***")}, RequireTls = {RequireTls}, Engine = {Engine}");
+        return true;
+    }
+}
 
 /// <param name="Databases">Databases servers have on it.</param>
 public sealed record DatabaseHostView(
@@ -229,7 +238,17 @@ public sealed class DatabaseHosts(IPulsarDbContext db, IDatabaseSecretProtector 
 
         db.DatabaseHosts.Remove(host);
         audit.Record(AuditActions.DatabaseHost.Deleted, metadata: new { host.Name, host.Host, host.Port }).WithTarget("database_host", host.Id.ToString());
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex is not DbUpdateConcurrencyException)
+        {
+            // A database made on it between the check above and here: the database refuses the delete, which is the
+            // same answer, not a failure of the panel.
+            return DatabaseErrors.HostInUse;
+        }
+
         return Result.Success();
     }
 

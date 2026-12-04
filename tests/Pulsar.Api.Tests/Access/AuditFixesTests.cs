@@ -89,3 +89,55 @@ public sealed class AuditFixesTests(PulsarApiFactory factory) : IClassFixture<Pu
         return client.Http.PutAsync(new Uri(path, UriKind.Relative), content, Ct);
     }
 }
+
+/// <summary>
+/// What an audit entry about the panel's own accounts shows (audit of 1.1.4): that it changed and who changed it, for any
+/// audit viewer; where the account is and its user name, only for whoever may change it.
+/// </summary>
+public sealed class AuditDetailsTests
+{
+    [Theory]
+    [InlineData("steam_account.created", """{"name":"Main","userName":"steam-login"}""", """{"name":"Main"}""")]
+    [InlineData("database_host.updated", """{"name":"db1","engine":"mysql","host":"10.0.0.5","port":3306,"userName":"root","serverAddress":"db.lan","serverPort":3306,"userHost":"%","requireTls":true,"passwordChanged":false}""",
+        """{"name":"db1","engine":"mysql","requireTls":true,"passwordChanged":false}""")]
+    [InlineData("backup_storage.deleted", """{"name":"s3","endpoint":"https://s3.example","region":"eu","bucket":"b","prefix":"p","accessKeyId":"AKIA","secretChanged":true}""",
+        """{"name":"s3","secretChanged":true}""")]
+    public void WhereAnAccountIsStaysWithWhoMayChangeIt(string action, string metadata, string shown)
+    {
+        Assert.Equal(shown, Pulsar.Application.Audit.AuditQueries.Details(action, metadata, settings: false));
+        Assert.Equal(metadata, Pulsar.Application.Audit.AuditQueries.Details(action, metadata, settings: true));
+    }
+
+    [Fact]
+    public void OtherEntriesAreShownWhole()
+    {
+        const string Metadata = """{"userName":"dave","host":"x"}""";
+
+        Assert.Equal(Metadata, Pulsar.Application.Audit.AuditQueries.Details("user.created", Metadata, settings: false));
+    }
+}
+
+/// <summary>What carries a secret never prints it (audit of 1.1.4): a log line or an error message made of the object would hold it.</summary>
+public sealed class SecretRecordsTests
+{
+    [Fact]
+    public void RequestsAndAnswersThatCarryASecretDoNotPrintIt()
+    {
+        var token = new Pulsar.Application.Nodes.CreatedEnrollmentToken(null!, "enroll-secret-value", "fingerprint", "agent.msi");
+        var steam = new Pulsar.Application.Servers.SteamAccountDefinition("Main", "steam-login", "steam-secret");
+        var storage = new Pulsar.Application.Servers.BackupStorageDefinition("s3", null, "eu", "bucket", null, "AKIA-key-id", "s3-secret", false);
+        var host = new Pulsar.Application.Databases.DatabaseHostDefinition("db1", "10.0.0.5", 3306, "root", "db-secret", null, null, null, []);
+
+        foreach (var (text, secrets) in new[]
+        {
+            (token.ToString(), new[] { "enroll-secret-value" }),
+            (steam.ToString(), ["steam-login", "steam-secret"]),
+            (storage.ToString(), ["AKIA-key-id", "s3-secret"]),
+            (host.ToString(), ["root", "db-secret"]),
+        })
+        {
+            Assert.All(secrets, secret => Assert.DoesNotContain(secret, text, StringComparison.Ordinal));
+            Assert.Contains("***", text, StringComparison.Ordinal);
+        }
+    }
+}

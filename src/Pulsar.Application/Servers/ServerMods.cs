@@ -405,7 +405,9 @@ public sealed partial class ServerMods(
 
         var changed = await db.ServerMods.Where(m => m.OperationId == operation.Id).ToListAsync(cancellationToken);
         var succeeded = operation.Status == OperationStatus.Succeeded;
-        var partial = operation.ErrorCode == ModErrors.LeftPartialCode;
+        // A change its node lost (the agent stopped in the middle of it) may have deleted or replaced files already, with
+        // nothing left to undo it: as a change that says it left the files partly changed, and as a modpack's.
+        var partial = operation.ErrorCode is ModErrors.LeftPartialCode or "operation.interrupted";
         foreach (var mod in changed)
         {
             switch (mod.State, succeeded)

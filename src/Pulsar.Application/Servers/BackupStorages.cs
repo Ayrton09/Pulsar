@@ -27,7 +27,15 @@ public sealed record BackupStorageDefinition(
     string? Prefix,
     string AccessKeyId,
     string? SecretAccessKey,
-    bool PathStyle);
+    bool PathStyle)
+{
+    // A secret: it must never reach a log through ToString.
+    private bool PrintMembers(System.Text.StringBuilder builder)
+    {
+        builder.Append(System.Globalization.CultureInfo.InvariantCulture, $"Name = {Name}, Endpoint = {Endpoint ?? "null"}, Region = {Region}, Bucket = {Bucket}, AccessKeyId = ***, SecretAccessKey = {(SecretAccessKey is null ? "null" : "***")}, PathStyle = {PathStyle}");
+        return true;
+    }
+}
 
 /// <param name="Servers">Servers that copy their new backups here.</param>
 /// <param name="Copies">Backups with a copy here.</param>
@@ -132,7 +140,17 @@ public sealed class BackupStorages(IPulsarDbContext db, IBackupStorageSecretProt
 
         db.BackupStorages.Remove(storage);
         audit.Record(AuditActions.BackupStorage.Deleted, metadata: new { storage.Name, storage.Bucket }).WithTarget("backup_storage", storage.Id.ToString());
-        await db.SaveChangesAsync(cancellationToken);
+        try
+        {
+            await db.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex) when (ex is not DbUpdateConcurrencyException)
+        {
+            // Given to a server (or used by a backup) between the check above and here: the database refuses the delete,
+            // which is the same answer, not a failure of the panel.
+            return BackupStorageErrors.InUse;
+        }
+
         return Result.Success();
     }
 
