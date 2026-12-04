@@ -1872,6 +1872,7 @@
       "readOnly": "Lecture seule",
       "back": "Retour au dossier",
       "discard": "Abandonner vos modifications non enregistrées ?",
+      "discardUploads": "Des fichiers sont encore en cours d'envoi. Quitter ce dossier annule les envois. Quitter ?",
       "conflict": "Le fichier a été modifié sur le serveur depuis son ouverture. Rechargez-le (vos modifications seront perdues) ou écrasez-le avec les vôtres.",
       "reload": "Recharger",
       "overwrite": "Écraser",
@@ -9216,6 +9217,8 @@
     "invalid": "Lettres, chiffres et _ - . uniquement, jusqu'à 64.",
     "invalidSpaces": "Lettres, chiffres, espaces simples et _ - . uniquement, jusqu'à 64.",
     "confirm": {
+      "kick": "Expulser {{name}} ?",
+      "whitelistAdd": "Ajouter {{name}} à la liste blanche ? Il pourra rejoindre le serveur.",
       "ban": "Bannir {{name}} ? Il ne pourra plus rejoindre avant d'être débanni.",
       "adminAdd": "Faire de {{name}} un admin du jeu ? Il pourra utiliser les commandes du jeu.",
       "unban": "Débannir {{name}} ?",

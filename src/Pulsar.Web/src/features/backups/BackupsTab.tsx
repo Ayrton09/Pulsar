@@ -9,8 +9,9 @@ import { RefreshFailed } from '../../components/ui/RefreshFailed';
 import { Checkbox, Field, Input, Select } from '../../components/ui/Form';
 import { errorMessage } from '../../lib/errors';
 import { useFormatDate, useFormatFileSize } from '../../lib/format';
-import { canOnServer, Permission } from '../../lib/permissions';
+import { canAnywhere, canOnServer, Permission } from '../../lib/permissions';
 import { useCurrentUser } from '../auth/api';
+import { useNodes } from '../nodes/api';
 import type { ServerDetails } from '../servers/api';
 import { failureReason } from '../servers/serverStatus';
 import { breadcrumbs, joinPath, visibleName } from '../files/paths';
@@ -60,6 +61,11 @@ export function BackupsTab({ details }: { details: ServerDetails }) {
   const canCreate = canOnServer(me, server, Permission.ServerBackupsCreate);
   const canRestore = canOnServer(me, server, Permission.ServerBackupsRestore);
   const canDelete = canOnServer(me, server, Permission.ServerBackupsDelete);
+  // Names that differ only by case are one file on a Windows node and two on a Linux one. Unknown (no right to list
+  // nodes, not loaded yet): two, which never shows a folder as picked that is not.
+  const canListNodes = canAnywhere(me, Permission.NodeView, Permission.NodeManage, Permission.ServerCreate);
+  const platform = useNodes(canListNodes).data?.find((node) => node.id === server.nodeId)?.platform;
+  const ignoreCase = platform?.startsWith('windows') ?? false;
   const connected = server.nodeConnected;
   const idle = server.activeOperation === null;
   const stopped = server.runtimeState === 'offline' || server.runtimeState === 'crashed';
@@ -156,6 +162,7 @@ export function BackupsTab({ details }: { details: ServerDetails }) {
           serverId={server.id}
           backup={restoring}
           serverName={server.name}
+          ignoreCase={ignoreCase}
           restore={restore}
           onDone={() => setRestoring(null)}
         />
@@ -195,12 +202,14 @@ function RestoreBackupDialog({
   serverId,
   backup,
   serverName,
+  ignoreCase,
   restore,
   onDone,
 }: {
   serverId: string;
   backup: BackupView;
   serverName: string;
+  ignoreCase: boolean;
   restore: ReturnType<typeof useRestoreBackup>;
   onDone: () => void;
 }) {
@@ -238,7 +247,13 @@ function RestoreBackupDialog({
           <Choice name="restore-what" checked={some} onChange={() => setSome(true)} label={t('backups.restoreSome')} />
         </fieldset>
         {some ? (
-          <BackupFilesPicker serverId={serverId} backupId={backup.id} picked={picked} onChange={setPicked} />
+          <BackupFilesPicker
+            serverId={serverId}
+            backupId={backup.id}
+            ignoreCase={ignoreCase}
+            picked={picked}
+            onChange={setPicked}
+          />
         ) : (
           <p className="text-sm">{t('backups.restoreText', { server: serverName })}</p>
         )}
@@ -291,11 +306,14 @@ function Choice({ label, ...props }: InputHTMLAttributes<HTMLInputElement> & { l
 function BackupFilesPicker({
   serverId,
   backupId,
+  ignoreCase,
   picked,
   onChange,
 }: {
   serverId: string;
   backupId: string;
+  /** The server's node takes names that differ only by case as one (Windows). */
+  ignoreCase: boolean;
   picked: string[];
   onChange: (picked: string[]) => void;
 }) {
@@ -303,7 +321,7 @@ function BackupFilesPicker({
   const formatSize = useFormatFileSize();
   const [path, setPath] = useState('');
   const listing = useBackupFiles(serverId, backupId, path);
-  const lower = (p: string) => p.toLowerCase();
+  const lower = (p: string) => (ignoreCase ? p.toLowerCase() : p);
   const inside = (p: string, folder: string) => lower(p).startsWith(`${lower(folder)}/`);
   const covered = (p: string) => picked.some((q) => lower(q) === lower(p) || inside(p, q));
   const full = picked.length >= MAX_PICKED;

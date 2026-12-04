@@ -1203,10 +1203,27 @@ describe('files tab', () => {
       new File(['2'], 'second.bin'),
     ]);
     await waitFor(() => expect(FakeXhr.sent).toHaveLength(1));
+    // Leaving while files are on their way asks first: opening a file's editor or another tab ended them without a word.
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    await act(async () => {
+      await router.navigate(`/servers/${serverId}?tab=console`);
+    });
+    expect(confirm).toHaveBeenCalledWith(
+      'Files are still being uploaded. Leaving this folder cancels the uploads. Leave?',
+    );
+    expect(aborted).not.toHaveBeenCalled();
+    expect(screen.getByRole('table', { name: 'Files' })).toBeInTheDocument();
+    // Another folder is no leaving: nothing is asked.
+    confirm.mockClear();
+    await act(async () => {
+      await router.navigate(`/servers/${serverId}?tab=files&path=game`);
+    });
+    expect(confirm).not.toHaveBeenCalled();
+    confirm.mockReturnValue(true);
     await act(async () => {
       await router.navigate('/servers');
     });
-    expect(aborted).toHaveBeenCalledOnce();
+    await waitFor(() => expect(aborted).toHaveBeenCalledOnce());
     await act(async () => {
       finish?.();
     });

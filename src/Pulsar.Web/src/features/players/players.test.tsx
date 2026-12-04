@@ -139,7 +139,8 @@ describe('players', () => {
     await userEvent.click(within(bob).getByRole('button', { name: 'Kick Big Bob' }));
     await waitFor(() => expect(sent).toEqual([{ action: 'kick', player: 'Big Bob' }]));
     expect(await screen.findByText('Sent to the game: its answer is in the console.')).toBeInTheDocument();
-    expect(confirm).not.toHaveBeenCalled();
+    // Every action from the list asks, with the name: the list redraws as players come and go.
+    expect(confirm).toHaveBeenCalledWith('Kick Big Bob?');
 
     await userEvent.click(within(bob).getByRole('button', { name: 'Ban Big Bob' }));
     await waitFor(() => expect(sent).toHaveLength(2));

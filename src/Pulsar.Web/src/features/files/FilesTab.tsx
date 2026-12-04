@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { File as FileIcon, Folder, Link2 } from 'lucide-react';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router';
+import { useBlocker, useSearchParams } from 'react-router';
 import { ApiError } from '../../api/client';
 import { endsSession } from '../../app/queryClient';
 import { Button, Spinner } from '../../components/ui/Button';
@@ -798,6 +798,33 @@ function useUploads(serverId: string, directory: string) {
       active.clear();
     };
   }, [serverId]);
+
+  // The uploads are this view's: opening a file in the editor, another tab of the server or another page ends them
+  // (the queued files with them). Whoever leaves while some still run is asked first; going to another folder is no leaving.
+  const { t } = useTranslation();
+  const busy = items.some(
+    (item) => item.serverId === serverId && (item.state === 'queued' || item.state === 'uploading'),
+  );
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => {
+    if (!busy) return false;
+    const next = new URLSearchParams(nextLocation.search);
+    return currentLocation.pathname !== nextLocation.pathname || next.get('tab') !== 'files' || next.has('file');
+  });
+  useEffect(() => {
+    if (blocker.state === 'blocked') {
+      if (window.confirm(t('files.editor.discardUploads'))) {
+        blocker.proceed();
+      } else {
+        blocker.reset();
+      }
+    }
+  }, [blocker, t]);
+  useEffect(() => {
+    if (!busy) return;
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [busy]);
 
   const update = (id: number, change: Partial<Upload>) => {
     if (mounted.current) setItems((current) => current.map((item) => (item.id === id ? { ...item, ...change } : item)));

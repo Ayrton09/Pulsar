@@ -19,6 +19,8 @@ export function CurseForgeKeySetting() {
   const save = useSetCurseForgeKey();
   const remove = useRemoveCurseForgeKey();
   const [key, setKey] = useState('');
+  // Its own, not the mutation's success: the key sent is dropped from the mutation once it is saved.
+  const [saved, setSaved] = useState(false);
   const noteId = useId();
   if (!settings.data) {
     return settings.isError ? <Alert>{errorMessage(t, settings.error)}</Alert> : null;
@@ -28,11 +30,19 @@ export function CurseForgeKeySetting() {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     remove.reset();
-    save.mutate(key.trim(), { onSuccess: () => setKey('') });
+    setSaved(false);
+    save.mutate(key.trim(), {
+      onSuccess: () => {
+        setKey('');
+        setSaved(true);
+        save.reset();
+      },
+    });
   };
   const forget = () => {
     if (window.confirm(t('mods.curseForgeKey.removeConfirm'))) {
       save.reset();
+      setSaved(false);
       remove.mutate();
     }
   };
@@ -90,7 +100,7 @@ export function CurseForgeKeySetting() {
         )}
       </form>
       {(save.error ?? remove.error) && <Alert>{errorMessage(t, save.error ?? remove.error)}</Alert>}
-      {save.isSuccess && (
+      {saved && (
         <p role="status" className="text-sm text-muted">
           {t('mods.curseForgeKey.saved')}
         </p>

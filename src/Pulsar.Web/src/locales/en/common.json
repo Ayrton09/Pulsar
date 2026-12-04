@@ -1872,6 +1872,7 @@
       "readOnly": "Read only",
       "back": "Back to the folder",
       "discard": "Discard your unsaved changes?",
+      "discardUploads": "Files are still being uploaded. Leaving this folder cancels the uploads. Leave?",
       "conflict": "The file changed on the server since you opened it. Reload it (your changes are lost) or overwrite it with yours.",
       "reload": "Reload",
       "overwrite": "Overwrite",
@@ -2913,6 +2914,8 @@
     "invalid": "Letters, digits and _ - . only, up to 64.",
     "invalidSpaces": "Letters, digits, single spaces and _ - . only, up to 64.",
     "confirm": {
+      "kick": "Kick {{name}}?",
+      "whitelistAdd": "Add {{name}} to the whitelist? They can join the server.",
       "ban": "Ban {{name}}? They cannot join again until unbanned.",
       "adminAdd": "Make {{name}} the game's admin? They can run the game's commands.",
       "unban": "Unban {{name}}?",

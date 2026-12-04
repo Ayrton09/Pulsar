@@ -25,11 +25,11 @@ import {
 } from './api';
 
 /** What the buttons next to a player who plays do, in this order. */
-const rowActions: { action: PlayerAction; icon: LucideIcon; confirm: boolean }[] = [
-  { action: 'kick', icon: LogOut, confirm: false },
-  { action: 'ban', icon: Ban, confirm: true },
-  { action: 'whitelistAdd', icon: UserCheck, confirm: false },
-  { action: 'adminAdd', icon: ShieldCheck, confirm: true },
+const rowActions: { action: PlayerAction; icon: LucideIcon }[] = [
+  { action: 'kick', icon: LogOut },
+  { action: 'ban', icon: Ban },
+  { action: 'whitelistAdd', icon: UserCheck },
+  { action: 'adminAdd', icon: ShieldCheck },
 ];
 
 /**
@@ -70,10 +70,9 @@ export function PlayersCard({ details, query }: { details: ServerDetails; query:
             actions={ready && players?.byId === false ? actions : []}
             busy={act.isPending}
             onAct={(action, name) => {
-              if (
-                !rowActions.find((r) => r.action === action)?.confirm ||
-                window.confirm(t(`players.confirm.${action}`, { name }))
-              ) {
+              // Every one asks, with the player's name: the list is the game's answer of a moment ago and redraws as
+              // players come and go, so the row under the pointer may no longer be the one that was read.
+              if (window.confirm(t(`players.confirm.${action}`, { name }))) {
                 send(action, name);
               }
             }}
@@ -153,8 +152,11 @@ function Online({
         {query.playerList.map((player, index) => {
           // A name the game's console could not take (quotes, symbols) gets no buttons: the panel never sends another name.
           const name = listedName(player.name, players?.spaces ?? false);
+          // A row is its player's (and which of that name, for games that list a name twice), never the place it has in
+          // the list: a row keeps its buttons when a player above it leaves.
+          const nth = query.playerList.slice(0, index).filter((other) => other.name === player.name).length;
           return (
-            <tr key={index}>
+            <tr key={`${nth}:${player.name}`}>
               <Td className="break-all">{visibleName(player.name)}</Td>
               <Td className="tabular-nums">{player.score ?? '—'}</Td>
               <Td className="tabular-nums">

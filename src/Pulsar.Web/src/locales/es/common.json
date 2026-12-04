@@ -1872,6 +1872,7 @@
       "readOnly": "Solo lectura",
       "back": "Volver a la carpeta",
       "discard": "¿Descartar los cambios sin guardar?",
+      "discardUploads": "Todavía se están subiendo archivos. Si salís de esta carpeta, las subidas se cancelan. ¿Salir?",
       "conflict": "El archivo cambió en el servidor desde que lo abriste. Recargalo (perdés tus cambios) o sobrescribilo con los tuyos.",
       "reload": "Recargar",
       "overwrite": "Sobrescribir",
@@ -9216,6 +9217,8 @@
     "invalid": "Solo letras, dígitos y _ - ., hasta 64.",
     "invalidSpaces": "Solo letras, dígitos, espacios simples y _ - ., hasta 64.",
     "confirm": {
+      "kick": "¿Expulsar a {{name}}?",
+      "whitelistAdd": "¿Agregar a {{name}} a la lista blanca? Va a poder entrar al servidor.",
       "ban": "¿Banear a {{name}}? No va a poder entrar hasta que lo desbanees.",
       "adminAdd": "¿Hacer admin del juego a {{name}}? Va a poder usar los comandos del juego.",
       "unban": "¿Desbanear a {{name}}?",

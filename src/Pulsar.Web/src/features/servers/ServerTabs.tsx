@@ -122,6 +122,8 @@ export function SettingsTab({ details }: { details: ServerDetails }) {
   const settings = useServerSettings(details.server.id);
   // Here, not in the form: a save remounts the form with what the panel stored, and the result must survive that.
   const save = useUpdateServerSettings();
+  // Its own, not the mutation's success: what was sent (secrets among it) is dropped from the mutation once it is saved.
+  const [saved, setSaved] = useState(false);
   const saveLimits = useSetServerLimits();
   if (settings.isPending) {
     return <Spinner label={t('common.loading')} />;
@@ -140,6 +142,8 @@ export function SettingsTab({ details }: { details: ServerDetails }) {
         server={details.server}
         settings={settings.data}
         save={save}
+        saved={saved}
+        onSaved={setSaved}
       />
       {(settings.data.hasRcon || settings.data.rconPasswordChosen) && (
         <RconPasswordCard details={details} chosen={settings.data.rconPasswordChosen} hasRcon={settings.data.hasRcon} />
@@ -171,6 +175,8 @@ function RconPasswordCard({ details, chosen, hasRcon }: { details: ServerDetails
   const save = useSetRconPassword();
   const [password, setPassword] = useState('');
   const [invalid, setInvalid] = useState(false);
+  // Its own, not the mutation's success: the password sent is dropped from the mutation once it is saved.
+  const [saved, setSaved] = useState(false);
   const stopped = server.runtimeState === 'offline' || server.runtimeState === 'crashed';
 
   return (
@@ -186,7 +192,7 @@ function RconPasswordCard({ details, chosen, hasRcon }: { details: ServerDetails
           {chosen ? t('servers.rcon.chosen') : t('servers.rcon.generated')}
         </p>
         {save.isError && <Alert>{errorMessage(t, save.error)}</Alert>}
-        {save.isSuccess && (
+        {saved && (
           <p role="status" className="text-sm text-success">
             {t('servers.rcon.saved')}
           </p>
@@ -200,7 +206,16 @@ function RconPasswordCard({ details, chosen, hasRcon }: { details: ServerDetails
               const bad = !RCON_PASSWORD.test(password);
               setInvalid(bad);
               if (!bad) {
-                save.mutate({ id: server.id, password }, { onSuccess: () => setPassword('') });
+                save.mutate(
+                  { id: server.id, password },
+                  {
+                    onSuccess: () => {
+                      setPassword('');
+                      setSaved(true);
+                      save.reset();
+                    },
+                  },
+                );
               }
             }}
           >
@@ -222,6 +237,7 @@ function RconPasswordCard({ details, chosen, hasRcon }: { details: ServerDetails
                     onChange={(e) => {
                       setPassword(e.target.value);
                       setInvalid(false);
+                      setSaved(false);
                       save.reset();
                     }}
                   />
@@ -234,7 +250,7 @@ function RconPasswordCard({ details, chosen, hasRcon }: { details: ServerDetails
                   variant="secondary"
                   disabled={!stopped}
                   busy={save.isPending && save.variables.password === null}
-                  onClick={() => save.mutate({ id: server.id, password: null })}
+                  onClick={() => save.mutate({ id: server.id, password: null }, { onSuccess: () => setSaved(true) })}
                 >
                   {t('servers.rcon.useGenerated')}
                 </Button>
@@ -407,9 +423,12 @@ interface SettingsFormProps {
   server: ServerRef;
   settings: ServerSettings;
   save: ReturnType<typeof useUpdateServerSettings>;
+  /** The last save went in, and nothing was changed since. */
+  saved: boolean;
+  onSaved: (saved: boolean) => void;
 }
 
-function SettingsForm({ server, settings, save }: SettingsFormProps) {
+function SettingsForm({ server, settings, save, saved, onSaved }: SettingsFormProps) {
   const { t } = useTranslation();
   const me = useCurrentUser();
   const canEdit = canOnServer(me, server, Permission.ServerStartupEdit);
@@ -437,7 +456,10 @@ function SettingsForm({ server, settings, save }: SettingsFormProps) {
   const unreadable = useUnreadableNumbers();
   // What the bar says belongs to the values saved: a change after it is not saved yet.
   const edited = () => {
-    if (save.isSuccess || save.isError) {
+    if (saved) {
+      onSaved(false);
+    }
+    if (save.isError) {
       save.reset();
     }
   };
@@ -484,18 +506,27 @@ function SettingsForm({ server, settings, save }: SettingsFormProps) {
         changed[variable.key] = value;
       }
     }
-    save.mutate({
-      id: server.id,
-      body: {
-        variables: changed,
-        extraArguments: extra
-          .split('\n')
-          .map((line) => line.trim())
-          .filter((line) => line !== ''),
-        autoStart,
-        restartOnCrash,
+    save.mutate(
+      {
+        id: server.id,
+        body: {
+          variables: changed,
+          extraArguments: extra
+            .split('\n')
+            .map((line) => line.trim())
+            .filter((line) => line !== ''),
+          autoStart,
+          restartOnCrash,
+        },
       },
-    });
+      {
+        // What was sent (a secret typed among it) is not kept in the mutation once the panel has it.
+        onSuccess: () => {
+          onSaved(true);
+          save.reset();
+        },
+      },
+    );
   };
 
   const invalid = showErrors && Object.values(errors).some((e) => e !== null);
@@ -520,10 +551,11 @@ function SettingsForm({ server, settings, save }: SettingsFormProps) {
           onUnreadable={unreadable.mark}
           readOnly={(variable) => !canEdit || (!variable.userEditable && !canEditProtected)}
         />
-        {canEdit && secretsSet.size > 0 && (
+        {/* Only the secrets this user may change, as their fields: clearing a protected one is refused with the whole save. */}
+        {canEdit && definitions.some((v) => secretsSet.has(v.key) && (v.userEditable || canEditProtected)) && (
           <div className="space-y-2">
             {definitions
-              .filter((v) => secretsSet.has(v.key))
+              .filter((v) => secretsSet.has(v.key) && (v.userEditable || canEditProtected))
               .map((v) => (
                 <Checkbox
                   key={v.key}
@@ -592,7 +624,7 @@ function SettingsForm({ server, settings, save }: SettingsFormProps) {
         // Stays in view at the bottom while the form scrolls, with what became of the last save beside its button.
         <div className="sticky bottom-0 z-10 -mx-6 -mb-6 mt-6 flex flex-wrap items-center justify-end gap-3 rounded-b-2xl border-t border-border bg-surface/95 px-6 py-4 backdrop-blur">
           <div className="min-w-0 flex-1 text-sm" aria-live="polite">
-            {save.isSuccess && (
+            {saved && (
               <p role="status" className="flex items-center gap-2 text-success">
                 <CircleCheck aria-hidden className="size-4 shrink-0" />
                 {t('servers.settings.saved')}

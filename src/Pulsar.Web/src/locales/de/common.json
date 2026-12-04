@@ -1872,6 +1872,7 @@
       "readOnly": "Schreibgeschützt",
       "back": "Zurück zum Ordner",
       "discard": "Nicht gespeicherte Änderungen verwerfen?",
+      "discardUploads": "Es werden noch Dateien hochgeladen. Beim Verlassen dieses Ordners werden die Uploads abgebrochen. Verlassen?",
       "conflict": "Die Datei hat sich auf dem Server geändert, seit Sie sie geöffnet haben. Laden Sie sie neu (Ihre Änderungen gehen verloren) oder überschreiben Sie sie mit Ihrer Version.",
       "reload": "Neu laden",
       "overwrite": "Überschreiben",
@@ -9216,6 +9217,8 @@
     "invalid": "Nur Buchstaben, Ziffern und _ - ., bis zu 64.",
     "invalidSpaces": "Nur Buchstaben, Ziffern, einzelne Leerzeichen und _ - ., bis zu 64.",
     "confirm": {
+      "kick": "{{name}} rauswerfen?",
+      "whitelistAdd": "{{name}} auf die Whitelist setzen? Der Spieler kann dann dem Server beitreten.",
       "ban": "{{name}} sperren? Der Spieler kann erst nach dem Entsperren wieder beitreten.",
       "adminAdd": "{{name}} zum Admin des Spiels machen? Er kann dann die Befehle des Spiels ausführen.",
       "unban": "{{name}} entsperren?",

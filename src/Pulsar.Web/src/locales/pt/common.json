@@ -1872,6 +1872,7 @@
       "readOnly": "Somente leitura",
       "back": "Voltar à pasta",
       "discard": "Descartar suas alterações não salvas?",
+      "discardUploads": "Ainda há ficheiros a serem enviados. Sair desta pasta cancela os envios. Sair?",
       "conflict": "O arquivo mudou no servidor desde que você o abriu. Recarregue-o (suas alterações são perdidas) ou sobrescreva-o com as suas.",
       "reload": "Recarregar",
       "overwrite": "Sobrescrever",
@@ -9216,6 +9217,8 @@
     "invalid": "Apenas letras, dígitos e _ - ., até 64.",
     "invalidSpaces": "Apenas letras, dígitos, espaços simples e _ - ., até 64.",
     "confirm": {
+      "kick": "Expulsar {{name}}?",
+      "whitelistAdd": "Adicionar {{name}} à lista branca? Poderá entrar no servidor.",
       "ban": "Banir {{name}}? Não poderá entrar até ser desbanido.",
       "adminAdd": "Tornar {{name}} admin do jogo? Poderá usar os comandos do jogo.",
       "unban": "Desbanir {{name}}?",
