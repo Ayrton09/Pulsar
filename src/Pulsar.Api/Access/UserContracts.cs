@@ -1,5 +1,5 @@
-using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 using Pulsar.Application.Servers;
 using Pulsar.Domain.Access;
 using Pulsar.Domain.Common;
