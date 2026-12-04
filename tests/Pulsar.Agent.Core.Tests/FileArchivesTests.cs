@@ -155,6 +155,60 @@ public sealed class FileArchivesTests : IDisposable
         Assert.Equal(0, stream.Position);
     }
 
+    /// <summary>
+    /// The zip is the server's own file, which its game can write while the agent reads it: .NET reads the list of entries
+    /// that was checked, not whatever is in the file by then (audit of 1.1.4).
+    /// </summary>
+    [Fact]
+    public async Task TheListOfEntriesReadIsTheOneCheckedWhateverTheFileBecomes()
+    {
+        WriteZip("small.zip", ("a.txt", "alpha"), ("b.txt", "beta"));
+        var original = File.ReadAllBytes(Full("small.zip"));
+        using var file = new MemoryStream();
+        file.Write(original);
+
+        await using var pinned = await FileArchives.PinDirectoryAsync(file, Ct);
+
+        // After the check: the same file, now with a list of more entries than any zip may have.
+        using (var huge = DirectoryOf(FileArchives.MaxEntries + 1, nameLength: 0, declared: 1))
+        {
+            file.SetLength(0);
+            huge.CopyTo(file);
+        }
+
+        Assert.Equal(original.Length, pinned.Length);
+        await using var zip = await System.IO.Compression.ZipArchive.CreateAsync(pinned, System.IO.Compression.ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, Ct);
+        Assert.Equal(["a.txt", "b.txt"], zip.Entries.Select(e => e.FullName));
+    }
+
+    [Fact]
+    public async Task APinnedZipReadsAsTheFileDoes()
+    {
+        WriteZip("small.zip", ("a.txt", "alpha"), ("folder/b.txt", new string('b', 100_000)));
+        await using var file = File.OpenRead(Full("small.zip"));
+
+        await using var pinned = await FileArchives.PinDirectoryAsync(file, Ct);
+
+        var copy = new MemoryStream();
+        await pinned.CopyToAsync(copy, Ct);
+        Assert.Equal(File.ReadAllBytes(Full("small.zip")), copy.ToArray());
+        pinned.Position = 0;
+        await using var zip = await System.IO.Compression.ZipArchive.CreateAsync(pinned, System.IO.Compression.ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, Ct);
+        await using var entry = await zip.GetEntry("folder/b.txt")!.OpenAsync(Ct);
+        using var reader = new StreamReader(entry);
+        Assert.Equal(new string('b', 100_000), await reader.ReadToEndAsync(Ct));
+    }
+
+    [Fact]
+    public async Task AFileThatIsNoZipIsRefusedBeforeDotNetLooksForItsList()
+    {
+        using var file = new MemoryStream(new byte[4096]);
+
+        var refused = await Assert.ThrowsAsync<FileManagerException>(() => FileArchives.PinDirectoryAsync(file, Ct));
+
+        Assert.Equal(FileErrors.ArchiveInvalid, refused.Code);
+    }
+
     [Fact]
     public void TheFloorTheAgentKeepsFreeIsTheNodesDiskFloor()
     {

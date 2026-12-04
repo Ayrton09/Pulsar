@@ -218,8 +218,10 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
         using var opened = files.OpenRead(server, archive, long.MaxValue);
         try
         {
-            await CheckDirectoryAsync(opened.Content, cancellationToken);
-            await using var zip = await ZipArchive.CreateAsync(opened.Content, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, cancellationToken);
+            // The zip is the server's own file, which its game can write while this reads it: the list of entries is checked
+            // and read from one copy of it, never checked in the file and then read from the file again.
+            await using var content = await PinDirectoryAsync(opened.Content, cancellationToken);
+            await using var zip = await ZipArchive.CreateAsync(content, ZipArchiveMode.Read, leaveOpen: true, entryNameEncoding: null, cancellationToken);
             var entries = Entries(zip, destination);
             long total = 0;
             foreach (var (entry, path, directory) in entries)
@@ -421,7 +423,11 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
     /// the record says), before .NET reads any of it into memory. A zip without an end record is left
     /// to .NET, which refuses it.
     /// </summary>
-    internal static async Task CheckDirectoryAsync(Stream zip, CancellationToken cancellationToken)
+    /// <param name="zip">The zip, left at its start.</param>
+    /// <param name="cancellationToken">Stops the reading.</param>
+    /// <param name="stableFrom">Where the part of <paramref name="zip"/> that cannot change begins (<see cref="PinDirectoryAsync"/>): a list of entries or a record before it is refused.</param>
+    /// <returns>Where the list of entries starts; -1 for a zip without an end record.</returns>
+    internal static async Task<long> CheckDirectoryAsync(Stream zip, CancellationToken cancellationToken, long stableFrom = 0)
     {
         const int EndSize = 22;
         const int Zip64LocatorSize = 20;
@@ -442,7 +448,7 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
         if (end < 0)
         {
             zip.Position = 0;
-            return;
+            return -1;
         }
 
         long entries = BinaryPrimitives.ReadUInt16LittleEndian(tail.AsSpan(end + 10));
@@ -454,6 +460,11 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
             if (record < 0 || record > length - 56)
             {
                 throw new FileManagerException(FileErrors.ArchiveInvalid, "The zip's end record points outside it.");
+            }
+
+            if (record < stableFrom)
+            {
+                throw Changed();
             }
 
             var header = new byte[56];
@@ -476,8 +487,138 @@ public sealed partial class FileArchives(IServerFileManager files, ILogger<FileA
             throw new FileManagerException(FileErrors.ArchiveInvalid, "The zip's list of entries is too large to read.");
         }
 
+        if (start < stableFrom)
+        {
+            throw Changed();
+        }
+
         await CountHeadersAsync(zip, start, cancellationToken);
         zip.Position = 0;
+        return start;
+
+        static FileManagerException Changed() => new(FileErrors.ArchiveInvalid, "The zip changed while it was being read: try again once nothing writes it.");
+    }
+
+    /// <summary>
+    /// <paramref name="zip"/> with its list of entries checked (<see cref="CheckDirectoryAsync"/>) and held in memory: what
+    /// .NET then reads as the list is the copy that was checked, whatever is written to the file meanwhile (a server's
+    /// own zip, which its game can change at any moment). The entries' data is still read from the file, each bounded by
+    /// what the list says of it.
+    /// </summary>
+    internal static async Task<Stream> PinDirectoryAsync(Stream zip, CancellationToken cancellationToken)
+    {
+        var start = await CheckDirectoryAsync(zip, cancellationToken);
+        if (start < 0)
+        {
+            throw new FileManagerException(FileErrors.ArchiveInvalid, "The file is not a zip.");
+        }
+
+        // The file may have grown since: what is copied is bounded again, by more than any list that passed the check.
+        var length = zip.Length;
+        if (length < start || length - start > MaxDirectoryBytes + ushort.MaxValue + 128)
+        {
+            throw new FileManagerException(FileErrors.ArchiveInvalid, "The zip changed while it was being read: try again once nothing writes it.");
+        }
+
+        var tail = new byte[(int)(length - start)];
+        zip.Position = start;
+        if (await zip.ReadAtLeastAsync(tail, tail.Length, throwOnEndOfStream: false, cancellationToken) != tail.Length)
+        {
+            throw new FileManagerException(FileErrors.ArchiveInvalid, "The zip changed while it was being read: try again once nothing writes it.");
+        }
+
+        var pinned = new PinnedTailStream(zip, start, tail);
+        await CheckDirectoryAsync(pinned, cancellationToken, stableFrom: start);
+        return pinned;
+    }
+
+    /// <summary>A stream's first <c>start</c> bytes as they are read now, then bytes copied earlier: its end cannot change.</summary>
+    private sealed class PinnedTailStream(Stream inner, long start, byte[] tail) : Stream
+    {
+        private long _position;
+
+        public override bool CanRead => true;
+
+        public override bool CanSeek => true;
+
+        public override bool CanWrite => false;
+
+        public override long Length => start + tail.Length;
+
+        public override long Position
+        {
+            get => _position;
+            set
+            {
+                ArgumentOutOfRangeException.ThrowIfNegative(value);
+                _position = value;
+            }
+        }
+
+        public override int Read(byte[] buffer, int offset, int count) => Read(buffer.AsSpan(offset, count));
+
+        public override int Read(Span<byte> buffer)
+        {
+            if (FromTail(buffer) is { } copied)
+            {
+                return copied;
+            }
+
+            inner.Position = _position;
+            var read = inner.Read(buffer[..(int)Math.Min(buffer.Length, start - _position)]);
+            _position += read;
+            return read;
+        }
+
+        public override Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken) =>
+            ReadAsync(buffer.AsMemory(offset, count), cancellationToken).AsTask();
+
+        public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
+        {
+            if (FromTail(buffer.Span) is { } copied)
+            {
+                return copied;
+            }
+
+            inner.Position = _position;
+            var read = await inner.ReadAsync(buffer[..(int)Math.Min(buffer.Length, start - _position)], cancellationToken);
+            _position += read;
+            return read;
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => Position = origin switch
+        {
+            SeekOrigin.Begin => offset,
+            SeekOrigin.Current => _position + offset,
+            _ => Length + offset,
+        };
+
+        public override void Flush()
+        {
+        }
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        /// <summary>What a read at the position takes from the copy; null when it is before the copy.</summary>
+        private int? FromTail(Span<byte> buffer)
+        {
+            if (buffer.Length == 0 || _position >= Length)
+            {
+                return 0;
+            }
+
+            if (_position < start)
+            {
+                return null;
+            }
+
+            var count = (int)Math.Min(buffer.Length, Length - _position);
+            tail.AsSpan((int)(_position - start), count).CopyTo(buffer);
+            _position += count;
+            return count;
+        }
     }
 
     /// <summary>
