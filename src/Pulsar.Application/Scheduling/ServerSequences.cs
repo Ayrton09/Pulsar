@@ -180,9 +180,37 @@ public sealed partial class ServerSequences(IServiceScopeFactory scopes, Sequenc
             await services.GetRequiredService<GameUpdates>().SequenceEndedAsync(sequence, CancellationToken.None);
             await services.GetRequiredService<Scheduler>().SequenceEndedAsync(sequence, CancellationToken.None);
             await PruneAsync(db, sequence.ServerId, CancellationToken.None);
+            await PruneCopiesAsync(services, sequence);
         }
 
         signal.Notify();
+    }
+
+    /// <summary>
+    /// A clone or a transfer has ended, however it did: the whole-server backup made on the server it copied is no backup
+    /// anyone asked for (<see cref="Backup.IsWhole"/>). Retention removes it, now that no copy runs.
+    /// </summary>
+    private async Task PruneCopiesAsync(IServiceProvider services, ServerSequence sequence)
+    {
+        if (sequence.Origin is not (SequenceOrigin.Clone or SequenceOrigin.Transfer))
+        {
+            return;
+        }
+
+        try
+        {
+            var backups = services.GetRequiredService<ServerBackups>();
+            await backups.PruneAsync(sequence.ServerId, CancellationToken.None);
+            if (sequence.Origin == SequenceOrigin.Clone && sequence.Steps is [{ Text: { } text }, ..] && Guid.TryParse(text, out var source))
+            {
+                await backups.PruneAsync(new ServerId(source), CancellationToken.None);
+            }
+        }
+        catch (Exception ex) when (ex is DbUpdateException or InvalidOperationException or TimeoutException)
+        {
+            // What cannot go now (its node is away) goes at the server's next backup.
+            LogCopiesKept(sequence.Id, ex.Message);
+        }
     }
 
     private async Task StepAsync(IServiceProvider services, IPulsarDbContext db, ServerSequence sequence, SequenceStep step, DateTimeOffset now,
@@ -626,6 +654,9 @@ public sealed partial class ServerSequences(IServiceScopeFactory scopes, Sequenc
         !result.IsSuccess ? result.Error
         : result.Value.Status is AckStatus.Accepted or AckStatus.AlreadyInState ? null
         : new DomainError(result.Value.ErrorCode ?? ServerErrors.CommandRejected.Code, $"The node answered {result.Value.Status}.");
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "The backups sequence {SequenceId} copied could not be removed now: {Reason}")]
+    private partial void LogCopiesKept(ServerSequenceId sequenceId, string reason);
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Sequence {SequenceId} ({Origin}) on server {ServerId} ended: {Status} {Code}")]
     private partial void LogEnded(ServerSequenceId sequenceId, ServerId serverId, SequenceOrigin origin, SequenceStatus status, string? code);

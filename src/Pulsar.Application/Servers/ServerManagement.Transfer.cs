@@ -79,6 +79,14 @@ public sealed partial class ServerManagement
             return ServerErrors.MustBeStopped;
         }
 
+        // The old node's backups go with the server's old copy unless remote storage has them: one someone locked to keep
+        // it would go too, without a word. They decide first.
+        if (await db.Backups.AnyAsync(b => b.ServerId == id && b.NodeId == server.NodeId && b.IsLocked && b.RemoteStatus != RemoteCopyStatus.Copied,
+            cancellationToken))
+        {
+            return ServerErrors.TransferLockedBackups;
+        }
+
         if (Connection(nodeId) is not { } target || Connection(server.NodeId) is not { } from)
         {
             return NodeErrors.NotConnected;

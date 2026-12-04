@@ -134,6 +134,11 @@ public sealed class ServerCloneTests(PulsarApiFactory factory) : IClassFixture<P
         Assert.Equal(BackupStatus.Completed, received.Status);
         Assert.True(File.Exists(Path.Combine(second.Configs.Paths.BackupsDirectory, clone.Server.ShortId, $"{received.Id:N}.zip")));
         Assert.Equal("hostname the original's", await File.ReadAllTextAsync(config, Ct));
+        // The whole-server backup the clone was made from is no backup of the source's (audit of 1.1.4: it stayed for good,
+        // counted for the source's limit and pushed real backups out): gone once the copy ended.
+        await InProcessAgent.EventuallyAsync(async () =>
+            (await admin.Http.GetFromJsonAsync<BackupList>(new Uri($"/api/v1/servers/{source}/backups", UriKind.Relative), AccessScenario.Json, Ct))!.Backups.Count == 0,
+            "the source's copy removed");
         var original = (await ServerApi.GetAsync(admin, source))!;
         Assert.Equal((InstallState.Installed, ServerRuntimeState.Offline), (original.Server.InstallState, original.Server.RuntimeState));
 

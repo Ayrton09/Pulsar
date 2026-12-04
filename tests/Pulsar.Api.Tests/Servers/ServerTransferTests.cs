@@ -84,6 +84,33 @@ public sealed class ServerTransferTests(PulsarApiFactory factory) : IClassFixtur
             Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
         }
 
+        // A backup someone locked to keep is only on the old node, whose backups the move deletes: they decide first
+        // (audit of 1.1.4: it went without a word).
+        Guid locked;
+        using (var made = await admin.PostAsync($"/api/v1/servers/{server}/backups", new CreateBackupRequest("kept")))
+        {
+            await AccessScenario.EnsureSuccessAsync(made);
+            locked = (await made.Content.ReadFromJsonAsync<BackupView>(AccessScenario.Json, Ct))!.Id;
+        }
+
+        await InProcessAgent.EventuallyAsync(async () =>
+            (await admin.Http.GetFromJsonAsync<BackupList>(new Uri($"/api/v1/servers/{server}/backups", UriKind.Relative), AccessScenario.Json, Ct))!
+                .Backups.Single(b => b.Id == locked).Status == BackupStatus.Completed, "the backup made");
+        using (var lockIt = await admin.PutAsync($"/api/v1/servers/{server}/backups/{locked}/lock", new LockBackupRequest(true)))
+        {
+            await AccessScenario.EnsureSuccessAsync(lockIt);
+        }
+
+        using (var refused = await admin.PostAsync($"/api/v1/servers/{server}/transfer", new TransferServerRequest(second.Config!.NodeId)))
+        {
+            await Auth.SetupTests.AssertProblemAsync(refused, HttpStatusCode.Conflict, "server.transfer_locked_backups");
+        }
+
+        using (var unlock = await admin.PutAsync($"/api/v1/servers/{server}/backups/{locked}/lock", new LockBackupRequest(false)))
+        {
+            await AccessScenario.EnsureSuccessAsync(unlock);
+        }
+
         using (var moving = await admin.PostAsync($"/api/v1/servers/{server}/transfer", new TransferServerRequest(second.Config!.NodeId)))
         {
             await AccessScenario.EnsureSuccessAsync(moving);

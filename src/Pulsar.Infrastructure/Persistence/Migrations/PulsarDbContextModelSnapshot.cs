@@ -2096,6 +2096,12 @@ namespace Pulsar.Infrastructure.Persistence.Migrations
                         .HasColumnType("boolean")
                         .HasColumnName("is_locked");
 
+                    b.Property<bool>("IsWhole")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_whole");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasMaxLength(128)

@@ -164,7 +164,7 @@ public sealed partial class ServerBackups(
         try
         {
             var database = preparation?.Dump;
-            var created = Backup.Create(server, backupName, operation, requestedBy, via, now, database?.SizeBytes);
+            var created = Backup.Create(server, backupName, operation, requestedBy, via, now, database?.SizeBytes, whole);
             if (!created.IsSuccess)
             {
                 return created.Error!;
@@ -494,13 +494,27 @@ public sealed partial class ServerBackups(
 
         await PruneUnfinishedAsync(server, cancellationToken);
         await PruneOperationsAsync(server, cancellationToken);
+
+        // The whole server a clone or a transfer copied (the game's own files included, often many times a backup's size):
+        // nobody asked for it as a backup, and no copy runs any more. One someone locked since is theirs to keep.
+        foreach (var whole in await db.Backups.Where(b => b.ServerId == id && b.Status == BackupStatus.Completed && b.IsWhole && !b.IsLocked)
+            .ToListAsync(cancellationToken))
+        {
+            var removed = await RemoveAsync(server, whole, AuditActor.System, reason: "copy_ended", cancellationToken);
+            if (!removed.IsSuccess && removed.Error != ServerErrors.BackupLocked)
+            {
+                LogPruneStopped(server.Id, whole.Id);
+                return;
+            }
+        }
+
         if (server.BackupLimit is not { } limit)
         {
             return;
         }
 
         var extra = await NewestFirst(db.Backups
-                .Where(b => b.ServerId == id && b.Status == BackupStatus.Completed && !b.IsLocked))
+                .Where(b => b.ServerId == id && b.Status == BackupStatus.Completed && !b.IsLocked && !b.IsWhole))
             .Skip(limit)
             .ToListAsync(cancellationToken);
         foreach (var backup in extra)

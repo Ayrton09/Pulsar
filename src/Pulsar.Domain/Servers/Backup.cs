@@ -151,12 +151,20 @@ public sealed class Backup
 
     public bool HasGameDatabase => GameDatabaseBytes is not null;
 
+    /// <summary>
+    /// The whole server, the game's own files included, made by the panel on the server a clone or a transfer copies
+    /// (Pulsar 1.1.5). Nobody asked for it as a backup of that server: it does not count for its limit (it pushed real
+    /// backups out), and goes once the copy has ended. The copy the other server received is that server's first backup.
+    /// </summary>
+    public bool IsWhole { get; private set; }
+
     /// <summary>How long the node took (from the request to its result).</summary>
     public TimeSpan? Duration => Status == BackupStatus.Completed && CompletedAt is { } end ? end - (StartedAt ?? CreatedAt) : null;
 
     /// <param name="gameDatabaseBytes">The size of the dump of the game's database the panel hands the node to keep in the archive.</param>
+    /// <param name="whole">The whole server, for a clone or a transfer to copy (<see cref="IsWhole"/>).</param>
     public static Result<Backup> Create(Server server, string name, Operation operation, UserId? createdBy, OperationRequester createdVia,
-        DateTimeOffset now, long? gameDatabaseBytes = null)
+        DateTimeOffset now, long? gameDatabaseBytes = null, bool whole = false)
     {
         ArgumentNullException.ThrowIfNull(server);
         ArgumentNullException.ThrowIfNull(operation);
@@ -170,6 +178,7 @@ public sealed class Backup
         {
             GameVersion = server.GameVersion,
             GameDatabaseBytes = gameDatabaseBytes,
+            IsWhole = whole,
         };
     }
 
@@ -207,6 +216,7 @@ public sealed class Backup
             GameSave = source.GameSave,
             GameVersion = source.GameVersion,
             GameDatabaseBytes = source.GameDatabaseBytes,
+            // Not IsWhole: the copy is the new server's first backup, what it was made from, and counts as any other.
         };
     }
 

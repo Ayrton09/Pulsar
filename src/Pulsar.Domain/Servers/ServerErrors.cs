@@ -99,6 +99,9 @@ public static class ServerErrors
     public static DomainError Transferring { get; } = new("server.transferring",
         "The server is being moved to another node: wait until it ends.");
 
+    public static DomainError TransferLockedBackups { get; } = new("server.transfer_locked_backups",
+        "The server has locked backups kept only on its node, and a transfer deletes that node's backups. Unlock them, or copy them to remote storage, first.");
+
     public static DomainError TransferForbidden { get; } = new("server.transfer_forbidden",
         "Moving a server to another node needs the permissions to back it up, install it and delete it, and to create servers on that node.");
 

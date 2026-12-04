@@ -182,6 +182,7 @@ internal sealed class BackupConfiguration : IEntityTypeConfiguration<Backup>
         builder.Property(b => b.SnapshotError).HasMaxLength(Backup.MaxSnapshotErrorLength);
         builder.Property(b => b.GameVersion).HasMaxLength(Server.MaxGameVersionLength);
         builder.Property(b => b.GameSave).HasConversion<SnakeCaseEnumConverter<GameSaveResult>>();
+        builder.Property(b => b.IsWhole).HasDefaultValue(false);
         builder.Ignore(b => b.Duration);
         // The agent's result, retention and users (locking, deleting) can race: the loser retries or gives way.
         builder.Property<uint>("Version").IsRowVersion();
