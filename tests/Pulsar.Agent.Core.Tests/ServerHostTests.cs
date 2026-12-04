@@ -1640,7 +1640,7 @@ public sealed class ServerHostTests : IAsyncDisposable
 
     private async Task<OperationCompleted> ResultAsync(Guid operationId)
     {
-        var deadline = DateTime.UtcNow.AddSeconds(10);
+        var deadline = DateTime.UtcNow.AddSeconds(30); // a busy runner took over 10 s for a live backup
         while (true)
         {
             // The result reaches the outbox a moment before the operation lets go of the server (the panel hears of it

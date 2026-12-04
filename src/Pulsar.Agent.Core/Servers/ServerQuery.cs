@@ -151,34 +151,61 @@ internal static partial class A2sQuery
             .Distinct());
         using var probe = new UdpClient(new IPEndPoint(IPAddress.Any, 0));
         byte[] request = [0xFF, 0xFF, 0xFF, 0xFF, 0x54, .. "Source Engine Query\0"u8];
-        foreach (var candidate in candidates)
+        // Sent again every second until one answers: UDP may lose a datagram, and one lost probe left the query waiting
+        // for its whole timeout.
+        using var answered = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+        var sending = ProbeAsync(probe, request, candidates, port, answered.Token);
+        try
         {
-            try
+            while (true)
             {
-                await probe.SendAsync(request, new IPEndPoint(candidate, port), cancellationToken);
-            }
-            catch (SocketException)
-            {
-                // An address that cannot be reached right now.
+                UdpReceiveResult answer;
+                try
+                {
+                    answer = await probe.ReceiveAsync(cancellationToken);
+                }
+                catch (SocketException)
+                {
+                    continue; // ICMP "port unreachable" from one of the addresses
+                }
+
+                if (answer.RemoteEndPoint.Port == port && candidates.Contains(answer.RemoteEndPoint.Address))
+                {
+                    return answer.RemoteEndPoint.Address;
+                }
             }
         }
-
-        while (true)
+        finally
         {
-            UdpReceiveResult answer;
-            try
-            {
-                answer = await probe.ReceiveAsync(cancellationToken);
-            }
-            catch (SocketException)
-            {
-                continue; // ICMP "port unreachable" from one of the addresses
-            }
+            await answered.CancelAsync();
+            await sending;
+        }
+    }
 
-            if (answer.RemoteEndPoint.Port == port && candidates.Contains(answer.RemoteEndPoint.Address))
+    private static async Task ProbeAsync(UdpClient probe, byte[] request, List<IPAddress> candidates, int port, CancellationToken cancellationToken)
+    {
+        try
+        {
+            while (true)
             {
-                return answer.RemoteEndPoint.Address;
+                foreach (var candidate in candidates)
+                {
+                    try
+                    {
+                        await probe.SendAsync(request, new IPEndPoint(candidate, port), cancellationToken);
+                    }
+                    catch (SocketException)
+                    {
+                        // An address that cannot be reached right now.
+                    }
+                }
+
+                await Task.Delay(TimeSpan.FromSeconds(1), cancellationToken);
             }
+        }
+        catch (OperationCanceledException)
+        {
+            // Answered, or the query gave up.
         }
     }
 

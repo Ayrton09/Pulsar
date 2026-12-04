@@ -409,7 +409,16 @@ public sealed class ServerQueryTests
         {
             while (!_stop.IsCancellationRequested)
             {
-                var received = await _socket.ReceiveAsync(_stop.Token);
+                UdpReceiveResult received;
+                try
+                {
+                    received = await _socket.ReceiveAsync(_stop.Token);
+                }
+                catch (SocketException) when (!_stop.IsCancellationRequested)
+                {
+                    continue; // Windows reports here an answer sent to a socket since closed (a probe asked twice)
+                }
+
                 var request = received.Buffer.AsSpan(4).ToArray();
                 byte[]? answer = null;
                 if (request[0] == 0x54)
