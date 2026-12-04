@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ApiError, api, readCookie, unwrap, XSRF_COOKIES, XSRF_HEADER, type Schemas } from '../../api/client';
+import { ApiError, api, readXsrfToken, unwrap, XSRF_HEADER, type Schemas } from '../../api/client';
 import { invalidateServer } from '../servers/api';
 
 export type FileEntry = Schemas['FileEntry'];
@@ -155,7 +155,7 @@ export function writeFile(
     request.open('PUT', contentUrl(serverId, path));
     request.withCredentials = true;
     request.setRequestHeader('Content-Type', 'application/octet-stream');
-    const token = XSRF_COOKIES.map((name) => readCookie(name)).find(Boolean);
+    const token = readXsrfToken();
     if (token) {
       request.setRequestHeader(XSRF_HEADER, token);
     }

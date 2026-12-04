@@ -17,10 +17,25 @@ export function readCookie(name: string, cookies: string = document.cookie): str
   for (const part of cookies.split(';')) {
     const [key, ...value] = part.trim().split('=');
     if (key === name) {
-      return decodeURIComponent(value.join('='));
+      const raw = value.join('=');
+      try {
+        return decodeURIComponent(raw);
+      } catch {
+        // Not percent-encoded text (a cookie another page of this host wrote): it is what it says.
+        return raw;
+      }
     }
   }
   return undefined;
+}
+
+/**
+ * The antiforgery token: the __Host- cookie when there is one, which only the panel can set; the plain one (a panel
+ * that allows HTTP) only without it. Any page of this host (a game's own web page on another port) can write the plain
+ * cookie: it never stands in for, or breaks, the other.
+ */
+export function readXsrfToken(cookies: string = document.cookie): string | undefined {
+  return readCookie(XSRF_COOKIES[0], cookies) || readCookie(XSRF_COOKIES[1], cookies) || undefined;
 }
 
 /** Sends the antiforgery token on every state-changing request (the session cookie travels on its own). */
@@ -71,9 +86,7 @@ export function createApiClient(options: ApiClientOptions = {}) {
     // Resolved on every call (not captured once), so tests can replace the global fetch.
     fetch: options.fetch ?? ((input: Request) => globalThis.fetch(input)),
   });
-  client.use(
-    antiforgeryMiddleware(options.readToken ?? (() => XSRF_COOKIES.map((name) => readCookie(name)).find(Boolean))),
-  );
+  client.use(antiforgeryMiddleware(options.readToken ?? (() => readXsrfToken())));
   return client;
 }
 

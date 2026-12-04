@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { ApiError, XSRF_HEADER, createApiClient, readCookie, unwrap } from './client';
+import { ApiError, XSRF_HEADER, createApiClient, readCookie, readXsrfToken, unwrap } from './client';
 
 function jsonResponse(body: unknown, status = 200, contentType = 'application/json') {
   return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': contentType } });
@@ -9,6 +9,23 @@ describe('readCookie', () => {
   it('finds a cookie among others and decodes it', () => {
     expect(readCookie('b', 'a=1; b=x%3Dy; c=3')).toBe('x=y');
     expect(readCookie('missing', 'a=1')).toBeUndefined();
+  });
+
+  it('takes a value that is not percent-encoded text as it is', () => {
+    expect(readCookie('b', 'a=1; b=%E0%A4%A')).toBe('%E0%A4%A');
+  });
+});
+
+describe('readXsrfToken', () => {
+  // Any page of this host (a game's web page on another port) can write the plain cookie.
+  it('takes the cookie only the panel can set, whatever the plain one holds', () => {
+    expect(readXsrfToken('pulsar-xsrf=%E0%A4%A; __Host-pulsar-xsrf=Zm9vYmFy')).toBe('Zm9vYmFy');
+    expect(readXsrfToken('__Host-pulsar-xsrf=Zm9vYmFy; pulsar-xsrf=planted')).toBe('Zm9vYmFy');
+  });
+
+  it('takes the plain cookie of a panel that allows HTTP', () => {
+    expect(readXsrfToken('a=1; pulsar-xsrf=abc')).toBe('abc');
+    expect(readXsrfToken('a=1')).toBeUndefined();
   });
 });
 
