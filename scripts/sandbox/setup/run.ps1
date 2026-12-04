@@ -47,7 +47,11 @@ function Wait-Until([scriptblock] $condition, [int] $seconds) {
 $appKey = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{8D0B5E7C-4A61-4F2B-9C3E-2B7D1A9F6E54}_is1'
 $setupFolder = 'C:\Program Files\Pulsar\Setup'
 $panelUrl = 'https://localhost:8443'
-$adminPassword = 'sandbox administrator password'
+# Use a fresh password for the disposable panel. Hex cannot contain the account name "admin".
+$passwordBytes = New-Object byte[] 24
+$random = [Security.Cryptography.RandomNumberGenerator]::Create()
+try { $random.GetBytes($passwordBytes) } finally { $random.Dispose() }
+$adminPassword = [BitConverter]::ToString($passwordBytes).Replace('-', '')
 $trustedSids = @('S-1-5-18', 'S-1-5-32-544', 'S-1-5-80-956008885-3418522649-1831038044-1853292631-2271478464')
 
 # Runs a setup (or its uninstaller) and waits for it: its exit code.

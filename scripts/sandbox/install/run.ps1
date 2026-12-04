@@ -59,7 +59,11 @@ function Invoke-Refused([string] $script, [string[]] $arguments = @()) {
     [pscustomobject]@{ ExitCode = $LASTEXITCODE; Output = $output }
 }
 $panelUrl = 'https://localhost:8443'
-$adminPassword = 'sandbox administrator password'
+# Use a fresh password for the disposable panel. Hex cannot contain the account name "admin".
+$passwordBytes = New-Object byte[] 24
+$random = [Security.Cryptography.RandomNumberGenerator]::Create()
+try { $random.GetBytes($passwordBytes) } finally { $random.Dispose() }
+$adminPassword = [BitConverter]::ToString($passwordBytes).Replace('-', '')
 $panelData = 'C:\ProgramData\Pulsar\Panel'
 
 # Sets the postgres superuser's password as docs/guides/install.md says (trust for 127.0.0.1 and ::1 a moment, then
