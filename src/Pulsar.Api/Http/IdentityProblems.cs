@@ -19,6 +19,11 @@ public static class IdentityProblems
             });
     }
 
+    /// <summary>A display name that holds what no shown name may (<c>AccessErrors.UserDisplayNameInvalid</c>), as a problem of its field.</summary>
+    public static ValidationProblem DisplayNameInvalid() => TypedResults.ValidationProblem(
+        new Dictionary<string, string[]> { ["displayName"] = [Pulsar.Domain.Access.AccessErrors.UserDisplayNameInvalid.Message] },
+        extensions: new Dictionary<string, object?> { [ApiProblems.CodeExtension] = Pulsar.Domain.Access.AccessErrors.UserDisplayNameInvalid.Code });
+
     private static string FieldFor(string code) => code switch
     {
         _ when code.StartsWith("Password", StringComparison.Ordinal) => "password",

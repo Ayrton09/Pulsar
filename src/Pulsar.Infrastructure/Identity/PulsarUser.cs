@@ -15,6 +15,17 @@ public sealed class PulsarUser : IdentityUser<UserId>
     public string? DisplayName { get; set; }
 
     /// <summary>A disabled user cannot sign in; existing sessions end at the next security stamp validation.</summary>
+    /// <summary>How many rounds of PBKDF2 a password is hashed with.</summary>
+    public const int PasswordHashIterations = 210_000;
+
+    /// <summary>
+    /// A hash of no account's password, made as the accounts' are: verified when a sign-in names no user, so that path
+    /// costs what a real one does (no user is told apart by how long the answer takes).
+    /// </summary>
+    public static string TimingEqualizerHash(string text) =>
+        new PasswordHasher<PulsarUser>(Microsoft.Extensions.Options.Options.Create(new PasswordHasherOptions { IterationCount = PasswordHashIterations }))
+            .HashPassword(new PulsarUser(), text);
+
     public bool IsDisabled { get; set; }
 
     public DateTimeOffset CreatedAt { get; set; }

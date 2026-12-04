@@ -91,6 +91,9 @@ public static class AccessErrors
 
     public static DomainError UserExternalIdTaken { get; } = new("user.external_id_taken", "Another user has this external id.");
 
+    public static DomainError UserDisplayNameInvalid { get; } =
+        new("user.display_name_invalid", "A display name is one line, with no invisible or control characters.");
+
     public static DomainError QuotaConflict { get; } = new("quota.conflict", "The quota was changed at the same moment; try again.");
 
     public static DomainError QuotaNotFound { get; } = new("quota.not_found", "You have no quota to create servers with.");

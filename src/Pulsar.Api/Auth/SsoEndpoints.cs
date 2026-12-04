@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
 using System.Security.Cryptography;
 using System.Text;
@@ -34,7 +35,7 @@ public sealed record SsoLinkView(SsoKind Kind, string? Name);
 /// <param name="Authority">OpenID Connect only: the issuer's https address.</param>
 /// <param name="DisplayName">OpenID Connect only: what its sign-in button says.</param>
 public sealed record SsoProviderRequest(
-    bool Enabled,
+    [property: JsonRequired] bool Enabled,
     [property: StringLength(SsoProvider.MaxClientIdLength)] string? ClientId,
     [property: StringLength(512)] string? ClientSecret,
     [property: StringLength(SsoProvider.MaxAuthorityLength)] string? Authority,

@@ -318,6 +318,21 @@ public sealed class ServerTests
         Assert.False(server.IsSuspended);
     }
 
+    // Shown to whoever sees the server, as its name is (audit of 1.1.4): its lines may break, nothing else hides in it.
+    [Theory]
+    [InlineData("Retakes‮sekater")]
+    [InlineData("Zero​width")]
+    [InlineData("A bell\u0007")]
+    public void ADescriptionHoldsNothingInvisible(string description) =>
+        Assert.Equal(ServerErrors.DescriptionInvalid, Server.Create(NodeId.New(), TemplateId.New(), "Test", description, Server.NewShortId(), s_now).Error);
+
+    [Theory]
+    [InlineData("Retakes, 10 slots.\nRestarts at 06:00.")]
+    [InlineData("Windows line\r\nbreaks")]
+    [InlineData("שרת משחק")]
+    public void ADescriptionOfSeveralLinesInAnyScriptIsTaken(string description) =>
+        Assert.True(Server.Create(NodeId.New(), TemplateId.New(), "Test", description, Server.NewShortId(), s_now).IsSuccess);
+
     private static Server NewServer() =>
         Server.Create(NodeId.New(), TemplateId.New(), "Test", null, Server.NewShortId(), s_now).Value;
 

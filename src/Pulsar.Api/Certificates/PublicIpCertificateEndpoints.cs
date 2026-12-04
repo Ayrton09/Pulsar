@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -48,7 +49,7 @@ public sealed record PublicIpCertificateResponse(
 /// <param name="PublicIp">The panel's static public IPv4 or IPv6 address (required to turn it on).</param>
 /// <param name="Email">Optional: where Let's Encrypt may write about the account.</param>
 public sealed record UpdatePublicIpCertificateRequest(
-    bool Enabled,
+    [property: JsonRequired] bool Enabled,
     [property: StringLength(PublicIpCertificateSettings.MaxIpLength)] string? PublicIp,
     [property: StringLength(PublicIpCertificateSettings.MaxEmailLength)] string? Email,
     AcmeDirectoryKind Directory = AcmeDirectoryKind.Production);

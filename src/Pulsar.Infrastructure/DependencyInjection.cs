@@ -179,6 +179,9 @@ public static class DependencyInjection
         services.AddScoped<IMetricHistoryStore, MetricHistoryStore>();
         services.AddHostedService<MetricHistoryService>();
 
+        // PBKDF2-HMAC-SHA512 at the count OWASP gives for it (the framework's own is 100,000): what a stolen database costs
+        // to guess. A password hashed with fewer is hashed again at its owner's next sign-in.
+        services.Configure<PasswordHasherOptions>(options => options.IterationCount = PulsarUser.PasswordHashIterations);
         services.AddIdentityCore<PulsarUser>(options =>
             {
                 // Length over composition rules (NIST SP 800-63B); Identity hashes with PBKDF2.
@@ -198,6 +201,7 @@ public static class DependencyInjection
                 options.Tokens.AuthenticatorTokenProvider = PulsarAuthenticatorTokenProvider.ProviderName;
             })
             .AddUserStore<PulsarUserStore>()
+            .AddPasswordValidator<CommonPasswordValidator>()
             .AddSignInManager<PulsarSignInManager>()
             .AddClaimsPrincipalFactory<PulsarClaimsPrincipalFactory>()
             // Password resets by administrators (Default) and authenticator apps; no email or SMS codes.

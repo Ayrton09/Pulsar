@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
 using Pulsar.Application.Servers;
 using Pulsar.Domain.Access;
@@ -41,7 +42,7 @@ public sealed record CreateUserRequest(
 public sealed record UpdateUserRequest(
     [property: StringLength(PulsarUser.MaxDisplayNameLength)] string? DisplayName,
     [property: EmailAddress, StringLength(256)] string? Email,
-    bool IsDisabled);
+    [property: JsonRequired] bool IsDisabled);
 
 public sealed record ResetPasswordRequest([property: Required, StringLength(256)] string NewPassword);
 

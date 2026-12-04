@@ -13,6 +13,9 @@ public static class ServerErrors
     public static DomainError DescriptionTooLong { get; } =
         new("server.description_too_long", $"The description must have at most {Server.MaxDescriptionLength} characters.");
 
+    public static DomainError DescriptionInvalid { get; } =
+        new("server.description_invalid", "The description cannot hold invisible or control characters.");
+
     public static DomainError NotFound { get; } = new("server.not_found", "The server does not exist.");
 
     public static DomainError TemplateNotFound { get; } = new("server.template_not_found", "The game template does not exist.");

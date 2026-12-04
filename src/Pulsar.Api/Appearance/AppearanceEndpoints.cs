@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Data.Common;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -14,7 +15,7 @@ namespace Pulsar.Api.Appearance;
 /// <param name="SteamArtwork">The built-in games show Steam's store artwork, which each visitor's browser loads from Steam's CDN.</param>
 public sealed record AppearanceSettingsResponse(bool SteamArtwork);
 
-public sealed record UpdateAppearanceSettingsRequest(bool SteamArtwork);
+public sealed record UpdateAppearanceSettingsRequest([property: JsonRequired] bool SteamArtwork);
 
 /// <summary>
 /// How the panel looks for everyone: any signed-in user reads it (the pages follow it), <c>settings.manage</c> changes it

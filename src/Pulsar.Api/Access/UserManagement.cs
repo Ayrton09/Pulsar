@@ -92,6 +92,11 @@ public sealed class UserManagement(
             return ApiProblems.FromDomainError(AccessErrors.UserExternalIdTaken);
         }
 
+        if (!IsDisplayName(input.DisplayName))
+        {
+            return ApiProblems.FromDomainError(AccessErrors.UserDisplayNameInvalid);
+        }
+
         var now = clock.GetUtcNow();
         var user = new PulsarUser
         {
@@ -157,7 +162,13 @@ public sealed class UserManagement(
         }
 
         var changed = new List<string>();
-        if (user!.DisplayName != Clean(input.DisplayName))
+        // Only a name that changes is checked: one saved before this rule stays as it is until it is edited.
+        if (user!.DisplayName != Clean(input.DisplayName) && !IsDisplayName(input.DisplayName))
+        {
+            return ApiProblems.FromDomainError(AccessErrors.UserDisplayNameInvalid);
+        }
+
+        if (user.DisplayName != Clean(input.DisplayName))
         {
             user.DisplayName = Clean(input.DisplayName);
             changed.Add("displayName");
@@ -827,4 +838,10 @@ public sealed class UserManagement(
         user.ExternalId);
 
     private static string? Clean(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+
+    /// <summary>
+    /// A display name is shown wherever the user is listed, in place of the user name: as the names of servers and keys,
+    /// nothing that hides in it, reorders it or breaks its line, so one user cannot be made to read like another.
+    /// </summary>
+    internal static bool IsDisplayName(string? value) => Clean(value) is not { } name || DisplayNames.IsDisplayable(name);
 }

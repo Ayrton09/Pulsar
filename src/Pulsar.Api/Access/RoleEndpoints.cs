@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Pulsar.Api.Http;
@@ -22,7 +23,7 @@ public sealed record UpdateRoleRequest(
     [property: StringLength(Role.MaxDescriptionLength)] string? Description,
     [property: Required] IReadOnlyList<string> Permissions);
 
-public sealed record SetRoleTwoFactorRequest(bool Required);
+public sealed record SetRoleTwoFactorRequest([property: JsonRequired] bool Required);
 
 public static class RoleEndpoints
 {

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using Microsoft.AspNetCore.Http.HttpResults;
@@ -16,7 +17,7 @@ using Pulsar.Infrastructure.Persistence;
 
 namespace Pulsar.Api.Updates;
 
-public sealed record UpdateSettingsRequest(bool CheckAutomatically);
+public sealed record UpdateSettingsRequest([property: JsonRequired] bool CheckAutomatically);
 
 /// <summary>Versions of the running process, independent of the SDK used to build it. No machine paths or configuration.</summary>
 public sealed record RuntimeDiagnostics(string PanelVersion, string DotNet, string? AspNetCore, string Architecture)

@@ -50,8 +50,7 @@ internal sealed partial class SftpAuthenticator : IDisposable
     public const string Channel = "sftp";
 
     // Verified when the user name does not exist, so both paths cost one password hash (no user enumeration by timing).
-    private static readonly string s_dummyPasswordHash =
-        new PasswordHasher<PulsarUser>().HashPassword(new PulsarUser(), "pulsar-sftp-timing-equalizer");
+    private static readonly string s_dummyPasswordHash = PulsarUser.TimingEqualizerHash("pulsar-sftp-timing-equalizer");
 
     // The answer to a key question that is yes: the library sends "this key would do" and signs nobody in.
     private static readonly ClaimsPrincipal s_keyAccepted = new(new ClaimsIdentity());

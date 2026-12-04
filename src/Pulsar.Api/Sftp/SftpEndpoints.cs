@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +18,7 @@ namespace Pulsar.Api.Sftp;
 public sealed record SftpSettingsResponse(bool Enabled, int Port, string? PublicHost, string HostKeyFingerprint, bool Listening);
 
 /// <param name="PublicHost">A host name or IP address for the connection hint; leave it out for the panel's own host.</param>
-public sealed record UpdateSftpSettingsRequest(bool Enabled, int Port, [property: StringLength(SftpSettings.MaxHostLength)] string? PublicHost);
+public sealed record UpdateSftpSettingsRequest([property: JsonRequired] bool Enabled, int Port, [property: StringLength(SftpSettings.MaxHostLength)] string? PublicHost);
 
 /// <summary>How the signed-in user connects: <c>sftp://UserName@Host:Port</c>, checking the fingerprint at the first connection.</summary>
 public sealed record SftpConnectionResponse(bool Enabled, string Host, int Port, string HostKeyFingerprint, string UserName);

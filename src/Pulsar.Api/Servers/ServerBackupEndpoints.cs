@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Http.HttpResults;
 using Pulsar.Api.Http;
@@ -13,7 +14,7 @@ namespace Pulsar.Api.Servers;
 /// <param name="Name">Defaults to the time it was asked for.</param>
 public sealed record CreateBackupRequest([property: StringLength(Backup.MaxNameLength)] string? Name);
 
-public sealed record LockBackupRequest(bool Locked);
+public sealed record LockBackupRequest([property: JsonRequired] bool Locked);
 
 /// <param name="Paths">The backup's files and folders to put back (paths of the server, forward slashes).</param>
 /// <param name="Clean">First delete the newer files under them that the backup's rules select and it does not have.</param>

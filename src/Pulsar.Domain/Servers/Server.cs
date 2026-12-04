@@ -256,6 +256,12 @@ public sealed class Server
             return ServerErrors.DescriptionTooLong;
         }
 
+        // Shown to whoever sees the server, as its name is: nothing that hides in it or reorders it. Its lines may break.
+        if (cleanDescription is not null && !DisplayNames.IsDisplayable(cleanDescription.ReplaceLineEndings("")))
+        {
+            return ServerErrors.DescriptionInvalid;
+        }
+
         if (!IsShortId(shortId))
         {
             throw new ArgumentException("Invalid short id.", nameof(shortId));

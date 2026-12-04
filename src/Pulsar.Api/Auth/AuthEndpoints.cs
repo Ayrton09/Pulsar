@@ -23,8 +23,7 @@ public static class AuthEndpoints
     public const string AnonymousRateLimitPolicy = "anonymous";
 
     // Verified when the user name does not exist, so both paths cost one password hash (no user enumeration by timing).
-    private static readonly string s_dummyPasswordHash =
-        new PasswordHasher<PulsarUser>().HashPassword(new PulsarUser(), "pulsar-timing-equalizer");
+    private static readonly string s_dummyPasswordHash = PulsarUser.TimingEqualizerHash("pulsar-timing-equalizer");
 
     public static RouteGroupBuilder MapAuthEndpoints(this RouteGroupBuilder group)
     {
@@ -49,7 +48,13 @@ public static class AuthEndpoints
             return TypedResults.Unauthorized();
         }
 
-        user.DisplayName = string.IsNullOrWhiteSpace(request.DisplayName) ? null : request.DisplayName.Trim();
+        var displayName = string.IsNullOrWhiteSpace(request.DisplayName) ? null : request.DisplayName.Trim();
+        if (displayName != user.DisplayName && !Pulsar.Api.Access.UserManagement.IsDisplayName(displayName))
+        {
+            return IdentityProblems.DisplayNameInvalid();
+        }
+
+        user.DisplayName = displayName;
         user.Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim();
         audit.Record(AuditActions.Auth.ProfileUpdated).WithTarget("user", user.Id.ToString());
         var updated = await users.UpdateAsync(user);
@@ -140,7 +145,10 @@ public static class AuthEndpoints
             {
                 Id = UserId.New(),
                 UserName = request.UserName.Trim(),
-                DisplayName = string.IsNullOrWhiteSpace(request.DisplayName) ? null : request.DisplayName.Trim(),
+                // The first administrator names themselves: a name the rule would refuse is left out, never an error here.
+                DisplayName = string.IsNullOrWhiteSpace(request.DisplayName) || !Pulsar.Api.Access.UserManagement.IsDisplayName(request.DisplayName)
+                    ? null
+                    : request.DisplayName.Trim(),
                 Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim(),
                 CreatedAt = now,
                 LastLoginAt = now,
