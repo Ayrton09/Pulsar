@@ -28,10 +28,31 @@ src/Pulsar.Api/wwwroot/
 
 # Local configuration and secrets
 appsettings.Development.local.json
+appsettings.Production.json
 *.local.json
 .env
 .env.*
 !.env.example
+
+# Private keys and certificates (the update signing key lives outside the repository, docs/guides/releasing.md)
+*.pem
+*.key
+*.pfx
+*.p12
+*.ppk
+id_rsa*
+id_ed25519*
+
+# Databases and what the panel or an agent writes when run from here
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-journal
+*.db-journal
+*.db-wal
+*.db-shm
+*.bak
+*.dump
 
 # Logs
 logs/

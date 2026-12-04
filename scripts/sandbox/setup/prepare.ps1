@@ -20,7 +20,7 @@
 # Run on the host, no elevation needed:
 #   .\scripts\sandbox\setup\prepare.ps1 -Installers <folder> [-Release artifacts\release] [-Wizard]
 #   .\scripts\sandbox\setup\prepare.ps1 -Networking [-Installers <folder>] [-Wizard]
-# Then open artifacts\setup-sandbox\setup.wsb and wait for report\summary.txt to end with "done". With -Wizard, the
+# Then open artifacts\setup-sandbox.wsb and wait for report\summary.txt to end with "done". With -Wizard, the
 # sandbox opens the wizard: click through it with the defaults and the administrator password run.ps1 shows, check
 # that its Finished page shows the panel's sign-in page (https://localhost:8443/) to copy, open it in the browser,
 # and close the browser; the checks then run.
@@ -99,6 +99,10 @@ if ($Installers) {
 if ($Networking) { $arguments += ' -Online' }
 if ($Wizard) { $arguments += ' -Wizard' }
 $network = if ($Networking) { 'Default' } else { 'Disable' }
+# Beside the bundle, not in it: the sandbox can write the bundle (its report goes there), and a configuration it could
+# rewrite would map whatever it liked of this machine the next time it is opened.
+$configuration = "$bundle.wsb"
+Remove-Item -LiteralPath (Join-Path $bundle 'setup.wsb') -Force -ErrorAction SilentlyContinue
 @"
 <Configuration>
   <Networking>$network</Networking>
@@ -118,7 +122,7 @@ $network = if ($Networking) { 'Default' } else { 'Disable' }
     <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File $sandboxBundle\run.ps1 $arguments</Command>
   </LogonCommand>
 </Configuration>
-"@ | Set-Content -Encoding utf8 (Join-Path $bundle 'setup.wsb')
+"@ | Set-Content -Encoding utf8 $configuration
 
 Write-Host "Bundle ready: $bundle (PulsarSetup $version, network $(if ($Networking) { 'on: the setup downloads .NET and PostgreSQL' } else { 'off: the installers from ' + $Installers }))"
-Write-Host "Open $(Join-Path $bundle 'setup.wsb') and wait for report\summary.txt to end with 'done'."
+Write-Host "Open $configuration and wait for report\summary.txt to end with 'done'."

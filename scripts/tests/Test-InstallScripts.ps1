@@ -4806,6 +4806,10 @@ $oneCommandPath = Join-Path $PSScriptRoot '..\release\install.ps1'
     $oneCommandCode = (($oneCommand -split "`r?`n") | Where-Object { $_ -notmatch '^\s*#' }) -join "`n"
     $runs = @([regex]::Matches($oneCommandCode, '\b(Start-Process|Invoke-Expression|iex|Invoke-Item|cmd(\.exe)?)\b|&\s*\$') | ForEach-Object { $_.Value })
     Check 'one command: the only program it starts is the checked setup' ((@($runs | Where-Object { $_ -ne 'Start-Process' }).Count -eq 0) -and @([regex]::Matches($main, 'Start-Process -FilePath \$file')).Count -eq 2 -and $oneCommandCode -notmatch '(?m)^\s*exit\b') ($runs -join ', ')
+    # Windows PowerShell joins a list of arguments with spaces and quotes none: the setup gets one command line, quoted.
+    Check 'one command: a setup argument with a space reaches the setup as one argument' (
+        (ConvertTo-CommandLine @('/VERYSILENT', '/LOG=C:\Program Files\x.log', 'a"b', 'C:\dir with space\')) -ceq '/VERYSILENT "/LOG=C:\Program Files\x.log" "a\"b" "C:\dir with space\\"' -and
+        $main -match 'Start-Process -FilePath \$file -ArgumentList \(ConvertTo-CommandLine \$arguments\)')
     Check 'one command: a setup done but asking for a restart (3010) is a success that says to restart; any other code but 0 fails' (
         $RestartExitCode -eq 3010 -and $main -match 'if \(\$process\.ExitCode -eq \$RestartExitCode\) \{ Write-Host [^\n]*restart' -and $main -match 'elseif \(\$process\.ExitCode -ne 0\) \{ throw')
 }

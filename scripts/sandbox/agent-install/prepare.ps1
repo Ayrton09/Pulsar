@@ -2,7 +2,7 @@
 # service as SYSTEM) on a clean Windows, against a panel and a PostgreSQL that also run inside the sandbox.
 # Run on the host, no elevation needed:
 #   .\scripts\sandbox\agent-install\prepare.ps1 -PgHome <extracted PostgreSQL binaries>\pgsql
-# Then open artifacts\agent-install-sandbox\agent-install.wsb and wait for report\summary.txt to end with "done".
+# Then open artifacts\agent-install-sandbox.wsb and wait for report\summary.txt to end with "done".
 # The sandbox has no network and is discarded when closed; nothing is installed on the host. With -RealGame it has
 # network access, to install a real Counter-Strike: Source server with SteamCMD from Valve (about 2.5 GB).
 param([Parameter(Mandatory)] [string] $PgHome, [switch] $RealGame)
@@ -42,6 +42,10 @@ Copy-Item (Join-Path $PSScriptRoot 'run.ps1') $bundle
 Copy-Item (Join-Path $repo 'scripts\install\Install-Pulsar.ps1') $bundle
 
 $sandboxBundle = 'C:\Users\WDAGUtilityAccount\Desktop\agent-install'
+# Beside the bundle, not in it: the sandbox can write the bundle (its report goes there), and a configuration it could
+# rewrite would map whatever it liked of this machine the next time it is opened.
+$configuration = "$bundle.wsb"
+Remove-Item -LiteralPath (Join-Path $bundle 'agent-install.wsb') -Force -ErrorAction SilentlyContinue
 @"
 <Configuration>
   <Networking>$(if ($RealGame) { 'Enable' } else { 'Disable' })</Networking>
@@ -61,7 +65,7 @@ $sandboxBundle = 'C:\Users\WDAGUtilityAccount\Desktop\agent-install'
     <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File $sandboxBundle\run.ps1 -Bundle $sandboxBundle$(if (-not $RealGame) { ' -SkipRealGame' })</Command>
   </LogonCommand>
 </Configuration>
-"@ | Set-Content -Encoding utf8 (Join-Path $bundle 'agent-install.wsb')
+"@ | Set-Content -Encoding utf8 $configuration
 
 Write-Host "Bundle ready: $bundle"
-Write-Host "Open $(Join-Path $bundle 'agent-install.wsb') and wait for report\summary.txt to end with 'done'."
+Write-Host "Open $configuration and wait for report\summary.txt to end with 'done'."

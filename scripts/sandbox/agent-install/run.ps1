@@ -16,8 +16,15 @@ param(
     # PostgreSQL binaries (initdb, pg_ctl, createdb); the sandbox maps them here.
     [string] $PgBin = 'C:\pgsql\bin',
     # Skips the real game (SteamCMD download) on a machine without internet access.
-    [switch] $SkipRealGame)
+    [switch] $SkipRealGame,
+    # Says the machine is one made for this check (a virtual machine): see below.
+    [switch] $ThisMachineIsDisposable)
 $ErrorActionPreference = 'Stop'
+# This check installs, changes and deletes on the machine it runs on (services, Program Files, a PostgreSQL database and
+# role, trusted certificates): a Windows Sandbox, a CI runner or a virtual machine made for it, never a machine in use.
+if ($env:GITHUB_ACTIONS -ne 'true' -and $env:USERNAME -ne 'WDAGUtilityAccount' -and -not $ThisMachineIsDisposable) {
+    throw 'This check changes and deletes things on the machine it runs on. Run it in the sandbox prepare.ps1 makes; on a machine made only for it, pass -ThisMachineIsDisposable.'
+}
 $report = New-Item -ItemType Directory -Force (Join-Path $Bundle 'report')
 $summary = Join-Path $report 'summary.txt'
 Set-Content $summary "agent install check $(Get-Date -Format o) on $([Environment]::OSVersion.VersionString)"

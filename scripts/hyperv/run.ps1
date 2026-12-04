@@ -21,8 +21,9 @@
 param(
     [Parameter(Mandatory)] [string] $IsoPath,
     [Parameter(Mandatory)] [string] $PgHome,
-    # The base disk, the VMs and their disks (about 20 GB).
-    [string] $VmRoot = 'D:\PulsarVM',
+    # The base disk, the VMs and their disks (about 20 GB), on a drive with that much to spare: no default, so nothing lands
+    # on a drive nobody chose. The base disk holds the test machine's own administrator password.
+    [Parameter(Mandatory)] [string] $VmRoot,
     [ValidateSet('agent-install', 'install')] [string[]] $Checks = @('agent-install', 'install'),
     # A Windows update package (.msu) applied to the Windows the checks run on.
     [string] $UpdatePackage,
@@ -289,7 +290,7 @@ function Invoke-Check([string] $check, [pscredential] $credential) {
         }
 
         Write-Step "${check}: running the check in the VM"
-        $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'C:\bundle\run.ps1', '-Bundle', 'C:\bundle', '-PgBin', 'C:\pgsql\bin')
+        $arguments = @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', 'C:\bundle\run.ps1', '-Bundle', 'C:\bundle', '-PgBin', 'C:\pgsql\bin', '-ThisMachineIsDisposable')
         if ($check -eq 'agent-install') { $arguments += '-SkipRealGame' }
         # Output to files, not through a pipe: the check leaves processes running (the agent install check's panel and
         # PostgreSQL), which would inherit the pipe and keep this call waiting after the check ends.

@@ -67,7 +67,7 @@ jobs:
           cat > "$RUNNER_TEMP/s3/s3.json" <<'JSON'
           {"identities":[{"name":"pulsar-ci","credentials":[{"accessKey":"pulsar-ci-access","secretKey":"pulsar-ci-secret-not-a-real-one"}],"actions":["Admin","Read","Write","List","Tagging"]}]}
           JSON
-          docker run -d --name seaweedfs -p 8333:8333 -v "$RUNNER_TEMP/s3:/config:ro" chrislusf/seaweedfs:4.48 \
+          docker run -d --name seaweedfs -p 8333:8333 -v "$RUNNER_TEMP/s3:/config:ro" chrislusf/seaweedfs:4.48@sha256:4e61d15fd35994cb1e43e1e553dff106794841fd9a99ade2fc8c8bfce4d7872d \
             server -s3 -s3.port=8333 -s3.config=/config/s3.json -volume.max=100 -master.volumeSizeLimitMB=64
           for i in $(seq 1 60); do
             [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8333/)" != "000" ] && break
@@ -82,7 +82,7 @@ jobs:
       - name: Start MariaDB (Ubuntu)
         if: runner.os == 'Linux'
         run: |
-          docker run -d --name mariadb --network host -e MARIADB_ROOT_PASSWORD=pulsar-ci-mariadb mariadb:11.8 --port=3307
+          docker run -d --name mariadb --network host -e MARIADB_ROOT_PASSWORD=pulsar-ci-mariadb mariadb:11.8@sha256:f9c8e1499321d4fef75cd16828bfa6e64a108710ab50c27a27e27812f22afc24 --port=3307
           for i in $(seq 1 90); do
             docker exec mariadb healthcheck.sh --connect --innodb_initialized && break
             sleep 1

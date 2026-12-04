@@ -170,6 +170,19 @@
         return (New-Item -ItemType Directory -Path $folder).FullName
     }
 
+    # Arguments as Windows programs read them back (CommandLineToArgvW's rules): quoted when empty or holding a space, a
+    # tab or a quote, with the backslashes before a quote and at the end doubled inside quotes. Windows PowerShell joins a
+    # list of arguments with spaces and quotes none of them: '/LOG=C:\Program Files\x.log' would reach the setup as two.
+    function ConvertTo-CommandLine([string[]] $arguments) {
+        $quoted = foreach ($argument in $arguments) {
+            if ($argument -and $argument -notmatch '[\s"]') { $argument; continue }
+            $text = [regex]::Replace("$argument", '(\\*)"', '$1$1\"')
+            $text = [regex]::Replace($text, '(\\+)\z', '$1$1')
+            '"' + $text + '"'
+        }
+        return ($quoted -join ' ')
+    }
+
     function Install-Pulsar([bool] $agent, [string[]] $setupArguments) {
         $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
         if (-not (New-Object Security.Principal.WindowsPrincipal $identity).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
@@ -193,7 +206,7 @@
             Assert-SetupFile $file $setup
             Write-Host "Running $($setup.Name) (its size and SHA-256 are the signed manifest's)"
             $arguments = @($setupArguments | Where-Object { $_ })
-            $process = if ($arguments.Count -gt 0) { Start-Process -FilePath $file -ArgumentList $arguments -Wait -PassThru } else { Start-Process -FilePath $file -Wait -PassThru }
+            $process = if ($arguments.Count -gt 0) { Start-Process -FilePath $file -ArgumentList (ConvertTo-CommandLine $arguments) -Wait -PassThru } else { Start-Process -FilePath $file -Wait -PassThru }
             if ($process.ExitCode -eq $RestartExitCode) { Write-Host "$($setup.Name) is done: restart Windows to finish (a .NET installer asked for it)." -ForegroundColor Yellow }
             elseif ($process.ExitCode -ne 0) { throw "$($setup.Name) ended with exit code $($process.ExitCode) (docs/guides/install.md says what it means)." }
             else { Write-Host "$($setup.Name) is done." -ForegroundColor Green }

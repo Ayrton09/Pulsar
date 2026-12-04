@@ -17,8 +17,15 @@ param(
     [string] $PostgresPassword = 'sandbox-postgres-password',
     # The installers prepare.ps1 put in the bundle (.NET's, maybe EDB's), and the roots their signatures chain to.
     # Without them (a CI runner), the installer downloads what it needs.
-    [string] $Installers = (Join-Path $Bundle 'installers'))
+    [string] $Installers = (Join-Path $Bundle 'installers'),
+    # Says the machine is one made for this check (a virtual machine): see below.
+    [switch] $ThisMachineIsDisposable)
 $ErrorActionPreference = 'Stop'
+# This check installs, changes and deletes on the machine it runs on (services, Program Files, a PostgreSQL database and
+# role, trusted certificates): a Windows Sandbox, a CI runner or a virtual machine made for it, never a machine in use.
+if ($env:GITHUB_ACTIONS -ne 'true' -and $env:USERNAME -ne 'WDAGUtilityAccount' -and -not $ThisMachineIsDisposable) {
+    throw 'This check changes and deletes things on the machine it runs on. Run it in the sandbox prepare.ps1 makes; on a machine made only for it, pass -ThisMachineIsDisposable.'
+}
 $report = New-Item -ItemType Directory -Force (Join-Path $Bundle 'report')
 $summary = Join-Path $report 'summary.txt'
 Set-Content $summary "install check $(Get-Date -Format o) on $([Environment]::OSVersion.VersionString)"
@@ -160,6 +167,9 @@ try {
     Remove-Job $watcher -Force
     $output | Set-Content (Join-Path $report 'install.txt')
     Check 'installer completed (unattended: exit code 0, or 3010 for a restart .NET asks for)' ($installExit -in 0, 3010) "exit $installExit; $(@($output | Where-Object { $_ -like 'PULSAR-ERROR *' }) -join ' ')"
+    # The rest of the check works on the panel just installed, and ends by deleting it and its database: with no install
+    # of its own, it would do that to whatever panel the machine has.
+    if ($installExit -notin 0, 3010) { throw "The installer failed (exit code $installExit): the rest of the check is not run." }
     $steps = @($output | Where-Object { $_ -match '^PULSAR-STEP \d+/\d+ ' } | ForEach-Object { ($_ -split ' ')[1] })
     Check 'installer: progress lines for each step of an all-in-one install, in order' (($steps -join ',') -eq '1/7,2/7,3/7,4/7,5/7,6/7,7/7') ($steps -join ',')
     Check 'installer: the panel''s address at the end' (@($output | Where-Object { $_ -ceq 'PULSAR-PANEL-URL https://localhost:8443/' }).Count -eq 1)

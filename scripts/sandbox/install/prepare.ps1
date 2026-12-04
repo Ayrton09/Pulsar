@@ -14,7 +14,7 @@
 # store so that the signatures can be checked there.
 # Run on the host, no elevation needed:
 #   .\scripts\sandbox\install\prepare.ps1 -Installers <folder> [-PgHome <extracted PostgreSQL binaries>\pgsql]
-# Then open artifacts\install-sandbox\install.wsb and wait for report\summary.txt to end with "done".
+# Then open artifacts\install-sandbox.wsb and wait for report\summary.txt to end with "done".
 # The sandbox has no network and is discarded when closed; nothing is installed on the host.
 param(
     # The installers downloaded beforehand (see above).
@@ -83,6 +83,10 @@ if ($PgHome -and -not $pgInstaller) {
 "@
     $pgArgument = ' -PgBin C:\pgsql\bin'
 }
+# Beside the bundle, not in it: the sandbox can write the bundle (its report goes there), and a configuration it could
+# rewrite would map whatever it liked of this machine the next time it is opened.
+$configuration = "$bundle.wsb"
+Remove-Item -LiteralPath (Join-Path $bundle 'install.wsb') -Force -ErrorAction SilentlyContinue
 @"
 <Configuration>
   <Networking>Disable</Networking>
@@ -97,7 +101,7 @@ if ($PgHome -and -not $pgInstaller) {
     <Command>powershell.exe -NoProfile -ExecutionPolicy Bypass -File $sandboxBundle\run.ps1 -Bundle $sandboxBundle$pgArgument</Command>
   </LogonCommand>
 </Configuration>
-"@ | Set-Content -Encoding utf8 (Join-Path $bundle 'install.wsb')
+"@ | Set-Content -Encoding utf8 $configuration
 
 Write-Host "Bundle ready: $bundle"
-Write-Host "Open $(Join-Path $bundle 'install.wsb') and wait for report\summary.txt to end with 'done'."
+Write-Host "Open $configuration and wait for report\summary.txt to end with 'done'."
