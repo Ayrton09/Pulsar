@@ -287,6 +287,9 @@ public sealed partial class ServerHost(
     public IReadOnlyList<ServerSnapshot> Snapshots() => [.. _servers.Values.Select(s => s.Supervisor.Snapshot)];
 
     /// <summary>A server's console (tests).</summary>
+    /// <summary>Tests: a server's supervisor.</summary>
+    internal ServerSupervisor? SupervisorOf(Guid serverId) => _servers.TryGetValue(serverId, out var server) ? server.Supervisor : null;
+
     internal ConsoleBuffer? ConsoleOf(Guid serverId) => _servers.TryGetValue(serverId, out var server) ? server.Supervisor.Console.Buffer : null;
 
     /// <summary>The consoles the panel wants after a Hello (browsers were watching them); unknown servers are skipped.</summary>
@@ -340,16 +343,24 @@ public sealed partial class ServerHost(
         var servers = _servers.Values.ToList();
         LogMachineSleeping(servers.Count);
         const string Note = "[Pulsar] This machine is going to sleep (or shutting down with Windows' fast startup): stopping the server so it saves. It starts again when the machine is back.";
-        var stopped = await Task.WhenAll(servers.Select(s => s.Supervisor.SleepAsync(Note, budget)));
-        for (var i = 0; i < servers.Count; i++)
+        // Each on its own: one that cannot be asked (a server being deleted right now, its supervisor gone) must not leave
+        // the others, which did stop, without the mark that starts them again.
+        await Task.WhenAll(servers.Select(async server =>
         {
-            if (stopped[i])
+            try
             {
-                var id = servers[i].Supervisor.ServerId;
-                _asleep[id] = 0;
-                UpdateRecord(id, r => r with { ResumeOnStart = true });
+                if (await server.Supervisor.SleepAsync(Note, budget))
+                {
+                    var id = server.Supervisor.ServerId;
+                    _asleep[id] = 0;
+                    UpdateRecord(id, r => r with { ResumeOnStart = true });
+                }
             }
-        }
+            catch (Exception ex) when (ex is ObjectDisposedException or InvalidOperationException)
+            {
+                LogSleepSkipped(server.Supervisor.ServerId, ex.Message);
+            }
+        }));
     }
 
     /// <summary>
@@ -2628,6 +2639,9 @@ public sealed partial class ServerHost(
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Server {ServerId}: the update check could not read the server's files")]
     private partial void LogUpdateCheckFailed(Exception exception, Guid serverId);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Server {ServerId} was not stopped for the machine's sleep: {Reason}")]
+    private partial void LogSleepSkipped(Guid serverId, string reason);
 
     [LoggerMessage(Level = LogLevel.Information,
         Message = "Server {ServerId}: update check found {Installed} installed, {Latest} offered, update available {Available} {ErrorCode}")]

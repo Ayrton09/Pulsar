@@ -390,12 +390,9 @@ public sealed partial class MinecraftInstaller
         {
             await using (var written = files.OpenRead(serverDirectory, arguments))
             {
-                if (written is null || written.Length > MaximumArgumentsFile)
-                {
-                    throw Failed("minecraft.installer_failed", $"{name}'s installer did not leave {arguments}; the console has what it printed.");
-                }
-
-                await written.CopyToAsync(content, cancellationToken);
+                using var bounded = (written is null ? null : BoundedFileContents.Read(written, (int)MaximumArgumentsFile))
+                    ?? throw Failed("minecraft.installer_failed", $"{name}'s installer did not leave {arguments}; the console has what it printed.");
+                await bounded.CopyToAsync(content, cancellationToken);
             }
 
             content.Position = 0;

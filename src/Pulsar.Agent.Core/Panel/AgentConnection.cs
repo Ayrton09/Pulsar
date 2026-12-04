@@ -41,10 +41,17 @@ public sealed class AgentConnectionOptions
     public TimeSpan AgentsAddressTimeout { get; set; } = TimeSpan.FromSeconds(7);
 
     /// <summary>
-    /// How long opening the hub, its Hello and what waited for a connection may take: a panel or proxy that keeps the
-    /// connection alive but never answers must not hold the agent there.
+    /// How long opening the hub and its Hello may take: a panel or proxy that keeps the connection alive but never
+    /// answers must not hold the agent there.
     /// </summary>
     public TimeSpan SessionStartTimeout { get; set; } = PanelTransport.RequestTimeout;
+
+    /// <summary>
+    /// How long what waited for a connection may take once the session is open (results the panel has not acknowledged,
+    /// every server's latest state: one call each, one after the other). Its own, longer bound: within the session's start
+    /// a node of many servers behind a slow line never finished, and connected again only to start over.
+    /// </summary>
+    public TimeSpan ConnectedWorkTimeout { get; set; } = TimeSpan.FromMinutes(5);
 
     /// <summary>
     /// The least a session waits before it is renewed: one whose token is already due (a clock far off, a token issued
@@ -734,6 +741,8 @@ public sealed partial class AgentConnection(
         // then counts as a failed connection.
         using var limit = new CancellationTokenSource(options.SessionStartTimeout);
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, limit.Token);
+        using var workLimit = new CancellationTokenSource();
+        using var work = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, workLimit.Token);
         try
         {
             // The client does not await handlers that return a result before reading on, so a command arriving before Hello's
@@ -757,7 +766,8 @@ public sealed partial class AgentConnection(
             LogConnected(grant.SessionId, verifier.PanelClockOffset);
             // Consoles browsers were already watching: their output resumes where the panel's copy ends.
             servers?.SubscribeConsoles(hello.ConsoleSubscriptions ?? []);
-            await _channel.AttachAsync(connection, new PanelHttp(transport, panel, token.AccessToken, certificate, config.PanelCertificate), deadline.Token);
+            workLimit.CancelAfter(options.ConnectedWorkTimeout);
+            await _channel.AttachAsync(connection, new PanelHttp(transport, panel, token.AccessToken, certificate, config.PanelCertificate), work.Token);
             var previousCertificate = _sessionCertificate;
             _sessionPanel = panel;
             _sessionCertificate = certificate;
@@ -769,10 +779,15 @@ public sealed partial class AgentConnection(
 
             return session;
         }
-        catch (OperationCanceledException ex) when (limit.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException ex) when (limit.IsCancellationRequested && !workLimit.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
         {
             await session.DisposeAsync();
             throw new TimeoutException($"The panel did not open the session within {options.SessionStartTimeout.TotalSeconds:0} seconds.", ex);
+        }
+        catch (OperationCanceledException ex) when (workLimit.IsCancellationRequested && !cancellationToken.IsCancellationRequested)
+        {
+            await session.DisposeAsync();
+            throw new TimeoutException($"The panel did not take what waited for the connection within {options.ConnectedWorkTimeout.TotalMinutes:0} minutes.", ex);
         }
         catch
         {

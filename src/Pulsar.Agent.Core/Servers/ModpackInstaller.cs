@@ -436,7 +436,8 @@ public sealed class ModpackInstaller(IServerFiles files, HttpMessageHandler hand
     private List<string> ReadRecord(string serverDirectory)
     {
         using var stream = files.OpenRead(serverDirectory, RecordPath);
-        if (stream is null || stream.Length > MaximumIndex)
+        using var bounded = stream is null ? null : BoundedFileContents.Read(stream, (int)MaximumIndex);
+        if (bounded is null)
         {
             return [];
         }
@@ -444,7 +445,7 @@ public sealed class ModpackInstaller(IServerFiles files, HttpMessageHandler hand
         try
         {
             // The server's account can write Pulsar's folder: a record that is not one is none.
-            var record = JsonSerializer.Deserialize<ModpackRecord>(stream, s_json);
+            var record = JsonSerializer.Deserialize<ModpackRecord>(bounded, s_json);
             return [.. (record?.Files ?? []).Where(p => p is not null && IsPackPath(p)).Take(MaximumFiles)];
         }
         catch (JsonException)

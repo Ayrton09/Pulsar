@@ -34,12 +34,13 @@ public static class ConfigListRecords
         try
         {
             using var stream = files.OpenRead(serverRoot, PathOf(configPath));
-            if (stream is null || stream.Length > MaximumSize)
+            using var bounded = stream is null ? null : BoundedFileContents.Read(stream, MaximumSize);
+            if (bounded is null)
             {
                 return null;
             }
 
-            return JsonSerializer.Deserialize<Dictionary<string, List<string?>?>>(stream)?
+            return JsonSerializer.Deserialize<Dictionary<string, List<string?>?>>(bounded)?
                 .Where(list => list.Value is not null)
                 .ToDictionary(list => list.Key, IReadOnlyList<string> (list) => [.. list.Value!.OfType<string>()], StringComparer.Ordinal);
         }

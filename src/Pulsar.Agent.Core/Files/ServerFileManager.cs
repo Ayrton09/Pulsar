@@ -107,6 +107,15 @@ public sealed class TreeWalk : IReadOnlyList<TreeEntry>
     /// <summary>The paths of the first refused entries; may hold characters a log must not print as they are.</summary>
     public IReadOnlyList<string> RefusedSample => _sample;
 
+    /// <summary>
+    /// The paths of the refused entries the walk kept (as many as it holds entries); may hold characters a log must not
+    /// print as they are. Not all of them when <see cref="RefusedBeyondKept"/>.
+    /// </summary>
+    public IReadOnlyList<string> RefusedPaths => _refused;
+
+    /// <summary>More entries were refused than <see cref="RefusedPaths"/> holds: what else was left out is not known by name.</summary>
+    public bool RefusedBeyondKept => _refused.Count < Refused;
+
     public TreeEntry this[int index] => _entries[index];
 
     public void Add(TreeEntry entry) => _entries.Add(entry);
@@ -488,9 +497,22 @@ public static class ServerFileRules
             new FileManagerException(FileErrors.DiskFull, "Not enough disk space.", ex),
         IOException { HResult: unchecked((int)0x800700B7) or unchecked((int)0x80070050) } =>
             new FileManagerException(FileErrors.Exists, $"'{path}' already exists.", ex),
-        IOException => new FileManagerException(FileErrors.Failed, $"'{path}': {ex.Message}", ex),
+        IOException => new FileManagerException(FileErrors.Failed, $"'{path}': {WithoutNodePaths(ex.Message, ex.HResult)}", ex),
         _ => null,
     };
+
+    /// <summary>
+    /// What the system said went wrong, for whoever asked (a panel user, an SFTP client): never with a path of the node,
+    /// which .NET often adds to it (<c>... : 'C:\PulsarServers\ab12\world'</c>) and says where the node keeps its servers.
+    /// The path the user gave is already in the error.
+    /// </summary>
+    internal static string WithoutNodePaths(string message, int hResult)
+    {
+        var cut = message.IndexOf(" : '", StringComparison.Ordinal);
+        var text = (cut > 0 ? message[..cut] : message).Trim();
+        var rooted = text.Contains(":\\", StringComparison.Ordinal) || text.Contains("\\\\", StringComparison.Ordinal) || text.Contains('/', StringComparison.Ordinal);
+        return rooted || text.Length == 0 ? $"the system refused it (error 0x{hResult:X8})." : text;
+    }
 
     /// <summary>
     /// Whether a walk keeps <paramref name="entry"/> (<paramref name="depth"/> folders below the server directory): false

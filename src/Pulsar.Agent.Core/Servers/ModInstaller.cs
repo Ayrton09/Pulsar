@@ -439,12 +439,13 @@ public sealed class ModInstaller(IServerFiles files, HttpMessageHandler handler)
         try
         {
             using var stream = files.OpenRead(serverDirectory, RecordPath(package));
-            if (stream is null || stream.Length > 4 * 1024 * 1024)
+            using var bounded = stream is null ? null : BoundedFileContents.Read(stream, 4 * 1024 * 1024);
+            if (bounded is null)
             {
                 return null;
             }
 
-            var record = JsonSerializer.Deserialize<PackageRecord>(stream, s_json);
+            var record = JsonSerializer.Deserialize<PackageRecord>(bounded, s_json);
             return record is null ? null : record with
             {
                 Files = [.. (record.Files ?? []).Where(p => p is not null && ManifestValidator.IsValidRelativePath(p) && InOwnFolders(folder, package, p))],
@@ -471,8 +472,8 @@ public sealed class ModInstaller(IServerFiles files, HttpMessageHandler handler)
         try
         {
             using var stream = files.OpenRead(serverDirectory, LeftFilesRecord);
-            if (stream is not null && stream.Length <= 1024 * 1024
-                && JsonSerializer.Deserialize<LeftFiles>(stream, s_json) is { Files: { } listed })
+            using var bounded = stream is null ? null : BoundedFileContents.Read(stream, 1024 * 1024);
+            if (bounded is not null && JsonSerializer.Deserialize<LeftFiles>(bounded, s_json) is { Files: { } listed })
             {
                 left.UnionWith(listed.Where(p => p is not null && ManifestValidator.IsValidRelativePath(p) && !FileCommands.IsPulsarFolder(p)).Take(MaximumEntries));
             }
@@ -566,7 +567,22 @@ public sealed class ModInstaller(IServerFiles files, HttpMessageHandler handler)
                 copy = new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None, 81920, FileOptions.DeleteOnClose);
                 try
                 {
-                    existing.CopyTo(copy);
+                    // The copy goes to the agent's own temporary folder, on the system's drive: no more of the server's
+                    // file than a mod may be (its game can put anything under a mod's name, and grow it meanwhile).
+                    var buffer = new byte[81920];
+                    long copied = 0;
+                    int read;
+                    while ((read = existing.Read(buffer)) > 0)
+                    {
+                        copied += read;
+                        if (copied > MaximumFile)
+                        {
+                            throw Failed("mods.file_too_large",
+                                $"'{path}' on the server is larger than any mod ({MaximumFile / (1024 * 1024)} MiB): it is not the file the panel put there. Delete or rename it first.");
+                        }
+
+                        copy.Write(buffer, 0, read);
+                    }
                 }
                 catch
                 {

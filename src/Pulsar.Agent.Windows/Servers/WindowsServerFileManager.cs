@@ -981,7 +981,16 @@ public sealed class WindowsServerFileManager(IServerImpersonation impersonation)
                 // The upload goes into the folder checked when it began, wherever that folder is now: checked again. NTFS
                 // refuses to move a folder while a file in it is open; this does not rely on it.
                 root.CheckDirectory(_directory, ServerFilePath.Parent(_path));
-                ServerFileRules.CheckTarget(_path, Existing(root, _path), _overwrite, _expectedVersion);
+                var existing = Existing(root, _path);
+                ServerFileRules.CheckTarget(_path, existing, _overwrite, _expectedVersion);
+                if (existing is not null)
+                {
+                    // A file that takes another's place is on the disk before it does: NTFS keeps the new name and length
+                    // through a power cut, not data still on its way, and the old file would be replaced by zeros. A new
+                    // file has nothing to lose (an archive of thousands is not slowed down for it).
+                    _stream.Flush(flushToDisk: true);
+                }
+
                 Rename(_stream.SafeFileHandle, _directory, ServerFilePath.Name(_path), replace: _overwrite || _expectedVersion is not null, _path);
                 // At once: from here the file is at its target, and anything failing below must not make Dispose abandon
                 // (delete) the upload, which would delete the file just put in place.

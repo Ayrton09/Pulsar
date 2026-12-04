@@ -38,6 +38,14 @@ public sealed class SteamCmdOptions
     /// <summary>A run that prints nothing for this long is considered stuck: it is killed and retried.</summary>
     public TimeSpan StallTimeout { get; set; } = TimeSpan.FromMinutes(10);
 
+    /// <summary>
+    /// How long one run may take, whatever it prints. A server's own copy of an anonymous SteamCMD is its game's to
+    /// change: one that printed a character now and then and never ended would hold one of the node's
+    /// <see cref="MaxConcurrentRuns"/> for good, with every other server's installs waiting. A real download cut here goes
+    /// on where it was at the next attempt.
+    /// </summary>
+    public TimeSpan MaxRunTime { get; set; } = TimeSpan.FromHours(12);
+
     /// <summary>Runs that only update SteamCMD itself (exit code 7) allowed before giving up.</summary>
     public int MaxSelfUpdates { get; set; } = 2;
 
@@ -655,7 +663,8 @@ public sealed partial class SteamCmdRunner(
             new Dictionary<string, string>(), _layout.ConsoleMode, ConsoleEncoding.Utf8, job.Identity, UserProfile: _layout.Home);
         var process = await processes.StartAsync(spec, cancellationToken);
         using var stall = new CancellationTokenSource(options.StallTimeout, clock);
-        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, stall.Token);
+        using var limit = new CancellationTokenSource(options.MaxRunTime, clock);
+        using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken, stall.Token, limit.Token);
         Action<string>? echo = console is null ? null : line => console.Write(ForConsole(job, line) + "\r\n", clock.GetUtcNow());
         var output = new RunOutput(new ProgressReporter(progress, clock), line => ForConsole(job, line), echo);
         // A pseudo console's output ends only when it is closed (disposing the process): read it alongside.
@@ -679,6 +688,12 @@ public sealed partial class SteamCmdRunner(
             {
                 LogCancelled(job.ServerId, job.AppId);
                 throw;
+            }
+
+            if (limit.IsCancellationRequested && !stall.IsCancellationRequested)
+            {
+                return new RunResult(false, false, 1, output.Error,
+                    output.Message ?? $"SteamCMD ran for more than {options.MaxRunTime.TotalHours:0.#} hours.", [.. output.Tail], Stalled: false);
             }
 
             // Stopped at a Steam Guard prompt, or printing nothing for too long.

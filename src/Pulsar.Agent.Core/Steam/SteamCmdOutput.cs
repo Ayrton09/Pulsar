@@ -54,8 +54,13 @@ public static partial class SteamCmdOutput
                 : label.Contains("verif", StringComparison.OrdinalIgnoreCase) || label.Contains("validat", StringComparison.OrdinalIgnoreCase) ? InstallStages.Verifying
                 : label.Contains("commit", StringComparison.OrdinalIgnoreCase) ? InstallStages.Committing
                 : InstallStages.Installing;
-            var done = long.Parse(update.Groups["done"].Value, CultureInfo.InvariantCulture);
-            var total = long.Parse(update.Groups["total"].Value, CultureInfo.InvariantCulture);
+            // Numbers no download has (a line a server's own copy of SteamCMD made up) are not progress, and not an error.
+            if (!long.TryParse(update.Groups["done"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var done)
+                || !long.TryParse(update.Groups["total"].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var total))
+            {
+                return null;
+            }
+
             var percent = total > 0 ? Math.Clamp(100.0 * done / total, 0, 100) : 0;
             return new SteamCmdLine.Progress(stage, Math.Round(percent, 2), done, total);
         }

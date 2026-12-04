@@ -886,6 +886,47 @@ public sealed class SteamCmdRunnerTests : IDisposable
         Assert.Equal("steamcmd.guard_required", error.Code);
     }
 
+    /// <summary>
+    /// A server's own copy of an anonymous SteamCMD is its game's to change: one that prints now and then and never ends
+    /// does not hold one of the node's install slots for good (audit of 1.1.4).
+    /// </summary>
+    [Fact]
+    public async Task ARunThatKeepsPrintingButNeverEndsIsStoppedAtItsTimeLimit()
+    {
+        using var printing = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        _processes.OnStarted = async (process, _) =>
+        {
+            try
+            {
+                while (true)
+                {
+                    process.Print(".");
+                    await Task.Delay(100, printing.Token);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // The test is over.
+            }
+        };
+        using var runner = new SteamCmdRunner(_processes, _source, new DirectServerFiles(), new DirectServerFileManager(), _logins,
+            new SteamCmdOptions { RetryDelays = [TimeSpan.Zero], MaxAttempts = 1, StallTimeout = TimeSpan.FromMinutes(5), MaxRunTime = TimeSpan.FromSeconds(1) },
+            TimeProvider.System, NullLogger<SteamCmdRunner>.Instance);
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(TestContext.Current.CancellationToken);
+        limit.CancelAfter(TimeSpan.FromSeconds(20));
+
+        var error = await Assert.ThrowsAsync<GameProcessException>(() => runner.RunAsync(Job(), Report, limit.Token));
+        await printing.CancelAsync();
+
+        Assert.Contains("ran for more than", error.Message, StringComparison.Ordinal);
+        Assert.Equal(1, Assert.Single(_processes.Started).TerminatedWith);
+    }
+
+    [Fact]
+    public void AProgressLineWithNumbersNoDownloadHasIsNotProgressAndNotAnError() =>
+        Assert.IsNotType<SteamCmdLine.Progress>(SteamCmdOutput.Parse(
+            "Update state (0x61) downloading, progress: 9.44 (99999999999999999999999999 / 99999999999999999999999999999)"));
+
     [Fact]
     public async Task TheBetaPasswordIsBlankedOutOfWhatIsReported()
     {

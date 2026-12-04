@@ -725,11 +725,18 @@ public sealed partial class BackupStore(IServerFileManager files, ILogger<Backup
 
         // What the walk left out (deeper than it goes, past its size, a name no path can say) under what the rules select
         // was never looked at: the restore says so rather than call itself clean.
-        foreach (var refused in Select([.. walk.RefusedSample.Select(p => new TreeEntry(p, FileEntryKind.File, 0, DateTimeOffset.MinValue))], rules)
+        // Every one the walk kept the path of, not only the first few it keeps to show: with more left out than those, a
+        // restore whose first ones the rules do not select would have called itself clean.
+        foreach (var refused in Select([.. walk.RefusedPaths.Select(p => new TreeEntry(p, FileEntryKind.File, 0, DateTimeOffset.MinValue))], rules)
             .Where(e => under is null || IsPicked(e.Path, under, files.Naming)))
         {
             failed.Add((refused.Path, new FileManagerException(FileErrors.Failed,
                 "not looked at: it is deeper than 256 folders, past a million entries, or named so no path can say it")));
+        }
+
+        if (walk.RefusedBeyondKept)
+        {
+            failed.Add(("", new FileManagerException(FileErrors.Failed, "not looked at: more files were left out than can be named")));
         }
 
         LogCleaned(location.ShortId, location.BackupId, deleted);

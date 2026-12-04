@@ -98,12 +98,9 @@ public sealed class WorkshopDownloader(Func<SteamCmdJob, ServerConsole, Cancella
         {
             if (stream is not null)
             {
-                if (stream.Length > ConfigFileWriter.MaximumSize)
-                {
-                    throw new GameProcessException("workshop.list_too_large", $"{workshop.ListFile} is larger than {ConfigFileWriter.MaximumSize / 1024} KiB.");
-                }
-
-                existing = Utf8Text.Read(stream, workshop.ListFile);
+                using var bounded = BoundedFileContents.Read(stream, ConfigFileWriter.MaximumSize)
+                    ?? throw new GameProcessException("workshop.list_too_large", $"{workshop.ListFile} is larger than {ConfigFileWriter.MaximumSize / 1024} KiB.");
+                existing = Utf8Text.Read(bounded, workshop.ListFile);
             }
         }
 

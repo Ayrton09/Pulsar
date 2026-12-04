@@ -219,10 +219,18 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     /// </summary>
     public async Task<bool> DetachAsync()
     {
-        await _agentStopping.CancelAsync(); // see ShutdownAsync
-        var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
-        await Post(new Detach(done));
-        return await done.Task;
+        try
+        {
+            await _agentStopping.CancelAsync(); // see ShutdownAsync
+            var done = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+            await Post(new Detach(done));
+            return await done.Task;
+        }
+        catch (ObjectDisposedException)
+        {
+            // A server being deleted as the agent stops: its supervisor is gone, with no game left to keep.
+            return false;
+        }
     }
 
     /// <summary>
@@ -360,10 +368,18 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     /// </summary>
     public async Task<bool> ShutdownAsync(TimeSpan budget)
     {
-        await _agentStopping.CancelAsync();
-        var wasRunning = await Ask(tcs => new Shutdown(tcs, budget)) == AckStatus.Accepted;
-        await WaitUntilSettledAsync();
-        return wasRunning;
+        try
+        {
+            await _agentStopping.CancelAsync();
+            var wasRunning = await Ask(tcs => new Shutdown(tcs, budget)) == AckStatus.Accepted;
+            await WaitUntilSettledAsync();
+            return wasRunning;
+        }
+        catch (ObjectDisposedException)
+        {
+            // A server being deleted as the agent stops: its supervisor is gone, with no game left to end.
+            return false;
+        }
     }
 
     /// <summary>
@@ -393,8 +409,16 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     /// <summary>Completes when every message posted before it has been handled (tests: timers are registered).</summary>
     internal Task FlushAsync() => Ask(tcs => new Flush(tcs));
 
+    private int _disposed;
+
     public async ValueTask DisposeAsync()
     {
+        // Once: a server being deleted as the agent stops is disposed by both.
+        if (Interlocked.Exchange(ref _disposed, 1) != 0)
+        {
+            return;
+        }
+
         _mailbox.Writer.TryComplete();
         await _stopping.CancelAsync();
         try
@@ -1069,12 +1093,10 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                 {
                     if (stream is not null)
                     {
-                        if (stream.Length > ConfigFileWriter.MaximumSize)
-                        {
-                            throw new GameProcessException("config.too_large", $"{file.Path} is larger than {ConfigFileWriter.MaximumSize / 1024} KiB.");
-                        }
-
-                        existing = Utf8Text.Read(stream, file.Path);
+                        // Read up to the limit, not sized and then read whole: the file is the game's, which can write it meanwhile.
+                        using var bounded = BoundedFileContents.Read(stream, ConfigFileWriter.MaximumSize)
+                            ?? throw new GameProcessException("config.too_large", $"{file.Path} is larger than {ConfigFileWriter.MaximumSize / 1024} KiB.");
+                        existing = Utf8Text.Read(bounded, file.Path);
                     }
                 }
 
@@ -1106,13 +1128,11 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                     {
                         text = "";
                     }
-                    else if (stream is null || stream.Length > ConfigFileWriter.MaximumSize)
-                    {
-                        throw new GameProcessException("addon.file_missing", $"{edits.Key}, which an installed addon edits, is missing or too large.");
-                    }
                     else
                     {
-                        text = Utf8Text.Read(stream, edits.Key);
+                        using var bounded = (stream is null ? null : BoundedFileContents.Read(stream, ConfigFileWriter.MaximumSize))
+                            ?? throw new GameProcessException("addon.file_missing", $"{edits.Key}, which an installed addon edits, is missing or too large.");
+                        text = Utf8Text.Read(bounded, edits.Key);
                     }
                 }
 

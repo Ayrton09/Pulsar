@@ -569,6 +569,29 @@ public sealed class ServerHostTests : IAsyncDisposable
         Assert.False(_store.Load(serverId)!.ResumeOnStart);
     }
 
+    /// <summary>
+    /// A server being deleted while the machine goes to sleep cannot be asked to stop (its supervisor is gone): the others
+    /// still stop and are still marked to start again (audit of 1.1.4).
+    /// </summary>
+    [Fact]
+    public async Task AServerThatCannotBeAskedDoesNotKeepTheOthersFromStartingAgainAfterTheSleep()
+    {
+        var serverId = Stored("abcd2345");
+        var deleted = Stored("abcd2346");
+        var host = Host(hosted: true, options: new ServerHostOptions { ConsoleLog = null, ResumeDelay = TimeSpan.Zero });
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        await host.ExecuteAsync(Envelope(new StartServerCommand(serverId), null));
+        var game = await StartedAsync();
+        game.Print("ready\n");
+        await WaitForAsync(host, serverId, RuntimeState.Running);
+        await host.SupervisorOf(deleted)!.DisposeAsync(); // as a deletion does, just before it forgets the server
+
+        await host.SleepAsync(TimeSpan.FromSeconds(10));
+
+        Assert.True(game.Disposed);
+        Assert.True(_store.Load(serverId)!.ResumeOnStart);
+    }
+
     [Fact]
     public async Task AServerTheUserStopsRightAfterTheMachineWakesUpIsNotStartedAgainByTheWakeUp()
     {

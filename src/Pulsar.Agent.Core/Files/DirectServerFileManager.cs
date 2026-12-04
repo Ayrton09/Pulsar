@@ -460,8 +460,16 @@ public sealed class DirectServerFileManager(Func<string, SafeFileHandle?>? openR
                 throw new FileManagerException(FileErrors.TransferFailed, $"Received {_stream.Length} of {_size} bytes.");
             }
 
-            _stream.Dispose();
+            // A file that takes another's place is on the disk before it does: after a power cut the old file is gone, and
+            // one whose data was still on its way would be there empty. A new file has nothing to lose (an archive of
+            // thousands is not slowed down for it).
             var existing = Existing(_target, _path);
+            if (existing is not null)
+            {
+                Guard(_path, () => _stream.Flush(flushToDisk: true));
+            }
+
+            _stream.Dispose();
             ServerFileRules.CheckTarget(_path, existing, _overwrite, _expectedVersion);
             Guard(_path, () =>
             {
