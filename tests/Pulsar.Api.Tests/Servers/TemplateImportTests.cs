@@ -476,6 +476,43 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
         Assert.Equal([3017310, 3017300], preview.Details!.Capabilities.SteamAppIds);
     }
 
+    /// <summary>
+    /// What an administrator reads before trusting someone's template (docs/architecture/04, "Trust model"): every program
+    /// it starts, everywhere it downloads from and every command it sends by itself, not only its first platform's program
+    /// and its Steam apps (audit of 1.1.4).
+    /// </summary>
+    [DatabaseFact]
+    public async Task ThePreviewNamesEveryProgramDownloadAndCommandOfTheTemplate()
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+        var terraria = JsonNode.Parse(File.ReadAllText(GamePath("terraria")))!.AsObject();
+        terraria["key"] = "terraria-community";
+        terraria["install"]!["steps"]![0]!["repo"] = "someone/their-fork";
+        terraria["update"]!["steps"]![0]!["updater"] = JsonNode.Parse("""{"executable": "Updater.exe", "arguments": ["{{release.file}}"]}""");
+        terraria["ports"]![0]!["http"] = true;
+
+        var preview = await PreviewAsync(admin, terraria.ToJsonString());
+        Assert.True(preview.Valid, string.Join("; ", preview.Errors.Select(e => e.ToString())));
+        var capabilities = preview.Details!.Capabilities;
+
+        Assert.Equal(["windows-x64: TShock.Server.exe", "linux-x64: TShock.Server", "Updater.exe"], capabilities.Programs);
+        Assert.Equal(["github.com/someone/their-fork", ".NET runtime 9.0 (Microsoft)", "github.com/Pryaxis/TShock"], capabilities.Downloads);
+        Assert.Equal(["exit", "save", "say {{message}}", "/kick \"{{player}}\"", "/ban add \"{{player}}\""], capabilities.Commands);
+        Assert.Equal([terraria["ports"]![0]!["name"]!.GetValue<string>()], capabilities.HttpPorts);
+
+        var minecraft = JsonNode.Parse(File.ReadAllText(GamePath("minecraft")))!.AsObject();
+        minecraft["key"] = "minecraft-community";
+        capabilities = (await PreviewAsync(admin, minecraft.ToJsonString())).Details!.Capabilities;
+
+        Assert.Contains(capabilities.Downloads!, d => d.StartsWith("Minecraft: Java Edition", StringComparison.Ordinal));
+        Assert.Contains("gamerule pvp {{var.pvp}}", capabilities.Commands!);
+        Assert.Contains("save-all flush", capabilities.Commands!);
+
+        var cs16 = JsonNode.Parse(File.ReadAllText(GamePath("cs16")))!.AsObject();
+        cs16["key"] = "cs16-community";
+        Assert.Equal(["cstrike/logs"], (await PreviewAsync(admin, cs16.ToJsonString())).Details!.Capabilities.PrivatePaths);
+    }
+
     private static async Task<TemplateImportPreview> PreviewAsync(PanelClient client, string content)
     {
         using var response = await client.PostAsync("/api/v1/templates/preview", new TemplateContentRequest(content));

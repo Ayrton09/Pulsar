@@ -78,12 +78,27 @@ public sealed record TemplateDetails(
     TemplateCapabilities Capabilities);
 
 /// <summary>What a manifest makes every node do (docs/architecture/04, "Trust model"): shown before importing it.</summary>
+/// <param name="Executable">The program of its first platform.</param>
+/// <param name="SteamAppIds">The Steam apps it installs.</param>
+/// <param name="ConfigFiles">The files it writes settings to.</param>
+/// <param name="ConsoleMode">How its console is reached.</param>
+/// <param name="AddonSources">Where its addons come from.</param>
+/// <param name="Programs">Every program it starts: each platform's, and what an install step runs to update the game.</param>
+/// <param name="Downloads">Everywhere its install and update steps download from, Steam apart.</param>
+/// <param name="Commands">Every command it sends to the game's console by itself or for a panel action: once ready, to stop, to save before a backup, to announce, for a player.</param>
+/// <param name="PrivatePaths">Files and folders of the server it keeps out of the file manager and of backups.</param>
+/// <param name="HttpPorts">Ports the node reserves an HTTP address for.</param>
 public sealed record TemplateCapabilities(
     string Executable,
     IReadOnlyList<int> SteamAppIds,
     IReadOnlyList<string> ConfigFiles,
     ManifestConsoleMode ConsoleMode,
-    IReadOnlyList<string>? AddonSources = null);
+    IReadOnlyList<string>? AddonSources = null,
+    IReadOnlyList<string>? Programs = null,
+    IReadOnlyList<string>? Downloads = null,
+    IReadOnlyList<string>? Commands = null,
+    IReadOnlyList<string>? PrivatePaths = null,
+    IReadOnlyList<string>? HttpPorts = null);
 
 /// <summary>A manifest about to be imported: its errors, or what it is and how it differs from the latest version.</summary>
 public sealed record TemplateImportPreview(
@@ -247,7 +262,8 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
     internal static TemplateDetails Details(GameTemplate template, GameManifest manifest)
     {
         var runtime = manifest.FirstRuntime!;
-        var steps = (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []);
+        var steps = (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).ToList();
+        var runtimes = manifest.Platforms.Where(manifest.Runtime.ContainsKey).Select(p => (Platform: p, Runtime: manifest.Runtime[p])).ToList();
         return new TemplateDetails(View(template), manifest.Requirements?.MinDiskGb, manifest.Requirements?.MinMemoryMb,
             [.. manifest.VariableList.Select(Variable)],
             [.. manifest.PortList.Select(p => new TemplatePort(p.Name, p.Label, p.Protocols, p.Default, p.Required, p.Description, p.Follows?.Port, p.Follows?.Offset))],
@@ -259,7 +275,66 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
                     GitHubReleaseSource github => $"github.com/{github.Repo}",
                     ThunderstoreSource package => $"thunderstore.io/{package.Package}",
                     _ => a.Key,
-                }).Distinct()]));
+                }).Distinct()],
+                Programs: [.. runtimes.Select(r => runtimes.Count == 1 ? r.Runtime.Executable : $"{r.Platform}: {r.Runtime.Executable}")
+                    .Concat(steps.OfType<GitHubReleaseStep>().Where(s => s.Updater is not null).Select(s => s.Updater!.Executable)).Distinct()],
+                Downloads: [.. steps.Select(s => s switch
+                {
+                    GitHubReleaseStep release => $"github.com/{release.Repo}",
+                    MinecraftServerStep => "Minecraft: Java Edition (Mojang, Adoptium, and the server type's own site)",
+                    MinecraftBedrockStep => "Minecraft: Bedrock Edition (minecraft.net)",
+                    DotnetRuntimeStep dotnet => $".NET runtime {dotnet.Channel} (Microsoft)",
+                    _ => null,
+                }).OfType<string>().Distinct()],
+                Commands: [.. Commands(manifest, runtimes.Select(r => r.Runtime)).Distinct()],
+                PrivatePaths: [.. runtimes.SelectMany(r => r.Runtime.Console.PrivatePaths ?? []).Distinct()],
+                HttpPorts: [.. manifest.PortList.Where(p => p.Http).Select(p => p.Name)]));
+    }
+
+    /// <summary>Every console command the manifest holds, as it writes them (placeholders included), in the order they are used.</summary>
+    private static IEnumerable<string> Commands(GameManifest manifest, IEnumerable<RuntimeDefinition> runtimes)
+    {
+        foreach (var command in Texts(manifest.Ready?.Commands ?? []))
+        {
+            yield return command;
+        }
+
+        foreach (var stop in runtimes.Select(r => r.Stop).Prepend(manifest.Stop).OfType<StopDefinition>())
+        {
+            foreach (var step in stop.Steps)
+            {
+                if (step is ConsoleCommandStop { Command: var console })
+                {
+                    yield return console;
+                }
+                else if (step is RconCommandStop { Command: var rcon })
+                {
+                    yield return rcon;
+                }
+            }
+        }
+
+        foreach (var command in (manifest.Backup?.Save?.Commands ?? []).Concat(manifest.Backup?.Save?.Resume ?? []))
+        {
+            yield return command;
+        }
+
+        var players = manifest.Commands?.Players;
+        foreach (var command in (string?[])[manifest.Commands?.Broadcast, players?.Kick, players?.Ban, players?.Unban, players?.WhitelistAdd,
+            players?.WhitelistRemove, players?.AdminAdd, players?.AdminRemove])
+        {
+            if (command is not null)
+            {
+                yield return command;
+            }
+        }
+
+        static IEnumerable<string> Texts(IEnumerable<ArgumentTemplate> templates) => templates.SelectMany(t => t switch
+        {
+            ArgumentText text => [text.Text],
+            ArgumentCondition condition => Texts(condition.Then).Concat(Texts(condition.Else ?? [])),
+            _ => Enumerable.Empty<string>(),
+        });
     }
 
     internal static TemplateVariable Variable(VariableDefinition v) => new(v.Key, v.Label, v.Type,

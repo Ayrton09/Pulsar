@@ -181,7 +181,11 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
             <dl className="grid grid-cols-[minmax(8rem,auto)_1fr] gap-x-4 gap-y-1">
               <dt className="text-muted">{t('templates.executable')}</dt>
               <dd>
-                <code>{details.capabilities.executable}</code>
+                <code>{(details.capabilities.programs ?? [details.capabilities.executable]).join(', ')}</code>
+              </dd>
+              <dt className="text-muted">{t('templates.downloads')}</dt>
+              <dd>
+                {details.capabilities.downloads?.length ? details.capabilities.downloads.join(', ') : t('common.none')}
               </dd>
               <dt className="text-muted">{t('templates.steamApps')}</dt>
               <dd>
@@ -201,6 +205,32 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
                   ? details.capabilities.configFiles.join(', ')
                   : t('common.none')}
               </dd>
+              <dt className="text-muted">{t('templates.commands')}</dt>
+              <dd>
+                {details.capabilities.commands?.length ? (
+                  <ul>
+                    {details.capabilities.commands.map((command) => (
+                      <li key={command}>
+                        <code className="break-all">{command}</code>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  t('common.none')
+                )}
+              </dd>
+              {!!details.capabilities.privatePaths?.length && (
+                <>
+                  <dt className="text-muted">{t('templates.privatePaths')}</dt>
+                  <dd>{details.capabilities.privatePaths.join(', ')}</dd>
+                </>
+              )}
+              {!!details.capabilities.httpPorts?.length && (
+                <>
+                  <dt className="text-muted">{t('templates.httpPorts')}</dt>
+                  <dd>{details.capabilities.httpPorts.join(', ')}</dd>
+                </>
+              )}
               <dt className="text-muted">{t('templates.ports')}</dt>
               <dd>
                 {details.ports.length > 0

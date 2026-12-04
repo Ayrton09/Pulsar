@@ -13,7 +13,7 @@
 
 A manifest decides which executable is launched and what is downloaded. **Importing a manifest is equivalent to installing software on every node.** Therefore:
 
-- Only `template.manage` (global) can import; the UI shows a summary of "capabilities" (executables, download domains, ports, the GitHub repositories of its addons) and the diff against the previous version.
+- Only `template.manage` (global) can import; the UI shows a summary of "capabilities" (the program of each platform and what an update step runs, everywhere its install and update steps download from, the GitHub repositories of its addons, the files it writes, every console command it sends by itself or for a panel action, what it keeps out of the file manager, its ports and the ones an HTTP address is reserved for) and the diff against the previous version.
 - Official manifests ship with the panel (`games/`) and are registered as `source = bundled`.
 - (Post-v1) optional signing of the official catalog and a per-node local policy that only accepts signed manifests.
 

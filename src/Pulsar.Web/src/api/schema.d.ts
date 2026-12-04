@@ -18570,6 +18570,11 @@ export interface components {
             configFiles: string[];
             consoleMode: components["schemas"]["ManifestConsoleMode"];
             addonSources?: null | string[];
+            programs?: null | string[];
+            downloads?: null | string[];
+            commands?: null | string[];
+            privatePaths?: null | string[];
+            httpPorts?: null | string[];
         };
         TemplateContentRequest: {
             content: string;
