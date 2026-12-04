@@ -123,6 +123,30 @@ public sealed class LuaConfigTests
         Assert.Throws<LaunchPlanException>(() => Apply(text, Entry("Zombies", "2")));
     }
 
+    // The file is the game's own (and its mods'): a line of it must not hold the start for minutes (audit of 1.1.4).
+    [Theory]
+    [InlineData("    Zombies = 3{0}x,")]
+    [InlineData("    }}{0}x")]
+    [InlineData("    Zombies = 3{0}")]
+    [InlineData("{0}x")]
+    public void ALineWithALongRunOfSpacesIsReadAtOnce(string line)
+    {
+        var text = "SandboxVars = {\n" + string.Format(System.Globalization.CultureInfo.InvariantCulture, line, new string(' ', 200_000))
+            + "\n    Distribution = 1,\n}\n";
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+
+        try
+        {
+            Apply(text, Entry("Distribution", "2"));
+        }
+        catch (LaunchPlanException)
+        {
+            // A line it cannot place stops the start: that is an answer too.
+        }
+
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"took {watch.Elapsed}");
+    }
+
     [Fact]
     public void ATableOnOneLineAndCommentsAndOtherLinesAroundTheTableStay()
     {

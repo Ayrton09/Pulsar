@@ -28,7 +28,9 @@ public static partial class ConfigFileWriter
         var rootSeen = false;
         foreach (var line in lines)
         {
-            var code = LuaCode(line);
+            // Without what follows the code: the patterns below end at the end of the line, and a long run of spaces before
+            // it would be tried again from each of them (the file is the game's, and its mods').
+            var code = LuaCode(line).TrimEnd();
             if (stack.Count == 0)
             {
                 if (!rootSeen && LuaRootOpen().Match(code) is { Success: true } open && open.Groups["name"].Value == root)
@@ -257,9 +259,10 @@ public static partial class ConfigFileWriter
     [GeneratedRegex(@"^\s*(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*\{\s*$", RegexOptions.CultureInvariant)]
     private static partial Regex LuaTableOpen();
 
-    [GeneratedRegex(@"^\s*\}\s*,?\s*$", RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^\s*\}\s*,?$", RegexOptions.CultureInvariant)]
     private static partial Regex LuaTableClose();
 
-    [GeneratedRegex(@"^(?<indent>\s*)(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*(?<value>[^{\s].*?)\s*,?\s*$", RegexOptions.CultureInvariant)]
+    // Only where the field starts: what its value is, the line that replaces it does not ask.
+    [GeneratedRegex(@"^(?<indent>\s*)(?<name>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*[^{\s]", RegexOptions.CultureInvariant)]
     private static partial Regex LuaField();
 }
