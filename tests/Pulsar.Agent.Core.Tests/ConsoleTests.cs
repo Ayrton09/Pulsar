@@ -295,7 +295,9 @@ public sealed class SupervisorConsoleTests : IAsyncDisposable
         Assert.Equal(AckStatus.Accepted, await supervisor.SendInputAsync("status", TestContext.Current.CancellationToken));
 
         Assert.Equal("status\n", _processes.Last.Input[^1]);
-        Assert.EndsWith("> status\n", Text(supervisor), StringComparison.Ordinal);
+        // The answer comes once the game has the command, and the echo is written right after it was handed over: either
+        // may be first.
+        await EventuallyAsync(() => Text(supervisor).EndsWith("> status\n", StringComparison.Ordinal), () => Text(supervisor));
     }
 
     [Theory]
