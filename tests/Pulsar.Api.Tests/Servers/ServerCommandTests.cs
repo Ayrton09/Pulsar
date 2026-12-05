@@ -172,13 +172,18 @@ public sealed class ServerCommandTests(PulsarApiFactory factory) : IClassFixture
         var queued = await InstalledServerAsync(admin, agent, "Install queued");
         var running = await InstalledServerAsync(admin, agent, "Install running");
         var lost = await InstalledServerAsync(admin, agent, "Install lost");
+        // Sent over the new connection once the panel had the Hello, which the agent wrote before: not in its list, not lost.
+        var sentAfter = await InstalledServerAsync(admin, agent, "Install sent after the Hello");
+        // Running before the Hello and missing from it: the agent lost it.
+        var forgotten = await InstalledServerAsync(admin, agent, "Install forgotten");
         await SetAsync(lost, "UPDATE servers SET install_state = 'installing' WHERE id = {0}");
         var runningInstall = Guid.Empty;
+        var helloAt = DateTimeOffset.UtcNow;
         await using (var scope = factory.Services.CreateAsyncScope())
         {
             var db = scope.ServiceProvider.GetRequiredService<IPulsarDbContext>();
-            var now = DateTimeOffset.UtcNow;
-            foreach (var id in new[] { queued, running })
+            var now = helloAt.AddSeconds(1);
+            foreach (var id in new[] { queued, running, sentAfter, forgotten })
             {
                 var server = await db.Servers.SingleAsync(s => s.Id == new ServerId(id), Ct);
                 var install = Operation.Create(OperationType.ServerInstall, server.NodeId, server.Id, null, OperationRequester.System, now);
@@ -187,6 +192,14 @@ public sealed class ServerCommandTests(PulsarApiFactory factory) : IClassFixture
                 {
                     install.Started(now);
                     runningInstall = install.Id.Value;
+                }
+                else if (id == sentAfter)
+                {
+                    install.Started(now);
+                }
+                else if (id == forgotten)
+                {
+                    install.Started(helloAt.AddSeconds(-1));
                 }
 
                 db.Operations.Add(install);
@@ -198,12 +211,14 @@ public sealed class ServerCommandTests(PulsarApiFactory factory) : IClassFixture
         // The agent's Hello: it has the running install, and the queued one (not a minute old) may still be on its way.
         await using (var scope = factory.Services.CreateAsyncScope())
         {
-            await scope.ServiceProvider.GetRequiredService<AgentServerEvents>().ReconcileAsync(new NodeId(agent.Config!.NodeId), [], [runningInstall], Ct);
+            await scope.ServiceProvider.GetRequiredService<AgentServerEvents>().ReconcileAsync(new NodeId(agent.Config!.NodeId), [], [runningInstall], Ct, helloAt);
         }
 
         Assert.Equal(InstallState.Installing, (await ServerApi.GetAsync(admin, queued))!.Server.InstallState);
         Assert.Equal(InstallState.Installing, (await ServerApi.GetAsync(admin, running))!.Server.InstallState);
         Assert.Equal(InstallState.Failed, (await ServerApi.GetAsync(admin, lost))!.Server.InstallState);
+        Assert.Equal(InstallState.Installing, (await ServerApi.GetAsync(admin, sentAfter))!.Server.InstallState);
+        Assert.Equal(InstallState.Failed, (await ServerApi.GetAsync(admin, forgotten))!.Server.InstallState);
     }
 
     [DatabaseFact]

@@ -332,8 +332,12 @@ public sealed partial class AgentServerEvents(IPulsarDbContext db, IAuditLog aud
     /// The agent's Hello: every server it reports takes its state (a restarted agent counts sequences from zero again),
     /// and operations the panel thinks are running that the agent does not know are interrupted.
     /// </summary>
+    /// <param name="helloAt">
+    /// When the panel took the Hello, before this connection could be sent commands: an operation the node accepted since
+    /// came over this connection, after the agent listed what it had, and is not lost (the node's report of it follows).
+    /// </param>
     public async Task ReconcileAsync(NodeId nodeId, IReadOnlyList<ServerSnapshot> snapshots, IReadOnlyList<Guid> operationsInFlight,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, DateTimeOffset? helloAt = null)
     {
         ArgumentNullException.ThrowIfNull(snapshots);
         ArgumentNullException.ThrowIfNull(operationsInFlight);
@@ -370,7 +374,8 @@ public sealed partial class AgentServerEvents(IPulsarDbContext db, IAuditLog aud
         var active = await db.Operations.Where(o => o.NodeId == nodeId && (o.Status == OperationStatus.Queued || o.Status == OperationStatus.Running))
             .ToListAsync(cancellationToken);
         // A queued operation younger than a minute may still be on its way to the agent.
-        foreach (var operation in active.Where(o => !inFlight.Contains(o.Id) && (o.Status == OperationStatus.Running || now - o.CreatedAt > s_queuedGrace)))
+        foreach (var operation in active.Where(o => !inFlight.Contains(o.Id)
+            && (o.Status == OperationStatus.Running ? !(o.StartedAt >= helloAt) : now - o.CreatedAt > s_queuedGrace)))
         {
             operation.Complete(OperationStatus.Interrupted, "operation.interrupted", "The agent restarted or lost the operation.", now);
             progressCache.Remove(operation.Id.Value);

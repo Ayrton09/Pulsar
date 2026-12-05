@@ -146,7 +146,7 @@ internal sealed partial class AgentHub(
         }
 
         // The agent's view of its servers wins (docs/architecture/05, "Reconciliation").
-        await servers.ReconcileAsync(nodeId, hello.Servers ?? [], hello.OperationsInFlight ?? [], Context.ConnectionAborted);
+        await servers.ReconcileAsync(nodeId, hello.Servers ?? [], hello.OperationsInFlight ?? [], Context.ConnectionAborted, helloAt: now);
         notifier.NodesChanged([nodeId]);
 
         // An agent that missed a panel key rotation gets the new keys. Not awaited here: waiting for a client result
