@@ -9174,6 +9174,55 @@
           "description": "Los jugadores se conectan acá (UDP)."
         }
       }
+    },
+    "tmodloader": {
+      "description": "Servidor dedicado de Terraria con mods, a través de tModLoader, instalado desde su versión de GitHub (que trae el servidor de Terraria, así que no hace falta cuenta de Steam ni el juego) con el runtime de .NET que pide en la carpeta del servidor. Los mods (.tmod) van en save/Mods y los que se cargan en save/Mods/enabled.json; los jugadores los bajan del servidor al entrar. Los mundos están en save/Worlds.",
+      "variables": {
+        "world": {
+          "label": "Mundo",
+          "description": "El archivo del mundo en save/Worlds (si no existe, se crea)."
+        },
+        "size": {
+          "label": "Tamaño de un mundo nuevo",
+          "options": {
+            "1": "Chico",
+            "2": "Mediano",
+            "3": "Grande"
+          },
+          "description": "Solo se usa mientras el mundo todavía no existe."
+        },
+        "difficulty": {
+          "label": "Dificultad de un mundo nuevo",
+          "options": {
+            "0": "Clásico",
+            "1": "Experto",
+            "2": "Maestro",
+            "3": "Viaje"
+          },
+          "description": "Solo se usa mientras el mundo todavía no existe."
+        },
+        "seed": {
+          "label": "Semilla de un mundo nuevo",
+          "description": "Vacía para una al azar. Solo se usa mientras el mundo todavía no existe."
+        },
+        "maxPlayers": {
+          "label": "Lugares"
+        },
+        "password": {
+          "label": "Contraseña para entrar",
+          "description": "Los jugadores la necesitan para entrar. Vacía para un servidor abierto."
+        },
+        "motd": {
+          "label": "Mensaje del día",
+          "description": "Se muestra a los jugadores al entrar. Vacío, queda el de serverconfig.txt."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Juego",
+          "description": "Los jugadores se conectan acá."
+        }
+      }
     }
   },
   "gameUpdates": {

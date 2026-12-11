@@ -9174,6 +9174,55 @@
           "description": "Les joueurs se connectent ici (UDP)."
         }
       }
+    },
+    "tmodloader": {
+      "description": "Serveur dédié de Terraria avec mods, via tModLoader, installé depuis sa version GitHub (qui contient le serveur de Terraria : ni compte Steam ni jeu nécessaires) avec le runtime .NET qu'elle demande dans le dossier du serveur. Les mods (.tmod) vont dans save/Mods et ceux à charger dans save/Mods/enabled.json ; les joueurs les téléchargent depuis le serveur en se connectant. Les mondes sont dans save/Worlds.",
+      "variables": {
+        "world": {
+          "label": "Monde",
+          "description": "Le fichier du monde dans save/Worlds (créé s'il n'existe pas)."
+        },
+        "size": {
+          "label": "Taille d'un nouveau monde",
+          "options": {
+            "1": "Petit",
+            "2": "Moyen",
+            "3": "Grand"
+          },
+          "description": "Utilisé seulement tant que le monde n'existe pas."
+        },
+        "difficulty": {
+          "label": "Difficulté d'un nouveau monde",
+          "options": {
+            "0": "Classique",
+            "1": "Expert",
+            "2": "Maître",
+            "3": "Voyage"
+          },
+          "description": "Utilisé seulement tant que le monde n'existe pas."
+        },
+        "seed": {
+          "label": "Graine d'un nouveau monde",
+          "description": "Vide pour une graine aléatoire. Utilisée seulement tant que le monde n'existe pas."
+        },
+        "maxPlayers": {
+          "label": "Places"
+        },
+        "password": {
+          "label": "Mot de passe pour rejoindre",
+          "description": "Les joueurs en ont besoin pour rejoindre. Vide pour un serveur ouvert."
+        },
+        "motd": {
+          "label": "Message du jour",
+          "description": "Affiché aux joueurs à leur arrivée. Vide, celui de serverconfig.txt reste."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici."
+        }
+      }
     }
   },
   "gameUpdates": {

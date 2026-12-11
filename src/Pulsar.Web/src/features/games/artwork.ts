@@ -38,6 +38,7 @@ const steamApps: Readonly<Record<string, number>> = {
   squad: 393380,
   terraria: 105600,
   tf2: 440,
+  tmodloader: 1281930,
   unturned: 304930,
   valheim: 892970,
   vrising: 1604030,

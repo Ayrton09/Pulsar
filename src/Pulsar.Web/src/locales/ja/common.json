@@ -9174,6 +9174,55 @@
           "description": "プレイヤーはここに接続します（UDP）。"
         }
       }
+    },
+    "tmodloader": {
+      "description": "tModLoader による Mod 対応の Terraria 専用サーバー。GitHub のリリース（Terraria のサーバーを含むため Steam アカウントもゲームも不要）から、要求される .NET ランタイムとともにサーバーのフォルダーにインストールします。Mod（.tmod）は save/Mods に、読み込むものは save/Mods/enabled.json に入れます。プレイヤーは参加時にサーバーからダウンロードします。ワールドは save/Worlds にあります。",
+      "variables": {
+        "world": {
+          "label": "ワールド",
+          "description": "save/Worlds 内のワールドファイル（存在しなければ作成されます）。"
+        },
+        "size": {
+          "label": "新しいワールドのサイズ",
+          "options": {
+            "1": "小",
+            "2": "中",
+            "3": "大"
+          },
+          "description": "ワールドがまだ存在しない間だけ使われます。"
+        },
+        "difficulty": {
+          "label": "新しいワールドの難易度",
+          "options": {
+            "0": "クラシック",
+            "1": "エキスパート",
+            "2": "マスター",
+            "3": "ジャーニー"
+          },
+          "description": "ワールドがまだ存在しない間だけ使われます。"
+        },
+        "seed": {
+          "label": "新しいワールドのシード",
+          "description": "空欄ならランダム。ワールドがまだ存在しない間だけ使われます。"
+        },
+        "maxPlayers": {
+          "label": "スロット"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "参加に必要です。空欄なら誰でも入れるサーバーになります。"
+        },
+        "motd": {
+          "label": "今日のメッセージ",
+          "description": "参加時にプレイヤーへ表示されます。空欄なら serverconfig.txt のものが残ります。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに接続します。"
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -9174,6 +9174,55 @@
           "description": "Spieler verbinden sich hier (UDP)."
         }
       }
+    },
+    "tmodloader": {
+      "description": "Dedizierter Terraria-Server mit Mods über tModLoader, installiert aus dessen GitHub-Release (das Terrarias Server enthält, daher sind weder Steam-Konto noch Spiel nötig) mit der .NET-Laufzeit, die es verlangt, im Ordner des Servers. Mods (.tmod) kommen nach save/Mods, die zu ladenden in save/Mods/enabled.json; Spieler laden sie beim Beitreten vom Server. Welten liegen in save/Worlds.",
+      "variables": {
+        "world": {
+          "label": "Welt",
+          "description": "Die Weltdatei in save/Worlds (wird erstellt, wenn sie fehlt)."
+        },
+        "size": {
+          "label": "Größe einer neuen Welt",
+          "options": {
+            "1": "Klein",
+            "2": "Mittel",
+            "3": "Groß"
+          },
+          "description": "Gilt nur, solange die Welt noch nicht existiert."
+        },
+        "difficulty": {
+          "label": "Schwierigkeit einer neuen Welt",
+          "options": {
+            "0": "Klassisch",
+            "1": "Experte",
+            "2": "Meister",
+            "3": "Reise"
+          },
+          "description": "Gilt nur, solange die Welt noch nicht existiert."
+        },
+        "seed": {
+          "label": "Seed einer neuen Welt",
+          "description": "Leer für einen zufälligen. Gilt nur, solange die Welt noch nicht existiert."
+        },
+        "maxPlayers": {
+          "label": "Plätze"
+        },
+        "password": {
+          "label": "Beitrittspasswort",
+          "description": "Spieler brauchen es zum Beitreten. Leer für einen offenen Server."
+        },
+        "motd": {
+          "label": "Nachricht des Tages",
+          "description": "Wird Spielern beim Beitreten gezeigt. Leer bleibt die aus serverconfig.txt."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Spieler verbinden sich hier."
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -9174,6 +9174,55 @@
           "description": "玩家从这里连接（UDP）。"
         }
       }
+    },
+    "tmodloader": {
+      "description": "通过 tModLoader 运行的带模组 Terraria 专用服务器，从其 GitHub 发布版安装（其中包含 Terraria 服务器，因此不需要 Steam 账号或游戏本体），并把它要求的 .NET 运行时装在服务器文件夹中。模组（.tmod）放在 save/Mods，要加载的写在 save/Mods/enabled.json；玩家加入时会从服务器下载。世界位于 save/Worlds。",
+      "variables": {
+        "world": {
+          "label": "世界",
+          "description": "save/Worlds 中的世界文件（不存在时会创建）。"
+        },
+        "size": {
+          "label": "新世界的大小",
+          "options": {
+            "1": "小",
+            "2": "中",
+            "3": "大"
+          },
+          "description": "仅在世界尚不存在时使用。"
+        },
+        "difficulty": {
+          "label": "新世界的难度",
+          "options": {
+            "0": "经典",
+            "1": "专家",
+            "2": "大师",
+            "3": "旅程"
+          },
+          "description": "仅在世界尚不存在时使用。"
+        },
+        "seed": {
+          "label": "新世界的种子",
+          "description": "留空则随机。仅在世界尚不存在时使用。"
+        },
+        "maxPlayers": {
+          "label": "名额"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家加入时需要它。留空则为开放服务器。"
+        },
+        "motd": {
+          "label": "每日消息",
+          "description": "玩家加入时显示。留空则保留 serverconfig.txt 中的值。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家从这里连接。"
+        }
+      }
     }
   },
   "gameUpdates": {
