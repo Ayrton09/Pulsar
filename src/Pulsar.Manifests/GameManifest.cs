@@ -910,8 +910,9 @@ public sealed record BackupDefinition(IReadOnlyList<string>? Include = null, IRe
 /// Console commands that make a running game save before a backup captures its files (docs/architecture/04, "Backups").
 /// The <see cref="Commands"/> go through the server's console (RCON when the console uses it); the backup then waits for
 /// a console line matching <see cref="Confirmation"/>, at most <see cref="TimeoutSeconds"/>, or, without one, for
-/// <see cref="WaitSeconds"/>. Once the files are captured, <see cref="Resume"/> undoes what the commands paused
-/// (Minecraft's <c>save-on</c>).
+/// <see cref="WaitSeconds"/>. A game that says it has saved only when asked (Minecraft Bedrock's <c>save query</c>) is
+/// asked with <see cref="Poll"/> every <see cref="PollSeconds"/> until the confirmation shows. Once the files are
+/// captured, <see cref="Resume"/> undoes what the commands paused (Minecraft's <c>save-on</c>).
 /// </summary>
 public sealed record GameSaveDefinition(IReadOnlyList<string> Commands, string? Confirmation = null, int WaitSeconds = 0, int TimeoutSeconds = 60,
-    IReadOnlyList<string>? Resume = null);
+    IReadOnlyList<string>? Resume = null, string? Poll = null, int PollSeconds = 2);

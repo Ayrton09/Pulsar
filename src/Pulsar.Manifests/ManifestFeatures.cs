@@ -114,6 +114,13 @@ public static class ManifestFeatures
         return manifest.Ready is { Commands.Count: > 0 };
     }
 
+    /// <summary>A backup's save that asks the game again until it confirms (Pulsar 1.1.9: Minecraft Bedrock's <c>save query</c>).</summary>
+    public static bool UsesSavePoll(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.Backup?.Save?.Poll is not null;
+    }
+
     /// <summary>Workshop items the agent downloads itself before a start (Pulsar 1.1.0: Conan Exiles' mods).</summary>
     public static bool UsesWorkshopDownloads(GameManifest manifest)
     {

@@ -1130,6 +1130,37 @@ public sealed class ServerHostTests : IAsyncDisposable
         Assert.Equal("save-on\r\n", game.Input[^1]);
     }
 
+    /// <summary>
+    /// Minecraft Bedrock: <c>save hold</c> answers nothing, and only <c>save query</c> says the files are ready, once its
+    /// save has ended. The agent asks again until it does, then captures and resumes.
+    /// </summary>
+    [Fact]
+    public async Task AGameThatSaysItHasSavedOnlyWhenAskedIsAskedAgainUntilItDoes()
+    {
+        var serverId = Stored("abcd2345", manifest: SavingManifest.Replace(
+            "\"commands\": [\"save-off\", \"save-all\"], \"confirmation\": \"^Saved the game\", \"timeoutSeconds\": 30, \"resume\": [\"save-on\"]",
+            "\"commands\": [\"save hold\"], \"poll\": \"save query\", \"pollSeconds\": 1, \"confirmation\": \"^Data saved\", \"timeoutSeconds\": 30, \"resume\": [\"save resume\"]",
+            StringComparison.Ordinal));
+        WriteServerFile("world/level.dat", "the world");
+        var host = Host(hosted: true, snapshots: new CopySnapshots());
+        await host.StartAsync(TestContext.Current.CancellationToken);
+        var game = await RunningAsync(host, serverId);
+        var queries = 0;
+        game.OnInput = text =>
+        {
+            if (text == "save query\r\n")
+            {
+                game.Print(++queries < 3 ? "A previous save has not been completed.\n" : "Data saved. Files are now ready to be copied.\n");
+            }
+        };
+
+        var made = await BackupAsync(host, serverId);
+
+        Assert.Equal(new BackupCapture(BackupCaptureMode.Snapshot, null, GameSaveOutcome.Confirmed), made.Capture);
+        Assert.Equal(3, queries); // asked until it said so, and not after
+        Assert.Equal(["save hold\r\n", "save query\r\n", "save query\r\n", "save query\r\n", "save resume\r\n"], game.Input);
+    }
+
     [Fact]
     public async Task ASnapshotThatBreaksUnexpectedlyStillLeavesALiveBackup()
     {

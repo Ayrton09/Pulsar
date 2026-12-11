@@ -53,3 +53,12 @@ for it there. Checked for real on a Linux node (Ubuntu 24.04) with Bedrock 1.26.
   compression threshold and algorithm, and add-on errors in the console or a file.
 - Backups also take every `.properties` and `.json` file of the server, `config` (per-player permissions) and the
   development behavior and resource packs.
+
+## Backups wait for the save (template 1.6.0)
+
+Bedrock answers `save hold` with only `Saving...`; it says its files are ready only in answer to `save query`:
+`Data saved. Files are now ready to be copied.` followed by the files. Template 1.6.0 asks `save query` every 2 s
+until that line shows (at most 120 s), then captures the world and sends `save resume` (agents announcing
+`manifest.save_poll`). Before, the backup waited a fixed 15 s, which a large world could outlast. Checked on
+2026-12-11 with the Linux server 1.26.70.3: `save hold`, then `save query` gave the line and the file list,
+`save resume` answered `Changes to the world are resumed.`, and `stop` quit correctly.

@@ -2303,6 +2303,24 @@ public static partial class ManifestValidator
         {
             error("backup.save.timeoutSeconds", "Between 1 and 300.");
         }
+
+        if (save.Poll is { } poll)
+        {
+            if (!IsCommand(poll))
+            {
+                error("backup.save.poll", "A single line of up to 256 characters.");
+            }
+
+            if (save.Confirmation is null)
+            {
+                error("backup.save.poll", "Asking again needs the confirmation it waits for.");
+            }
+        }
+
+        if (save.PollSeconds is < 1 or > 30)
+        {
+            error("backup.save.pollSeconds", "Between 1 and 30.");
+        }
     }
 
     private static bool IsCommand(string command) => !string.IsNullOrWhiteSpace(command) && command.Length <= 256 && !command.Any(char.IsControl);

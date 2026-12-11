@@ -38,9 +38,19 @@ public static class GameSave
         {
             var confirmation = new Regex(pattern, RegexOptions.NonBacktracking | RegexOptions.CultureInvariant | RegexOptions.Multiline,
                 TimeSpan.FromSeconds(1));
-            return await ShowsAsync(buffer, mark, confirmation, TimeSpan.FromSeconds(save.TimeoutSeconds), clock, cancellationToken)
-                ? GameSaveOutcome.Confirmed
-                : GameSaveOutcome.Unconfirmed;
+            using var answered = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            var asking = save.Poll is { } poll ? PollAsync(server, poll, TimeSpan.FromSeconds(save.PollSeconds), clock, answered.Token) : Task.CompletedTask;
+            try
+            {
+                return await ShowsAsync(buffer, mark, confirmation, TimeSpan.FromSeconds(save.TimeoutSeconds), clock, cancellationToken)
+                    ? GameSaveOutcome.Confirmed
+                    : GameSaveOutcome.Unconfirmed;
+            }
+            finally
+            {
+                await answered.CancelAsync();
+                await asking;
+            }
         }
 
         await Task.Delay(TimeSpan.FromSeconds(save.WaitSeconds), clock, cancellationToken);
@@ -62,6 +72,30 @@ public static class GameSave
         }
 
         return accepted;
+    }
+
+    /// <summary>
+    /// Asks the game whether it has saved, every <paramref name="every"/> until the confirmation shows (the caller then
+    /// cancels): Minecraft Bedrock says its files are ready only in answer to <c>save query</c>. A game that stopped
+    /// meanwhile is not asked again.
+    /// </summary>
+    private static async Task PollAsync(ServerSupervisor server, string poll, TimeSpan every, TimeProvider clock, CancellationToken cancellationToken)
+    {
+        try
+        {
+            while (true)
+            {
+                await Task.Delay(every, clock, cancellationToken);
+                if (await server.SendInputAsync(poll, cancellationToken) != AckStatus.Accepted)
+                {
+                    return;
+                }
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            // Confirmed, timed out, or the backup was cancelled.
+        }
     }
 
     /// <summary>Whether a console line after <paramref name="after"/> matches <paramref name="pattern"/> within <paramref name="timeout"/>.</summary>

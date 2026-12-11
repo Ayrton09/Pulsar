@@ -955,6 +955,7 @@ public sealed partial class ServerManagement(
         && (!ManifestFeatures.UsesRequiredWhen(manifest) || Announces(connection, AgentCapabilities.RequiredWhen))
         && (!ManifestFeatures.UsesReadyCommands(manifest) || Announces(connection, AgentCapabilities.ReadyCommands))
         && (!ManifestFeatures.UsesFolia(manifest) || Announces(connection, AgentCapabilities.MinecraftFolia))
+        && (!ManifestFeatures.UsesSavePoll(manifest) || Announces(connection, AgentCapabilities.SavePoll))
         && (!ManifestFeatures.UsesAddonKeep(manifest) || Announces(connection, AgentCapabilities.AddonKeep))
         && (!ManifestFeatures.UsesAddonLayouts(manifest) || Announces(connection, AgentCapabilities.AddonLayouts))
         && (!ManifestFeatures.UsesGoldSrcRcon(manifest) || Announces(connection, AgentCapabilities.GoldSrcRcon))

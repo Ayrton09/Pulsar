@@ -179,8 +179,12 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
                 AgentCapabilities.ManifestCommands }, true),
             ("bedrock-no-rules", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats,
                 AgentCapabilities.MinecraftBedrock, AgentCapabilities.ManifestCommands, AgentCapabilities.PlayerCommands }, true), // 1.1.1: game rules
+            // 1.1.9: its backups ask save query until the files are ready; an older agent would wait for an answer never given.
+            ("bedrock-no-poll", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats,
+                AgentCapabilities.MinecraftBedrock, AgentCapabilities.ManifestCommands, AgentCapabilities.PlayerCommands, AgentCapabilities.ReadyCommands }, true),
             ("bedrock-new", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats,
-                AgentCapabilities.MinecraftBedrock, AgentCapabilities.ManifestCommands, AgentCapabilities.PlayerCommands, AgentCapabilities.ReadyCommands }, false),
+                AgentCapabilities.MinecraftBedrock, AgentCapabilities.ManifestCommands, AgentCapabilities.PlayerCommands, AgentCapabilities.ReadyCommands,
+                AgentCapabilities.SavePoll }, false),
         })
         {
             var node = await NodeApi.CreateAsync(admin, name);

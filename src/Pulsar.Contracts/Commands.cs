@@ -966,6 +966,12 @@ public static class AgentCapabilities
     public const string MinecraftFolia = "manifest.minecraft_folia";
 
     /// <summary>
+    /// Not a command: before a backup the agent asks the game again whether it has saved, until it confirms (Pulsar 1.1.9:
+    /// Minecraft Bedrock's <c>save query</c>); an older one would wait for an answer the game never gives unasked.
+    /// </summary>
+    public const string SavePoll = "manifest.save_poll";
+
+    /// <summary>
     /// Not a command: the agent writes an addon's kept files only while they are missing and leaves them when it removes
     /// the addon (Pulsar 1.1.0, SourceMod's admins); an older one refuses manifests whose addons keep files.
     /// </summary>

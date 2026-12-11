@@ -728,6 +728,8 @@
         "confirmation": { "type": "string", "maxLength": 1024, "description": "Non-backtracking regular expression: the console line that says the save ended." },
         "waitSeconds": { "type": "integer", "minimum": 0, "maximum": 60, "description": "How long to wait after the commands when there is no confirmation." },
         "timeoutSeconds": { "type": "integer", "minimum": 1, "maximum": 300, "description": "How long to wait for the confirmation (default 60)." },
+        "poll": { "type": "string", "minLength": 1, "maxLength": 256, "description": "Sent again until the confirmation shows, for a game that says it has saved only when asked (Minecraft Bedrock's save query). Needs confirmation." },
+        "pollSeconds": { "type": "integer", "minimum": 1, "maximum": 30, "description": "Seconds between two polls (default 2)." },
         "resume": { "type": "array", "maxItems": 4, "items": { "type": "string", "minLength": 1, "maxLength": 256 }, "description": "Sent once the files are captured, to undo what the commands paused." }
       }
     },

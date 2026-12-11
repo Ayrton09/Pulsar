@@ -60,6 +60,10 @@ public sealed class BackupSaveTests
     [InlineData("""{"commands": ["save"], "waitSeconds": 61}""", "backup.save.waitSeconds")]
     [InlineData("""{"commands": ["save"], "timeoutSeconds": 0}""", "backup.save.timeoutSeconds")]
     [InlineData("""{"commands": ["save"], "timeoutSeconds": 301}""", "backup.save.timeoutSeconds")]
+    [InlineData("""{"commands": ["save hold"], "poll": "save query"}""", "backup.save.poll")]
+    [InlineData("""{"commands": ["save hold"], "poll": "save\nquery", "confirmation": "^ready"}""", "backup.save.poll")]
+    [InlineData("""{"commands": ["save hold"], "poll": "save query", "confirmation": "^ready", "pollSeconds": 0}""", "backup.save.pollSeconds")]
+    [InlineData("""{"commands": ["save hold"], "poll": "save query", "confirmation": "^ready", "pollSeconds": 31}""", "backup.save.pollSeconds")]
     public void SaveCommandsAreChecked(string save, string path)
     {
         var errors = TestManifests.Errors(TestManifests.Change("_test", m => m["backup"] = new JsonObject { ["save"] = JsonNode.Parse(save) }));

@@ -81,9 +81,11 @@ public sealed class BundledGameFixesTests
     {
         var save = TestManifests.Load("minecraft-bedrock").Backup!.Save!;
 
+        // Checked on server 1.26.70.3: save hold answers "Saving...", and only save query says the files are ready.
         Assert.Equal(["save hold"], save.Commands);
-        Assert.Null(save.Confirmation);
-        Assert.Equal(15, save.WaitSeconds);
+        Assert.Equal("save query", save.Poll);
+        Assert.Matches(save.Confirmation!, "[2026-12-11 17:37:19:548 INFO] Data saved. Files are now ready to be copied.");
+        Assert.DoesNotMatch(save.Confirmation!, "[2026-12-11 17:37:18:663 INFO] Saving...");
         Assert.Equal(["save resume"], save.Resume);
     }
 
