@@ -24,6 +24,14 @@ through a development panel and agent:
 
 ## Workshop mods (1.1.0)
 
-**Workshop mods** (app 244850) go into the world's own list, `<Mods>` of `instance/Saves/<world>/Sandbox_config.sbc`, as `<ModItem><PublishedFileId>id</PublishedFileId></ModItem>`: the dedicated server's `SpaceEngineers-Dedicated.cfg` has no list of mods (a `<Mods>` written there is dropped when the server saves it). A new world is made at its first start without them, and gets them from the next one; mods added there by hand stay, and one taken out in the panel goes. Administrators are still set by hand, as SteamID64s in the cfg's `<Administrators>`.
+**Workshop mods** (app 244850) go into the world's own list, `<Mods>` of `instance/Saves/<world>/Sandbox_config.sbc`, as `<ModItem><PublishedFileId>id</PublishedFileId></ModItem>`: the dedicated server's `SpaceEngineers-Dedicated.cfg` has no list of mods (a `<Mods>` written there is dropped when the server saves it). A new world is made at its first start without them, and gets them from the next one; mods added there by hand stay, and one taken out in the panel goes.
 
 Checked on 2026-11-30 on Windows with the server's current build: the first start made the world from the Star System scenario; with the panel's list written into its `Sandbox_config.sbc`, the next start logged `Downloading: Id = 3842780236`, `Mod download successful` and `List of used mods (1)`, the mod in `instance/content/244850`, ready in 24 s.
+
+## Administrators (template 1.2.0)
+
+The Administrators setting writes SteamID64s into `<Administrators>` of `instance/SpaceEngineers-Dedicated.cfg`, one
+`<unsignedLong>` each, merged with the ones added there by hand (agents announcing `manifest.list_variables`). Checked
+on 2026-12-11 with the Windows server: two `<unsignedLong>` items written before its first start were kept through
+that start and the next one, which rewrote the file; `<string>` items (the type the game's public source declares) were
+dropped at its start.

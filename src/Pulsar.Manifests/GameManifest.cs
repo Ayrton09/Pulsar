@@ -269,11 +269,21 @@ public sealed record VariableDefinition(
     WorkshopList? Workshop = null,
     CurseForgeList? CurseForge = null,
     ReforgerWorkshopList? ReforgerWorkshop = null,
-    VariableCondition? RequiredWhen = null)
+    VariableCondition? RequiredWhen = null,
+    ValueList? List = null)
 {
-    /// <summary>Between the ids of a variable that lists Workshop items or catalog projects; null for any other variable.</summary>
-    public string? ListSeparator => Workshop?.Separator ?? CurseForge?.Separator ?? ReforgerWorkshop?.Separator;
+    /// <summary>
+    /// Between the ids of a variable that lists Workshop items, catalog projects or plain values (<see cref="List"/>);
+    /// null for any other variable.
+    /// </summary>
+    public string? ListSeparator => Workshop?.Separator ?? CurseForge?.Separator ?? ReforgerWorkshop?.Separator ?? List?.Separator;
 }
+
+/// <summary>
+/// A variable that lists plain values a configuration file's <c>lists</c> write one per item (Pulsar 1.1.9: Space
+/// Engineers' administrators, as SteamID64s), separated by <see cref="Separator"/>.
+/// </summary>
+public sealed record ValueList(string Separator = ",");
 
 /// <summary>
 /// The variable needs a value while another one (an enum or a boolean) has this one (Pulsar 1.1.0: Don't Starve

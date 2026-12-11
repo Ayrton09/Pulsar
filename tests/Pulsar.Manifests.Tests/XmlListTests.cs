@@ -91,7 +91,7 @@ public sealed class XmlListTests
         var binding = new ServerBinding("abcd1234", values,
             manifest.PortList.ToDictionary(p => p.Name, p => new PortAssignment(PortAssignment.AnyAddress, p.Default)), Directory: @"C:\Servers\abcd1234");
 
-        var file = LaunchPlanRenderer.Render(manifest, ManifestValidator.WindowsX64, binding).ConfigFiles.Single(f => f.Lists.Count > 0);
+        var file = LaunchPlanRenderer.Render(manifest, ManifestValidator.WindowsX64, binding).ConfigFiles.Single(f => f.Path.EndsWith(".sbc", StringComparison.Ordinal));
 
         Assert.Equal("instance/Saves/My World/Sandbox_config.sbc", file.Path);
         Assert.Equal(("/MyObjectBuilder_WorldConfiguration/Mods", "ModItem/PublishedFileId"), (file.Lists[0].ArrayPath, file.Lists[0].Member));
@@ -129,6 +129,47 @@ public sealed class XmlListTests
         var json = TestManifests.ChangeWithLinux("space-engineers", m => m["configFiles"]!.AsArray().Last()!["path"] = path);
 
         Assert.Contains(TestManifests.Errors(json), e => e.Path.EndsWith(".path", StringComparison.Ordinal));
+    }
+
+    /// <summary>
+    /// Checked with the Windows server (2026-12-11): it keeps <c>unsignedLong</c> items in its cfg's administrators and
+    /// drops <c>string</c> ones at its start.
+    /// </summary>
+    [Fact]
+    public void SpaceEngineersAdministratorsAreSteamIdsWrittenAsTheServerKeepsThem()
+    {
+        var manifest = TestManifests.Load("space-engineers");
+        Assert.True(ManifestFeatures.UsesListVariables(manifest));
+        var admins = manifest.VariableList.Single(v => v.Key == "admins");
+        Assert.Null(VariableValues.Check(admins, "76561197960287930,76561198000000001"));
+        Assert.NotNull(VariableValues.Check(admins, "76561197960287930;76561198000000001"));
+        Assert.NotNull(VariableValues.Check(admins, "7656119796028793")); // 16 digits: not a SteamID64
+        var values = manifest.VariableList.Where(v => v.Required && v.Default is null)
+            .ToDictionary(v => v.Key, v => (string?)BundledGameSettingsTests.Sample(v), StringComparer.Ordinal);
+        values["admins"] = "76561197960287930,76561198000000001";
+        values["world"] = "My World";
+        var binding = new ServerBinding("abcd1234", values,
+            manifest.PortList.ToDictionary(p => p.Name, p => new PortAssignment(PortAssignment.AnyAddress, p.Default)), Directory: @"C:\Servers\abcd1234");
+
+        var file = LaunchPlanRenderer.Render(manifest, ManifestValidator.WindowsX64, binding).ConfigFiles.Single(f => f.Path == "instance/SpaceEngineers-Dedicated.cfg");
+        var written = ConfigFileWriter.Apply(file, "<MyConfigDedicated><Administrators><unsignedLong>76561198099999999</unsignedLong></Administrators></MyConfigDedicated>");
+
+        Assert.Contains("<unsignedLong>76561198099999999</unsignedLong>", written, StringComparison.Ordinal); // added by hand: stays
+        Assert.Contains("<unsignedLong>76561197960287930</unsignedLong>", written, StringComparison.Ordinal);
+        Assert.Contains("<unsignedLong>76561198000000001</unsignedLong>", written, StringComparison.Ordinal);
+        Assert.False(ManifestFeatures.UsesListVariables(TestManifests.Load("valheim")));
+    }
+
+    [Theory]
+    [InlineData("""{ "key": "x", "label": "X", "type": "string", "pattern": "^[0-9]+(,[0-9]+)*$", "list": { "separator": "|" } }""", "variables[0].list.separator")]
+    [InlineData("""{ "key": "x", "label": "X", "type": "string", "list": { "separator": "," } }""", "variables[0].pattern")]
+    [InlineData("""{ "key": "x", "label": "X", "type": "integer", "list": { "separator": "," } }""", "variables[0].list")]
+    [InlineData("""{ "key": "x", "label": "X", "type": "string", "secret": true, "pattern": "^[0-9]+$", "list": { "separator": "," } }""", "variables[0].list")]
+    public void AListOfValuesIsAPatternedStringVariable(string variable, string path)
+    {
+        var errors = TestManifests.Errors(TestManifests.Change("_test", m => m["variables"] = new JsonArray(JsonNode.Parse(variable))));
+
+        Assert.Contains(errors, e => e.Path == path);
     }
 
     [Fact]

@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "space-engineers",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": "Space Engineers",
   "description": "Space Engineers dedicated server, installed anonymously with SteamCMD. Its settings and saves live in the instance folder of the server; a new world starts from one of the game's scenarios. Admins are the SteamID64s of the Administrators list in instance/SpaceEngineers-Dedicated.cfg.",
   "authors": ["Pulsar contributors"],
@@ -55,7 +55,9 @@
     { "key": "autoSave", "label": "Autosave every (minutes)", "type": "integer", "min": 1, "max": 120, "description": "Taken when a new world is made." },
     { "key": "mods", "label": "Workshop mods", "type": "string", "default": "", "maxLength": 2048, "pattern": "^([0-9]+(,[0-9]+)*)?$",
       "description": "Steam Workshop mods the world loads, downloaded at the server's start. They are added to the world's own list once it exists: for a new world, from its second start.",
-      "workshop": { "appId": 244850, "separator": "," } }
+      "workshop": { "appId": 244850, "separator": "," } },
+    { "key": "admins", "label": "Administrators", "type": "string", "default": "", "maxLength": 1024, "pattern": "^([0-9]{17}(,[0-9]{17})*)?$", "list": { "separator": "," },
+      "description": "SteamID64s of the players who get the game's admin tools, separated by commas. Ones added by hand in the server's settings file stay." }
   ],
 
   "ports": [
@@ -106,7 +108,8 @@
         "/MyConfigDedicated/SessionSettings/GameMode", "/MyConfigDedicated/SessionSettings/InventorySizeMultiplier",
         "/MyConfigDedicated/SessionSettings/AssemblerSpeedMultiplier", "/MyConfigDedicated/SessionSettings/RefinerySpeedMultiplier",
         "/MyConfigDedicated/SessionSettings/WelderSpeedMultiplier", "/MyConfigDedicated/SessionSettings/GrinderSpeedMultiplier",
-        "/MyConfigDedicated/SessionSettings/EnvironmentHostility", "/MyConfigDedicated/SessionSettings/AutoSaveInMinutes"] },
+        "/MyConfigDedicated/SessionSettings/EnvironmentHostility", "/MyConfigDedicated/SessionSettings/AutoSaveInMinutes"],
+      "lists": { "/MyConfigDedicated/Administrators": { "variable": "admins", "key": "unsignedLong" } } },
     { "path": "instance/Saves/{{var.world}}/Sandbox_config.sbc", "format": "xml", "mode": "patch", "set": {},
       "lists": { "/MyObjectBuilder_WorldConfiguration/Mods": { "variable": "mods", "key": "ModItem/PublishedFileId" } } }
   ],

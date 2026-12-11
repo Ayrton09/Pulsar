@@ -200,6 +200,34 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
         }
     }
 
+    /// <summary>1.1.9: Space Engineers' administrators are a variable that lists plain values, which older agents refuse.</summary>
+    [DatabaseFact]
+    public async Task SpaceEngineersGoesOnlyToAgentsThatWriteListsOfValues()
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+        var template = (await admin.Http.GetFromJsonAsync<List<TemplateView>>(new Uri("/api/v1/templates", UriKind.Relative), AccessScenario.Json, Ct))!
+            .Single(t => t.Key == "space-engineers" && t.Source == TemplateSource.Bundled);
+        string[] all = [.. typeof(AgentCapabilities).GetFields(BindingFlags.Public | BindingFlags.Static)
+            .Where(f => f.IsLiteral && f.FieldType == typeof(string)).Select(f => (string)f.GetRawConstantValue()!)];
+
+        foreach (var (name, capabilities, refused) in new[]
+        {
+            ("se-no-lists", all.Where(c => c != AgentCapabilities.ListVariables).ToArray(), true),
+            ("se-new", all, false),
+        })
+        {
+            var node = await NodeApi.CreateAsync(admin, name);
+            await using var agent = new TestAgent(factory);
+            await agent.EnrollAsync(node.Enrollment.Token, node.Enrollment.PanelKeyFingerprint);
+            await agent.ConnectAsync((await agent.AuthenticateAsync()).AccessToken, capabilities);
+
+            using var response = await admin.PostAsync("/api/v1/servers", new CreateServerRequest(node.Node.Id, template.Id, "Space", null, null));
+
+            var body = await response.Content.ReadAsStringAsync(Ct);
+            Assert.Equal(refused, body.Contains("server.template_unsupported", StringComparison.Ordinal));
+        }
+    }
+
     [DatabaseFact]
     public async Task AGameWithCommandsForItsPlayersGoesOnlyToAgentsThatReadThem()
     {

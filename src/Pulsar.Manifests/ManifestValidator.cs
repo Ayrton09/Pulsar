@@ -904,6 +904,26 @@ public static partial class ManifestValidator
                 }
             }
 
+            if (variable.List is { } list)
+            {
+                if (variable.Type != VariableType.String || variable.Secret || variable.Workshop is not null || variable.CurseForge is not null
+                    || variable.ReforgerWorkshop is not null)
+                {
+                    error($"{path}.list", "Only string variables that are not secret, and list nothing else, can list values.");
+                }
+
+                if (list.Separator is not (";" or ","))
+                {
+                    error($"{path}.list.separator", "',' or ';'.");
+                }
+
+                // Each value is written as an element's text or an ini line: one that held the separator would split.
+                if (variable.Pattern is null)
+                {
+                    error($"{path}.pattern", "A variable that lists values needs a pattern for them.");
+                }
+            }
+
             switch (variable.Type)
             {
                 case VariableType.String:
@@ -2070,7 +2090,7 @@ public static partial class ManifestValidator
 
                 if (!context.Variables.TryGetValue(list.Variable, out var variable) || variable.ListSeparator is null)
                 {
-                    context.Error($"{at}.variable", "A variable that lists Workshop items or catalog projects.");
+                    context.Error($"{at}.variable", "A variable that lists Workshop items, catalog projects or values.");
                 }
 
                 if (list.Key is null || !XmlItemPattern().IsMatch(list.Key))
@@ -2095,7 +2115,7 @@ public static partial class ManifestValidator
 
                 if (!context.Variables.TryGetValue(list.Variable, out var variable) || variable.ListSeparator is null)
                 {
-                    context.Error($"{at}.variable", "A variable that lists Workshop items or catalog projects.");
+                    context.Error($"{at}.variable", "A variable that lists Workshop items, catalog projects or values.");
                 }
 
                 if (list.Key is not null)
@@ -2131,7 +2151,7 @@ public static partial class ManifestValidator
 
             if (!context.Variables.TryGetValue(list.Variable, out var variable) || variable.ListSeparator is null)
             {
-                context.Error($"{at}.variable", "A variable that lists Workshop items or catalog projects.");
+                context.Error($"{at}.variable", "A variable that lists Workshop items, catalog projects or values.");
             }
 
             if (list.Key is not null && !JsonMemberPattern().IsMatch(list.Key))

@@ -172,7 +172,8 @@
         "workshop": { "$ref": "#/$defs/WorkshopList" },
         "curseForge": { "$ref": "#/$defs/CurseForgeList" },
         "reforgerWorkshop": { "$ref": "#/$defs/ReforgerWorkshopList" },
-        "requiredWhen": { "$ref": "#/$defs/VariableCondition" }
+        "requiredWhen": { "$ref": "#/$defs/VariableCondition" },
+        "list": { "$ref": "#/$defs/ValueList" }
       }
     },
     "VariableCondition": {
@@ -220,6 +221,14 @@
       "type": "object",
       "additionalProperties": false,
       "description": "Pulsar 1.0.14: the variable lists mods of Arma Reforger's Workshop by id (16 hexadecimal digits); the panel offers an editor that searches the Workshop and names them. The game downloads them itself.",
+      "properties": {
+        "separator": { "enum": [",", ";"], "default": "," }
+      }
+    },
+    "ValueList": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Pulsar 1.1.9: the variable lists plain values (Space Engineers' administrators, as SteamID64s), which a configuration file's lists write one per item. Needs a pattern.",
       "properties": {
         "separator": { "enum": [",", ";"], "default": "," }
       }

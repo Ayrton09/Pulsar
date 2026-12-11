@@ -8139,6 +8139,10 @@
         "mods": {
           "label": "Mods del Workshop",
           "description": "Mods del Steam Workshop que carga el mundo, bajados al arrancar el servidor. Se agregan a la lista propia del mundo cuando existe: en un mundo nuevo, desde su segundo arranque."
+        },
+        "admins": {
+          "label": "Administradores",
+          "description": "Los SteamID64 de los jugadores que reciben las herramientas de administración del juego, separados por coma. Los agregados a mano en el archivo de configuración del servidor se mantienen."
         }
       },
       "ports": {

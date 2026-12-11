@@ -972,6 +972,12 @@ public static class AgentCapabilities
     public const string SavePoll = "manifest.save_poll";
 
     /// <summary>
+    /// Not a command: the agent writes the values of a variable that lists plain values (Pulsar 1.1.9: Space Engineers'
+    /// administrators); an older one refuses manifests that have one.
+    /// </summary>
+    public const string ListVariables = "manifest.list_variables";
+
+    /// <summary>
     /// Not a command: the agent writes an addon's kept files only while they are missing and leaves them when it removes
     /// the addon (Pulsar 1.1.0, SourceMod's admins); an older one refuses manifests whose addons keep files.
     /// </summary>

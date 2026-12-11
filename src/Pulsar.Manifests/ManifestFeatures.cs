@@ -114,6 +114,13 @@ public static class ManifestFeatures
         return manifest.Ready is { Commands.Count: > 0 };
     }
 
+    /// <summary>A variable that lists plain values (Pulsar 1.1.9: Space Engineers' administrators).</summary>
+    public static bool UsesListVariables(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.VariableList.Any(v => v.List is not null);
+    }
+
     /// <summary>A backup's save that asks the game again until it confirms (Pulsar 1.1.9: Minecraft Bedrock's <c>save query</c>).</summary>
     public static bool UsesSavePoll(GameManifest manifest)
     {

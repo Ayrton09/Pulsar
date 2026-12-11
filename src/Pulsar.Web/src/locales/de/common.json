@@ -8139,6 +8139,10 @@
         "mods": {
           "label": "Workshop-Mods",
           "description": "Steam-Workshop-Mods, die die Welt lädt, beim Start des Servers heruntergeladen. Sie kommen in die eigene Liste der Welt, sobald sie existiert: bei einer neuen Welt ab ihrem zweiten Start."
+        },
+        "admins": {
+          "label": "Administratoren",
+          "description": "Die SteamID64 der Spieler, die die Admin-Werkzeuge des Spiels bekommen, durch Kommas getrennt. Von Hand in der Einstellungsdatei des Servers eingetragene bleiben."
         }
       },
       "ports": {
