@@ -3595,6 +3595,10 @@
         "mods": {
           "label": "Mod",
           "description": "Arma Reforger の Workshop の Mod を ID でカンマ区切りで指定します。サーバーが起動時に自分でダウンロードします。server.json に手で追加した Mod はそのまま残ります。"
+        },
+        "joinQueue": {
+          "label": "参加待ちキュー",
+          "description": "サーバーが満員のとき、空きを待てるプレイヤーの数。0（ゲーム既定）はキューなしです。"
         }
       },
       "ports": {

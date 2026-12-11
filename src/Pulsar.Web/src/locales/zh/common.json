@@ -3595,6 +3595,10 @@
         "mods": {
           "label": "模组",
           "description": "Arma Reforger Workshop 的模组 ID，用逗号分隔。服务器启动时会自行下载；在 server.json 中手动添加的模组会保留。"
+        },
+        "joinQueue": {
+          "label": "加入队列",
+          "description": "服务器满员时可以排队等待名额的玩家数量。0（游戏默认）表示不排队。"
         }
       },
       "ports": {

@@ -17,7 +17,7 @@ through a development panel and agent:
 
 In `server.json`: network view distance, minimum grass distance, fast validation, voice UI options and cross-faction radios (all in `game.gameProperties`, which the shipped file already has), and player save period, AI limit, disable AI and slot reservation timeout (in `operating`, an object Pulsar adds to the file when one of them is set).
 
-Their paths are those of AMP's template for the game. None was tried on a real server: as noted above, the server refuses to start on a member it does not know, so if a start fails after setting one of them, clear it.
+Their paths are those of AMP's template for the game. Checked on 2026-12-11 with the Linux server 1.9.0.42: a `server.json` with every one of them set passed the server's schema check and the server started.
 
 ## Mods (1.0.14)
 
@@ -39,3 +39,9 @@ with build 24870635:
 
 The template runs on Linux nodes too: the agent starts `ArmaReforgerServer` with the same `server.json` and profile.
 Checked for real on a Linux node (Ubuntu 24.04): installed, started (registered with the backend), stopped with Ctrl+C and deleted.
+
+## Join queue (template 1.4.0)
+
+`operating.joinQueue.maxSize`, players waiting for a slot of a full server. Checked on 2026-12-11 with the Linux server
+1.9.0.42: 0 and 50 passed its schema check, 51 was refused ("JSON is invalid!"), so the setting goes from 0 to 50. A
+`persistence` member is still refused by this build, at the root and inside `operating` ("Param ... is not allowed").

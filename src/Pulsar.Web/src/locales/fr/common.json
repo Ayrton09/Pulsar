@@ -3595,6 +3595,10 @@
         "mods": {
           "label": "Mods",
           "description": "Mods du Workshop d'Arma Reforger, par id, séparés par des virgules. Le serveur les télécharge lui-même au démarrage ; les mods ajoutés à la main dans server.json restent."
+        },
+        "joinQueue": {
+          "label": "File d'attente",
+          "description": "Combien de joueurs peuvent attendre une place quand le serveur est plein. 0, la valeur du jeu, signifie pas de file."
         }
       },
       "ports": {

@@ -3595,6 +3595,10 @@
         "mods": {
           "label": "Mods",
           "description": "Mods do Workshop do Arma Reforger, pelo id, separados por vírgulas. O servidor os baixa sozinho ao iniciar; os mods adicionados à mão no server.json continuam."
+        },
+        "joinQueue": {
+          "label": "Fila de espera",
+          "description": "Quantos jogadores podem esperar uma vaga quando o servidor está cheio. 0, o do jogo, é sem fila."
         }
       },
       "ports": {

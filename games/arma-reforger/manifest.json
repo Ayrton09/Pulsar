@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "arma-reforger",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "name": "Arma Reforger",
   "description": "Arma Reforger dedicated server, installed anonymously with SteamCMD. Its settings are in server.json and its logs, saves and mods in the profile folder of the server.",
   "authors": ["Pulsar contributors"],
@@ -67,6 +67,8 @@
       "description": "No AI at all, for PvP." },
     { "key": "slotReservationTimeout", "label": "Slot reservation (s)", "type": "integer", "min": 5, "max": 300,
       "description": "How long a disconnected player's slot is kept for them." },
+    { "key": "joinQueue", "label": "Join queue", "type": "integer", "min": 0, "max": 50,
+      "description": "How many players may wait in line for a slot of a full server. 0, the game's own, means no queue." },
     { "key": "mods", "label": "Mods", "type": "string", "default": "", "maxLength": 2048, "pattern": "^([0-9A-Fa-f]{16}(,[0-9A-Fa-f]{16})*)?$",
       "description": "Mods of the Arma Reforger Workshop, by id, separated by commas. The server downloads them itself when it starts; mods added to server.json by hand stay.",
       "reforgerWorkshop": {} }
@@ -134,11 +136,12 @@
         "/operating/playerSaveTime": "{{var.playerSaveTime}}",
         "/operating/aiLimit": "{{var.aiLimit}}",
         "/operating/disableAI": "{{var.disableAi}}",
-        "/operating/slotReservationTimeout": "{{var.slotReservationTimeout}}"
+        "/operating/slotReservationTimeout": "{{var.slotReservationTimeout}}",
+        "/operating/joinQueue/maxSize": "{{var.joinQueue}}"
       },
       "keepIfEmpty": ["/game/name", "/game/crossPlatform", "/game/gameProperties/disableThirdPerson", "/game/gameProperties/battlEye",
         "/game/gameProperties/serverMaxViewDistance",
-        "/game/gameProperties/networkViewDistance", "/game/gameProperties/serverMinGrassDistance", "/game/gameProperties/fastValidation", "/game/gameProperties/VONDisableUI", "/game/gameProperties/VONDisableDirectSpeechUI", "/game/gameProperties/VONCanTransmitCrossFaction", "/operating/playerSaveTime", "/operating/aiLimit", "/operating/disableAI", "/operating/slotReservationTimeout"],
+        "/game/gameProperties/networkViewDistance", "/game/gameProperties/serverMinGrassDistance", "/game/gameProperties/fastValidation", "/game/gameProperties/VONDisableUI", "/game/gameProperties/VONDisableDirectSpeechUI", "/game/gameProperties/VONCanTransmitCrossFaction", "/operating/playerSaveTime", "/operating/aiLimit", "/operating/disableAI", "/operating/slotReservationTimeout", "/operating/joinQueue/maxSize"],
       "lists": { "/game/mods": { "variable": "mods", "key": "modId" } } }
   ],
 

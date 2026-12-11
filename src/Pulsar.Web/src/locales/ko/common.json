@@ -3595,6 +3595,10 @@
         "mods": {
           "label": "모드",
           "description": "Arma Reforger Workshop의 모드 ID를 쉼표로 구분해 입력합니다. 서버가 시작할 때 직접 내려받습니다. server.json에 직접 추가한 모드는 그대로 남습니다."
+        },
+        "joinQueue": {
+          "label": "대기열",
+          "description": "서버가 가득 찼을 때 자리를 기다릴 수 있는 플레이어 수. 0(게임 기본값)은 대기열 없음입니다."
         }
       },
       "ports": {
