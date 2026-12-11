@@ -9140,6 +9140,40 @@
           "description": "玩家在 CoverAO 应用中以 <地址>:<端口> 添加服务器，例如 190.1.2.3:7669。"
         }
       }
+    },
+    "necesse": {
+      "description": "Necesse 专用服务器（Java，使用游戏自带的运行时），通过 SteamCMD 匿名安装。其设置在启动时传入，因此不会重写 cfg/server.cfg；其世界、设置和日志位于服务器文件夹中。权限从控制台授予：permissions set <名字> owner。",
+      "variables": {
+        "world": {
+          "label": "世界",
+          "description": "世界存档 saves/worlds/<名字>.zip：新名字会创建新世界。"
+        },
+        "slots": {
+          "label": "名额"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家加入时需要它。留空则保留 cfg/server.cfg 中的值（默认没有）。游戏会把它写进自己的日志（logs 文件夹）。"
+        },
+        "motd": {
+          "label": "每日消息",
+          "description": "留空则保留 cfg/server.cfg 中的值。"
+        },
+        "pauseWhenEmpty": {
+          "label": "无人时暂停",
+          "options": {
+            "1": "开启",
+            "0": "关闭"
+          },
+          "description": "无人在线时世界会静止。不选择则保留 cfg/server.cfg 中的值（游戏默认：开启）。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家从这里连接（UDP）。"
+        }
+      }
     }
   },
   "gameUpdates": {

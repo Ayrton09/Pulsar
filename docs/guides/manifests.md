@@ -26,6 +26,8 @@ the closest one to `games/<key>/manifest.json` and change it:
   same, `pvkii` with the 64-bit `srcds_win64.exe`.
 - `cs16` and `hldm` (Pulsar 1.0.15): GoldSrc's HLDS, output from `qconsole.log` and commands over GoldSrc's RCON on UDP.
 - `valheim`: a console game stopped with Ctrl+C, and a port that follows another.
+- `necesse` (Pulsar 1.1.9): a Java server with the runtime the game ships, its settings as arguments, a console that
+  confirms its save, and a stop that saves.
 - `rust`: Unity, log file and RCON, an optional port with an `else`.
 - `palworld`: console output with commands over RCON, settings in an Unreal Engine ini.
 - `scpsl`: a launcher (LocalAdmin) that takes its own console commands, absolute paths with `{{server.dir}}`.

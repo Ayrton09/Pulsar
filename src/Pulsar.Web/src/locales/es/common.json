@@ -9140,6 +9140,40 @@
           "description": "Los jugadores agregan el servidor en la app CoverAO como <dirección>:<puerto>, por ejemplo 190.1.2.3:7669."
         }
       }
+    },
+    "necesse": {
+      "description": "Servidor dedicado de Necesse (Java, con el runtime que trae el juego), instalado de forma anónima con SteamCMD. Sus ajustes se pasan al iniciarlo, así que su cfg/server.cfg nunca se reescribe; su mundo, sus ajustes y sus registros viven en la carpeta del servidor. Los permisos se dan desde la consola: permissions set <nombre> owner.",
+      "variables": {
+        "world": {
+          "label": "Mundo",
+          "description": "El guardado del mundo, saves/worlds/<nombre>.zip: un nombre nuevo crea un mundo nuevo."
+        },
+        "slots": {
+          "label": "Lugares"
+        },
+        "password": {
+          "label": "Contraseña para entrar",
+          "description": "Los jugadores la necesitan para entrar. Vacía, queda la de cfg/server.cfg (ninguna por defecto). El juego la escribe en sus propios registros (carpeta logs)."
+        },
+        "motd": {
+          "label": "Mensaje del día",
+          "description": "Vacío, queda el de cfg/server.cfg."
+        },
+        "pauseWhenEmpty": {
+          "label": "Pausa sin jugadores",
+          "options": {
+            "1": "Prendida",
+            "0": "Apagada"
+          },
+          "description": "El mundo se detiene mientras no hay nadie conectado. Sin elegir, queda la de cfg/server.cfg (la del juego: prendida)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Juego",
+          "description": "Los jugadores se conectan acá (UDP)."
+        }
+      }
     }
   },
   "gameUpdates": {

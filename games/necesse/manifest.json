@@ -1,0 +1,239 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "necesse",
+  "version": "1.0.0",
+  "name": "Necesse",
+  "description": "Necesse dedicated server (Java, with the runtime the game ships), installed anonymously with SteamCMD. Its settings are given at its start, so its cfg/server.cfg is never rewritten; its world, settings and logs live in the server's folder. Give players permissions from the console: permissions set <name> owner.",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 2,
+    "minMemoryMb": 2048
+  },
+  "variables": [
+    {
+      "key": "world",
+      "label": "World",
+      "type": "string",
+      "default": "world",
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9_-]{1,32}$",
+      "description": "The world's save, saves/worlds/<name>.zip: a new name makes a new world."
+    },
+    {
+      "key": "slots",
+      "label": "Slots",
+      "type": "integer",
+      "default": 10,
+      "min": 1,
+      "max": 250
+    },
+    {
+      "key": "password",
+      "label": "Join password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_.!?@#=:~/-]{1,64}$",
+      "description": "Players need it to join. Leave it empty to keep the one in cfg/server.cfg (none by default). The game writes it in its own logs (logs folder)."
+    },
+    {
+      "key": "motd",
+      "label": "Message of the day",
+      "type": "string",
+      "maxLength": 120,
+      "pattern": "^[A-Za-z0-9 .,!?'_-]{1,120}$",
+      "description": "Leave it empty to keep the one in cfg/server.cfg."
+    },
+    {
+      "key": "pauseWhenEmpty",
+      "label": "Pause when empty",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "The world stands still while nobody is online. Left unset, cfg/server.cfg's stays (the game's own: on)."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "udp"
+      ],
+      "default": 14159,
+      "description": "Players connect here (UDP)."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 1169370
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 1169370
+      }
+    ]
+  },
+  "runtime": {
+    "windows-x64": {
+      "executable": "jre/bin/java.exe",
+      "arguments": [
+        "-XX:+UnlockExperimentalVMOptions",
+        "-XX:+UseG1GC",
+        "-XX:+ExplicitGCInvokesConcurrent",
+        "-XX:G1NewSizePercent=20",
+        "-XX:G1ReservePercent=20",
+        "-XX:MaxGCPauseMillis=50",
+        "-XX:G1HeapRegionSize=32M",
+        "-jar",
+        "Server.jar",
+        "-nogui",
+        "-localdir",
+        "-ip",
+        "{{port.game.ip}}",
+        "-port",
+        "{{port.game}}",
+        "-world",
+        "{{var.world}}",
+        "-slots",
+        "{{var.slots}}",
+        {
+          "if": "var.password",
+          "then": [
+            "-password",
+            "{{var.password}}"
+          ]
+        },
+        {
+          "if": "var.motd",
+          "then": [
+            "-motd",
+            "{{var.motd}}"
+          ]
+        },
+        {
+          "if": "var.pauseWhenEmpty",
+          "then": [
+            "-pausewhenempty",
+            "{{var.pauseWhenEmpty}}"
+          ]
+        }
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8"
+      }
+    },
+    "linux-x64": {
+      "executable": "jre/bin/java",
+      "arguments": [
+        "-XX:+UnlockExperimentalVMOptions",
+        "-XX:+UseG1GC",
+        "-XX:+ExplicitGCInvokesConcurrent",
+        "-XX:G1NewSizePercent=20",
+        "-XX:G1ReservePercent=20",
+        "-XX:MaxGCPauseMillis=50",
+        "-XX:G1HeapRegionSize=32M",
+        "-jar",
+        "Server.jar",
+        "-nogui",
+        "-localdir",
+        "-ip",
+        "{{port.game.ip}}",
+        "-port",
+        "{{port.game}}",
+        "-world",
+        "{{var.world}}",
+        "-slots",
+        "{{var.slots}}",
+        {
+          "if": "var.password",
+          "then": [
+            "-password",
+            "{{var.password}}"
+          ]
+        },
+        {
+          "if": "var.motd",
+          "then": [
+            "-motd",
+            "{{var.motd}}"
+          ]
+        },
+        {
+          "if": "var.pauseWhenEmpty",
+          "then": [
+            "-pausewhenempty",
+            "{{var.pauseWhenEmpty}}"
+          ]
+        }
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8"
+      }
+    }
+  },
+  "readiness": {
+    "type": "logPattern",
+    "pattern": "Type help for list of commands",
+    "timeoutSeconds": 300
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "consoleCommand",
+        "command": "stop"
+      }
+    ],
+    "timeoutSeconds": 60
+  },
+  "commands": {
+    "broadcast": "say {{message}}",
+    "players": {
+      "kick": "kick {{player}}",
+      "ban": "ban {{player}}",
+      "unban": "unban {{player}}"
+    }
+  },
+  "backup": {
+    "include": [
+      "saves/**",
+      "cfg/server.cfg",
+      "cfg/banned.cfg"
+    ],
+    "exclude": [
+      "logs/**"
+    ],
+    "save": {
+      "commands": [
+        "save"
+      ],
+      "confirmation": "Completed world save",
+      "timeoutSeconds": 60
+    }
+  }
+}

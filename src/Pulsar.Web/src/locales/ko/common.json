@@ -9140,6 +9140,40 @@
           "description": "플레이어는 CoverAO 앱에 서버를 <주소>:<포트>(예: 190.1.2.3:7669)로 추가합니다."
         }
       }
+    },
+    "necesse": {
+      "description": "SteamCMD로 익명 설치되는 Necesse 전용 서버입니다(Java, 게임에 포함된 런타임 사용). 설정은 시작할 때 넘기므로 cfg/server.cfg는 다시 쓰지 않습니다. 월드, 설정, 로그는 서버 폴더에 있습니다. 권한은 콘솔에서 줍니다: permissions set <이름> owner.",
+      "variables": {
+        "world": {
+          "label": "월드",
+          "description": "월드 저장 파일(saves/worlds/<이름>.zip). 새 이름을 쓰면 새 월드가 만들어집니다."
+        },
+        "slots": {
+          "label": "슬롯"
+        },
+        "password": {
+          "label": "참가 비밀번호",
+          "description": "플레이어가 참가하려면 필요합니다. 비워 두면 cfg/server.cfg의 값이 남습니다(기본값은 없음). 게임이 자체 로그(logs 폴더)에 이 비밀번호를 적습니다."
+        },
+        "motd": {
+          "label": "오늘의 메시지",
+          "description": "비워 두면 cfg/server.cfg의 값이 남습니다."
+        },
+        "pauseWhenEmpty": {
+          "label": "비었을 때 일시 정지",
+          "options": {
+            "1": "켜기",
+            "0": "끄기"
+          },
+          "description": "아무도 접속하지 않은 동안 월드가 멈춥니다. 선택하지 않으면 cfg/server.cfg의 값이 남습니다(게임 기본값: 켜기)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어가 여기로 접속합니다(UDP)."
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -9140,6 +9140,40 @@
           "description": "プレイヤーは CoverAO アプリにサーバーを <アドレス>:<ポート>（例：190.1.2.3:7669）として追加します。"
         }
       }
+    },
+    "necesse": {
+      "description": "SteamCMD で匿名インストールされる Necesse の専用サーバー（Java、ゲーム同梱のランタイムを使用）。設定は起動時に渡すため、cfg/server.cfg は書き換えられません。ワールド、設定、ログはサーバーのフォルダーにあります。権限はコンソールで付与します：permissions set <名前> owner。",
+      "variables": {
+        "world": {
+          "label": "ワールド",
+          "description": "ワールドのセーブ（saves/worlds/<名前>.zip）。新しい名前にすると新しいワールドが作られます。"
+        },
+        "slots": {
+          "label": "スロット"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "参加に必要なパスワード。空欄なら cfg/server.cfg のものが残ります（既定はなし）。ゲームは自分のログ（logs フォルダー）にこれを書き込みます。"
+        },
+        "motd": {
+          "label": "今日のメッセージ",
+          "description": "空欄なら cfg/server.cfg のものが残ります。"
+        },
+        "pauseWhenEmpty": {
+          "label": "無人時に一時停止",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          },
+          "description": "誰も接続していない間、ワールドを止めます。未選択なら cfg/server.cfg のものが残ります（ゲーム既定：オン）。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに接続します（UDP）。"
+        }
+      }
     }
   },
   "gameUpdates": {
