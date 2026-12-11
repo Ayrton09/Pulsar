@@ -958,6 +958,7 @@ public sealed partial class ServerManagement(
         && (!ManifestFeatures.UsesSavePoll(manifest) || Announces(connection, AgentCapabilities.SavePoll))
         && (!ManifestFeatures.UsesListVariables(manifest) || Announces(connection, AgentCapabilities.ListVariables))
         && (!ManifestFeatures.UsesVintageStory(manifest) || Announces(connection, AgentCapabilities.VintageStory))
+        && (!ManifestFeatures.UsesFactorio(manifest) || Announces(connection, AgentCapabilities.Factorio))
         && (!ManifestFeatures.UsesAddonKeep(manifest) || Announces(connection, AgentCapabilities.AddonKeep))
         && (!ManifestFeatures.UsesAddonLayouts(manifest) || Announces(connection, AgentCapabilities.AddonLayouts))
         && (!ManifestFeatures.UsesGoldSrcRcon(manifest) || Announces(connection, AgentCapabilities.GoldSrcRcon))

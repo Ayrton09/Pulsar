@@ -9297,6 +9297,102 @@
           "description": "Os jogadores se conectam aqui, por TCP e UDP."
         }
       }
+    },
+    "factorio": {
+      "description": "Servidor headless de Factorio, baixado do site do próprio jogo (factorio.com) e verificado com a soma que ele publica; o jogo o publica só para Linux. O servidor joga o save mais novo da sua pasta saves: a primeira instalação cria saves/world.zip, e um save que você enviar é jogado quando for o mais novo. Suas configurações ficam em server-settings.json. Torne um jogador administrador com /promote <nome>.",
+      "variables": {
+        "version": {
+          "label": "Versão do jogo",
+          "description": "Uma versão (2.1.25), ou latest para a última estável. Os jogadores precisam da mesma versão; um save só passa para uma versão mais nova."
+        },
+        "spaceAge": {
+          "label": "Space Age",
+          "description": "Se o primeiro mundo do servidor usa a expansão Space Age, que então todos os jogadores precisam ter. É escolhido ao instalar o servidor: depois que ele tem um save, seus mods ficam em mods/mod-list.json."
+        },
+        "name": {
+          "label": "Nome do servidor",
+          "description": "Aparece na lista de servidores. Deixe vazio para manter o do server-settings.json."
+        },
+        "description": {
+          "label": "Descrição",
+          "description": "Deixe vazio para manter o do server-settings.json."
+        },
+        "password": {
+          "label": "Senha para entrar",
+          "description": "Os jogadores precisam dela para entrar. Deixe vazia para manter a do server-settings.json (nenhuma por padrão)."
+        },
+        "maxPlayers": {
+          "label": "Vagas",
+          "description": "0 é sem limite (o padrão do jogo). Administradores podem entrar em um servidor cheio. Deixe vazio para manter o do server-settings.json."
+        },
+        "public": {
+          "label": "Lista pública de servidores",
+          "options": {
+            "true": "Ligada",
+            "false": "Desligada"
+          },
+          "description": "Publica o servidor na lista pública do jogo, que precisa de uma conta do factorio.com: seu nome de usuário e seu token, abaixo. Desligada por padrão (o arquivo do jogo diz ligada, e sem conta só registra um erro)."
+        },
+        "username": {
+          "label": "Usuário do factorio.com",
+          "description": "Para a lista pública de servidores. Deixe vazio para manter o do server-settings.json."
+        },
+        "token": {
+          "label": "Token do factorio.com",
+          "description": "Para a lista pública de servidores: o token da página de perfil da sua conta no factorio.com. Deixe vazio para manter o do server-settings.json."
+        },
+        "lan": {
+          "label": "Anúncio na rede local",
+          "options": {
+            "true": "Ligado",
+            "false": "Desligado"
+          },
+          "description": "Mostra o servidor aos jogadores da mesma rede (o padrão do jogo: ligado)."
+        },
+        "verifyUsers": {
+          "label": "Exigir contas do factorio.com",
+          "options": {
+            "true": "Ligado",
+            "false": "Desligado"
+          },
+          "description": "Só jogadores com uma conta do factorio.com podem entrar (o padrão do jogo: ligado)."
+        },
+        "autosaveInterval": {
+          "label": "Salvamento automático a cada (minutos)",
+          "description": "O padrão do jogo: 10. Deixe vazio para manter o do server-settings.json."
+        },
+        "autosaveSlots": {
+          "label": "Espaços de salvamento automático",
+          "description": "Quantos salvamentos automáticos o servidor alterna (o padrão do jogo: 5)."
+        },
+        "afkKick": {
+          "label": "Expulsar inativos após (minutos)",
+          "description": "0 nunca expulsa (o padrão do jogo)."
+        },
+        "autoPause": {
+          "label": "Pausar sem jogadores",
+          "options": {
+            "true": "Ligado",
+            "false": "Desligado"
+          },
+          "description": "O padrão do jogo: ligado, assim a fábrica espera seus jogadores."
+        },
+        "allowCommands": {
+          "label": "Comandos de console",
+          "options": {
+            "admins-only": "Só administradores",
+            "true": "Todos",
+            "false": "Ninguém"
+          },
+          "description": "Quem pode usar comandos no jogo (o padrão do jogo: só administradores). Comandos que mudam a partida desativam as conquistas."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jogo",
+          "description": "Os jogadores se conectam aqui, por UDP."
+        }
+      }
     }
   },
   "gameUpdates": {

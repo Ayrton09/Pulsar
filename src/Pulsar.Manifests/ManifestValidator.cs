@@ -1154,6 +1154,24 @@ public static partial class ManifestValidator
                     when !IsVersionVariable(versionVar, context):
                     context.Error($"{path}.versionVar", "Must name a string variable with a 'pattern', or an enum.");
                     break;
+                case FactorioServerStep step:
+                    if (step.VersionVar is { } factorioVersion && !IsVersionVariable(factorioVersion, context))
+                    {
+                        context.Error($"{path}.versionVar", "Must name a string variable with a 'pattern', or an enum.");
+                    }
+
+                    if (step.SpaceAgeVar is { } spaceAge && context.Variables.GetValueOrDefault(spaceAge) is not { Type: VariableType.Boolean })
+                    {
+                        context.Error($"{path}.spaceAgeVar", "Must name a boolean variable.");
+                    }
+
+                    // The game publishes its headless server for Linux only.
+                    if (manifest.Platforms.Any(p => p != LinuxX64))
+                    {
+                        context.Error($"{path}.type", "Factorio's server runs on Linux only: the manifest's only platform must be linux-x64.");
+                    }
+
+                    break;
                 case GitHubReleaseStep step:
                     ValidateGitHubRelease(path, step.Source, context.Error);
                     if (step.Target.Length > 0)

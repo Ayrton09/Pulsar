@@ -980,6 +980,9 @@ public static class AgentCapabilities
     /// <summary>Not a command: the agent installs Vintage Story's server from the game's own site (Pulsar 1.1.9).</summary>
     public const string VintageStory = "install.vintage_story";
 
+    /// <summary>Not a command: the agent installs Factorio's headless server from the game's own site (Pulsar 1.1.9).</summary>
+    public const string Factorio = "install.factorio";
+
     /// <summary>
     /// Not a command: the agent writes an addon's kept files only while they are missing and leaves them when it removes
     /// the addon (Pulsar 1.1.0, SourceMod's admins); an older one refuses manifests whose addons keep files.

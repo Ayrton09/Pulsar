@@ -285,6 +285,7 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
                     MinecraftBedrockStep => "Minecraft: Bedrock Edition (minecraft.net)",
                     DotnetRuntimeStep dotnet => $".NET runtime {dotnet.Channel} (Microsoft)",
                     VintageStoryServerStep => "Vintage Story (vintagestory.at)",
+                    FactorioServerStep => "Factorio (factorio.com)",
                     _ => null,
                 }).OfType<string>().Distinct()],
                 Commands: [.. Commands(manifest, runtimes.Select(r => r.Runtime)).Distinct()],

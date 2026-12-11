@@ -121,6 +121,13 @@ public static class ManifestFeatures
         return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<VintageStoryServerStep>().Any();
     }
 
+    /// <summary>Factorio's headless server from the game's own site (Pulsar 1.1.9).</summary>
+    public static bool UsesFactorio(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<FactorioServerStep>().Any();
+    }
+
     /// <summary>A variable that lists plain values (Pulsar 1.1.9: Space Engineers' administrators).</summary>
     public static bool UsesListVariables(GameManifest manifest)
     {

@@ -9297,6 +9297,102 @@
           "description": "玩家通过 TCP 和 UDP 从这里连接。"
         }
       }
+    },
+    "factorio": {
+      "description": "Factorio 无头服务器，从游戏官网 (factorio.com) 下载并用其公布的校验和验证；游戏只为 Linux 发布它。服务器运行 saves 文件夹中最新的存档：首次安装会创建 saves/world.zip，你上传的存档在成为最新时就会运行。设置在 server-settings.json 中。用 /promote <名字> 把玩家设为管理员。",
+      "variables": {
+        "version": {
+          "label": "游戏版本",
+          "description": "版本（2.1.25），或用 latest 表示最新稳定版。玩家需要相同版本；存档只能升级到更新的版本。"
+        },
+        "spaceAge": {
+          "label": "Space Age",
+          "description": "服务器的第一个世界是否使用 Space Age 扩展，使用时所有玩家都需要它。在安装服务器时选择：有了存档之后，它的模组在 mods/mod-list.json 中。"
+        },
+        "name": {
+          "label": "服务器名称",
+          "description": "显示在服务器列表中。留空则保留 server-settings.json 中的值。"
+        },
+        "description": {
+          "label": "描述",
+          "description": "留空则保留 server-settings.json 中的值。"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家加入时需要它。留空则保留 server-settings.json 中的值（默认没有）。"
+        },
+        "maxPlayers": {
+          "label": "名额",
+          "description": "0 表示不限（游戏默认值）。管理员可以加入已满的服务器。留空则保留 server-settings.json 中的值。"
+        },
+        "public": {
+          "label": "公开服务器列表",
+          "options": {
+            "true": "开启",
+            "false": "关闭"
+          },
+          "description": "把服务器列入游戏的公开列表，这需要 factorio.com 账号：下面的用户名和令牌。默认关闭（游戏文件写的是开启，没有账号时只会记录一条错误）。"
+        },
+        "username": {
+          "label": "factorio.com 用户名",
+          "description": "用于公开服务器列表。留空则保留 server-settings.json 中的值。"
+        },
+        "token": {
+          "label": "factorio.com 令牌",
+          "description": "用于公开服务器列表：你在 factorio.com 账号资料页上的令牌。留空则保留 server-settings.json 中的值。"
+        },
+        "lan": {
+          "label": "局域网广播",
+          "options": {
+            "true": "开启",
+            "false": "关闭"
+          },
+          "description": "向同一网络中的玩家显示服务器（游戏默认值：开启）。"
+        },
+        "verifyUsers": {
+          "label": "要求 factorio.com 账号",
+          "options": {
+            "true": "开启",
+            "false": "关闭"
+          },
+          "description": "只有拥有 factorio.com 账号的玩家才能加入（游戏默认值：开启）。"
+        },
+        "autosaveInterval": {
+          "label": "自动存档间隔（分钟）",
+          "description": "游戏默认值：10。留空则保留 server-settings.json 中的值。"
+        },
+        "autosaveSlots": {
+          "label": "自动存档槽位",
+          "description": "服务器轮流使用的自动存档数量（游戏默认值：5）。"
+        },
+        "afkKick": {
+          "label": "踢出挂机玩家（分钟）",
+          "description": "0 表示从不踢出（游戏默认值）。"
+        },
+        "autoPause": {
+          "label": "无人时暂停",
+          "options": {
+            "true": "开启",
+            "false": "关闭"
+          },
+          "description": "游戏默认值：开启，工厂会等待玩家。"
+        },
+        "allowCommands": {
+          "label": "控制台命令",
+          "options": {
+            "admins-only": "仅管理员",
+            "true": "所有人",
+            "false": "无人"
+          },
+          "description": "谁可以在游戏中使用命令（游戏默认值：仅管理员）。改变游戏的命令会关闭成就。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家通过 UDP 连接到这里。"
+        }
+      }
     }
   },
   "gameUpdates": {

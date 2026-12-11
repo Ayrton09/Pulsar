@@ -26,6 +26,7 @@ const steamApps: Readonly<Record<string, number>> = {
   kf2: 232090,
   l4d2: 550,
   necesse: 1169040,
+  factorio: 427520,
   palworld: 1623730,
   'project-zomboid': 108600,
   pvkii: 17570,

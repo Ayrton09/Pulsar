@@ -9297,6 +9297,102 @@
           "description": "プレイヤーはここに TCP と UDP で接続します。"
         }
       }
+    },
+    "factorio": {
+      "description": "Factorio のヘッドレスサーバー。ゲーム公式サイト (factorio.com) からダウンロードし、公開されているチェックサムで検証します。ゲームは Linux 版のみを公開しています。サーバーは saves フォルダー内で最も新しいセーブをプレイします。最初のインストールで saves/world.zip を作成し、アップロードしたセーブは最も新しくなるとプレイされます。設定は server-settings.json にあります。/promote <名前> でプレイヤーを管理者にできます。",
+      "variables": {
+        "version": {
+          "label": "ゲームのバージョン",
+          "description": "バージョン (2.1.25)、または最新の安定版なら latest。プレイヤーは同じバージョンが必要です。セーブは新しいバージョンにしか移行できません。"
+        },
+        "spaceAge": {
+          "label": "Space Age",
+          "description": "サーバーの最初のワールドで拡張版 Space Age を使うかどうか。使う場合、全プレイヤーが必要になります。サーバーのインストール時に選びます。セーブができた後は、Mod は mods/mod-list.json にあります。"
+        },
+        "name": {
+          "label": "サーバー名",
+          "description": "サーバーリストに表示されます。空欄にすると server-settings.json の値を保持します。"
+        },
+        "description": {
+          "label": "説明",
+          "description": "空欄にすると server-settings.json の値を保持します。"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "プレイヤーが参加するのに必要です。空欄にすると server-settings.json の値を保持します (既定ではなし)。"
+        },
+        "maxPlayers": {
+          "label": "スロット",
+          "description": "0 は無制限です (ゲームの既定値)。管理者は満員のサーバーにも参加できます。空欄にすると server-settings.json の値を保持します。"
+        },
+        "public": {
+          "label": "公開サーバーリスト",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          },
+          "description": "ゲームの公開リストにサーバーを載せます。factorio.com のアカウント (下のユーザー名とトークン) が必要です。既定ではオフです (ゲームのファイルではオンですが、アカウントがないとエラーを記録するだけです)。"
+        },
+        "username": {
+          "label": "factorio.com のユーザー名",
+          "description": "公開サーバーリスト用です。空欄にすると server-settings.json の値を保持します。"
+        },
+        "token": {
+          "label": "factorio.com のトークン",
+          "description": "公開サーバーリスト用: factorio.com のアカウントのプロフィールページにあるトークン。空欄にすると server-settings.json の値を保持します。"
+        },
+        "lan": {
+          "label": "LAN への告知",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          },
+          "description": "同じネットワークのプレイヤーにサーバーを表示します (ゲームの既定値: オン)。"
+        },
+        "verifyUsers": {
+          "label": "factorio.com アカウントを必須にする",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          },
+          "description": "factorio.com のアカウントを持つプレイヤーだけが参加できます (ゲームの既定値: オン)。"
+        },
+        "autosaveInterval": {
+          "label": "自動セーブの間隔 (分)",
+          "description": "ゲームの既定値: 10。空欄にすると server-settings.json の値を保持します。"
+        },
+        "autosaveSlots": {
+          "label": "自動セーブのスロット数",
+          "description": "サーバーが順番に使う自動セーブの数 (ゲームの既定値: 5)。"
+        },
+        "afkKick": {
+          "label": "放置プレイヤーをキックするまで (分)",
+          "description": "0 でキックしません (ゲームの既定値)。"
+        },
+        "autoPause": {
+          "label": "無人のとき一時停止",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          },
+          "description": "ゲームの既定値: オン。工場はプレイヤーが来るまで待ちます。"
+        },
+        "allowCommands": {
+          "label": "コンソールコマンド",
+          "options": {
+            "admins-only": "管理者のみ",
+            "true": "全員",
+            "false": "なし"
+          },
+          "description": "ゲーム内でコマンドを使える人 (ゲームの既定値: 管理者のみ)。ゲームを変えるコマンドを使うと実績が無効になります。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに UDP で接続します。"
+        }
+      }
     }
   },
   "gameUpdates": {

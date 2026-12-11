@@ -116,6 +116,14 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
                 .InstallAsync(serverDirectory, vintageStory.VersionVar is { } key ? variables.GetValueOrDefault(key) : null, progress, cancellationToken);
         }
 
+        if (step is FactorioServerStep factorio)
+        {
+            return await new FactorioInstaller(files, options.HttpHandler, GameFor(context, serverDirectory, FactorioInstaller.Program))
+                .InstallAsync(serverDirectory, factorio.VersionVar is { } key ? variables.GetValueOrDefault(key) : null,
+                    factorio.SpaceAgeVar is { } spaceAge && bool.TryParse(variables.GetValueOrDefault(spaceAge), out var on) && on,
+                    progress, cancellationToken);
+        }
+
         if (step is DotnetRuntimeStep dotnet)
         {
             await new DotnetRuntimeInstaller(files, options.HttpHandler, options.Platform).InstallAsync(serverDirectory, dotnet.Channel, progress, cancellationToken);
@@ -132,7 +140,8 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
     /// release's and the .NET runtime's (1.0.12).
     /// </summary>
     public static bool IsCheckable(InstallStep step) =>
-        step is SteamCmdStep or MinecraftServerStep or MinecraftBedrockStep or GitHubReleaseStep or DotnetRuntimeStep or VintageStoryServerStep;
+        step is SteamCmdStep or MinecraftServerStep or MinecraftBedrockStep or GitHubReleaseStep or DotnetRuntimeStep or VintageStoryServerStep
+            or FactorioServerStep;
 
     /// <summary>Installs <see cref="GitHubReleaseStep"/>s as addons are installed, recorded apart from the addons.</summary>
     private AddonInstaller Releases => new(files, options.HttpHandler, GitHubReleaseStep.RecordDirectory, options.Platform);
@@ -164,6 +173,8 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
             DotnetRuntimeStep dotnet => await new DotnetRuntimeInstaller(files, options.HttpHandler, options.Platform).CheckAsync(serverDirectory, dotnet.Channel, cancellationToken),
             VintageStoryServerStep vintageStory => await new VintageStoryInstaller(files, options.HttpHandler, options.Platform)
                 .CheckAsync(serverDirectory, vintageStory.VersionVar is { } key ? variables.GetValueOrDefault(key) : null, cancellationToken),
+            FactorioServerStep factorio => await new FactorioInstaller(files, options.HttpHandler, run: null)
+                .CheckAsync(serverDirectory, factorio.VersionVar is { } key ? variables.GetValueOrDefault(key) : null, cancellationToken),
             _ => null,
         };
     }
@@ -196,6 +207,10 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
                 && version != VintageStoryServerStep.Latest
                     ? $"Getting the Vintage Story {version} server from vintagestory.at, unless it is already installed"
                     : "Getting the latest Vintage Story server from vintagestory.at, unless it is already installed",
+            FactorioServerStep factorio => factorio.VersionVar is { } key && variables.GetValueOrDefault(key) is { Length: > 0 } version
+                && version != FactorioServerStep.Latest
+                    ? $"Getting the Factorio {version} headless server from factorio.com, unless it is already installed"
+                    : "Getting the latest Factorio headless server from factorio.com, unless it is already installed",
             EnsureDirectoryStep ensure => $"Creating the folder {ensure.Path}",
             WriteFileIfMissingStep write => $"Writing {write.Path} if it is missing",
             CopyFileIfMissingStep copy => $"Copying {copy.From} to {copy.To} if it is missing",
@@ -224,6 +239,16 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
     /// <summary>What runs the server's Java runtime as its account (Forge's and NeoForge's installers); null when nothing can.</summary>
     public JavaRunner? JavaFor(InstallContext? context, string serverDirectory) =>
         context is null || processes is null ? null : (arguments, cancellationToken) => RunJavaAsync(context, serverDirectory, arguments, cancellationToken);
+
+    /// <summary>A program of the server's game, as its account, in its folder; null where nothing can run as it.</summary>
+    private GameRunner? GameFor(InstallContext? context, string serverDirectory, string executable) =>
+        context is null || processes is null
+            ? null
+            : (arguments, cancellationToken) =>
+            {
+                context.Output?.Invoke($"Pulsar: running {executable} {string.Join(' ', arguments)}.\n");
+                return RunAsServerAsync(context, serverDirectory, executable, "", arguments, ConsoleMode.Pipes, "install.game", "The game", cancellationToken);
+            };
 
     /// <summary>
     /// The server's Java runtime, as its account, in its folder (an installer the publisher's checksum vouched for): what it

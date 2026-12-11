@@ -1250,7 +1250,7 @@ public sealed partial class GameUpdates(
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return (manifest.Update?.Steps ?? []).Any(s => s is SteamCmdStep or MinecraftServerStep or MinecraftBedrockStep or GitHubReleaseStep or DotnetRuntimeStep
-            or VintageStoryServerStep);
+            or VintageStoryServerStep or FactorioServerStep);
     }
 
     private AgentConnectionInfo? Connection(NodeId node) =>

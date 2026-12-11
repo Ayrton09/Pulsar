@@ -234,7 +234,7 @@ has_library() {
 # 32-bit ones SteamCMD and the older Steam servers use.
 require_tools() {
     local missing=() tool
-    for tool in jq flock useradd userdel getent systemd-run tar find; do
+    for tool in jq flock useradd userdel getent systemd-run tar find xz; do
         command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
     done
     local packages=()
@@ -246,6 +246,7 @@ require_tools() {
         getent) packages+=(libc-bin) ;;
         systemd-run) packages+=(systemd) ;;
         find) packages+=(findutils) ;;
+        xz) packages+=(xz-utils) ;;
         *) packages+=("$tool") ;;
         esac
     done

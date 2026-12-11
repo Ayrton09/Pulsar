@@ -9297,6 +9297,102 @@
           "description": "Los jugadores se conectan acá, por TCP y UDP."
         }
       }
+    },
+    "factorio": {
+      "description": "Servidor headless de Factorio, descargado del sitio del propio juego (factorio.com) y verificado con la suma que publica; el juego lo publica solo para Linux. El servidor juega la partida guardada más nueva de su carpeta saves: la primera instalación crea saves/world.zip, y una partida que subas se juega cuando es la más nueva. Sus ajustes están en server-settings.json. Hacé administrador a un jugador con /promote <nombre>.",
+      "variables": {
+        "version": {
+          "label": "Versión del juego",
+          "description": "Una versión (2.1.25), o latest para la última estable. Los jugadores necesitan la misma versión; una partida solo pasa a una versión más nueva."
+        },
+        "spaceAge": {
+          "label": "Space Age",
+          "description": "Si el primer mundo del servidor usa la expansión Space Age, que entonces todos los jugadores necesitan. Se elige al instalar el servidor: cuando ya tiene una partida guardada, sus mods están en mods/mod-list.json."
+        },
+        "name": {
+          "label": "Nombre del servidor",
+          "description": "Se muestra en la lista de servidores. Dejalo vacío para conservar el de server-settings.json."
+        },
+        "description": {
+          "label": "Descripción",
+          "description": "Dejalo vacío para conservar el de server-settings.json."
+        },
+        "password": {
+          "label": "Contraseña para entrar",
+          "description": "Los jugadores la necesitan para entrar. Dejala vacía para conservar la de server-settings.json (ninguna por defecto)."
+        },
+        "maxPlayers": {
+          "label": "Lugares",
+          "description": "0 es sin límite (el valor del juego). Los administradores pueden entrar a un servidor lleno. Dejalo vacío para conservar el de server-settings.json."
+        },
+        "public": {
+          "label": "Lista pública de servidores",
+          "options": {
+            "true": "Prendida",
+            "false": "Apagada"
+          },
+          "description": "Publica el servidor en la lista pública del juego, que necesita una cuenta de factorio.com: su nombre de usuario y su token, más abajo. Apagada por defecto (el archivo del juego dice prendida, y sin cuenta solo anota un error)."
+        },
+        "username": {
+          "label": "Usuario de factorio.com",
+          "description": "Para la lista pública de servidores. Dejalo vacío para conservar el de server-settings.json."
+        },
+        "token": {
+          "label": "Token de factorio.com",
+          "description": "Para la lista pública de servidores: el token de la página de perfil de tu cuenta en factorio.com. Dejalo vacío para conservar el de server-settings.json."
+        },
+        "lan": {
+          "label": "Anuncio en la red local",
+          "options": {
+            "true": "Prendido",
+            "false": "Apagado"
+          },
+          "description": "Muestra el servidor a los jugadores de la misma red (el valor del juego: prendido)."
+        },
+        "verifyUsers": {
+          "label": "Exigir cuentas de factorio.com",
+          "options": {
+            "true": "Prendido",
+            "false": "Apagado"
+          },
+          "description": "Solo pueden entrar jugadores con una cuenta de factorio.com (el valor del juego: prendido)."
+        },
+        "autosaveInterval": {
+          "label": "Autoguardado cada (minutos)",
+          "description": "El valor del juego: 10. Dejalo vacío para conservar el de server-settings.json."
+        },
+        "autosaveSlots": {
+          "label": "Espacios de autoguardado",
+          "description": "Cuántos autoguardados va rotando el servidor (el valor del juego: 5)."
+        },
+        "afkKick": {
+          "label": "Echar inactivos después de (minutos)",
+          "description": "0 no echa nunca (el valor del juego)."
+        },
+        "autoPause": {
+          "label": "Pausar sin jugadores",
+          "options": {
+            "true": "Prendido",
+            "false": "Apagado"
+          },
+          "description": "El valor del juego: prendido, así la fábrica espera a sus jugadores."
+        },
+        "allowCommands": {
+          "label": "Comandos de consola",
+          "options": {
+            "admins-only": "Solo administradores",
+            "true": "Todos",
+            "false": "Nadie"
+          },
+          "description": "Quién puede usar comandos en el juego (el valor del juego: solo administradores). Los comandos que cambian la partida desactivan los logros."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Juego",
+          "description": "Los jugadores se conectan acá, por UDP."
+        }
+      }
     }
   },
   "gameUpdates": {

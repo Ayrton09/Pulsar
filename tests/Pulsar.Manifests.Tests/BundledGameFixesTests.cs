@@ -218,4 +218,17 @@ public sealed class BundledGameFixesTests
         Assert.Equal(addons["sourcemod"].KeepList, addons["sourcemod-dev"].KeepList);
         Assert.True(ManifestFeatures.UsesAddonKeep(manifest));
     }
+
+    /// <summary>1.1.9: Factorio's save is confirmed by the game's own log line, never by a player writing it in the chat.</summary>
+    [Fact]
+    public void FactoriosSaveIsConfirmedByTheGameNotByAChatLine()
+    {
+        var pattern = new System.Text.RegularExpressions.Regex(TestManifests.Load("factorio").Backup!.Save!.Confirmation!,
+            System.Text.RegularExpressions.RegexOptions.NonBacktracking | System.Text.RegularExpressions.RegexOptions.Multiline);
+
+        Assert.Matches(pattern, "  10.065 Info AppManagerStates.cpp:2131: Saving finished");
+        Assert.Matches(pattern, "1234.500 Info AppManagerStates.cpp:2131: Saving finished\r");
+        Assert.DoesNotMatch(pattern, "2026-12-11 21:10:02 [CHAT] someone: Saving finished");
+        Assert.DoesNotMatch(pattern, "2026-12-11 21:10:02 [CHAT] someone: 10.065 Info AppManagerStates.cpp:1: Saving finished");
+    }
 }

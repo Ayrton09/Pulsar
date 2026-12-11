@@ -1,0 +1,334 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "factorio",
+  "version": "1.0.0",
+  "name": "Factorio",
+  "description": "Factorio headless server, downloaded from the game's own site (factorio.com) and checked against the checksum it lists; the game publishes it for Linux only. The server plays the newest save in its saves folder: the first install makes saves/world.zip, and a save you upload plays once it is the newest. Its settings are server-settings.json. Make a player an admin with /promote <name>.",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 2,
+    "minMemoryMb": 2048
+  },
+  "variables": [
+    {
+      "key": "version",
+      "label": "Game version",
+      "type": "string",
+      "default": "latest",
+      "maxLength": 16,
+      "pattern": "^(latest|[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,4})$",
+      "description": "A version (2.1.25), or latest for the latest stable one. Players need the same version; a save goes to a newer version only."
+    },
+    {
+      "key": "spaceAge",
+      "label": "Space Age",
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the server's first world uses the Space Age expansion, which every player then needs. Chosen when the server is installed: once it has a save, its mods are in mods/mod-list.json."
+    },
+    {
+      "key": "name",
+      "label": "Server name",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[^\"\\\\]{1,64}$",
+      "description": "Shown in the server list. Leave it empty to keep the one in server-settings.json."
+    },
+    {
+      "key": "description",
+      "label": "Description",
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^[^\"\\\\]{1,256}$",
+      "description": "Leave it empty to keep the one in server-settings.json."
+    },
+    {
+      "key": "password",
+      "label": "Join password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 64,
+      "pattern": "^[^\"\\\\]{1,64}$",
+      "description": "Players need it to join. Leave it empty to keep the one in server-settings.json (none by default)."
+    },
+    {
+      "key": "maxPlayers",
+      "label": "Slots",
+      "type": "integer",
+      "min": 0,
+      "max": 65535,
+      "description": "0 is no limit (the game's own). Admins can join a full server. Leave it empty to keep the one in server-settings.json."
+    },
+    {
+      "key": "public",
+      "label": "Public server list",
+      "type": "enum",
+      "default": "false",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "Lists the server on the game's public list, which needs a factorio.com account: its user name and token below. Off by default (the game's own file says on, and without an account it only logs an error)."
+    },
+    {
+      "key": "username",
+      "label": "factorio.com user name",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_.-]{1,64}$",
+      "description": "For the public server list. Leave it empty to keep the one in server-settings.json."
+    },
+    {
+      "key": "token",
+      "label": "factorio.com token",
+      "type": "string",
+      "secret": true,
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9]{1,64}$",
+      "description": "For the public server list: the token of your account's profile page on factorio.com. Leave it empty to keep the one in server-settings.json."
+    },
+    {
+      "key": "lan",
+      "label": "LAN broadcast",
+      "type": "enum",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "Shows the server to players on the same network (the game's own: on)."
+    },
+    {
+      "key": "verifyUsers",
+      "label": "Require factorio.com accounts",
+      "type": "enum",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "Only players with a factorio.com account can join (the game's own: on)."
+    },
+    {
+      "key": "autosaveInterval",
+      "label": "Autosave every (minutes)",
+      "type": "integer",
+      "min": 1,
+      "max": 1440,
+      "description": "The game's own: 10. Leave it empty to keep the one in server-settings.json."
+    },
+    {
+      "key": "autosaveSlots",
+      "label": "Autosave slots",
+      "type": "integer",
+      "min": 1,
+      "max": 100,
+      "description": "How many autosaves the server cycles through (the game's own: 5)."
+    },
+    {
+      "key": "afkKick",
+      "label": "Kick idle players after (minutes)",
+      "type": "integer",
+      "min": 0,
+      "max": 1440,
+      "description": "0 never kicks (the game's own)."
+    },
+    {
+      "key": "autoPause",
+      "label": "Pause when empty",
+      "type": "enum",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "The game's own: on, so the factory waits for its players."
+    },
+    {
+      "key": "allowCommands",
+      "label": "Console commands",
+      "type": "enum",
+      "options": [
+        {
+          "value": "admins-only",
+          "label": "Admins only"
+        },
+        {
+          "value": "true",
+          "label": "Everyone"
+        },
+        {
+          "value": "false",
+          "label": "No one"
+        }
+      ],
+      "description": "Who may use commands in game (the game's own: admins only). Commands that change the game turn off achievements."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "udp"
+      ],
+      "default": 34197,
+      "description": "Players connect here, over UDP."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "factorioServer",
+        "versionVar": "version",
+        "spaceAgeVar": "spaceAge"
+      },
+      {
+        "type": "copyFileIfMissing",
+        "from": "data/server-settings.example.json",
+        "to": "server-settings.json"
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "factorioServer",
+        "versionVar": "version",
+        "spaceAgeVar": "spaceAge"
+      },
+      {
+        "type": "copyFileIfMissing",
+        "from": "data/server-settings.example.json",
+        "to": "server-settings.json"
+      }
+    ]
+  },
+  "runtime": {
+    "linux-x64": {
+      "executable": "bin/x64/factorio",
+      "arguments": [
+        "--start-server-load-latest",
+        "--server-settings",
+        "{{server.dir}}/server-settings.json",
+        "--port",
+        "{{port.game}}",
+        "--bind",
+        "{{port.game.ip}}"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8"
+      }
+    }
+  },
+  "configFiles": [
+    {
+      "path": "server-settings.json",
+      "format": "json",
+      "mode": "patch",
+      "set": {
+        "/name": "{{var.name}}",
+        "/description": "{{var.description}}",
+        "/game_password": "{{var.password}}",
+        "/max_players": "{{var.maxPlayers}}",
+        "/visibility/public": "{{var.public}}",
+        "/visibility/lan": "{{var.lan}}",
+        "/username": "{{var.username}}",
+        "/token": "{{var.token}}",
+        "/require_user_verification": "{{var.verifyUsers}}",
+        "/autosave_interval": "{{var.autosaveInterval}}",
+        "/autosave_slots": "{{var.autosaveSlots}}",
+        "/afk_autokick_interval": "{{var.afkKick}}",
+        "/auto_pause": "{{var.autoPause}}",
+        "/allow_commands": "{{var.allowCommands}}"
+      },
+      "keepIfEmpty": [
+        "/name",
+        "/description",
+        "/game_password",
+        "/max_players",
+        "/visibility/lan",
+        "/username",
+        "/token",
+        "/require_user_verification",
+        "/autosave_interval",
+        "/autosave_slots",
+        "/afk_autokick_interval",
+        "/auto_pause",
+        "/allow_commands"
+      ]
+    }
+  ],
+  "readiness": {
+    "type": "logPattern",
+    "pattern": "changing state from\\(CreatingGame\\) to\\(InGame\\)",
+    "timeoutSeconds": 600
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "consoleCommand",
+        "command": "/quit"
+      }
+    ],
+    "timeoutSeconds": 120
+  },
+  "commands": {
+    "broadcast": "/shout {{message}}",
+    "players": {
+      "kick": "/kick {{player}}",
+      "ban": "/ban {{player}}",
+      "unban": "/unban {{player}}",
+      "adminAdd": "/promote {{player}}",
+      "adminRemove": "/demote {{player}}"
+    }
+  },
+  "backup": {
+    "include": [
+      "saves/**",
+      "mods/**",
+      "config/**",
+      "server-settings.json",
+      "server-adminlist.json",
+      "server-banlist.json",
+      "server-whitelist.json",
+      "player-data.json"
+    ],
+    "save": {
+      "commands": [
+        "/save"
+      ],
+      "confirmation": "^ *[0-9]+\\.[0-9]+ Info AppManagerStates\\.cpp:[0-9]+: Saving finished\\r?$",
+      "timeoutSeconds": 120
+    }
+  }
+}

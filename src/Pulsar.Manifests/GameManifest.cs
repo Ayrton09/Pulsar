@@ -379,6 +379,7 @@ public sealed record InstallDefinition(IReadOnlyList<InstallStep> Steps);
 [JsonDerivedType(typeof(GitHubReleaseStep), "githubRelease")]
 [JsonDerivedType(typeof(DotnetRuntimeStep), "dotnetRuntime")]
 [JsonDerivedType(typeof(VintageStoryServerStep), "vintageStoryServer")]
+[JsonDerivedType(typeof(FactorioServerStep), "factorioServer")]
 public abstract record InstallStep;
 
 /// <summary>
@@ -505,6 +506,35 @@ public sealed record VintageStoryServerStep(string? VersionVar = null) : Install
 
     /// <summary>The game's own folder (<c>--dataPath</c>), which the archive must not hold.</summary>
     public const string DataFolder = "data";
+}
+
+/// <summary>
+/// Installs Factorio's headless server from the game's own site (Pulsar 1.1.9, Linux only: the game publishes no Windows
+/// server): the chosen version's .tar.xz, checked against the SHA-256 the site lists, decompressed with the node's xz and
+/// unpacked into the server directory without its top folder. The game's own files (its <c>saves</c>, <c>mods</c>,
+/// <c>config</c>, settings and lists) are never written by an update, and an update removes the previous version's files
+/// the new one no longer has. Before the first world is made, <see cref="ModList"/> is written with the Space Age
+/// expansion's mods on or off as <see cref="SpaceAgeVar"/> says (the game turns them on by default, and a world made with
+/// them shuts out players without the expansion); then, while <see cref="SaveFolder"/> holds no save, the game makes
+/// <see cref="FirstSave"/>, run as the server's account.
+/// </summary>
+/// <param name="VersionVar">A variable holding the version ("2.1.25", or "latest" for the latest stable one); latest without one.</param>
+/// <param name="SpaceAgeVar">A boolean variable: whether a new server's world uses the expansion; off without one.</param>
+public sealed record FactorioServerStep(string? VersionVar = null, string? SpaceAgeVar = null) : InstallStep
+{
+    public const string Latest = "latest";
+
+    /// <summary>The game's saves; the server plays the newest (<c>--start-server-load-latest</c>).</summary>
+    public const string SaveFolder = "saves";
+
+    /// <summary>The world the step makes while there is no save.</summary>
+    public const string FirstSave = "saves/world.zip";
+
+    /// <summary>Which of the game's mods are on: written only while missing, before the first world.</summary>
+    public const string ModList = "mods/mod-list.json";
+
+    /// <summary>The mods of the Space Age expansion, which ship with the server.</summary>
+    public static readonly IReadOnlyList<string> ExpansionMods = ["elevated-rails", "quality", "recycler", "space-age"];
 }
 
 /// <summary>

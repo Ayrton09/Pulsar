@@ -9297,6 +9297,102 @@
           "description": "Spieler verbinden sich hier, über TCP und UDP."
         }
       }
+    },
+    "factorio": {
+      "description": "Headless-Server von Factorio, von der Website des Spiels (factorio.com) geladen und mit der dort veröffentlichten Prüfsumme geprüft; das Spiel veröffentlicht ihn nur für Linux. Der Server spielt den neuesten Spielstand in seinem Ordner saves: Die erste Installation erstellt saves/world.zip, und ein hochgeladener Spielstand wird gespielt, sobald er der neueste ist. Seine Einstellungen stehen in server-settings.json. Mach einen Spieler mit /promote <Name> zum Admin.",
+      "variables": {
+        "version": {
+          "label": "Spielversion",
+          "description": "Eine Version (2.1.25) oder latest für die neueste stabile. Spieler brauchen dieselbe Version; ein Spielstand geht nur auf eine neuere Version."
+        },
+        "spaceAge": {
+          "label": "Space Age",
+          "description": "Ob die erste Welt des Servers die Erweiterung Space Age nutzt, die dann jeder Spieler braucht. Wird bei der Installation des Servers gewählt: Sobald er einen Spielstand hat, stehen seine Mods in mods/mod-list.json."
+        },
+        "name": {
+          "label": "Servername",
+          "description": "Wird in der Serverliste angezeigt. Leer lassen, um den aus server-settings.json zu behalten."
+        },
+        "description": {
+          "label": "Beschreibung",
+          "description": "Leer lassen, um den aus server-settings.json zu behalten."
+        },
+        "password": {
+          "label": "Beitrittspasswort",
+          "description": "Spieler brauchen es zum Beitreten. Leer lassen, um das aus server-settings.json zu behalten (standardmäßig keins)."
+        },
+        "maxPlayers": {
+          "label": "Plätze",
+          "description": "0 bedeutet kein Limit (der Wert des Spiels). Admins können einem vollen Server beitreten. Leer lassen, um den aus server-settings.json zu behalten."
+        },
+        "public": {
+          "label": "Öffentliche Serverliste",
+          "options": {
+            "true": "An",
+            "false": "Aus"
+          },
+          "description": "Listet den Server in der öffentlichen Liste des Spiels, wofür ein factorio.com-Konto nötig ist: sein Benutzername und sein Token, unten. Standardmäßig aus (die Datei des Spiels sagt an, und ohne Konto wird nur ein Fehler protokolliert)."
+        },
+        "username": {
+          "label": "factorio.com-Benutzername",
+          "description": "Für die öffentliche Serverliste. Leer lassen, um den aus server-settings.json zu behalten."
+        },
+        "token": {
+          "label": "factorio.com-Token",
+          "description": "Für die öffentliche Serverliste: das Token von der Profilseite deines Kontos auf factorio.com. Leer lassen, um das aus server-settings.json zu behalten."
+        },
+        "lan": {
+          "label": "LAN-Ankündigung",
+          "options": {
+            "true": "An",
+            "false": "Aus"
+          },
+          "description": "Zeigt den Server Spielern im selben Netzwerk (der Wert des Spiels: an)."
+        },
+        "verifyUsers": {
+          "label": "factorio.com-Konten verlangen",
+          "options": {
+            "true": "An",
+            "false": "Aus"
+          },
+          "description": "Nur Spieler mit einem factorio.com-Konto können beitreten (der Wert des Spiels: an)."
+        },
+        "autosaveInterval": {
+          "label": "Autospeichern alle (Minuten)",
+          "description": "Der Wert des Spiels: 10. Leer lassen, um den aus server-settings.json zu behalten."
+        },
+        "autosaveSlots": {
+          "label": "Autospeicher-Plätze",
+          "description": "Wie viele Autospeicherstände der Server reihum nutzt (der Wert des Spiels: 5)."
+        },
+        "afkKick": {
+          "label": "Inaktive kicken nach (Minuten)",
+          "description": "0 kickt nie (der Wert des Spiels)."
+        },
+        "autoPause": {
+          "label": "Pausieren, wenn leer",
+          "options": {
+            "true": "An",
+            "false": "Aus"
+          },
+          "description": "Der Wert des Spiels: an, so wartet die Fabrik auf ihre Spieler."
+        },
+        "allowCommands": {
+          "label": "Konsolenbefehle",
+          "options": {
+            "admins-only": "Nur Admins",
+            "true": "Alle",
+            "false": "Niemand"
+          },
+          "description": "Wer im Spiel Befehle nutzen darf (der Wert des Spiels: nur Admins). Befehle, die das Spiel ändern, schalten die Erfolge ab."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Spieler verbinden sich hier, über UDP."
+        }
+      }
     }
   },
   "gameUpdates": {

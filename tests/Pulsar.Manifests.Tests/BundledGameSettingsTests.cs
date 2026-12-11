@@ -35,7 +35,10 @@ public sealed class BundledGameSettingsTests
             .ToDictionary(v => v.Key, v => (string?)Sample(v), StringComparer.Ordinal);
         var unset = Render(manifest, required);
 
-        var options = manifest.VariableList.Where(v => !v.Required && !v.Secret && (v.Default is null || v.Type == VariableType.Boolean)).ToList();
+        // Factorio's Space Age choice is the install's (the first world's mods), not the start's.
+        var installOnly = (manifest.Install?.Steps ?? []).OfType<FactorioServerStep>().Select(s => s.SpaceAgeVar).OfType<string>().ToHashSet(StringComparer.Ordinal);
+        var options = manifest.VariableList.Where(v => !v.Required && !v.Secret && (v.Default is null || v.Type == VariableType.Boolean)
+            && !installOnly.Contains(v.Key)).ToList();
         Assert.NotEmpty(options);
         foreach (var option in options)
         {
@@ -97,8 +100,8 @@ public sealed class BundledGameSettingsTests
         else
         {
             // Arma Reforger's file must have a name; AO 2027's name came with template 1.0.6, Icarus' with 1.2.0, ARK:
-            // Survival Evolved's and Vintage Story's with their first: Pulsar never wrote one before.
-            Assert.Contains(game, (string[])["arma-reforger", "ao2027", "icarus", "ark-se", "vintage-story"]);
+            // Survival Evolved's, Vintage Story's and Factorio's with their first: Pulsar never wrote one before.
+            Assert.Contains(game, (string[])["arma-reforger", "ao2027", "icarus", "ark-se", "vintage-story", "factorio"]);
         }
     }
 
@@ -157,8 +160,10 @@ public sealed class BundledGameSettingsTests
     {
         // Every port, optional ones too, on its usual number.
         var ports = manifest.PortList.ToDictionary(p => p.Name, p => new PortAssignment(PortAssignment.AnyAddress, p.Default), StringComparer.Ordinal);
-        return LaunchPlanRenderer.Render(manifest, ManifestValidator.WindowsX64,
-            new ServerBinding("abcd1234", values, ports, RconPassword: Rcon, Directory: @"D:\Pulsar\servers\abcd1234"));
+        // A Linux-only game (Factorio's server) on Linux; the others on Windows.
+        var linux = !manifest.Runtime.ContainsKey(ManifestValidator.WindowsX64);
+        return LaunchPlanRenderer.Render(manifest, linux ? ManifestValidator.LinuxX64 : ManifestValidator.WindowsX64,
+            new ServerBinding("abcd1234", values, ports, RconPassword: Rcon, Directory: linux ? "/srv/pulsar/servers/abcd1234" : @"D:\Pulsar\servers\abcd1234"));
     }
 
     /// <summary>What the game reads: its arguments, the lines written into its files and the commands sent once it is ready.</summary>

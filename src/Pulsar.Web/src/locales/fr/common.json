@@ -9297,6 +9297,102 @@
           "description": "Les joueurs se connectent ici, en TCP et UDP."
         }
       }
+    },
+    "factorio": {
+      "description": "Serveur headless de Factorio, téléchargé depuis le site du jeu (factorio.com) et vérifié avec la somme qu'il publie ; le jeu ne le publie que pour Linux. Le serveur joue la sauvegarde la plus récente de son dossier saves : la première installation crée saves/world.zip, et une sauvegarde que vous envoyez est jouée dès qu'elle est la plus récente. Ses réglages sont dans server-settings.json. Nommez un joueur administrateur avec /promote <nom>.",
+      "variables": {
+        "version": {
+          "label": "Version du jeu",
+          "description": "Une version (2.1.25), ou latest pour la dernière stable. Les joueurs ont besoin de la même version ; une sauvegarde ne passe qu'à une version plus récente."
+        },
+        "spaceAge": {
+          "label": "Space Age",
+          "description": "Si le premier monde du serveur utilise l'extension Space Age, que tous les joueurs doivent alors avoir. Choisi à l'installation du serveur : une fois qu'il a une sauvegarde, ses mods sont dans mods/mod-list.json."
+        },
+        "name": {
+          "label": "Nom du serveur",
+          "description": "Affiché dans la liste des serveurs. Laissez vide pour garder celui de server-settings.json."
+        },
+        "description": {
+          "label": "Description",
+          "description": "Laissez vide pour garder celui de server-settings.json."
+        },
+        "password": {
+          "label": "Mot de passe pour rejoindre",
+          "description": "Les joueurs en ont besoin pour rejoindre. Laissez vide pour garder celui de server-settings.json (aucun par défaut)."
+        },
+        "maxPlayers": {
+          "label": "Places",
+          "description": "0 signifie sans limite (la valeur du jeu). Les administrateurs peuvent rejoindre un serveur plein. Laissez vide pour garder celui de server-settings.json."
+        },
+        "public": {
+          "label": "Liste publique des serveurs",
+          "options": {
+            "true": "Activée",
+            "false": "Désactivée"
+          },
+          "description": "Publie le serveur dans la liste publique du jeu, qui demande un compte factorio.com : son nom d'utilisateur et son jeton, ci-dessous. Désactivée par défaut (le fichier du jeu dit activée, et sans compte il ne fait qu'enregistrer une erreur)."
+        },
+        "username": {
+          "label": "Nom d'utilisateur factorio.com",
+          "description": "Pour la liste publique des serveurs. Laissez vide pour garder celui de server-settings.json."
+        },
+        "token": {
+          "label": "Jeton factorio.com",
+          "description": "Pour la liste publique des serveurs : le jeton de la page de profil de votre compte sur factorio.com. Laissez vide pour garder celui de server-settings.json."
+        },
+        "lan": {
+          "label": "Annonce sur le réseau local",
+          "options": {
+            "true": "Activé",
+            "false": "Désactivé"
+          },
+          "description": "Montre le serveur aux joueurs du même réseau (la valeur du jeu : activé)."
+        },
+        "verifyUsers": {
+          "label": "Exiger un compte factorio.com",
+          "options": {
+            "true": "Activé",
+            "false": "Désactivé"
+          },
+          "description": "Seuls les joueurs ayant un compte factorio.com peuvent rejoindre (la valeur du jeu : activé)."
+        },
+        "autosaveInterval": {
+          "label": "Sauvegarde auto toutes les (minutes)",
+          "description": "La valeur du jeu : 10. Laissez vide pour garder celle de server-settings.json."
+        },
+        "autosaveSlots": {
+          "label": "Emplacements de sauvegarde auto",
+          "description": "Combien de sauvegardes auto le serveur fait tourner (la valeur du jeu : 5)."
+        },
+        "afkKick": {
+          "label": "Expulser les inactifs après (minutes)",
+          "description": "0 n'expulse jamais (la valeur du jeu)."
+        },
+        "autoPause": {
+          "label": "Pause quand vide",
+          "options": {
+            "true": "Activé",
+            "false": "Désactivé"
+          },
+          "description": "La valeur du jeu : activé, l'usine attend ainsi ses joueurs."
+        },
+        "allowCommands": {
+          "label": "Commandes de console",
+          "options": {
+            "admins-only": "Administrateurs seulement",
+            "true": "Tout le monde",
+            "false": "Personne"
+          },
+          "description": "Qui peut utiliser des commandes en jeu (la valeur du jeu : administrateurs seulement). Les commandes qui changent la partie désactivent les succès."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici, en UDP."
+        }
+      }
     }
   },
   "gameUpdates": {

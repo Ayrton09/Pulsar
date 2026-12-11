@@ -18,6 +18,14 @@ internal abstract class ServerArchive : IDisposable
 
     public abstract void Dispose();
 
+    /// <summary>
+    /// A plain tar the agent decompressed itself (Pulsar 1.1.9: Factorio's .tar.xz, through the node's xz), read with the
+    /// same rules as a .tar.gz's.
+    /// </summary>
+    /// <param name="tar">The tar (a file: it is read twice), left open.</param>
+    public static ServerArchive OpenTar(Stream tar, string name, long maximumRead, int maximumEntries, Func<string, Exception> refused) =>
+        new TarServerArchive(open: null, tar, name, maximumRead, maximumEntries, refused);
+
     public static bool IsTarGz(string name) =>
         name.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".tgz", StringComparison.OrdinalIgnoreCase);
 
@@ -111,10 +119,10 @@ internal sealed class ZipServerArchive(Stream download, string? within = null) :
 /// it, and a file's content ends where its header says. What either reading decompresses is counted, headers and
 /// skipped data included: past <c>maximumRead</c>, the archive is refused (a small download can hold far more).
 /// </summary>
-/// <param name="open">Opens the tar's bytes from their start (the gzip's decompression, or the zip's entry).</param>
+/// <param name="open">Opens the tar's bytes from their start (the gzip's decompression, or the zip's entry); null when the download is the tar.</param>
 /// <param name="leftOut">The symbolic links (by their names in the tar) that are skipped instead of refused.</param>
 /// <param name="zip">The zip the tar is in, disposed with it.</param>
-internal sealed class TarServerArchive(Func<Stream> open, Stream download, string name, long maximumRead, int maximumEntries,
+internal sealed class TarServerArchive(Func<Stream>? open, Stream download, string name, long maximumRead, int maximumEntries,
     Func<string, Exception> refused, Func<string, bool>? leftOut = null, ServerArchive? zip = null) : ServerArchive
 {
     public override IReadOnlyList<(string Name, long Length, bool Program)> Files()
@@ -135,8 +143,8 @@ internal sealed class TarServerArchive(Func<Stream> open, Stream download, strin
     private void Read(Action<TarEntry> file)
     {
         download.Seek(0, SeekOrigin.Begin);
-        using var source = open();
-        using var counted = new BoundedReadStream(source, maximumRead, () => refused($"{name} is larger than Pulsar unpacks."));
+        using var opened = open?.Invoke();
+        using var counted = new BoundedReadStream(opened ?? download, maximumRead, () => refused($"{name} is larger than Pulsar unpacks."));
         using var reader = new TarReader(counted, leaveOpen: true);
         var entries = 0;
         while (reader.GetNextEntry() is { } entry)

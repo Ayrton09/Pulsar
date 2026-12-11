@@ -289,7 +289,7 @@
     "InstallStep": {
       "type": "object",
       "required": ["type"],
-      "properties": { "type": { "enum": ["steamcmd", "ensureDirectory", "writeFileIfMissing", "testGameServer", "minecraftServer", "minecraftBedrock", "copyFileIfMissing", "githubRelease", "dotnetRuntime", "vintageStoryServer"] } },
+      "properties": { "type": { "enum": ["steamcmd", "ensureDirectory", "writeFileIfMissing", "testGameServer", "minecraftServer", "minecraftBedrock", "copyFileIfMissing", "githubRelease", "dotnetRuntime", "vintageStoryServer", "factorioServer"] } },
       "oneOf": [
         { "$ref": "#/$defs/SteamCmdStep" },
         { "$ref": "#/$defs/EnsureDirectoryStep" },
@@ -300,7 +300,8 @@
         { "$ref": "#/$defs/CopyFileIfMissingStep" },
         { "$ref": "#/$defs/GitHubReleaseStep" },
         { "$ref": "#/$defs/DotnetRuntimeStep" },
-        { "$ref": "#/$defs/VintageStoryServerStep" }
+        { "$ref": "#/$defs/VintageStoryServerStep" },
+        { "$ref": "#/$defs/FactorioServerStep" }
       ]
     },
     "SteamCmdStep": {
@@ -377,6 +378,17 @@
       "properties": {
         "type": { "const": "vintageStoryServer" },
         "versionVar": { "type": "string", "description": "A variable holding the version ('1.22.7', or 'latest' for the latest stable one)." }
+      }
+    },
+    "FactorioServerStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "description": "Factorio's headless server from the game's own site (Pulsar 1.1.9, Linux only): the version's .tar.xz, checked against the SHA-256 the site lists; writes mods/mod-list.json with the Space Age mods as chosen and makes saves/world.zip while there is no save.",
+      "properties": {
+        "type": { "const": "factorioServer" },
+        "versionVar": { "type": "string", "description": "A variable holding the version ('2.1.25', or 'latest' for the latest stable one)." },
+        "spaceAgeVar": { "type": "string", "description": "A boolean variable: whether a new server's world uses the Space Age expansion (off without one)." }
       }
     },
     "CopyFileIfMissingStep": {
