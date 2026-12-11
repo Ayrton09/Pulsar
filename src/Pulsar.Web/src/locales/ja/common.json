@@ -9091,6 +9091,22 @@
         "logDays": {
           "label": "ログの保存日数",
           "description": "data/logs に残すゲームのログの日数。0 ならコンソールのみ。空欄なら Server.ini の LogDias のままです。"
+        },
+        "publicPage": {
+          "label": "公開ステータスページ",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          },
+          "description": "Web ポートの estado.html：接続中のプレイヤーとランキング（マップ、位置、アカウント、アドレスは含みません）。オフにするとページとパネルのプレイヤー一覧が消えます。空欄なら PaginaPublica は Server.ini のまま（ゲーム既定：オン）。"
+        },
+        "trustedProxy": {
+          "label": "信頼するリバースプロキシ",
+          "description": "Web クライアントの前にあるリバースプロキシのアドレス（カンマ区切り。同じマシンなら 127.0.0.1,::1）。各プレイヤーのアドレスはプロキシの X-Forwarded-For から読まれます。設定しないと全員がプロキシのアドレスになり、アドレスごとの制限で全員がまとめて止められます。空欄なら ProxyDeConfianza は Server.ini のまま（空：どのヘッダーも信用しません）。"
+        },
+        "allowedOrigins": {
+          "label": "その他の許可する Web オリジン",
+          "description": "ゲームの WebSocket を開けるページのその他のドメイン（カンマ区切り）。Web クライアントをサーバーとは別のドメインから配信する場合にのみ必要です。空欄なら OrigenesPermitidos は Server.ini のまま（空：サーバー自身のみ）。"
         }
       },
       "ports": {

@@ -9091,6 +9091,22 @@
         "logDays": {
           "label": "Días de logs",
           "description": "Días de logs del juego en data/logs a conservar. 0: solo consola. Si lo dejás vacío, LogDias queda como está en Server.ini."
+        },
+        "publicPage": {
+          "label": "Página pública de estado",
+          "options": {
+            "1": "Prendida",
+            "0": "Apagada"
+          },
+          "description": "estado.html en el puerto web: quiénes están conectados y la tabla de posiciones, sin mapas, posiciones, cuentas ni direcciones. Apagada, desaparecen la página y la lista de jugadores del panel. Vacío, PaginaPublica queda como la tenga Server.ini (la del juego: prendida)."
+        },
+        "trustedProxy": {
+          "label": "Reverse proxy de confianza",
+          "description": "Las direcciones del reverse proxy que está delante del cliente web, separadas por coma (127.0.0.1,::1 en la misma máquina). La dirección de cada jugador sale entonces del X-Forwarded-For del proxy; sin esto todos los jugadores tienen la dirección del proxy y los topes por dirección los frenan a todos juntos. Vacío, ProxyDeConfianza queda como la tenga Server.ini (vacío: no se le cree a ninguna cabecera)."
+        },
+        "allowedOrigins": {
+          "label": "Otros orígenes web permitidos",
+          "description": "Otros dominios cuyas páginas pueden abrir el WebSocket del juego, separados por coma: sólo hace falta si el cliente web se sirve desde otro dominio que el servidor. Vacío, OrigenesPermitidos queda como la tenga Server.ini (vacío: sólo el del propio servidor)."
         }
       },
       "ports": {

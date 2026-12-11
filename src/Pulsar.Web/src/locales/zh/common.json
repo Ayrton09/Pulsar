@@ -9091,6 +9091,22 @@
         "logDays": {
           "label": "日志天数",
           "description": "在 data/logs 中保留游戏日志的天数。0：仅控制台。留空则保留 Server.ini 中的 LogDias。"
+        },
+        "publicPage": {
+          "label": "公开状态页",
+          "options": {
+            "1": "开启",
+            "0": "关闭"
+          },
+          "description": "Web 端口上的 estado.html：在线玩家和排行榜，不含地图、位置、账号或地址。关闭后，该页面和面板的玩家列表都会消失。留空则 PaginaPublica 保持 Server.ini 中的值（游戏默认：开启）。"
+        },
+        "trustedProxy": {
+          "label": "受信任的反向代理",
+          "description": "Web 客户端前面的反向代理地址，用逗号分隔（同一台机器为 127.0.0.1,::1）。之后每个玩家的地址从代理的 X-Forwarded-For 读取；不设置时所有玩家都是代理的地址，按地址的限制会把他们一起拦住。留空则 ProxyDeConfianza 保持 Server.ini 中的值（空：不信任任何请求头）。"
+        },
+        "allowedOrigins": {
+          "label": "其他允许的 Web 来源",
+          "description": "可以打开游戏 WebSocket 的其他域名页面，用逗号分隔：只有当 Web 客户端从与服务器不同的域名提供时才需要。留空则 OrigenesPermitidos 保持 Server.ini 中的值（空：仅服务器自身）。"
         }
       },
       "ports": {

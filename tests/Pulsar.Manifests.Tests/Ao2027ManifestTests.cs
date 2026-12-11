@@ -65,6 +65,28 @@ public sealed class Ao2027ManifestTests
         Assert.Contains("Nombre", ini.KeepIfEmpty!);
     }
 
+    /// <summary>The game's hosting guide asks for these behind a reverse proxy; each is one line of Server.ini's [INIT].</summary>
+    [Theory]
+    [InlineData("trustedProxy", "ProxyDeConfianza", "127.0.0.1,::1", null)]
+    [InlineData("trustedProxy", "ProxyDeConfianza", "192.168.0.49", null)]
+    [InlineData("trustedProxy", "ProxyDeConfianza", "127.0.0.1\nPaginaPublica=0", "Control characters are not allowed.")]
+    [InlineData("trustedProxy", "ProxyDeConfianza", "127.0.0.1, ::1", "Does not match the allowed format.")]
+    [InlineData("allowedOrigins", "OrigenesPermitidos", "ao2027.duckdns.org,https://juego.example.com", null)]
+    [InlineData("allowedOrigins", "OrigenesPermitidos", "a;b", "Does not match the allowed format.")]
+    [InlineData("publicPage", "PaginaPublica", "0", null)]
+    [InlineData("publicPage", "PaginaPublica", "2", "Not one of the options.")]
+    public void ItsReverseProxySettingsAreWrittenAsTheGameReadsThem(string key, string iniKey, string value, string? error)
+    {
+        var manifest = TestManifests.Load("ao2027");
+        var variable = manifest.VariableList.Single(v => v.Key == key);
+
+        Assert.Equal(error, VariableValues.Check(variable, value));
+        var ini = Assert.Single(manifest.ConfigFileList);
+        Assert.Equal($"{{{{var.{key}}}}}", ini.Set[iniKey]);
+        Assert.Contains(iniKey, ini.KeepIfEmpty!);
+        Assert.Null(variable.Default); // left empty, the file keeps its own
+    }
+
     [Fact]
     public void ItsPlayersAreAskedOverHttpByANewerAgent()
     {

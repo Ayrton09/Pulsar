@@ -87,3 +87,11 @@ Checked on 2026-11-08 on Windows 11 Pro (build 26200), with CoverAO v1.0.6 (`Cov
 A development agent runs games as the user who started it, and without elevation it cannot reserve URLs: on that check
 the console said `http://+:<port>/ could not be reserved for the server's account (Acceso denegado.)` and the game
 answered on `localhost` only, as it said itself. The agent of a node runs as LocalSystem and makes the reservation.
+
+## Behind a reverse proxy (template 1.0.8)
+
+From the game's own hosting guide (`docs/HOSTING.md` of Ayrton09/AO-2027): the trusted reverse proxy
+(`ProxyDeConfianza`, the proxy's addresses: players' addresses then come from its `X-Forwarded-For`, or every player
+shares the proxy's and its per-address limits stop them all), other allowed web origins (`OrigenesPermitidos`) and the
+public status page (`PaginaPublica`; off, the panel shows no players, as its query reads that page). Each is written in
+`[INIT]` of `Server.ini` only when set; left empty, the file keeps its own.

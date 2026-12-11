@@ -9091,6 +9091,22 @@
         "logDays": {
           "label": "로그 보관 일수",
           "description": "data/logs에 보관할 게임 로그의 일수입니다. 0이면 콘솔만. 비워 두면 Server.ini의 LogDias 값이 그대로 유지됩니다."
+        },
+        "publicPage": {
+          "label": "공개 상태 페이지",
+          "options": {
+            "1": "켜기",
+            "0": "끄기"
+          },
+          "description": "웹 포트의 estado.html: 접속 중인 사람과 순위표(맵, 위치, 계정, 주소는 없음). 끄면 페이지와 패널의 플레이어 목록이 사라집니다. 비워 두면 PaginaPublica는 Server.ini 그대로입니다(게임 기본값: 켜기)."
+        },
+        "trustedProxy": {
+          "label": "신뢰할 리버스 프록시",
+          "description": "웹 클라이언트 앞에 있는 리버스 프록시의 주소들(쉼표로 구분, 같은 머신이면 127.0.0.1,::1). 그러면 각 플레이어의 주소를 프록시의 X-Forwarded-For에서 읽습니다. 없으면 모든 플레이어가 프록시 주소를 갖게 되어 주소별 제한이 모두를 한꺼번에 막습니다. 비워 두면 ProxyDeConfianza는 Server.ini 그대로입니다(비어 있음: 어떤 헤더도 믿지 않음)."
+        },
+        "allowedOrigins": {
+          "label": "그 밖에 허용할 웹 출처",
+          "description": "게임의 WebSocket을 열 수 있는 페이지의 다른 도메인들(쉼표로 구분): 웹 클라이언트를 서버와 다른 도메인에서 제공할 때만 필요합니다. 비워 두면 OrigenesPermitidos는 Server.ini 그대로입니다(비어 있음: 서버 자신의 도메인만)."
         }
       },
       "ports": {

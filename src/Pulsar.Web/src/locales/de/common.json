@@ -9091,6 +9091,22 @@
         "logDays": {
           "label": "Protokolltage",
           "description": "Tage an Spielprotokollen in data/logs, die aufbewahrt werden. 0: nur Konsole. Leer bleibt LogDias, wie es in Server.ini steht."
+        },
+        "publicPage": {
+          "label": "Öffentliche Statusseite",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          },
+          "description": "estado.html auf dem Webport: wer online ist und die Rangliste, ohne Karten, Positionen, Konten oder Adressen. Aus, verschwinden die Seite und die Spielerliste des Panels. Leer bleibt PaginaPublica wie in Server.ini (die des Spiels: an)."
+        },
+        "trustedProxy": {
+          "label": "Vertrauenswürdiger Reverse-Proxy",
+          "description": "Die Adressen des Reverse-Proxys vor dem Webclient, durch Kommas getrennt (127.0.0.1,::1 auf derselben Maschine). Die Adresse jedes Spielers kommt dann aus dem X-Forwarded-For des Proxys; ohne das haben alle Spieler die Adresse des Proxys und die Grenzen pro Adresse bremsen alle zusammen. Leer bleibt ProxyDeConfianza wie in Server.ini (leer: keinem Header wird geglaubt)."
+        },
+        "allowedOrigins": {
+          "label": "Weitere erlaubte Web-Origins",
+          "description": "Weitere Domains, deren Seiten den WebSocket des Spiels öffnen dürfen, durch Kommas getrennt: nur nötig, wenn der Webclient von einer anderen Domain als der Server ausgeliefert wird. Leer bleibt OrigenesPermitidos wie in Server.ini (leer: nur die des Servers)."
         }
       },
       "ports": {

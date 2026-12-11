@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "ao2027",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "name": "AO2027",
   "description": "AO2027, Argentum Online's world on a modern server (CoverAO, its port to .NET), installed from its GitHub releases. Players play with the game's desktop app, CoverAO, from the same releases: they add the server by its address and Game port. Game masters and the other settings are in CoverAO-win-x64/Server.ini. Characters and accounts are in the game's own SQLite file, or in a PostgreSQL database chosen in the server's Databases tab, which takes the SQLite file's characters at its first start.",
   "authors": ["Pulsar contributors"],
@@ -103,7 +103,14 @@
     { "key": "backupsToKeep", "label": "Game's world copies to keep", "type": "integer", "min": 0, "max": 500,
       "description": "How many of the game's own world copies to keep. 0 keeps them all. Left empty, BackupsAConservar stays as Server.ini has it." },
     { "key": "logDays", "label": "Log days", "type": "integer", "min": 0, "max": 365,
-      "description": "Days of the game's logs in data/logs to keep. 0: console only. Left empty, LogDias stays as Server.ini has it." }
+      "description": "Days of the game's logs in data/logs to keep. 0: console only. Left empty, LogDias stays as Server.ini has it." },
+    { "key": "publicPage", "label": "Public status page", "type": "enum",
+      "options": [ { "value": "1", "label": "On" }, { "value": "0", "label": "Off" } ],
+      "description": "estado.html on the web port: who is online and the ranking, without maps, positions, accounts or addresses. Off, the page and the panel's player list are gone. Left empty, PaginaPublica stays as Server.ini has it (the game's own: on)." },
+    { "key": "trustedProxy", "label": "Trusted reverse proxy", "type": "string", "maxLength": 256, "pattern": "^[0-9A-Fa-f.:]+(,[0-9A-Fa-f.:]+)*$",
+      "description": "Addresses of the reverse proxy in front of the web client, separated by commas (127.0.0.1,::1 on the same machine). Players' addresses are then read from the proxy's X-Forwarded-For; without it every player has the proxy's address and the per-address limits stop them all together. Left empty, ProxyDeConfianza stays as Server.ini has it (empty: no header is believed)." },
+    { "key": "allowedOrigins", "label": "Other allowed web origins", "type": "string", "maxLength": 512, "pattern": "^[A-Za-z0-9.:/_-]+(,[A-Za-z0-9.:/_-]+)*$",
+      "description": "Other domains whose pages may open the game's WebSocket, separated by commas: only needed when the web client is served from another domain than the server. Left empty, OrigenesPermitidos stays as Server.ini has it (empty: only the server's own)." }
   ],
 
   "ports": [
@@ -180,7 +187,7 @@
         "MinutosGuardarUsuarios": "{{var.saveMinutes}}",
         "MinutosBackup": "{{var.backupMinutes}}",
         "BackupsAConservar": "{{var.backupsToKeep}}",
-        "LogDias": "{{var.logDays}}"
+        "LogDias": "{{var.logDays}}", "PaginaPublica": "{{var.publicPage}}", "ProxyDeConfianza": "{{var.trustedProxy}}", "OrigenesPermitidos": "{{var.allowedOrigins}}"
       },
       "keepIfEmpty": [
         "Nombre", "MaxUsers", "Exp", "Oro", "PuedeCrearPersonajes", "ServerSoloGMs", "Bots",
@@ -189,7 +196,7 @@
         "MetamorfosisDelDruida", "PasesDeRinkel", "HipocamposEnMarAbierto", "GuardiasAtacan", "GuardiasPersiguen", "GuardiasAtacanNewbies",
         "GuardiasImperialesAtacanA", "GuardiasRepublicanosAtacanA", "GuardiasDelCaosAtacanA", "AllowMultiLogins", "LimiteConexionesPorIp", "MaxPersonajesPorIp",
         "CuentasNuevasPorIp", "IdleLimit", "TrampasParaEchar", "TrampasParaBanear", "ClaveMinima", "MinutosGuardarUsuarios",
-        "MinutosBackup", "BackupsAConservar", "LogDias"
+        "MinutosBackup", "BackupsAConservar", "LogDias", "PaginaPublica", "ProxyDeConfianza", "OrigenesPermitidos"
       ] }
   ],
 

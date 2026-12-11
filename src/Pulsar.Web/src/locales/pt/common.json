@@ -9091,6 +9091,22 @@
         "logDays": {
           "label": "Dias de logs",
           "description": "Dias de logs do jogo em data/logs a manter. 0: só console. Vazio, LogDias fica como está no Server.ini."
+        },
+        "publicPage": {
+          "label": "Página pública de status",
+          "options": {
+            "1": "Ligada",
+            "0": "Desligada"
+          },
+          "description": "estado.html na porta web: quem está online e o ranking, sem mapas, posições, contas ou endereços. Desligada, somem a página e a lista de jogadores do painel. Vazio, PaginaPublica fica como estiver no Server.ini (a do jogo: ligada)."
+        },
+        "trustedProxy": {
+          "label": "Proxy reverso confiável",
+          "description": "Os endereços do proxy reverso na frente do cliente web, separados por vírgula (127.0.0.1,::1 na mesma máquina). O endereço de cada jogador passa a vir do X-Forwarded-For do proxy; sem isso todos os jogadores têm o endereço do proxy e os limites por endereço barram todos juntos. Vazio, ProxyDeConfianza fica como estiver no Server.ini (vazio: nenhum cabeçalho é aceito)."
+        },
+        "allowedOrigins": {
+          "label": "Outras origens web permitidas",
+          "description": "Outros domínios cujas páginas podem abrir o WebSocket do jogo, separados por vírgula: só é preciso quando o cliente web é servido de outro domínio que o do servidor. Vazio, OrigenesPermitidos fica como estiver no Server.ini (vazio: só o do próprio servidor)."
         }
       },
       "ports": {

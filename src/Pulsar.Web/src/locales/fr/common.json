@@ -9091,6 +9091,22 @@
         "logDays": {
           "label": "Jours de journaux",
           "description": "Jours de journaux du jeu à conserver dans data/logs. 0 : console seulement. Vide, LogDias reste tel que Server.ini l'indique."
+        },
+        "publicPage": {
+          "label": "Page publique d'état",
+          "options": {
+            "1": "Activée",
+            "0": "Désactivée"
+          },
+          "description": "estado.html sur le port web : qui est connecté et le classement, sans cartes, positions, comptes ni adresses. Désactivée, la page et la liste des joueurs du panneau disparaissent. Vide, PaginaPublica reste comme dans Server.ini (celle du jeu : activée)."
+        },
+        "trustedProxy": {
+          "label": "Proxy inverse de confiance",
+          "description": "Les adresses du proxy inverse devant le client web, séparées par des virgules (127.0.0.1,::1 sur la même machine). L'adresse de chaque joueur est alors lue dans le X-Forwarded-For du proxy ; sans cela, tous les joueurs ont l'adresse du proxy et les limites par adresse les bloquent tous ensemble. Vide, ProxyDeConfianza reste comme dans Server.ini (vide : aucun en-tête n'est cru)."
+        },
+        "allowedOrigins": {
+          "label": "Autres origines web autorisées",
+          "description": "Autres domaines dont les pages peuvent ouvrir le WebSocket du jeu, séparés par des virgules : nécessaire seulement si le client web est servi depuis un autre domaine que le serveur. Vide, OrigenesPermitidos reste comme dans Server.ini (vide : seulement celui du serveur)."
         }
       },
       "ports": {
