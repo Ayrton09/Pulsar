@@ -110,6 +110,12 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
             return record.Release;
         }
 
+        if (step is VintageStoryServerStep vintageStory)
+        {
+            return await new VintageStoryInstaller(files, options.HttpHandler, options.Platform)
+                .InstallAsync(serverDirectory, vintageStory.VersionVar is { } key ? variables.GetValueOrDefault(key) : null, progress, cancellationToken);
+        }
+
         if (step is DotnetRuntimeStep dotnet)
         {
             await new DotnetRuntimeInstaller(files, options.HttpHandler, options.Platform).InstallAsync(serverDirectory, dotnet.Channel, progress, cancellationToken);
@@ -126,7 +132,7 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
     /// release's and the .NET runtime's (1.0.12).
     /// </summary>
     public static bool IsCheckable(InstallStep step) =>
-        step is SteamCmdStep or MinecraftServerStep or MinecraftBedrockStep or GitHubReleaseStep or DotnetRuntimeStep;
+        step is SteamCmdStep or MinecraftServerStep or MinecraftBedrockStep or GitHubReleaseStep or DotnetRuntimeStep or VintageStoryServerStep;
 
     /// <summary>Installs <see cref="GitHubReleaseStep"/>s as addons are installed, recorded apart from the addons.</summary>
     private AddonInstaller Releases => new(files, options.HttpHandler, GitHubReleaseStep.RecordDirectory, options.Platform);
@@ -156,6 +162,8 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
                 .CheckAsync(serverDirectory, bedrock.VersionVar is { } key ? variables.GetValueOrDefault(key) : null, cancellationToken),
             GitHubReleaseStep release => await Releases.CheckAsync(serverDirectory, release.RecordKey, release.Source, cancellationToken),
             DotnetRuntimeStep dotnet => await new DotnetRuntimeInstaller(files, options.HttpHandler, options.Platform).CheckAsync(serverDirectory, dotnet.Channel, cancellationToken),
+            VintageStoryServerStep vintageStory => await new VintageStoryInstaller(files, options.HttpHandler, options.Platform)
+                .CheckAsync(serverDirectory, vintageStory.VersionVar is { } key ? variables.GetValueOrDefault(key) : null, cancellationToken),
             _ => null,
         };
     }
@@ -184,6 +192,10 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
                 ? $"Getting {release.Repo}'s release {tag} from GitHub, unless it is already installed"
                 : $"Getting {release.Repo}'s latest release from GitHub, unless it is already installed",
             DotnetRuntimeStep dotnet => $"Getting the latest .NET {dotnet.Channel} runtime from Microsoft, unless it is already installed",
+            VintageStoryServerStep vintageStory => vintageStory.VersionVar is { } key && variables.GetValueOrDefault(key) is { Length: > 0 } version
+                && version != VintageStoryServerStep.Latest
+                    ? $"Getting the Vintage Story {version} server from vintagestory.at, unless it is already installed"
+                    : "Getting the latest Vintage Story server from vintagestory.at, unless it is already installed",
             EnsureDirectoryStep ensure => $"Creating the folder {ensure.Path}",
             WriteFileIfMissingStep write => $"Writing {write.Path} if it is missing",
             CopyFileIfMissingStep copy => $"Copying {copy.From} to {copy.To} if it is missing",

@@ -1150,6 +1150,10 @@ public static partial class ManifestValidator
                     when !IsVersionVariable(versionVar, context):
                     context.Error($"{path}.versionVar", "Must name a string variable with a 'pattern', or an enum.");
                     break;
+                case VintageStoryServerStep { VersionVar: { } versionVar }
+                    when !IsVersionVariable(versionVar, context):
+                    context.Error($"{path}.versionVar", "Must name a string variable with a 'pattern', or an enum.");
+                    break;
                 case GitHubReleaseStep step:
                     ValidateGitHubRelease(path, step.Source, context.Error);
                     if (step.Target.Length > 0)

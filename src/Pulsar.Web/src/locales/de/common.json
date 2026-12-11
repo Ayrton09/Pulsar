@@ -9223,6 +9223,80 @@
           "description": "Spieler verbinden sich hier."
         }
       }
+    },
+    "vintage-story": {
+      "description": "Dedizierter Vintage-Story-Server, von der Seite des Spiels (vintagestory.at) geladen und mit der dort veröffentlichten Prüfsumme geprüft, mit der .NET-Laufzeit, die er braucht, im Ordner des Servers. Einstellungen, Welt, Spieler und Mods liegen im Ordner data des Servers. Neue Server behalten die Whitelist des Spiels an: Füge Spieler mit /whitelist add <Name> und Admins mit /op <Name> hinzu.",
+      "variables": {
+        "version": {
+          "label": "Spielversion",
+          "description": "Eine stabile Version (1.22.7) oder latest. Spieler brauchen dieselbe Version; eine Welt geht nur auf eine neuere Version."
+        },
+        "name": {
+          "label": "Servername",
+          "description": "Leer bleibt der aus data/serverconfig.json."
+        },
+        "description": {
+          "label": "Beschreibung",
+          "description": "Wird in der Serverliste gezeigt. Leer bleibt die aus data/serverconfig.json."
+        },
+        "password": {
+          "label": "Beitrittspasswort",
+          "description": "Spieler brauchen es zum Beitreten. Leer bleibt das aus data/serverconfig.json (standardmäßig keins)."
+        },
+        "maxClients": {
+          "label": "Plätze"
+        },
+        "welcome": {
+          "label": "Willkommensnachricht",
+          "description": "Wird jedem beitretenden Spieler gezeigt; {0} ist sein Name. Leer bleibt die aus data/serverconfig.json."
+        },
+        "whitelist": {
+          "label": "Whitelist",
+          "options": {
+            "2": "An",
+            "1": "Aus"
+          },
+          "description": "An, können nur mit /whitelist add <Name> hinzugefügte Spieler beitreten (die des Spiels auf einem dedizierten Server). Aus, jeder mit dem Passwort oder ohne Passwort jeder."
+        },
+        "advertise": {
+          "label": "Öffentliche Serverliste",
+          "options": {
+            "true": "An",
+            "false": "Aus"
+          },
+          "description": "Listet den Server in der öffentlichen Liste des Spiels (die des Spiels: aus)."
+        },
+        "pvp": {
+          "label": "PvP",
+          "options": {
+            "true": "An",
+            "false": "Aus"
+          },
+          "description": "Spieler können einander verletzen (die des Spiels: an)."
+        },
+        "fireSpread": {
+          "label": "Feuer breitet sich aus",
+          "options": {
+            "true": "Ja",
+            "false": "Nein"
+          },
+          "description": "Die des Spiels: ja."
+        },
+        "passTimeWhenEmpty": {
+          "label": "Zeit vergeht, wenn leer",
+          "options": {
+            "true": "Ja",
+            "false": "Nein"
+          },
+          "description": "Die des Spiels: nein, so wartet die Welt auf ihre Spieler."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Spieler verbinden sich hier, über TCP und UDP."
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -1249,7 +1249,8 @@ public sealed partial class GameUpdates(
     public static bool IsCheckable(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
-        return (manifest.Update?.Steps ?? []).Any(s => s is SteamCmdStep or MinecraftServerStep or MinecraftBedrockStep or GitHubReleaseStep or DotnetRuntimeStep);
+        return (manifest.Update?.Steps ?? []).Any(s => s is SteamCmdStep or MinecraftServerStep or MinecraftBedrockStep or GitHubReleaseStep or DotnetRuntimeStep
+            or VintageStoryServerStep);
     }
 
     private AgentConnectionInfo? Connection(NodeId node) =>

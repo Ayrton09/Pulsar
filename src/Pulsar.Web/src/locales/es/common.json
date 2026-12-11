@@ -9223,6 +9223,80 @@
           "description": "Los jugadores se conectan acá."
         }
       }
+    },
+    "vintage-story": {
+      "description": "Servidor dedicado de Vintage Story, descargado del sitio del propio juego (vintagestory.at) y verificado con la suma que publica, con el runtime de .NET que necesita en la carpeta del servidor. Sus ajustes, su mundo, sus jugadores y sus mods viven en la carpeta data del servidor. Los servidores nuevos mantienen la lista blanca del juego prendida: agregá jugadores con /whitelist add <nombre> y administradores con /op <nombre>.",
+      "variables": {
+        "version": {
+          "label": "Versión del juego",
+          "description": "Una versión estable (1.22.7), o latest. Los jugadores necesitan la misma versión; un mundo solo pasa a una versión más nueva."
+        },
+        "name": {
+          "label": "Nombre del servidor",
+          "description": "Vacío, queda el de data/serverconfig.json."
+        },
+        "description": {
+          "label": "Descripción",
+          "description": "Se muestra en la lista de servidores. Vacía, queda la de data/serverconfig.json."
+        },
+        "password": {
+          "label": "Contraseña para entrar",
+          "description": "Los jugadores la necesitan para entrar. Vacía, queda la de data/serverconfig.json (ninguna por defecto)."
+        },
+        "maxClients": {
+          "label": "Lugares"
+        },
+        "welcome": {
+          "label": "Mensaje de bienvenida",
+          "description": "Se muestra a cada jugador que entra; {0} es su nombre. Vacío, queda el de data/serverconfig.json."
+        },
+        "whitelist": {
+          "label": "Lista blanca",
+          "options": {
+            "2": "Prendida",
+            "1": "Apagada"
+          },
+          "description": "Prendida, solo entran los jugadores agregados con /whitelist add <nombre> (la del juego en un servidor dedicado). Apagada, entra cualquiera con la contraseña, o cualquiera si no hay."
+        },
+        "advertise": {
+          "label": "Lista pública de servidores",
+          "options": {
+            "true": "Prendida",
+            "false": "Apagada"
+          },
+          "description": "Lista el servidor en la lista pública del juego (la del juego: apagada)."
+        },
+        "pvp": {
+          "label": "PvP",
+          "options": {
+            "true": "Prendido",
+            "false": "Apagado"
+          },
+          "description": "Los jugadores pueden lastimarse entre sí (la del juego: prendido)."
+        },
+        "fireSpread": {
+          "label": "El fuego se propaga",
+          "options": {
+            "true": "Sí",
+            "false": "No"
+          },
+          "description": "La del juego: sí."
+        },
+        "passTimeWhenEmpty": {
+          "label": "El tiempo pasa sin jugadores",
+          "options": {
+            "true": "Sí",
+            "false": "No"
+          },
+          "description": "La del juego: no, así el mundo espera a sus jugadores."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Juego",
+          "description": "Los jugadores se conectan acá, por TCP y UDP."
+        }
+      }
     }
   },
   "gameUpdates": {

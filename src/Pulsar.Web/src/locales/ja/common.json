@@ -9223,6 +9223,80 @@
           "description": "プレイヤーはここに接続します。"
         }
       }
+    },
+    "vintage-story": {
+      "description": "ゲーム公式サイト（vintagestory.at）からダウンロードし、公開されているチェックサムで確認する Vintage Story の専用サーバー。必要な .NET ランタイムはサーバーのフォルダーに入れます。設定、ワールド、プレイヤー、Mod はサーバーの data フォルダーにあります。新しいサーバーではゲームのホワイトリストがオンのままです。/whitelist add <名前> でプレイヤーを、/op <名前> で管理者を追加してください。",
+      "variables": {
+        "version": {
+          "label": "ゲームのバージョン",
+          "description": "安定版のバージョン（1.22.7）または latest。プレイヤーも同じバージョンが必要です。ワールドは新しいバージョンにしか移せません。"
+        },
+        "name": {
+          "label": "サーバー名",
+          "description": "空欄なら data/serverconfig.json のものが残ります。"
+        },
+        "description": {
+          "label": "説明",
+          "description": "サーバー一覧に表示されます。空欄なら data/serverconfig.json のものが残ります。"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "参加に必要です。空欄なら data/serverconfig.json のものが残ります（既定はなし）。"
+        },
+        "maxClients": {
+          "label": "スロット"
+        },
+        "welcome": {
+          "label": "歓迎メッセージ",
+          "description": "参加した各プレイヤーに表示されます。{0} はプレイヤー名です。空欄なら data/serverconfig.json のものが残ります。"
+        },
+        "whitelist": {
+          "label": "ホワイトリスト",
+          "options": {
+            "2": "オン",
+            "1": "オフ"
+          },
+          "description": "オンにすると /whitelist add <名前> で追加したプレイヤーだけが参加できます（専用サーバーでのゲーム既定）。オフにするとパスワードを知っていれば誰でも、パスワードがなければ誰でも参加できます。"
+        },
+        "advertise": {
+          "label": "公開サーバーリスト",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          },
+          "description": "ゲームの公開リストにサーバーを掲載します（ゲーム既定：オフ）。"
+        },
+        "pvp": {
+          "label": "PvP",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          },
+          "description": "プレイヤー同士でダメージを与えられます（ゲーム既定：オン）。"
+        },
+        "fireSpread": {
+          "label": "火の延焼",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          },
+          "description": "ゲーム既定：はい。"
+        },
+        "passTimeWhenEmpty": {
+          "label": "無人でも時間が進む",
+          "options": {
+            "true": "はい",
+            "false": "いいえ"
+          },
+          "description": "ゲーム既定：いいえ。ワールドはプレイヤーを待ちます。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに TCP と UDP で接続します。"
+        }
+      }
     }
   },
   "gameUpdates": {

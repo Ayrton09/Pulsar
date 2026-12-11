@@ -9223,6 +9223,80 @@
           "description": "Les joueurs se connectent ici."
         }
       }
+    },
+    "vintage-story": {
+      "description": "Serveur dédié de Vintage Story, téléchargé depuis le site du jeu (vintagestory.at) et vérifié avec la somme qu'il publie, avec le runtime .NET dont il a besoin dans le dossier du serveur. Ses réglages, son monde, ses joueurs et ses mods sont dans le dossier data du serveur. Les nouveaux serveurs gardent la liste blanche du jeu activée : ajoutez des joueurs avec /whitelist add <nom> et des administrateurs avec /op <nom>.",
+      "variables": {
+        "version": {
+          "label": "Version du jeu",
+          "description": "Une version stable (1.22.7), ou latest. Les joueurs ont besoin de la même version ; un monde ne passe qu'à une version plus récente."
+        },
+        "name": {
+          "label": "Nom du serveur",
+          "description": "Vide, celui de data/serverconfig.json reste."
+        },
+        "description": {
+          "label": "Description",
+          "description": "Affichée dans la liste des serveurs. Vide, celle de data/serverconfig.json reste."
+        },
+        "password": {
+          "label": "Mot de passe pour rejoindre",
+          "description": "Les joueurs en ont besoin pour rejoindre. Vide, celui de data/serverconfig.json reste (aucun par défaut)."
+        },
+        "maxClients": {
+          "label": "Places"
+        },
+        "welcome": {
+          "label": "Message de bienvenue",
+          "description": "Affiché à chaque joueur qui arrive ; {0} est son nom. Vide, celui de data/serverconfig.json reste."
+        },
+        "whitelist": {
+          "label": "Liste blanche",
+          "options": {
+            "2": "Activée",
+            "1": "Désactivée"
+          },
+          "description": "Activée, seuls les joueurs ajoutés avec /whitelist add <nom> peuvent rejoindre (celle du jeu sur un serveur dédié). Désactivée, quiconque a le mot de passe, ou n'importe qui s'il n'y en a pas."
+        },
+        "advertise": {
+          "label": "Liste publique des serveurs",
+          "options": {
+            "true": "Activée",
+            "false": "Désactivée"
+          },
+          "description": "Liste le serveur dans la liste publique du jeu (celle du jeu : désactivée)."
+        },
+        "pvp": {
+          "label": "PvP",
+          "options": {
+            "true": "Activé",
+            "false": "Désactivé"
+          },
+          "description": "Les joueurs peuvent se blesser entre eux (celle du jeu : activé)."
+        },
+        "fireSpread": {
+          "label": "Le feu se propage",
+          "options": {
+            "true": "Oui",
+            "false": "Non"
+          },
+          "description": "Celle du jeu : oui."
+        },
+        "passTimeWhenEmpty": {
+          "label": "Le temps passe quand vide",
+          "options": {
+            "true": "Oui",
+            "false": "Non"
+          },
+          "description": "Celle du jeu : non, le monde attend ses joueurs."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici, en TCP et UDP."
+        }
+      }
     }
   },
   "gameUpdates": {

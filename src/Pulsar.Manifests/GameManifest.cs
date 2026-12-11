@@ -378,6 +378,7 @@ public sealed record InstallDefinition(IReadOnlyList<InstallStep> Steps);
 [JsonDerivedType(typeof(CopyFileIfMissingStep), "copyFileIfMissing")]
 [JsonDerivedType(typeof(GitHubReleaseStep), "githubRelease")]
 [JsonDerivedType(typeof(DotnetRuntimeStep), "dotnetRuntime")]
+[JsonDerivedType(typeof(VintageStoryServerStep), "vintageStoryServer")]
 public abstract record InstallStep;
 
 /// <summary>
@@ -489,6 +490,21 @@ public sealed record MinecraftBedrockStep(string? VersionVar = null) : InstallSt
 
     /// <summary>Files of the download that are the server's settings: written only when missing.</summary>
     public static readonly IReadOnlyList<string> KeptFiles = ["server.properties", "allowlist.json", "permissions.json", "packetlimitconfig.json"];
+}
+
+/// <summary>
+/// Installs Vintage Story's dedicated server from the game's own site (Pulsar 1.1.9): the chosen stable version's
+/// server archive for the node's platform, checked against the MD5 the game's version list gives, unpacked into the
+/// server directory. The game's <see cref="DataFolder"/> (settings, worlds, mods) is never written, and an update
+/// removes the previous version's files the new one no longer has.
+/// </summary>
+/// <param name="VersionVar">A variable holding the version ("1.22.7", or "latest" for the latest stable one); latest without one.</param>
+public sealed record VintageStoryServerStep(string? VersionVar = null) : InstallStep
+{
+    public const string Latest = "latest";
+
+    /// <summary>The game's own folder (<c>--dataPath</c>), which the archive must not hold.</summary>
+    public const string DataFolder = "data";
 }
 
 /// <summary>

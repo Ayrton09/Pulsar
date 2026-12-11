@@ -96,9 +96,9 @@ public sealed class BundledGameSettingsTests
         }
         else
         {
-            // Arma Reforger's file must have a name; AO 2027's name came with template 1.0.6, Icarus' with 1.2.0 and ARK:
-            // Survival Evolved's with its first, Pulsar never wrote one before.
-            Assert.Contains(game, (string[])["arma-reforger", "ao2027", "icarus", "ark-se"]);
+            // Arma Reforger's file must have a name; AO 2027's name came with template 1.0.6, Icarus' with 1.2.0, ARK:
+            // Survival Evolved's and Vintage Story's with their first: Pulsar never wrote one before.
+            Assert.Contains(game, (string[])["arma-reforger", "ao2027", "icarus", "ark-se", "vintage-story"]);
         }
     }
 

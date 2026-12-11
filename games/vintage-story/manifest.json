@@ -1,0 +1,304 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "vintage-story",
+  "version": "1.0.0",
+  "name": "Vintage Story",
+  "description": "Vintage Story dedicated server, downloaded from the game's own site (vintagestory.at) and checked against the checksum it lists, run with the .NET runtime it needs in the server's folder. Its settings, world, players and mods live in the server's data folder. New servers keep the game's whitelist on: add players with /whitelist add <name>, and admins with /op <name>.",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 2,
+    "minMemoryMb": 4096
+  },
+  "variables": [
+    {
+      "key": "version",
+      "label": "Game version",
+      "type": "string",
+      "default": "latest",
+      "maxLength": 16,
+      "pattern": "^(latest|[0-9]{1,3}\\.[0-9]{1,3}\\.[0-9]{1,4})$",
+      "description": "A stable version (1.22.7), or latest. Players need the same version; a world goes to a newer version only."
+    },
+    {
+      "key": "name",
+      "label": "Server name",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[^\"\\\\]{1,64}$",
+      "description": "Leave it empty to keep the one in data/serverconfig.json."
+    },
+    {
+      "key": "description",
+      "label": "Description",
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^[^\"\\\\]{1,256}$",
+      "description": "Shown in the server list. Leave it empty to keep the one in data/serverconfig.json."
+    },
+    {
+      "key": "password",
+      "label": "Join password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 64,
+      "pattern": "^[^\"\\\\ ]{1,64}$",
+      "description": "Players need it to join. Leave it empty to keep the one in data/serverconfig.json (none by default)."
+    },
+    {
+      "key": "maxClients",
+      "label": "Slots",
+      "type": "integer",
+      "default": 16,
+      "min": 1,
+      "max": 128
+    },
+    {
+      "key": "welcome",
+      "label": "Welcome message",
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^[^\"\\\\]{1,256}$",
+      "description": "Shown to each player who joins; {0} is the player's name. Leave it empty to keep the one in data/serverconfig.json."
+    },
+    {
+      "key": "whitelist",
+      "label": "Whitelist",
+      "type": "enum",
+      "options": [
+        {
+          "value": "2",
+          "label": "On"
+        },
+        {
+          "value": "1",
+          "label": "Off"
+        }
+      ],
+      "description": "On, only players added with /whitelist add <name> can join (the game's own on a dedicated server). Off, anyone with the password, or anyone at all without one."
+    },
+    {
+      "key": "advertise",
+      "label": "Public server list",
+      "type": "enum",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "Lists the server on the game's public list (the game's own: off)."
+    },
+    {
+      "key": "pvp",
+      "label": "PvP",
+      "type": "enum",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "Players can hurt each other (the game's own: on)."
+    },
+    {
+      "key": "fireSpread",
+      "label": "Fire spreads",
+      "type": "enum",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "The game's own: on."
+    },
+    {
+      "key": "passTimeWhenEmpty",
+      "label": "Time passes when empty",
+      "type": "enum",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "The game's own: off, so the world waits for its players."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "tcp",
+        "udp"
+      ],
+      "default": 42420,
+      "description": "Players connect here, over TCP and UDP."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "vintageStoryServer",
+        "versionVar": "version"
+      },
+      {
+        "type": "dotnetRuntime",
+        "channel": "10.0"
+      },
+      {
+        "type": "ensureDirectory",
+        "path": "data"
+      },
+      {
+        "type": "writeFileIfMissing",
+        "path": "data/serverconfig.json",
+        "content": "{\n  \"FileEditWarning\": \"\",\n  \"ConfigVersion\": \"1.10\",\n  \"ServerName\": \"Vintage Story Server\",\n  \"ServerUrl\": null,\n  \"ServerDescription\": null,\n  \"WelcomeMessage\": \"Welcome {0}, may you survive well and prosper\",\n  \"Ip\": null,\n  \"Port\": 42420,\n  \"Upnp\": false,\n  \"UpnpInfiniteLifetime\": false,\n  \"CompressPackets\": true,\n  \"AdvertiseServer\": false,\n  \"LastLaunchPlaystyle\": null,\n  \"MaxClients\": 16,\n  \"MaxClientsInQueue\": 0,\n  \"WarnClientsAfterAfkSeconds\": 0,\n  \"KickClientsAfterAfkSeconds\": 0,\n  \"PassTimeWhenEmpty\": false,\n  \"MasterserverUrl\": \"http://masterserver.vintagestory.at/api/v1/servers/\",\n  \"ModDbUrl\": \"https://mods.vintagestory.at/\",\n  \"ClientConnectionTimeout\": 150,\n  \"EntityDebugMode\": false,\n  \"Password\": null,\n  \"MapSizeX\": 1024000,\n  \"MapSizeY\": 256,\n  \"MapSizeZ\": 1024000,\n  \"ServerLanguage\": \"en\",\n  \"MaxChunkRadius\": 12,\n  \"TickTime\": 33.333332,\n  \"SpawnCapPlayerScaling\": 0.5,\n  \"BlockTickChunkRange\": 5,\n  \"MaxMainThreadBlockTicks\": 10000,\n  \"RandomBlockTicksPerChunk\": 16,\n  \"BlockTickInterval\": 300,\n  \"SkipEveryChunkRow\": 0,\n  \"SkipEveryChunkRowWidth\": 0,\n  \"Roles\": [\n    {\n      \"Code\": \"suvisitor\",\n      \"PrivilegeLevel\": -1,\n      \"Name\": \"Survival Visitor\",\n      \"Description\": \"Can only visit this world and chat but not use/place/break anything\",\n      \"DefaultSpawn\": null,\n      \"ForcedSpawn\": null,\n      \"Privileges\": [\n        \"chat\"\n      ],\n      \"RuntimePrivileges\": [],\n      \"DefaultGameMode\": 1,\n      \"Color\": \"Green\",\n      \"LandClaimAllowance\": 0,\n      \"LandClaimMinSize\": {\n        \"X\": 5,\n        \"Y\": 5,\n        \"Z\": 5\n      },\n      \"LandClaimMaxAreas\": 3,\n      \"AutoGrant\": false\n    },\n    {\n      \"Code\": \"crvisitor\",\n      \"PrivilegeLevel\": -1,\n      \"Name\": \"Creative Visitor\",\n      \"Description\": \"Can only visit this world, chat and fly but not use/place/break anything\",\n      \"DefaultSpawn\": null,\n      \"ForcedSpawn\": null,\n      \"Privileges\": [\n        \"chat\"\n      ],\n      \"RuntimePrivileges\": [],\n      \"DefaultGameMode\": 2,\n      \"Color\": \"DarkGray\",\n      \"LandClaimAllowance\": 0,\n      \"LandClaimMinSize\": {\n        \"X\": 5,\n        \"Y\": 5,\n        \"Z\": 5\n      },\n      \"LandClaimMaxAreas\": 3,\n      \"AutoGrant\": false\n    },\n    {\n      \"Code\": \"limitedsuplayer\",\n      \"PrivilegeLevel\": -1,\n      \"Name\": \"Limited Survival Player\",\n      \"Description\": \"Can use/place/break blocks only in permitted areas (priv level -1), create/manage player groups and chat\",\n      \"DefaultSpawn\": null,\n      \"ForcedSpawn\": null,\n      \"Privileges\": [\n        \"controlplayergroups\",\n        \"manageplayergroups\",\n        \"chat\",\n        \"build\",\n        \"useblock\",\n        \"attackcreatures\",\n        \"attackplayers\",\n        \"selfkill\"\n      ],\n      \"RuntimePrivileges\": [],\n      \"DefaultGameMode\": 1,\n      \"Color\": \"White\",\n      \"LandClaimAllowance\": 0,\n      \"LandClaimMinSize\": {\n        \"X\": 5,\n        \"Y\": 5,\n        \"Z\": 5\n      },\n      \"LandClaimMaxAreas\": 3,\n      \"AutoGrant\": false\n    },\n    {\n      \"Code\": \"limitedcrplayer\",\n      \"PrivilegeLevel\": -1,\n      \"Name\": \"Limited Creative Player\",\n      \"Description\": \"Can use/place/break blocks in only in permitted areas (priv level -1), create/manage player groups, chat, fly and set his own game mode (= allows fly and change of move speed)\",\n      \"DefaultSpawn\": null,\n      \"ForcedSpawn\": null,\n      \"Privileges\": [\n        \"controlplayergroups\",\n        \"manageplayergroups\",\n        \"chat\",\n        \"build\",\n        \"useblock\",\n        \"gamemode\",\n        \"freemove\",\n        \"attackcreatures\",\n        \"attackplayers\",\n        \"selfkill\"\n      ],\n      \"RuntimePrivileges\": [],\n      \"DefaultGameMode\": 2,\n      \"Color\": \"LightGreen\",\n      \"LandClaimAllowance\": 0,\n      \"LandClaimMinSize\": {\n        \"X\": 5,\n        \"Y\": 5,\n        \"Z\": 5\n      },\n      \"LandClaimMaxAreas\": 3,\n      \"AutoGrant\": false\n    },\n    {\n      \"Code\": \"suplayer\",\n      \"PrivilegeLevel\": 0,\n      \"Name\": \"Survival Player\",\n      \"Description\": \"Can use/place/break blocks in unprotected areas (priv level 0), create/manage player groups and chat. Can claim an area of up to 8 chunks.\",\n      \"DefaultSpawn\": null,\n      \"ForcedSpawn\": null,\n      \"Privileges\": [\n        \"controlplayergroups\",\n        \"manageplayergroups\",\n        \"chat\",\n        \"areamodify\",\n        \"build\",\n        \"useblock\",\n        \"attackcreatures\",\n        \"attackplayers\",\n        \"selfkill\"\n      ],\n      \"RuntimePrivileges\": [],\n      \"DefaultGameMode\": 1,\n      \"Color\": \"White\",\n      \"LandClaimAllowance\": 262144,\n      \"LandClaimMinSize\": {\n        \"X\": 5,\n        \"Y\": 5,\n        \"Z\": 5\n      },\n      \"LandClaimMaxAreas\": 3,\n      \"AutoGrant\": false\n    },\n    {\n      \"Code\": \"crplayer\",\n      \"PrivilegeLevel\": 100,\n      \"Name\": \"Creative Player\",\n      \"Description\": \"Can use/place/break blocks in all areas (priv level 100), create/manage player groups, chat, fly and set his own game mode (= allows fly and change of move speed). Can claim an area of up to 40 chunks.\",\n      \"DefaultSpawn\": null,\n      \"ForcedSpawn\": null,\n      \"Privileges\": [\n        \"controlplayergroups\",\n        \"manageplayergroups\",\n        \"chat\",\n        \"areamodify\",\n        \"build\",\n        \"useblock\",\n        \"gamemode\",\n        \"freemove\",\n        \"attackcreatures\",\n        \"attackplayers\",\n        \"selfkill\"\n      ],\n      \"RuntimePrivileges\": [],\n      \"DefaultGameMode\": 2,\n      \"Color\": \"LightGreen\",\n      \"LandClaimAllowance\": 1310720,\n      \"LandClaimMinSize\": {\n        \"X\": 5,\n        \"Y\": 5,\n        \"Z\": 5\n      },\n      \"LandClaimMaxAreas\": 6,\n      \"AutoGrant\": false\n    },\n    {\n      \"Code\": \"sumod\",\n      \"PrivilegeLevel\": 200,\n      \"Name\": \"Survival Moderator\",\n      \"Description\": \"Can use/place/break blocks everywhere (priv level 200), create/manage own/other player groups, chat, kick/ban players and do serverwide announcements. Can claim an area of up to 4 chunks.\",\n      \"DefaultSpawn\": null,\n      \"ForcedSpawn\": null,\n      \"Privileges\": [\n        \"controlplayergroups\",\n        \"manageplayergroups\",\n        \"manageotherplayergroups\",\n        \"chat\",\n        \"areamodify\",\n        \"build\",\n        \"useblock\",\n        \"buildblockseverywhere\",\n        \"useblockseverywhere\",\n        \"kick\",\n        \"ban\",\n        \"announce\",\n        \"readlists\",\n        \"attackcreatures\",\n        \"attackplayers\",\n        \"selfkill\"\n      ],\n      \"RuntimePrivileges\": [],\n      \"DefaultGameMode\": 1,\n      \"Color\": \"Cyan\",\n      \"LandClaimAllowance\": 1310720,\n      \"LandClaimMinSize\": {\n        \"X\": 5,\n        \"Y\": 5,\n        \"Z\": 5\n      },\n      \"LandClaimMaxAreas\": 60,\n      \"AutoGrant\": false\n    },\n    {\n      \"Code\": \"crmod\",\n      \"PrivilegeLevel\": 500,\n      \"Name\": \"Creative Moderator\",\n      \"Description\": \"Can use/place/break blocks everywhere (priv level 500), create/manage own/other player groups, chat, kick/ban players, fly and set his own or other players game modes (= allows fly and change of move speed). Can claim an area of up to 40 chunks.\",\n      \"DefaultSpawn\": null,\n      \"ForcedSpawn\": null,\n      \"Privileges\": [\n        \"controlplayergroups\",\n        \"manageplayergroups\",\n        \"manageotherplayergroups\",\n        \"chat\",\n        \"areamodify\",\n        \"build\",\n        \"useblock\",\n        \"buildblockseverywhere\",\n        \"useblockseverywhere\",\n        \"kick\",\n        \"ban\",\n        \"gamemode\",\n        \"freemove\",\n        \"commandplayer\",\n        \"announce\",\n        \"readlists\",\n        \"attackcreatures\",\n        \"attackplayers\",\n        \"selfkill\"\n      ],\n      \"RuntimePrivileges\": [],\n      \"DefaultGameMode\": 2,\n      \"Color\": \"Cyan\",\n      \"LandClaimAllowance\": 1310720,\n      \"LandClaimMinSize\": {\n        \"X\": 5,\n        \"Y\": 5,\n        \"Z\": 5\n      },\n      \"LandClaimMaxAreas\": 60,\n      \"AutoGrant\": false\n    },\n    {\n      \"Code\": \"admin\",\n      \"PrivilegeLevel\": 99999,\n      \"Name\": \"Admin\",\n      \"Description\": \"Has all privileges, including giving other players admin status.\",\n      \"DefaultSpawn\": null,\n      \"ForcedSpawn\": null,\n      \"Privileges\": [\n        \"build\",\n        \"useblock\",\n        \"buildblockseverywhere\",\n        \"useblockseverywhere\",\n        \"attackplayers\",\n        \"attackcreatures\",\n        \"freemove\",\n        \"gamemode\",\n        \"pickingrange\",\n        \"chat\",\n        \"kick\",\n        \"ban\",\n        \"whitelist\",\n        \"setwelcome\",\n        \"announce\",\n        \"readlists\",\n        \"give\",\n        \"areamodify\",\n        \"setspawn\",\n        \"controlserver\",\n        \"tp\",\n        \"time\",\n        \"grantrevoke\",\n        \"root\",\n        \"commandplayer\",\n        \"controlplayergroups\",\n        \"manageplayergroups\",\n        \"selfkill\",\n        \"manageotherplayergroups\",\n        \"worldedit\"\n      ],\n      \"RuntimePrivileges\": [],\n      \"DefaultGameMode\": 1,\n      \"Color\": \"LightBlue\",\n      \"LandClaimAllowance\": 2147483647,\n      \"LandClaimMinSize\": {\n        \"X\": 5,\n        \"Y\": 5,\n        \"Z\": 5\n      },\n      \"LandClaimMaxAreas\": 99999,\n      \"AutoGrant\": true\n    }\n  ],\n  \"DefaultRoleCode\": \"suplayer\",\n  \"AntiAbuse\": 0,\n  \"AntiAbuseBufferSize\": 100,\n  \"AntiAbuseTriggerOnBlockBreakCount\": 40,\n  \"AntiAbuseTriggerOnDurationMs\": 2000,\n  \"AntiAbuseBlockBurstAbuseBanDays\": 14.0,\n  \"WorldConfig\": {\n    \"Seed\": null,\n    \"WorldName\": \"A new world\",\n    \"AllowCreativeMode\": true,\n    \"PlayStyle\": \"surviveandbuild\",\n    \"PlayStyleLangCode\": \"surviveandbuild-bands\",\n    \"WorldType\": \"standard\",\n    \"WorldConfiguration\": null,\n    \"MapSizeY\": null,\n    \"CreatedByPlayerName\": null,\n    \"DisabledMods\": null,\n    \"RepairMode\": false\n  },\n  \"NextPlayerGroupUid\": 10,\n  \"GroupChatHistorySize\": 20,\n  \"MaxOwnedGroupChannelsPerUser\": 10,\n  \"OnlyWhitelisted\": false,\n  \"WhitelistMode\": 0,\n  \"VerifyPlayerAuth\": true,\n  \"DefaultSpawn\": null,\n  \"AllowPvP\": true,\n  \"AllowFireSpread\": true,\n  \"AllowFallingBlocks\": true,\n  \"HostedMode\": false,\n  \"HostedModeAllowMods\": false,\n  \"VhIdentifier\": null,\n  \"StartupCommands\": null,\n  \"RepairMode\": false,\n  \"AnalyzeMode\": false,\n  \"CorruptionProtection\": true,\n  \"RegenerateCorruptChunks\": false,\n  \"ChatRateLimitMs\": 1000,\n  \"DieBelowDiskSpaceMb\": 400,\n  \"ModIdBlackList\": null,\n  \"ModIdWhiteList\": null,\n  \"LogBlockBreakPlace\": false,\n  \"LogFileSplitAfterLine\": 500000,\n  \"DieAboveErrorCount\": 100000,\n  \"LoginFloodProtection\": false,\n  \"TemporaryIpBlockList\": false,\n  \"DisableModSafetyCheck\": false,\n  \"DisableAutoRemap\": false,\n  \"DieAboveMemoryUsageMb\": 50000\n}\n"
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "vintageStoryServer",
+        "versionVar": "version"
+      },
+      {
+        "type": "dotnetRuntime",
+        "channel": "10.0"
+      }
+    ]
+  },
+  "runtime": {
+    "windows-x64": {
+      "executable": "dotnet/dotnet.exe",
+      "arguments": [
+        "VintagestoryServer.dll",
+        "--dataPath",
+        "{{server.dir}}/data",
+        "--ip",
+        "{{port.game.ip}}",
+        "--port",
+        "{{port.game}}",
+        "--maxclients",
+        "{{var.maxClients}}"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pty",
+        "encoding": "utf-8"
+      }
+    },
+    "linux-x64": {
+      "executable": "dotnet/dotnet",
+      "arguments": [
+        "VintagestoryServer.dll",
+        "--dataPath",
+        "{{server.dir}}/data",
+        "--ip",
+        "{{port.game.ip}}",
+        "--port",
+        "{{port.game}}",
+        "--maxclients",
+        "{{var.maxClients}}"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8"
+      }
+    }
+  },
+  "configFiles": [
+    {
+      "path": "data/serverconfig.json",
+      "format": "json",
+      "mode": "patch",
+      "set": {
+        "/ServerName": "{{var.name}}",
+        "/ServerDescription": "{{var.description}}",
+        "/Password": "{{var.password}}",
+        "/WelcomeMessage": "{{var.welcome}}",
+        "/WhitelistMode": "{{var.whitelist}}",
+        "/AdvertiseServer": "{{var.advertise}}",
+        "/AllowPvP": "{{var.pvp}}",
+        "/AllowFireSpread": "{{var.fireSpread}}",
+        "/PassTimeWhenEmpty": "{{var.passTimeWhenEmpty}}"
+      },
+      "keepIfEmpty": [
+        "/ServerName",
+        "/ServerDescription",
+        "/Password",
+        "/WelcomeMessage",
+        "/WhitelistMode",
+        "/AdvertiseServer",
+        "/AllowPvP",
+        "/AllowFireSpread",
+        "/PassTimeWhenEmpty"
+      ]
+    }
+  ],
+  "readiness": {
+    "type": "logPattern",
+    "pattern": "Dedicated Server now running on Port",
+    "timeoutSeconds": 600
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "consoleCommand",
+        "command": "/stop"
+      }
+    ],
+    "timeoutSeconds": 120
+  },
+  "commands": {
+    "broadcast": "/announce {{message}}",
+    "players": {
+      "kick": "/kick {{player}}",
+      "ban": "/hardban {{player}}",
+      "unban": "/unban {{player}}",
+      "adminAdd": "/op {{player}}"
+    }
+  },
+  "backup": {
+    "include": [
+      "data/Saves/**",
+      "data/Playerdata/**",
+      "data/Mods/**",
+      "data/serverconfig.json",
+      "data/servermagicnumbers.json"
+    ],
+    "save": {
+      "commands": [
+        "/autosavenow"
+      ],
+      "confirmation": "World saved!",
+      "timeoutSeconds": 120
+    }
+  }
+}

@@ -223,6 +223,7 @@ public sealed partial class ServerHost(
             yield return AgentCapabilities.MinecraftFolia;
             yield return AgentCapabilities.SavePoll;
             yield return AgentCapabilities.ListVariables;
+            yield return AgentCapabilities.VintageStory;
             yield return AgentCapabilities.AddonKeep;
             yield return AgentCapabilities.AddonLayouts;
             yield return AgentCapabilities.SteamBranches;

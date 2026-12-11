@@ -289,7 +289,7 @@
     "InstallStep": {
       "type": "object",
       "required": ["type"],
-      "properties": { "type": { "enum": ["steamcmd", "ensureDirectory", "writeFileIfMissing", "testGameServer", "minecraftServer", "minecraftBedrock", "copyFileIfMissing", "githubRelease", "dotnetRuntime"] } },
+      "properties": { "type": { "enum": ["steamcmd", "ensureDirectory", "writeFileIfMissing", "testGameServer", "minecraftServer", "minecraftBedrock", "copyFileIfMissing", "githubRelease", "dotnetRuntime", "vintageStoryServer"] } },
       "oneOf": [
         { "$ref": "#/$defs/SteamCmdStep" },
         { "$ref": "#/$defs/EnsureDirectoryStep" },
@@ -299,7 +299,8 @@
         { "$ref": "#/$defs/MinecraftBedrockStep" },
         { "$ref": "#/$defs/CopyFileIfMissingStep" },
         { "$ref": "#/$defs/GitHubReleaseStep" },
-        { "$ref": "#/$defs/DotnetRuntimeStep" }
+        { "$ref": "#/$defs/DotnetRuntimeStep" },
+        { "$ref": "#/$defs/VintageStoryServerStep" }
       ]
     },
     "SteamCmdStep": {
@@ -366,6 +367,16 @@
       "properties": {
         "type": { "const": "minecraftBedrock" },
         "versionVar": { "type": "string", "description": "A variable holding the version ('1.21.50.07', or 'latest' for the latest release)." }
+      }
+    },
+    "VintageStoryServerStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "description": "Vintage Story's dedicated server from the game's own site (Pulsar 1.1.9): the stable version's archive for the node's platform, checked against the MD5 its version list gives; the data folder is never written.",
+      "properties": {
+        "type": { "const": "vintageStoryServer" },
+        "versionVar": { "type": "string", "description": "A variable holding the version ('1.22.7', or 'latest' for the latest stable one)." }
       }
     },
     "CopyFileIfMissingStep": {

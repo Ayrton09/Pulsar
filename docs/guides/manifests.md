@@ -28,6 +28,8 @@ the closest one to `games/<key>/manifest.json` and change it:
 - `valheim`: a console game stopped with Ctrl+C, and a port that follows another.
 - `tmodloader` (Pulsar 1.1.9): a GitHub release run with the .NET runtime it asks for, and a console in a pseudo
   terminal.
+- `vintage-story` (Pulsar 1.1.9): a server from its publisher's own site (`vintageStoryServer`), its whole settings file
+  written at the install and patched after, a pseudo terminal on Windows and plain input on Linux.
 - `necesse` (Pulsar 1.1.9): a Java server with the runtime the game ships, its settings as arguments, a console that
   confirms its save, and a stop that saves.
 - `rust`: Unity, log file and RCON, an optional port with an `else`.
