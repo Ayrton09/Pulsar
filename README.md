@@ -133,6 +133,7 @@ Korean and Simplified Chinese**: each user picks theirs in My account (until the
 | Necesse | SteamCMD | console | | yes |
 | Vintage Story | the game's own site, with its .NET runtime | console | | yes |
 | Factorio | the game's own site (Linux only: the game has no Windows server) | console | Space Age | only |
+| Satisfactory | SteamCMD | the game's API | | yes |
 | Minecraft: Java Edition | Mojang's server, the version you choose | console | Paper, Purpur, Folia, Fabric, Forge, NeoForge; Modrinth and CurseForge mods and modpacks; game rules | yes |
 | Minecraft: Bedrock Edition | Mojang's server (signed by Microsoft), the version you choose or the preview | console | game rules | yes |
 

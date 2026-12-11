@@ -1695,7 +1695,7 @@
     },
     "rcon": {
       "title": "RCON 비밀번호",
-      "hint": "게임의 RCON을 쓰는 다른 프로그램(봇, 관리 도구)용입니다. 선택하지 않으면 Pulsar가 아무도 볼 수 없는 긴 임의 비밀번호를 만듭니다. 선택하면 패널 콘솔도 그 비밀번호를 씁니다. 다시 표시되지 않으니 안전한 곳에 보관하세요. RCON은 게임의 TCP 포트에서 대기하며, Pulsar는 방화벽에서 그 포트를 열지 않습니다. 게임 자체 코드(플러그인)가 읽을 수 있습니다. 서버마다 다르게 쓰고, 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.",
+      "hint": "게임의 RCON을 쓰는 다른 프로그램(봇, 관리 도구)용입니다. 선택하지 않으면 Pulsar가 아무도 볼 수 없는 긴 임의 비밀번호를 만듭니다. 선택하면 패널 콘솔도 그 비밀번호를 씁니다. 다시 표시되지 않으니 안전한 곳에 보관하세요. RCON은 게임의 TCP 포트에서 대기하며, Pulsar는 방화벽에서 그 포트를 열지 않습니다. 단, RCON이 플레이어도 쓰는 포트의 관리 API인 게임(Satisfactory)은 예외입니다. 그 경우 서버에 닿는 누구나 시도할 수 있는 관리자 비밀번호가 되므로 Pulsar의 것을 쓰거나 긴 비밀번호를 고르세요. 게임 자체 코드(플러그인)가 읽을 수 있습니다. 서버마다 다르게 쓰고, 다른 곳에서 쓰는 비밀번호는 쓰지 마세요.",
       "chosen": "이 서버에는 선택한 비밀번호가 있습니다.",
       "generated": "비밀번호는 Pulsar가 만듭니다. 패널 외에는 어떤 프로그램도 모릅니다.",
       "saved": "저장했습니다. 게임은 다음 시작부터 사용합니다.",
@@ -9391,6 +9391,67 @@
         "game": {
           "label": "게임",
           "description": "플레이어는 여기에 UDP로 접속합니다."
+        }
+      }
+    },
+    "satisfactory": {
+      "description": "Satisfactory 전용 서버로, SteamCMD로 익명 설치합니다. Pulsar는 RCON 비밀번호로 서버를 소유 등록하며, 이 비밀번호는 게임 Server Manager의 관리자 비밀번호이기도 합니다. 처음에는 World라는 세션에서 게임을 시작합니다. 서버는 시작할 때 가장 최근 세이브를 불러옵니다. 게임은 멈출 때 저장하지 않으므로 Pulsar가 매번 멈추기 전과 백업 전에 저장합니다. 서버 이름과 참가 비밀번호는 게임의 Server Manager에서 정하세요.",
+      "variables": {
+        "maxPlayers": {
+          "label": "슬롯",
+          "description": "게임 기본값: 4. 비워 두면 Game.ini의 값을 유지합니다."
+        },
+        "skipTutorial": {
+          "label": "튜토리얼 건너뛰기",
+          "description": "첫 게임에서 튜토리얼을 건너뛸지 여부(게임 기본값: 아니요). 게임이 하나도 없는 서버에서 Pulsar가 시작하는 게임에만 적용됩니다."
+        },
+        "autoPause": {
+          "label": "비어 있으면 일시정지",
+          "options": {
+            "True": "켜기",
+            "False": "끄기"
+          },
+          "description": "게임 기본값: 켜기. 공장이 플레이어를 기다립니다."
+        },
+        "saveOnDisconnect": {
+          "label": "플레이어가 나가면 저장",
+          "options": {
+            "True": "켜기",
+            "False": "끄기"
+          },
+          "description": "게임 기본값: 켜기."
+        },
+        "autosaveSeconds": {
+          "label": "자동 저장 간격(초)",
+          "description": "게임 기본값: 300."
+        },
+        "networkQuality": {
+          "label": "네트워크 품질",
+          "options": {
+            "0": "낮음",
+            "1": "보통",
+            "2": "높음",
+            "3": "울트라"
+          },
+          "description": "서버가 각 플레이어에게 보내는 양(게임 기본값: 보통). 높을수록 업로드가 더 필요합니다."
+        },
+        "seasonalEvents": {
+          "label": "시즌 이벤트",
+          "options": {
+            "True": "켜기",
+            "False": "끄기"
+          },
+          "description": "게임 기본값: 켜기."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어는 여기에 UDP로 접속하며, Server Manager와 Pulsar는 여기서 서버 API를 TCP로 씁니다."
+        },
+        "reliable": {
+          "label": "신뢰성 메시지",
+          "description": "게임과 플레이어의 두 번째 연결(TCP)입니다."
         }
       }
     }

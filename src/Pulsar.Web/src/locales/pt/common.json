@@ -1695,7 +1695,7 @@
     },
     "rcon": {
       "title": "Senha RCON",
-      "hint": "Para outros programas que usam o RCON do jogo (um bot, uma ferramenta de administração). Sem uma escolhida, o Pulsar cria uma longa e aleatória que ninguém vê; ao escolher uma, o console do painel também a usa. Ela não é mostrada de novo: guarde-a em um lugar seguro. O RCON escuta na porta TCP do jogo, que o Pulsar não abre no firewall. O código do próprio jogo (seus plugins) pode lê-la: use uma por servidor, nunca uma que você usa em outro lugar.",
+      "hint": "Para outros programas que usam o RCON do jogo (um bot, uma ferramenta de administração). Sem uma escolhida, o Pulsar cria uma longa e aleatória que ninguém vê; ao escolher uma, o console do painel também a usa. Ela não é mostrada de novo: guarde-a em um lugar seguro. O RCON escuta na porta TCP do jogo, que o Pulsar não abre no firewall, exceto em um jogo cujo RCON é a API de administração em uma porta que os jogadores também usam (Satisfactory): ali ela é a senha de administrador que qualquer um que alcance o servidor pode tentar, então mantenha a do Pulsar ou escolha uma longa. O código do próprio jogo (seus plugins) pode lê-la: use uma por servidor, nunca uma que você usa em outro lugar.",
       "chosen": "Uma senha foi escolhida para este servidor.",
       "generated": "A senha é criada pelo Pulsar: nenhum programa além do painel a conhece.",
       "saved": "Salva. O jogo a usa a partir da próxima inicialização.",
@@ -9391,6 +9391,67 @@
         "game": {
           "label": "Jogo",
           "description": "Os jogadores se conectam aqui, por UDP."
+        }
+      }
+    },
+    "satisfactory": {
+      "description": "Servidor dedicado de Satisfactory, instalado de forma anônima com SteamCMD. O Pulsar reivindica o servidor com a senha RCON, que também é a senha de administrador do Server Manager do jogo, e na primeira vez inicia uma partida em uma sessão chamada World. O servidor carrega o save mais novo ao iniciar; o Pulsar salva antes de cada parada e de cada backup, porque o jogo não salva ao ser parado. Defina o nome do servidor e a senha para entrar no Server Manager do jogo.",
+      "variables": {
+        "maxPlayers": {
+          "label": "Vagas",
+          "description": "O padrão do jogo: 4. Deixe vazio para manter o do Game.ini."
+        },
+        "skipTutorial": {
+          "label": "Pular o tutorial",
+          "description": "Se a primeira partida pula o tutorial (o padrão do jogo: não). Só a partida que o Pulsar inicia em um servidor que não tem nenhuma."
+        },
+        "autoPause": {
+          "label": "Pausar sem jogadores",
+          "options": {
+            "True": "Ligado",
+            "False": "Desligado"
+          },
+          "description": "O padrão do jogo: ligado, assim a fábrica espera seus jogadores."
+        },
+        "saveOnDisconnect": {
+          "label": "Salvar quando um jogador sai",
+          "options": {
+            "True": "Ligado",
+            "False": "Desligado"
+          },
+          "description": "O padrão do jogo: ligado."
+        },
+        "autosaveSeconds": {
+          "label": "Salvamento automático a cada (segundos)",
+          "description": "O padrão do jogo: 300."
+        },
+        "networkQuality": {
+          "label": "Qualidade de rede",
+          "options": {
+            "0": "Baixa",
+            "1": "Média",
+            "2": "Alta",
+            "3": "Ultra"
+          },
+          "description": "Quanto o servidor envia a cada jogador (o padrão do jogo: média). Mais alta precisa de mais upload."
+        },
+        "seasonalEvents": {
+          "label": "Eventos sazonais",
+          "options": {
+            "True": "Ligado",
+            "False": "Desligado"
+          },
+          "description": "O padrão do jogo: ligado."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jogo",
+          "description": "Os jogadores se conectam aqui por UDP; o Server Manager deles e o Pulsar usam aqui a API do servidor por TCP."
+        },
+        "reliable": {
+          "label": "Mensagens confiáveis",
+          "description": "A segunda conexão do jogo com os jogadores, por TCP."
         }
       }
     }

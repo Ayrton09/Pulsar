@@ -1695,7 +1695,7 @@
     },
     "rcon": {
       "title": "Mot de passe RCON",
-      "hint": "Pour d'autres programmes qui utilisent le RCON du jeu (un bot, un outil d'administration). Sans mot de passe choisi, Pulsar en crée un long et aléatoire que personne ne voit ; une fois choisi, la console du panel l'utilise aussi. Il n'est plus jamais affiché : gardez-le en lieu sûr. Le RCON écoute sur le port TCP du jeu, que Pulsar n'ouvre pas dans le pare-feu. Le code du jeu lui-même (ses plugins) peut le lire : utilisez-en un par serveur, jamais un que vous utilisez ailleurs.",
+      "hint": "Pour d'autres programmes qui utilisent le RCON du jeu (un bot, un outil d'administration). Sans mot de passe choisi, Pulsar en crée un long et aléatoire que personne ne voit ; une fois choisi, la console du panel l'utilise aussi. Il n'est plus jamais affiché : gardez-le en lieu sûr. Le RCON écoute sur le port TCP du jeu, que Pulsar n'ouvre pas dans le pare-feu, sauf pour un jeu dont le RCON est l'API d'administration sur un port que les joueurs utilisent aussi (Satisfactory) : c'est alors le mot de passe administrateur que quiconque atteint le serveur peut essayer, gardez donc celui de Pulsar ou choisissez-en un long. Le code du jeu lui-même (ses plugins) peut le lire : utilisez-en un par serveur, jamais un que vous utilisez ailleurs.",
       "chosen": "Un mot de passe a été choisi pour ce serveur.",
       "generated": "Pulsar crée le mot de passe : aucun programme à part le panel ne le connaît.",
       "saved": "Enregistré. Le jeu l’utilise dès son prochain démarrage.",
@@ -9391,6 +9391,67 @@
         "game": {
           "label": "Jeu",
           "description": "Les joueurs se connectent ici, en UDP."
+        }
+      }
+    },
+    "satisfactory": {
+      "description": "Serveur dédié de Satisfactory, installé anonymement avec SteamCMD. Pulsar revendique le serveur avec son mot de passe RCON, qui est aussi le mot de passe administrateur du Server Manager du jeu, et lance la première fois une partie dans une session nommée World. Le serveur charge sa sauvegarde la plus récente au démarrage ; Pulsar sauvegarde avant chaque arrêt et chaque sauvegarde de sécurité, car le jeu ne sauvegarde pas à l'arrêt. Donnez un nom au serveur et son mot de passe d'accès dans le Server Manager du jeu.",
+      "variables": {
+        "maxPlayers": {
+          "label": "Places",
+          "description": "La valeur du jeu : 4. Laissez vide pour garder celle de Game.ini."
+        },
+        "skipTutorial": {
+          "label": "Passer le tutoriel",
+          "description": "Si la première partie passe le tutoriel (la valeur du jeu : non). Seulement la partie que Pulsar lance sur un serveur qui n'en a aucune."
+        },
+        "autoPause": {
+          "label": "Pause quand vide",
+          "options": {
+            "True": "Activé",
+            "False": "Désactivé"
+          },
+          "description": "La valeur du jeu : activé, l'usine attend ainsi ses joueurs."
+        },
+        "saveOnDisconnect": {
+          "label": "Sauvegarder quand un joueur part",
+          "options": {
+            "True": "Activé",
+            "False": "Désactivé"
+          },
+          "description": "La valeur du jeu : activé."
+        },
+        "autosaveSeconds": {
+          "label": "Sauvegarde auto toutes les (secondes)",
+          "description": "La valeur du jeu : 300."
+        },
+        "networkQuality": {
+          "label": "Qualité réseau",
+          "options": {
+            "0": "Basse",
+            "1": "Moyenne",
+            "2": "Haute",
+            "3": "Ultra"
+          },
+          "description": "Ce que le serveur envoie à chaque joueur (la valeur du jeu : moyenne). Plus haute demande plus d'envoi."
+        },
+        "seasonalEvents": {
+          "label": "Événements saisonniers",
+          "options": {
+            "True": "Activé",
+            "False": "Désactivé"
+          },
+          "description": "La valeur du jeu : activé."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici en UDP ; leur Server Manager et Pulsar utilisent ici l'API du serveur en TCP."
+        },
+        "reliable": {
+          "label": "Messagerie fiable",
+          "description": "La seconde connexion du jeu avec les joueurs, en TCP."
         }
       }
     }

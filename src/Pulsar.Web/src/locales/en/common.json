@@ -1695,7 +1695,7 @@
     },
     "rcon": {
       "title": "RCON password",
-      "hint": "For other programs that use the game's RCON (a bot, an admin tool). Without one chosen, Pulsar makes a long random one nobody sees; once chosen, the panel's console uses it too. It is never shown again: keep it somewhere safe. RCON listens on the game's TCP port, which Pulsar does not open in the firewall. The game's own code (its plugins) can read it: use one per server, never one you use elsewhere.",
+      "hint": "For other programs that use the game's RCON (a bot, an admin tool). Without one chosen, Pulsar makes a long random one nobody sees; once chosen, the panel's console uses it too. It is never shown again: keep it somewhere safe. RCON listens on the game's TCP port, which Pulsar does not open in the firewall, except for a game whose RCON is its admin API on a port players use too (Satisfactory): there it is the admin password anyone who reaches the server can try, so keep Pulsar's or choose a long one. The game's own code (its plugins) can read it: use one per server, never one you use elsewhere.",
       "chosen": "A password was chosen for this server.",
       "generated": "Pulsar makes the password: no program but the panel knows it.",
       "saved": "Saved. The game uses it from its next start.",

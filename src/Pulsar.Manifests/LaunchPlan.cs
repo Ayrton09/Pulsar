@@ -84,7 +84,11 @@ public sealed record PortAssignment(string IpAddress, int Port)
 public sealed record BoundPort(string Name, string IpAddress, int Port, IReadOnlyList<PortProtocol> Protocols, bool Http = false);
 
 /// <param name="Address">Loopback when the game listens on every interface.</param>
-public sealed record RconEndpoint(RconProtocol Protocol, string Address, int Port, string Password)
+/// <param name="Former">
+/// The server's earlier RCON passwords, newest first (Pulsar 1.1.9, Satisfactory's API only): a game that keeps its admin
+/// password itself is logged into with one of them and given <paramref name="Password"/> instead.
+/// </param>
+public sealed record RconEndpoint(RconProtocol Protocol, string Address, int Port, string Password, IReadOnlyList<string>? Former = null)
 {
     // The password is a credential: never in logs or exception messages.
     public override string ToString() => $"{Protocol} rcon at {Address}:{Port}";
@@ -168,7 +172,8 @@ public sealed record ServerBinding(
     string? RconPassword = null,
     string? Directory = null,
     IReadOnlyList<string>? Addons = null,
-    GameDatabaseBinding? Database = null)
+    GameDatabaseBinding? Database = null,
+    IReadOnlyList<string>? FormerRconPasswords = null)
 {
     public override string ToString() => $"ServerBinding {{ ShortId = {ShortId} }}";
 }
@@ -348,7 +353,10 @@ public static partial class LaunchPlanRenderer
         var ports = BindPorts(manifest, binding.Ports ?? new Dictionary<string, PortAssignment>());
         var rcon = runtime.Console.Rcon is { } rconDefinition
             ? RconEndpointFor(rconDefinition, ports, binding.RconPassword,
-                isInternal: manifest.PortList.Any(p => p.Name == rconDefinition.Port && p.Internal))
+                isInternal: manifest.PortList.Any(p => p.Name == rconDefinition.Port && p.Internal)) with
+            {
+                Former = rconDefinition.Protocol == RconProtocol.Satisfactory ? binding.FormerRconPasswords : null,
+            }
             : null;
 
         string Placeholder(string[] parts) => parts switch

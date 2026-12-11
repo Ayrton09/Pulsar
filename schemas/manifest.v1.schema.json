@@ -540,7 +540,7 @@
       "additionalProperties": false,
       "required": ["protocol", "port"],
       "properties": {
-        "protocol": { "enum": ["source", "telnet", "goldsrc"], "description": "source: Source RCON. telnet: a line console with an optional password prompt (7 Days to Die). goldsrc (Pulsar 1.0.15): GoldSrc's RCON over UDP on a port that declares UDP (hlds), in 'logfile+rcon' mode with a log file named in full, which Pulsar keeps from whoever reads the server's files (the game writes the password there)." },
+        "protocol": { "enum": ["source", "telnet", "goldsrc", "satisfactory"], "description": "source: Source RCON. telnet: a line console with an optional password prompt (7 Days to Die). goldsrc (Pulsar 1.0.15): GoldSrc's RCON over UDP on a port that declares UDP (hlds), in 'logfile+rcon' mode with a log file named in full, which Pulsar keeps from whoever reads the server's files (the game writes the password there). satisfactory (Pulsar 1.1.9): Satisfactory's HTTPS API on a port that declares TCP; the agent claims the server with the RCON password, so the game is not given it." },
         "port": { "type": "string", "description": "Name of a required port; RCON listens on its TCP side, which only needs to be reachable from the node." },
         "logsCommands": { "type": "boolean", "default": false, "description": "The game writes commands received over RCON to its log file (or, Pulsar 1.0.12, its output), so the console does not add them again; an answer is added only when the log does not show it." }
       }

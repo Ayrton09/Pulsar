@@ -176,7 +176,8 @@ public static partial class ManifestValidator
             // Of the files written on this platform: a password only another platform's file takes never reaches this one.
             var filesUseRconPassword = configFilesUseRconPassword && manifest.ConfigFileList.Any(f => f.WrittenOn(platform)
                 && (f.Set ?? new Dictionary<string, string>()).Values.Any(v => v is not null && v.Contains("{{rcon.password}}", StringComparison.Ordinal)));
-            if (platformRuntime.Console.Rcon is not null && !argumentsUseRconPassword && !filesUseRconPassword)
+            // Satisfactory's API is claimed with the password by the agent: the game is never given it.
+            if (platformRuntime.Console.Rcon is { Protocol: not RconProtocol.Satisfactory } && !argumentsUseRconPassword && !filesUseRconPassword)
             {
                 Error("runtime", runtimes.Count == 1
                     ? "The game must receive the RCON password: use {{rcon.password}} in its arguments or a configuration file."
@@ -1617,10 +1618,15 @@ public static partial class ManifestValidator
         }
 
         // RCON listens on TCP whatever the port declares: the declared protocols are what the firewall opens, and RCON
-        // only needs to be reachable from the node itself.
+        // only needs to be reachable from the node itself (Satisfactory's API apart: players' games use it too).
         if (console.Rcon is { } rcon && (!context.Ports.TryGetValue(rcon.Port, out var port) || !port.Required))
         {
             context.Error($"{path}.console.rcon.port", "Must name a required port of the manifest.");
+        }
+        else if (console.Rcon is { Protocol: RconProtocol.Satisfactory } satisfactory && !context.Ports[satisfactory.Port].Protocols.Contains(PortProtocol.Tcp))
+        {
+            // Players' games reach the same API (the Server Manager) over TCP: the firewall must open it.
+            context.Error($"{path}.console.rcon.port", "Satisfactory's API goes over TCP, which players' games use too: the port must declare it.");
         }
         else if (console.Rcon is { Protocol: RconProtocol.GoldSrc } goldSrc)
         {
@@ -1682,9 +1688,9 @@ public static partial class ManifestValidator
 
         if (console.PrivatePaths is { } privatePaths)
         {
-            if (console.Rcon?.Protocol != RconProtocol.GoldSrc)
+            if (console.Rcon?.Protocol is not (RconProtocol.GoldSrc or RconProtocol.Satisfactory))
             {
-                context.Error($"{path}.console.privatePaths", "Only for GoldSrc's RCON, whose game writes the password to its logs.");
+                context.Error($"{path}.console.privatePaths", "Only for GoldSrc's RCON and Satisfactory's API, whose games write the password to their logs.");
             }
             else if (privatePaths.Count > 8)
             {

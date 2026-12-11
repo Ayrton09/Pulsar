@@ -9,7 +9,8 @@ namespace Pulsar.Agent.Core.Processes;
 /// Firewall rules for servers (docs/architecture/06, "Windows Firewall"), when the node's administrator lets the agent
 /// manage them: one inbound rule per server port and declared protocol, limited to the server's executable, and one
 /// outbound rule that keeps the server's account from the panel's ports. Nothing else is ever opened (RCON's TCP side
-/// stays closed: game ports declare UDP only), and the firewall is never turned off.
+/// stays closed: game ports declare UDP only, except Satisfactory's, whose RCON is its admin API on a TCP port its players
+/// use too), and the firewall is never turned off.
 /// </summary>
 public interface IServerFirewall
 {

@@ -231,4 +231,34 @@ public sealed class BundledGameFixesTests
         Assert.DoesNotMatch(pattern, "2026-12-11 21:10:02 [CHAT] someone: Saving finished");
         Assert.DoesNotMatch(pattern, "2026-12-11 21:10:02 [CHAT] someone: 10.065 Info AppManagerStates.cpp:1: Saving finished");
     }
+
+    /// <summary>
+    /// 1.1.9: Satisfactory's API is claimed with the RCON password by the agent, so the game is not given it; players'
+    /// games reach the same API over TCP, so its port must declare TCP.
+    /// </summary>
+    [Fact]
+    public void SatisfactorysApiNeedsNoPasswordForTheGameButATcpPort()
+    {
+        Assert.Empty(TestManifests.ErrorsOrNone(System.IO.File.ReadAllText(TestManifests.PathOf("satisfactory"))));
+        // The template also claims it at the start (-AutoClaimServer), which the protocol does not need.
+        var unclaimed = TestManifests.ChangeWithLinux("satisfactory", m =>
+        {
+            ((System.Text.Json.Nodes.JsonArray)m["runtime"]!["windows-x64"]!["arguments"]!).RemoveAt(4);
+            ((System.Text.Json.Nodes.JsonArray)m["runtime"]!["linux-x64"]!["arguments"]!).RemoveAt(4);
+        });
+        Assert.DoesNotContain("{{rcon.password}}", unclaimed, StringComparison.Ordinal);
+        Assert.Empty(TestManifests.ErrorsOrNone(unclaimed));
+
+        var udpOnly = TestManifests.Change("satisfactory", m => m["ports"]![0]!["protocols"] = new System.Text.Json.Nodes.JsonArray("udp"));
+        Assert.Contains(TestManifests.Errors(udpOnly), e => e.Path.EndsWith("console.rcon.port", StringComparison.Ordinal));
+
+        // Another protocol still needs the password given to the game, and has no private paths.
+        var source = TestManifests.Change("satisfactory", m =>
+        {
+            ((System.Text.Json.Nodes.JsonArray)m["runtime"]!["windows-x64"]!["arguments"]!).RemoveAt(4);
+            m["runtime"]!["windows-x64"]!["console"]!["rcon"]!["protocol"] = "source";
+        });
+        Assert.Contains(TestManifests.Errors(source), e => e.Path == "runtime");
+        Assert.Contains(TestManifests.Errors(source), e => e.Path.EndsWith("console.privatePaths", StringComparison.Ordinal));
+    }
 }

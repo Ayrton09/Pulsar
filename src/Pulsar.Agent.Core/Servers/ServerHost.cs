@@ -225,6 +225,7 @@ public sealed partial class ServerHost(
             yield return AgentCapabilities.ListVariables;
             yield return AgentCapabilities.VintageStory;
             yield return AgentCapabilities.Factorio;
+            yield return AgentCapabilities.SatisfactoryApi;
             yield return AgentCapabilities.AddonKeep;
             yield return AgentCapabilities.AddonLayouts;
             yield return AgentCapabilities.SteamBranches;
@@ -464,7 +465,7 @@ public sealed partial class ServerHost(
             {
                 try
                 {
-                    loaded.Add((record, Add(record.ServerId, record.Spec, record.RconPassword)));
+                    loaded.Add((record, Add(record.ServerId, record.Spec, record.RconPassword, record.FormerRconPasswords)));
                 }
                 catch (Exception ex) when (ex is LaunchPlanException or GameProcessException or ArgumentException)
                 {
@@ -1047,10 +1048,12 @@ public sealed partial class ServerHost(
         {
             var root = _config!.ServersRootOrDefault(configs.Paths);
             // The record first: should creating the folder or the account fail midway, a delete still finds what to remove.
+            IReadOnlyList<string>? formers;
             lock (_recordLock)
             {
-                var desired = store.Load(command.ServerId)?.DesiredRunning ?? false;
-                store.Save(new ServerRecord(command.ServerId, spec, desired, ResumeOnStart: false, rconPassword));
+                var previous = store.Load(command.ServerId);
+                formers = Formers(manifest, previous?.RconPassword, previous?.FormerRconPasswords, rconPassword);
+                store.Save(new ServerRecord(command.ServerId, spec, previous?.DesiredRunning ?? false, ResumeOnStart: false, rconPassword, formers));
             }
 
             if (command.Clean)
@@ -1068,12 +1071,12 @@ public sealed partial class ServerHost(
             panelBlock?.Ensure(new ServerAccount(spec.ShortId, provisioner.Describe(root, spec.ShortId).Identity));
             if (_servers.TryGetValue(command.ServerId, out var server))
             {
-                await server.Supervisor.UpdateAsync(Definition(command.ServerId, spec, rconPassword));
-                _servers[command.ServerId] = server with { Manifest = manifest, Spec = spec, RconPassword = rconPassword };
+                await server.Supervisor.UpdateAsync(Definition(command.ServerId, spec, rconPassword, formers));
+                _servers[command.ServerId] = server with { Manifest = manifest, Spec = spec, RconPassword = rconPassword, FormerRconPasswords = formers };
             }
             else
             {
-                Add(command.ServerId, spec, rconPassword);
+                Add(command.ServerId, spec, rconPassword, formers);
             }
 
             LogProvisioned(command.ServerId, spec.ShortId);
@@ -1638,10 +1641,11 @@ public sealed partial class ServerHost(
         // after the agent restarts, keeps the password it was started with.
         var rconPassword = server.RconPassword is null ? null
             : spec.RconPassword ?? (server.Spec.RconPassword is null ? server.RconPassword : NewRconPassword());
+        var formers = Formers(server.Manifest, server.RconPassword, server.FormerRconPasswords, rconPassword);
         ServerDefinition definition;
         try
         {
-            definition = Definition(command.ServerId, spec, rconPassword);
+            definition = Definition(command.ServerId, spec, rconPassword, formers);
         }
         catch (LaunchPlanException ex)
         {
@@ -1665,10 +1669,10 @@ public sealed partial class ServerHost(
         lock (_recordLock)
         {
             var record = store.Load(command.ServerId);
-            store.Save(new ServerRecord(command.ServerId, spec, record?.DesiredRunning ?? false, record?.ResumeOnStart ?? false, rconPassword));
+            store.Save(new ServerRecord(command.ServerId, spec, record?.DesiredRunning ?? false, record?.ResumeOnStart ?? false, rconPassword, formers));
         }
 
-        _servers[command.ServerId] = server with { Spec = spec, RconPassword = rconPassword };
+        _servers[command.ServerId] = server with { Spec = spec, RconPassword = rconPassword, FormerRconPasswords = formers };
         LogSpecApplied(command.ServerId);
         return new CommandAck(envelope.CommandId, AckStatus.Accepted, null, null);
     }
@@ -2339,7 +2343,7 @@ public sealed partial class ServerHost(
 
     /// <summary>
     /// Where a server lives and who it runs as, with the files the file manager keeps from its users: the console log of a
-    /// game that writes its RCON password there (GoldSrc).
+    /// game that writes its RCON password there (GoldSrc), and the logs of one that logs its command line with it (Satisfactory).
     /// </summary>
     private ProvisionedServer Describe(Server server) =>
         provisioner.Describe(_config!.ServersRootOrDefault(configs.Paths), server.ShortId) with { PrivateFiles = PrivateFiles(server.Manifest) };
@@ -2347,12 +2351,14 @@ public sealed partial class ServerHost(
     internal static IReadOnlyList<string> PrivateFiles(GameManifest manifest) =>
         [.. manifest.Runtime.Values.Where(r => r.Console.Rcon?.Protocol == RconProtocol.GoldSrc && r.Console.LogFile is not null)
             .SelectMany(r => (r.Console.PrivatePaths ?? []).Prepend(r.Console.LogFile!))
+            // Satisfactory's server logs its command line, which claims it with the password (-AutoClaimServer).
+            .Concat(manifest.Runtime.Values.Where(r => r.Console.Rcon?.Protocol == RconProtocol.Satisfactory).SelectMany(r => r.Console.PrivatePaths ?? []))
             .Select(p => p.Replace('\\', '/'))
             .Distinct(StringComparer.OrdinalIgnoreCase)];
 
-    private ServerSupervisor Add(Guid serverId, ServerRuntimeSpec spec, string? rconPassword)
+    private ServerSupervisor Add(Guid serverId, ServerRuntimeSpec spec, string? rconPassword, IReadOnlyList<string>? formers = null)
     {
-        var definition = Definition(serverId, spec, rconPassword);
+        var definition = Definition(serverId, spec, rconPassword, formers);
         var log = options.ConsoleLog is { } logOptions
             ? new ConsoleLog(ConsoleLogDirectory(spec.ShortId), logOptions, clock, loggerFactory.CreateLogger<ConsoleLog>())
             : null;
@@ -2361,7 +2367,7 @@ public sealed partial class ServerHost(
         var supervisor = new ServerSupervisor(definition, (IGameProcessManager?)Hosts ?? processes, this, clock, supervisorOptions,
             loggerFactory.CreateLogger<ServerSupervisor>(), files, rcon, firewall, console, query, _urls,
             prepare: (current, cancellationToken) => _workshop.PrepareAsync(current, console, cancellationToken));
-        _servers[serverId] = new Server(spec.ShortId, Parse(spec), spec, rconPassword, supervisor);
+        _servers[serverId] = new Server(spec.ShortId, Parse(spec), spec, rconPassword, supervisor) { FormerRconPasswords = formers };
         return supervisor;
     }
 
@@ -2422,7 +2428,7 @@ public sealed partial class ServerHost(
     private bool SameGame(string given, string kept) =>
         given == kept || ManifestPlatforms.Canonical(given, options.Platform) == ManifestPlatforms.Canonical(kept, options.Platform);
 
-    private ServerDefinition Definition(Guid serverId, ServerRuntimeSpec spec, string? rconPassword)
+    private ServerDefinition Definition(Guid serverId, ServerRuntimeSpec spec, string? rconPassword, IReadOnlyList<string>? formers = null)
     {
         var provisioned = provisioner.Describe(_config!.ServersRootOrDefault(configs.Paths), spec.ShortId);
         if (spec.Limits is { IsValid: false })
@@ -2435,7 +2441,8 @@ public sealed partial class ServerHost(
             throw new LaunchPlanException("The server's Steam branch is not a branch name.");
         }
 
-        var plan = LaunchPlanRenderer.Render(Parse(spec), options.Platform, Binding(spec, rconPassword) with { Directory = provisioned.Directory });
+        var plan = LaunchPlanRenderer.Render(Parse(spec), options.Platform,
+            Binding(spec, rconPassword) with { Directory = provisioned.Directory, FormerRconPasswords = formers });
         return new ServerDefinition(serverId, spec.ShortId, provisioned.Directory, provisioned.Identity, plan, spec.AutoStart, spec.RestartOnCrash,
             ProcessLimits.From(spec.Limits));
     }
@@ -2527,8 +2534,30 @@ public sealed partial class ServerHost(
         public TaskCompletionSource Ended { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
     }
 
+    /// <summary>The most earlier RCON passwords kept for a game that keeps its admin password itself.</summary>
+    internal const int MaxFormerRconPasswords = 3;
+
+    /// <summary>
+    /// The earlier RCON passwords to keep, newest first: only for a game that keeps its admin password itself (Satisfactory's
+    /// API, Pulsar 1.1.9), whose agent logs in with one of them to give it the new one; none for any other game.
+    /// </summary>
+    internal static IReadOnlyList<string>? Formers(GameManifest manifest, string? previous, IReadOnlyList<string>? kept, string? current)
+    {
+        if (!manifest.Runtime.Values.Any(r => r.Console.Rcon?.Protocol == RconProtocol.Satisfactory))
+        {
+            return null;
+        }
+
+        var formers = (previous is not null && previous != current ? [previous] : Enumerable.Empty<string>())
+            .Concat(kept ?? []).Where(p => p != current).Distinct(StringComparer.Ordinal).Take(MaxFormerRconPasswords).ToList();
+        return formers.Count == 0 ? null : formers;
+    }
+
     private sealed record Server(string ShortId, GameManifest Manifest, ServerRuntimeSpec Spec, string? RconPassword, ServerSupervisor Supervisor)
     {
+        /// <summary>The earlier RCON passwords kept for a game that keeps its admin password itself (<see cref="Formers"/>).</summary>
+        public IReadOnlyList<string>? FormerRconPasswords { get; init; }
+
         // Holds secrets: never print them.
         public override string ToString() => $"Server {{ ShortId = {ShortId} }}";
     }

@@ -720,6 +720,13 @@ public enum RconProtocol
     /// </summary>
     [JsonStringEnumMemberName("goldsrc")]
     GoldSrc,
+
+    /// <summary>
+    /// Satisfactory's HTTPS API (Pulsar 1.1.9) on the game's port over TCP: the agent logs in as administrator with the
+    /// RCON password and claims a server nobody has claimed with it, so the game is not given the password.
+    /// </summary>
+    [JsonStringEnumMemberName("satisfactory")]
+    Satisfactory,
 }
 
 /// <summary>

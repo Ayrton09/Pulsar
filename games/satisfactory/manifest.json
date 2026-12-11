@@ -1,0 +1,301 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "satisfactory",
+  "version": "1.0.0",
+  "name": "Satisfactory",
+  "description": "Satisfactory dedicated server, installed anonymously with SteamCMD. Pulsar claims the server with its RCON password, which is also the admin password for the game's Server Manager, and starts a game in a session named World the first time. The server loads its newest save when it starts; Pulsar saves before every stop and backup, since the game does not save when it is stopped. Name the server and set its join password in the game's Server Manager.",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 15,
+    "minMemoryMb": 12288
+  },
+  "variables": [
+    {
+      "key": "maxPlayers",
+      "label": "Slots",
+      "type": "integer",
+      "min": 1,
+      "max": 127,
+      "description": "The game's own: 4. Leave it empty to keep the one in Game.ini."
+    },
+    {
+      "key": "skipTutorial",
+      "label": "Skip the tutorial",
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the first game skips the tutorial (the game's own: no). Only the game Pulsar starts on a server that has none."
+    },
+    {
+      "key": "autoPause",
+      "label": "Pause when empty",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "The game's own: on, so the factory waits for its players."
+    },
+    {
+      "key": "saveOnDisconnect",
+      "label": "Save when a player leaves",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "The game's own: on."
+    },
+    {
+      "key": "autosaveSeconds",
+      "label": "Autosave every (seconds)",
+      "type": "integer",
+      "min": 60,
+      "max": 7200,
+      "description": "The game's own: 300."
+    },
+    {
+      "key": "networkQuality",
+      "label": "Network quality",
+      "type": "enum",
+      "options": [
+        {
+          "value": "0",
+          "label": "Low"
+        },
+        {
+          "value": "1",
+          "label": "Medium"
+        },
+        {
+          "value": "2",
+          "label": "High"
+        },
+        {
+          "value": "3",
+          "label": "Ultra"
+        }
+      ],
+      "description": "How much the server sends each player (the game's own: medium). Higher needs more upload."
+    },
+    {
+      "key": "seasonalEvents",
+      "label": "Seasonal events",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "The game's own: on."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "udp",
+        "tcp"
+      ],
+      "default": 7777,
+      "description": "Players connect here over UDP; their Server Manager and Pulsar use the server's API here over TCP."
+    },
+    {
+      "name": "reliable",
+      "label": "Reliable messaging",
+      "protocols": [
+        "tcp"
+      ],
+      "default": 8888,
+      "description": "The game's second connection to players, over TCP."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 1690800
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 1690800
+      }
+    ]
+  },
+  "runtime": {
+    "windows-x64": {
+      "executable": "Engine/Binaries/Win64/FactoryServer-Win64-Shipping-Cmd.exe",
+      "arguments": [
+        "FactoryGame",
+        "-Port={{port.game}}",
+        "-ReliablePort={{port.reliable}}",
+        "-multihome={{port.game.ip}}",
+        "-AutoClaimServer={{rcon.password}}",
+        "-log",
+        "-unattended"
+      ],
+      "allowExtraArguments": true,
+      "userProfile": "profile",
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8",
+        "rcon": {
+          "protocol": "satisfactory",
+          "port": "game"
+        },
+        "privatePaths": [
+          "FactoryGame/Saved/Logs",
+          "FactoryGame/Saved/Crashes"
+        ]
+      }
+    },
+    "linux-x64": {
+      "executable": "Engine/Binaries/Linux/FactoryServer-Linux-Shipping",
+      "arguments": [
+        "FactoryGame",
+        "-Port={{port.game}}",
+        "-ReliablePort={{port.reliable}}",
+        "-multihome={{port.game.ip}}",
+        "-AutoClaimServer={{rcon.password}}",
+        "-log",
+        "-unattended"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8",
+        "rcon": {
+          "protocol": "satisfactory",
+          "port": "game"
+        },
+        "privatePaths": [
+          "FactoryGame/Saved/Logs",
+          "FactoryGame/Saved/Crashes"
+        ]
+      }
+    }
+  },
+  "configFiles": [
+    {
+      "path": "FactoryGame/Saved/Config/WindowsServer/Game.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "/Script/Engine.GameSession",
+      "set": {
+        "MaxPlayers": "{{var.maxPlayers}}"
+      },
+      "keepIfEmpty": [
+        "MaxPlayers"
+      ],
+      "platforms": [
+        "windows-x64"
+      ]
+    },
+    {
+      "path": "FactoryGame/Saved/Config/LinuxServer/Game.ini",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "/Script/Engine.GameSession",
+      "set": {
+        "MaxPlayers": "{{var.maxPlayers}}"
+      },
+      "keepIfEmpty": [
+        "MaxPlayers"
+      ],
+      "platforms": [
+        "linux-x64"
+      ]
+    }
+  ],
+  "readiness": {
+    "type": "rcon",
+    "timeoutSeconds": 600
+  },
+  "ready": {
+    "commands": [
+      "newgame {{var.skipTutorial}} World",
+      {
+        "if": "set.autoPause",
+        "then": [
+          "option FG.DSAutoPause {{var.autoPause}}"
+        ]
+      },
+      {
+        "if": "set.saveOnDisconnect",
+        "then": [
+          "option FG.DSAutoSaveOnDisconnect {{var.saveOnDisconnect}}"
+        ]
+      },
+      {
+        "if": "set.autosaveSeconds",
+        "then": [
+          "option FG.AutosaveInterval {{var.autosaveSeconds}}"
+        ]
+      },
+      {
+        "if": "set.networkQuality",
+        "then": [
+          "option FG.NetworkQuality {{var.networkQuality}}"
+        ]
+      },
+      {
+        "if": "set.seasonalEvents",
+        "then": [
+          "option FG.EnableSeasonalEvents {{var.seasonalEvents}}"
+        ]
+      }
+    ]
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "rconCommand",
+        "command": "shutdown pulsar"
+      }
+    ],
+    "timeoutSeconds": 180
+  },
+  "backup": {
+    "include": [
+      ".config/Epic/FactoryGame/Saved/SaveGames/**",
+      "profile/AppData/Local/FactoryGame/Saved/SaveGames/**",
+      "FactoryGame/Saved/Config/WindowsServer/*.ini",
+      "FactoryGame/Saved/Config/LinuxServer/*.ini"
+    ],
+    "save": {
+      "commands": [
+        "save pulsar"
+      ],
+      "confirmation": "^Game saved as pulsar\\.\\r?$",
+      "timeoutSeconds": 120
+    }
+  }
+}

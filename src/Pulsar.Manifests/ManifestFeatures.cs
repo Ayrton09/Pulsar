@@ -128,6 +128,13 @@ public static class ManifestFeatures
         return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<FactorioServerStep>().Any();
     }
 
+    /// <summary>Satisfactory's HTTPS API as the remote console (Pulsar 1.1.9).</summary>
+    public static bool UsesSatisfactoryApi(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.Runtime.Values.Any(r => r.Console.Rcon?.Protocol == RconProtocol.Satisfactory);
+    }
+
     /// <summary>A variable that lists plain values (Pulsar 1.1.9: Space Engineers' administrators).</summary>
     public static bool UsesListVariables(GameManifest manifest)
     {
