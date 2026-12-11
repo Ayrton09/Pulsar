@@ -2977,6 +2977,9 @@
         "telnet": {
           "label": "콘솔(telnet)",
           "description": "게임의 콘솔입니다. 이 컴퓨터의 Pulsar만 (Pulsar가 생성한 비밀번호로) 사용합니다."
+        },
+        "net4": {
+          "label": "게임(네 번째 포트)"
         }
       }
     },
@@ -5675,7 +5678,7 @@
         },
         "contactEmail": {
           "label": "문의 이메일",
-          "description": "공개 서버 목록에 필요합니다. 게임 운영진이 서버를 확인하기 위해 이 주소로 연락합니다."
+          "description": "공개 서버 목록에 필요합니다. 새 서버는 게임 운영진이 이 주소로 확인한 뒤에야 목록에 표시됩니다."
         },
         "tickrate": {
           "label": "틱 레이트",
@@ -5851,7 +5854,8 @@
           "options": {
             "Continue": "슬롯의 월드 이어하기",
             "New": "슬롯에서 새 월드 시작"
-          }
+          },
+          "description": "새 월드는 다음 한 번이 아니라 시작할 때마다 슬롯의 월드를 바꿉니다. 만든 뒤에는 계속하기로 되돌리세요."
         },
         "gameMode": {
           "label": "게임 모드",
@@ -6137,7 +6141,7 @@
         },
         "bots": {
           "label": "봇",
-          "description": "봇을 지원하는 맵에서 서버를 채울 봇의 수."
+          "description": "누군가 들어온 뒤에 플레이하는 봇의 수(봇이 플레이할 수 있는 맵에서)."
         },
         "botDifficulty": {
           "label": "봇 난이도",
@@ -7081,7 +7085,7 @@
       }
     },
     "abiotic-factor": {
-      "description": "Abiotic Factor 전용 서버입니다. SteamCMD로 익명 설치됩니다. 월드와 샌드박스 규칙은 서버 폴더에 있습니다.",
+      "description": "SteamCMD로 익명 설치되는 Abiotic Factor 전용 서버입니다. 월드와 샌드박스 규칙은 서버 폴더에 있습니다. 게임은 몇 분마다 스스로 저장하고 멈출 때는 저장하지 않으므로, 중지나 백업이 마지막 몇 분의 플레이를 놓칠 수 있습니다.",
       "variables": {
         "name": {
           "label": "서버 이름",
@@ -7974,7 +7978,7 @@
         },
         "gslt": {
           "label": "Game Server Login Token",
-          "description": "서버를 게임 브라우저에 등록합니다. steamcommunity.com/dev/managegameservers에서 앱 581320용으로 만드세요."
+          "description": "게임의 서버 목록에 필요합니다. 없으면 서버는 돌아가지만 플레이어는 주소로만 찾을 수 있습니다. steamcommunity.com/dev/managegameservers에서 앱 581320용으로 만드세요."
         }
       },
       "ports": {
@@ -8166,7 +8170,8 @@
           "options": {
             "true": "등록됨",
             "false": "등록 안 됨"
-          }
+          },
+          "description": "목록에 올리지 않으면 플레이어는 주소로만 서버에 들어올 수 있습니다. 게임 제작사의 라이선스 없이 목록에 올린 서버는 기본 목록이 아니라 사용자 지정 서버에 표시됩니다."
         },
         "queueLimit": {
           "label": "공개 대기열",

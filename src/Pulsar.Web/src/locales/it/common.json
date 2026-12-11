@@ -2977,6 +2977,9 @@
         "telnet": {
           "label": "Console (telnet)",
           "description": "La console del gioco, usata solo da Pulsar su questa macchina (con una password generata da Pulsar)."
+        },
+        "net4": {
+          "label": "Gioco (quarta porta)"
         }
       }
     },
@@ -5675,7 +5678,7 @@
         },
         "contactEmail": {
           "label": "Email di contatto",
-          "description": "Necessaria per l'elenco pubblico dei server: lo staff del gioco le scrive per verificare il server."
+          "description": "Necessario per l'elenco pubblico dei server: un server nuovo compare lì solo dopo che lo staff del gioco lo ha verificato tramite questo indirizzo."
         },
         "tickrate": {
           "label": "Tick rate",
@@ -5851,7 +5854,8 @@
           "options": {
             "Continue": "Continuare il mondo dello slot",
             "New": "Iniziare un nuovo mondo nello slot"
-          }
+          },
+          "description": "Un mondo nuovo sostituisce quello dello slot a ogni avvio, non solo al prossimo: torna a Continua una volta creato."
         },
         "gameMode": {
           "label": "Modalità di gioco",
@@ -6137,7 +6141,7 @@
         },
         "bots": {
           "label": "Bot",
-          "description": "Quanti bot riempiono il server, nelle mappe create per loro."
+          "description": "Quanti bot giocano, una volta che è entrato qualcuno (sulle mappe dove i bot possono giocare)."
         },
         "botDifficulty": {
           "label": "Difficoltà dei bot",
@@ -7081,7 +7085,7 @@
       }
     },
     "abiotic-factor": {
-      "description": "Server dedicato di Abiotic Factor, installato in modo anonimo con SteamCMD. Il mondo e le regole sandbox si trovano nella cartella del server.",
+      "description": "Server dedicato di Abiotic Factor, installato in modo anonimo con SteamCMD. Il suo mondo e le sue regole sandbox stanno nella cartella del server. Il gioco salva da solo ogni pochi minuti e non quando si ferma, quindi un arresto o un backup può perdere gli ultimi minuti di gioco.",
       "variables": {
         "name": {
           "label": "Nome del server",
@@ -7974,7 +7978,7 @@
         },
         "gslt": {
           "label": "Game Server Login Token",
-          "description": "Elenca il server nel browser del gioco. Crearne uno per l'app 581320 su steamcommunity.com/dev/managegameservers."
+          "description": "Necessario per il browser del gioco: senza, il server funziona ma i giocatori lo trovano solo con il suo indirizzo. Creane uno per l'app 581320 su steamcommunity.com/dev/managegameservers."
         }
       },
       "ports": {
@@ -8166,7 +8170,8 @@
           "options": {
             "true": "In elenco",
             "false": "Non in elenco"
-          }
+          },
+          "description": "Non elencato, i giocatori raggiungono il server solo con il suo indirizzo. Un server elencato senza licenza del creatore del gioco appare tra i server personalizzati, non nell'elenco principale."
         },
         "queueLimit": {
           "label": "Coda pubblica",

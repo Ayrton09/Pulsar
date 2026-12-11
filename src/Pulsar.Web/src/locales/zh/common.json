@@ -2977,6 +2977,9 @@
         "telnet": {
           "label": "控制台（telnet）",
           "description": "游戏的控制台，仅由本机上的 Pulsar 使用（使用 Pulsar 生成的密码）。"
+        },
+        "net4": {
+          "label": "游戏（第四个端口）"
         }
       }
     },
@@ -5675,7 +5678,7 @@
         },
         "contactEmail": {
           "label": "联系邮箱",
-          "description": "公开服务器列表需要：游戏官方人员会通过它联系以验证服务器。"
+          "description": "公开服务器列表需要它：新服务器只有在游戏工作人员通过此地址验证后才会显示在列表中。"
         },
         "tickrate": {
           "label": "Tick 速率",
@@ -5851,7 +5854,8 @@
           "options": {
             "Continue": "继续槽位中的世界",
             "New": "在槽位中开始新世界"
-          }
+          },
+          "description": "新世界会在每次启动时替换该存档位的世界，而不只是下一次：创建后请改回“继续”。"
         },
         "gameMode": {
           "label": "游戏模式",
@@ -6137,7 +6141,7 @@
         },
         "bots": {
           "label": "机器人",
-          "description": "在支持机器人的地图上，用多少机器人填充服务器。"
+          "description": "有人加入后参与游戏的机器人数量（仅限机器人可以玩的地图）。"
         },
         "botDifficulty": {
           "label": "机器人难度",
@@ -7081,7 +7085,7 @@
       }
     },
     "abiotic-factor": {
-      "description": "Abiotic Factor 专用服务器,通过 SteamCMD 匿名安装。世界和沙盒规则位于服务器文件夹中。",
+      "description": "Abiotic Factor 专用服务器，通过 SteamCMD 匿名安装。其世界和沙盒规则位于服务器文件夹中。游戏每隔几分钟自动保存，停止时不保存，因此停止或备份可能丢失最后几分钟的游戏进度。",
       "variables": {
         "name": {
           "label": "服务器名称",
@@ -7974,7 +7978,7 @@
         },
         "gslt": {
           "label": "Game Server Login Token",
-          "description": "让服务器出现在游戏的服务器浏览器中。请在 steamcommunity.com/dev/managegameservers 为应用 581320 创建一个。"
+          "description": "游戏服务器浏览器需要它：没有令牌服务器也能运行，但玩家只能通过地址找到它。请在 steamcommunity.com/dev/managegameservers 为应用 581320 生成一个。"
         }
       },
       "ports": {
@@ -8166,7 +8170,8 @@
           "options": {
             "true": "已列出",
             "false": "不列出"
-          }
+          },
+          "description": "不列出时，玩家只能通过地址进入服务器。没有游戏开发商许可证的已列出服务器会显示在自定义服务器中，而不是主列表。"
         },
         "queueLimit": {
           "label": "公共队列",

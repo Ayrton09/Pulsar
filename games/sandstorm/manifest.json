@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "sandstorm",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "Insurgency: Sandstorm",
   "description": "Insurgency: Sandstorm dedicated server, installed anonymously with SteamCMD, with commands over RCON.",
   "authors": ["Pulsar contributors"],
@@ -282,7 +282,7 @@
     { "key": "maxEnemies", "label": "Most enemies (co-op)", "type": "integer", "min": 1, "max": 60 },
     { "key": "friendlyBots", "label": "Friendly bots (co-op)", "type": "integer", "min": 0, "max": 16 },
     { "key": "gslt", "label": "Game Server Login Token", "type": "string", "secret": true, "pattern": "^[A-Fa-f0-9]{32}$",
-      "description": "Lists the server in the game's browser. Make one for app 581320 at steamcommunity.com/dev/managegameservers." }
+      "description": "Needed for the game's browser: without one the server runs but players find it only by its address. Make one for app 581320 at steamcommunity.com/dev/managegameservers." }
   ],
 
   "ports": [

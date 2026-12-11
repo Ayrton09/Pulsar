@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "sotf",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "name": "Sons of the Forest",
   "description": "Sons of the Forest dedicated server, installed anonymously with SteamCMD. Its settings, saves and admin list live in the userdata folder of the server. Owners are the SteamID64s listed in userdata/ownerswhitelist.txt, one per line.",
   "authors": ["Pulsar contributors"],
@@ -18,7 +18,8 @@
     { "key": "saveSlot", "label": "Save slot", "type": "integer", "default": 1, "min": 1, "max": 30,
       "description": "Each slot is its own world." },
     { "key": "saveMode", "label": "At start", "type": "enum", "default": "Continue",
-      "options": [ { "value": "Continue", "label": "Continue the slot's world" }, { "value": "New", "label": "Start a new world in the slot" } ] },
+      "options": [ { "value": "Continue", "label": "Continue the slot's world" }, { "value": "New", "label": "Start a new world in the slot" } ],
+      "description": "A new world replaces the slot's world at every start, not only the next one: set it back to Continue once it is made." },
     { "key": "gameMode", "label": "Game mode", "type": "enum", "default": "Normal",
       "options": [
         { "value": "Normal", "label": "Normal" },

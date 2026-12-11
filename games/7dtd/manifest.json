@@ -2,7 +2,7 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "7dtd",
-  "version": "1.5.1",
+  "version": "1.6.0",
   "name": "7 Days to Die",
   "description": "7 Days to Die dedicated server, installed anonymously with SteamCMD (about 17 GB). Its settings live in pulsar-serverconfig.xml, a copy of the game's own serverconfig.xml that its updates leave alone. To make someone an admin, type admin add, their name and 0 in the console; admins are kept in UserData/Saves/serveradmin.xml.",
   "authors": ["Pulsar contributors"],
@@ -83,6 +83,7 @@
     { "name": "game", "label": "Game", "protocols": ["udp", "tcp"], "default": 26900 },
     { "name": "net2", "label": "Game (second port)", "protocols": ["udp"], "default": 26901, "follows": { "port": "game", "offset": 1 } },
     { "name": "net3", "label": "Game (third port)", "protocols": ["udp"], "default": 26902, "follows": { "port": "game", "offset": 2 } },
+    { "name": "net4", "label": "Game (fourth port)", "protocols": ["udp"], "default": 26903, "follows": { "port": "game", "offset": 3 } },
     { "name": "telnet", "label": "Console (telnet)", "protocols": ["tcp"], "default": 8081, "internal": true,
       "description": "The game's console, used only by Pulsar on this machine (with a password Pulsar generates)." }
   ],

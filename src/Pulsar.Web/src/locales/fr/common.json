@@ -2977,6 +2977,9 @@
         "telnet": {
           "label": "Console (telnet)",
           "description": "La console du jeu, utilisée uniquement par Pulsar sur cette machine (avec un mot de passe généré par Pulsar)."
+        },
+        "net4": {
+          "label": "Jeu (quatrième port)"
         }
       }
     },
@@ -5675,7 +5678,7 @@
         },
         "contactEmail": {
           "label": "E-mail de contact",
-          "description": "Nécessaire pour la liste publique des serveurs : l'équipe du jeu y écrit pour vérifier le serveur."
+          "description": "Nécessaire pour la liste publique des serveurs : un nouveau serveur n'y apparaît qu'une fois vérifié par l'équipe du jeu via cette adresse."
         },
         "tickrate": {
           "label": "Tickrate",
@@ -5851,7 +5854,8 @@
           "options": {
             "Continue": "Continuer le monde de l'emplacement",
             "New": "Démarrer un nouveau monde dans l'emplacement"
-          }
+          },
+          "description": "Un nouveau monde remplace celui de l'emplacement à chaque démarrage, pas seulement au prochain : remettez Continuer une fois qu'il est créé."
         },
         "gameMode": {
           "label": "Mode de jeu",
@@ -6137,7 +6141,7 @@
         },
         "bots": {
           "label": "Bots",
-          "description": "Combien de bots remplissent le serveur, sur les cartes conçues pour eux."
+          "description": "Combien de bots jouent, une fois que quelqu'un a rejoint (sur les cartes où les bots peuvent jouer)."
         },
         "botDifficulty": {
           "label": "Difficulté des bots",
@@ -7081,7 +7085,7 @@
       }
     },
     "abiotic-factor": {
-      "description": "Serveur dédié d'Abiotic Factor, installé anonymement avec SteamCMD. Son monde et ses règles de bac à sable se trouvent dans le dossier du serveur.",
+      "description": "Serveur dédié d'Abiotic Factor, installé anonymement avec SteamCMD. Son monde et ses règles de bac à sable sont dans le dossier du serveur. Le jeu sauvegarde de lui-même toutes les quelques minutes et pas à l'arrêt : un arrêt ou une sauvegarde peut perdre les dernières minutes de jeu.",
       "variables": {
         "name": {
           "label": "Nom du serveur",
@@ -7974,7 +7978,7 @@
         },
         "gslt": {
           "label": "Game Server Login Token",
-          "description": "Répertorie le serveur dans le navigateur du jeu. Créez-en un pour l'app 581320 sur steamcommunity.com/dev/managegameservers."
+          "description": "Nécessaire pour le navigateur du jeu : sans jeton, le serveur fonctionne mais les joueurs ne le trouvent que par son adresse. Créez-en un pour l'application 581320 sur steamcommunity.com/dev/managegameservers."
         }
       },
       "ports": {
@@ -8166,7 +8170,8 @@
           "options": {
             "true": "Répertorié",
             "false": "Non répertorié"
-          }
+          },
+          "description": "Non listé, les joueurs n'atteignent le serveur que par son adresse. Un serveur listé sans licence de l'éditeur du jeu apparaît parmi les serveurs personnalisés, pas dans la liste principale."
         },
         "queueLimit": {
           "label": "File d'attente publique",

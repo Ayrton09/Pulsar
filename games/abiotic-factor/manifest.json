@@ -2,9 +2,9 @@
   "$schema": "../../schemas/manifest.v1.schema.json",
   "schemaVersion": 1,
   "key": "abiotic-factor",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "name": "Abiotic Factor",
-  "description": "Abiotic Factor dedicated server, installed anonymously with SteamCMD. Its world and its sandbox rules live in the server's folder.",
+  "description": "Abiotic Factor dedicated server, installed anonymously with SteamCMD. Its world and its sandbox rules live in the server's folder. The game saves by itself every few minutes and not when it stops, so a stop or a backup can miss the last minutes of play.",
   "authors": ["Pulsar contributors"],
   "platforms": ["windows-x64", "linux-x64"],
 

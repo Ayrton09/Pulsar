@@ -2977,6 +2977,9 @@
         "telnet": {
           "label": "Konsole (Telnet)",
           "description": "Die Konsole des Spiels, nur von Pulsar auf diesem Rechner genutzt (mit einem von Pulsar erzeugten Passwort)."
+        },
+        "net4": {
+          "label": "Spiel (vierter Port)"
         }
       }
     },
@@ -5675,7 +5678,7 @@
         },
         "contactEmail": {
           "label": "Kontakt-E-Mail",
-          "description": "Für die öffentliche Serverliste erforderlich: Das Team des Spiels schreibt daran, um den Server zu prüfen."
+          "description": "Nötig für die öffentliche Serverliste: Ein neuer Server erscheint dort erst, wenn das Team des Spiels ihn über diese Adresse verifiziert hat."
         },
         "tickrate": {
           "label": "Tickrate",
@@ -5851,7 +5854,8 @@
           "options": {
             "Continue": "Die Welt des Platzes fortsetzen",
             "New": "Eine neue Welt im Platz beginnen"
-          }
+          },
+          "description": "Eine neue Welt ersetzt die Welt des Platzes bei jedem Start, nicht nur beim nächsten: Stelle danach wieder auf „Die Welt des Platzes fortsetzen“."
         },
         "gameMode": {
           "label": "Spielmodus",
@@ -6137,7 +6141,7 @@
         },
         "bots": {
           "label": "Bots",
-          "description": "Wie viele Bots den Server füllen, auf Karten, die dafür gemacht sind."
+          "description": "Wie viele Bots spielen, sobald jemand beigetreten ist (auf Karten, die Bots spielen können)."
         },
         "botDifficulty": {
           "label": "Bot-Schwierigkeit",
@@ -7081,7 +7085,7 @@
       }
     },
     "abiotic-factor": {
-      "description": "Dedizierter Abiotic-Factor-Server, anonym mit SteamCMD installiert. Welt und Sandbox-Regeln liegen im Ordner des Servers.",
+      "description": "Dedizierter Server für Abiotic Factor, anonym mit SteamCMD installiert. Seine Welt und seine Sandbox-Regeln liegen im Ordner des Servers. Das Spiel speichert alle paar Minuten von selbst und nicht beim Beenden: Ein Stopp oder eine Sicherung kann die letzten Spielminuten verpassen.",
       "variables": {
         "name": {
           "label": "Servername",
@@ -7974,7 +7978,7 @@
         },
         "gslt": {
           "label": "Game Server Login Token",
-          "description": "Listet den Server im Spielbrowser. Erstellen Sie eines für App 581320 auf steamcommunity.com/dev/managegameservers."
+          "description": "Nötig für den Serverbrowser des Spiels: Ohne Token läuft der Server, aber Spieler finden ihn nur über seine Adresse. Erstelle eines für App 581320 unter steamcommunity.com/dev/managegameservers."
         }
       },
       "ports": {
@@ -8166,7 +8170,8 @@
           "options": {
             "true": "Gelistet",
             "false": "Nicht gelistet"
-          }
+          },
+          "description": "Nicht gelistet erreichen Spieler den Server nur über seine Adresse. Ein gelisteter Server ohne Lizenz des Spielherstellers erscheint bei den benutzerdefinierten Servern, nicht in der Hauptliste."
         },
         "queueLimit": {
           "label": "Öffentliche Warteschlange",

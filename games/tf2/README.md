@@ -35,3 +35,10 @@ installed, started with the configured map (secure, VAC on), `status` over RCON,
 ## Metamod:Source and SourceMod (1.1.0)
 
 The **Mods** tab offers Metamod:Source and SourceMod, each as its latest stable release or its latest development build (Metamod:Source 2.0, SourceMod 1.13), from AlliedModders' GitHub releases, unpacked into `tf`. A build and its other one exclude each other: remove one to install the other. SourceMod, stable or development, needs Metamod:Source's stable release. Its admins (`addons/sourcemod/configs/admins_simple.ini`) and core settings are kept as edited when it is updated, removed or switched to its other build. Checked on 2026-11-30 with Counter-Strike: Source's Windows server and the agent's installer: Metamod:Source 1.12 with SourceMod 1.12 or 1.13 loaded (`meta version`, `sm version`, 17 plugins); on Metamod:Source 2.0 SourceMod did not load (`Function CreateInterface not found`); an admin added by hand stayed through an update, a removal and an install again.
+
+## Bots (template 1.6.1)
+
+Checked on 2026-12-11 with the Linux server (app 232250): with `tf_bot_quota 4` in `server.cfg` the server held 4
+bots in the game's own quota mode, the same as with `tf_bot_quota_mode fill`, so the template keeps writing only the
+quota. With the game's `tf_bot_join_after_player 1` (its default) no bot joins an empty server: they come once
+someone has joined, which the setting's description now says.

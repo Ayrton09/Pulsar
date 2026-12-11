@@ -2977,6 +2977,9 @@
         "telnet": {
           "label": "Console (telnet)",
           "description": "O console do jogo, usado apenas pelo Pulsar nesta máquina (com uma senha gerada pelo Pulsar)."
+        },
+        "net4": {
+          "label": "Jogo (quarta porta)"
         }
       }
     },
@@ -5675,7 +5678,7 @@
         },
         "contactEmail": {
           "label": "E-mail de contato",
-          "description": "Necessário para a lista pública de servidores: a equipe do jogo escreve para ele para verificar o servidor."
+          "description": "Necessário para a lista pública de servidores: um servidor novo só aparece lá depois que a equipe do jogo o verificar por este endereço."
         },
         "tickrate": {
           "label": "Tick rate",
@@ -5851,7 +5854,8 @@
           "options": {
             "Continue": "Continuar o mundo do slot",
             "New": "Começar um mundo novo no slot"
-          }
+          },
+          "description": "Um mundo novo substitui o mundo do slot a cada início, não só no próximo: volte para Continuar depois que ele for criado."
         },
         "gameMode": {
           "label": "Modo de jogo",
@@ -6137,7 +6141,7 @@
         },
         "bots": {
           "label": "Bots",
-          "description": "Quantos bots preenchem o servidor, em mapas feitos para eles."
+          "description": "Quantos bots jogam, depois que alguém entrou (em mapas que os bots conseguem jogar)."
         },
         "botDifficulty": {
           "label": "Dificuldade dos bots",
@@ -7081,7 +7085,7 @@
       }
     },
     "abiotic-factor": {
-      "description": "Servidor dedicado de Abiotic Factor, instalado de forma anônima com o SteamCMD. O mundo e as regras de sandbox ficam na pasta do servidor.",
+      "description": "Servidor dedicado de Abiotic Factor, instalado anonimamente com o SteamCMD. Seu mundo e suas regras de sandbox ficam na pasta do servidor. O jogo salva sozinho a cada poucos minutos e não ao parar, então uma parada ou um backup pode perder os últimos minutos de jogo.",
       "variables": {
         "name": {
           "label": "Nome do servidor",
@@ -7974,7 +7978,7 @@
         },
         "gslt": {
           "label": "Game Server Login Token",
-          "description": "Lista o servidor no navegador do jogo. Crie um para o app 581320 em steamcommunity.com/dev/managegameservers."
+          "description": "Necessário para o navegador do jogo: sem um, o servidor funciona, mas os jogadores só o encontram pelo endereço. Gere um para o app 581320 em steamcommunity.com/dev/managegameservers."
         }
       },
       "ports": {
@@ -8166,7 +8170,8 @@
           "options": {
             "true": "Listado",
             "false": "Não listado"
-          }
+          },
+          "description": "Sem listar, os jogadores chegam ao servidor só pelo endereço. Um servidor listado sem licença da criadora do jogo aparece entre os servidores personalizados, não na lista principal."
         },
         "queueLimit": {
           "label": "Fila pública",

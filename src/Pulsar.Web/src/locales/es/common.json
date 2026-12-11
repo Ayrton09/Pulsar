@@ -2977,6 +2977,9 @@
         "telnet": {
           "label": "Consola (telnet)",
           "description": "La consola del juego, que solo usa Pulsar en esta máquina (con una contraseña que genera Pulsar)."
+        },
+        "net4": {
+          "label": "Juego (cuarto puerto)"
         }
       }
     },
@@ -5675,7 +5678,7 @@
         },
         "contactEmail": {
           "label": "Correo de contacto",
-          "description": "Necesario para la lista pública de servidores: el personal del juego le escribe para verificar el servidor."
+          "description": "Necesario para la lista pública de servidores: un servidor nuevo aparece ahí solo cuando el personal del juego lo verificó a través de esta dirección."
         },
         "tickrate": {
           "label": "Tasa de ticks",
@@ -5851,7 +5854,8 @@
           "options": {
             "Continue": "Continuar el mundo de la ranura",
             "New": "Empezar un mundo nuevo en la ranura"
-          }
+          },
+          "description": "Un mundo nuevo reemplaza el mundo de la ranura en cada inicio, no solo en el próximo: volvé a Continuar una vez creado."
         },
         "gameMode": {
           "label": "Modo de juego",
@@ -6137,7 +6141,7 @@
         },
         "bots": {
           "label": "Bots",
-          "description": "Cuántos bots llenan el servidor, en mapas hechos para ellos."
+          "description": "Cuántos bots juegan, una vez que entró alguien (en mapas que los bots pueden jugar)."
         },
         "botDifficulty": {
           "label": "Dificultad de los bots",
@@ -7081,7 +7085,7 @@
       }
     },
     "abiotic-factor": {
-      "description": "Servidor dedicado de Abiotic Factor, instalado de forma anónima con SteamCMD. Su mundo y sus reglas de sandbox viven en la carpeta del servidor.",
+      "description": "Servidor dedicado de Abiotic Factor, instalado de forma anónima con SteamCMD. Su mundo y sus reglas de sandbox viven en la carpeta del servidor. El juego guarda solo cada pocos minutos y no al detenerse, así que una detención o una copia de seguridad puede perder los últimos minutos de juego.",
       "variables": {
         "name": {
           "label": "Nombre del servidor",
@@ -7974,7 +7978,7 @@
         },
         "gslt": {
           "label": "Game Server Login Token",
-          "description": "Lista el servidor en el buscador del juego. Generá uno para la app 581320 en steamcommunity.com/dev/managegameservers."
+          "description": "Necesario para el buscador del juego: sin uno el servidor anda, pero los jugadores lo encuentran solo por su dirección. Generá uno para la app 581320 en steamcommunity.com/dev/managegameservers."
         }
       },
       "ports": {
@@ -8166,7 +8170,8 @@
           "options": {
             "true": "Listado",
             "false": "No listado"
-          }
+          },
+          "description": "Sin listar, los jugadores llegan al servidor solo por su dirección. Un servidor listado sin licencia del creador del juego aparece entre los servidores personalizados, no en la lista principal."
         },
         "queueLimit": {
           "label": "Cola pública",
