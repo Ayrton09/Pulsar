@@ -19,6 +19,7 @@ public sealed class UrlOptionArgumentTests
     [InlineData("-log ?ServerAdminPassword=x")]
     [InlineData("?SpectatorPassword=x")]
     [InlineData("-SpectatorPassword=x")]
+    [InlineData("?QueryPort=27016")] // Pulsar gives each server its own (template 1.6.0)
     public void ExtraArgumentsCannotSetWhatPulsarOrTheGamesSettingsSet(string extra)
     {
         Assert.NotNull(Check([extra]));
@@ -28,8 +29,6 @@ public sealed class UrlOptionArgumentTests
     [InlineData("?AllowCrateSpawnsOnTopOfStructures=True")]
     [InlineData("?MaxPlayers=10")]
     [InlineData("-NoTransferFromFiltering")]
-    [InlineData("?QueryPort=27016")] // not a secret
-    [InlineData("-QueryPort=27016")]
     public void OtherExtraArgumentsAreAccepted(string extra)
     {
         Assert.Null(Check([extra]));
@@ -37,5 +36,6 @@ public sealed class UrlOptionArgumentTests
 
     private static string? Check(IReadOnlyList<string> extra) => LaunchPlanRenderer.Check(TestManifests.Load("ark-sa"), ManifestValidator.WindowsX64,
         new ServerBinding("abcd1234", new Dictionary<string, string?>(),
-            new Dictionary<string, PortAssignment> { ["game"] = new(PortAssignment.AnyAddress, 7777) }, extra, RconPassword: "generated"));
+            new Dictionary<string, PortAssignment> { ["game"] = new(PortAssignment.AnyAddress, 7777), ["query"] = new(PortAssignment.AnyAddress, 27015) }, extra,
+            RconPassword: "generated"));
 }

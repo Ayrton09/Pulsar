@@ -3180,6 +3180,10 @@
         "game": {
           "label": "Jeu",
           "description": "Les joueurs se connectent en UDP. RCON écoute en TCP sur le même port et n'est utilisé que par Pulsar sur cette machine."
+        },
+        "query": {
+          "label": "Requête Steam",
+          "description": "Le serveur écoute ici les requêtes Steam (les joueurs le trouvent par la liste d'Epic, donc il reste fermé). Chaque serveur a besoin du sien."
         }
       }
     },

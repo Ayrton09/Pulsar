@@ -617,7 +617,7 @@ public sealed class ManifestTests
     public void ArkSessionNamesCannotEndInAFlag()
     {
         var binding = new ServerBinding("abcd1234", new Dictionary<string, string?> { ["sessionName"] = "x -" },
-            new Dictionary<string, PortAssignment> { ["game"] = new(PortAssignment.AnyAddress, 7777) });
+            new Dictionary<string, PortAssignment> { ["game"] = new(PortAssignment.AnyAddress, 7777), ["query"] = new(PortAssignment.AnyAddress, 27015) });
 
         Assert.NotNull(LaunchPlanRenderer.Check(TestManifests.Load("ark-sa"), ManifestValidator.WindowsX64, binding));
         // An RCON console's command line: no ';', which its pattern says where the name is typed.

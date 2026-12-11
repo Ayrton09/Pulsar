@@ -36,3 +36,11 @@ Windows files and runs `ShooterGame/Binaries/Win64/ArkAscendedServer.exe` with W
 wine64` and a restart of the agent). Checked for real on a Linux node (Ubuntu 24.04, Wine 9.0): installed, started
 (ready once it was advertising for join, after about two minutes), answered over RCON, stopped with `SaveWorld` and
 `DoExit` (the world saved) and deleted.
+
+## Its Steam query port (template 1.6.0)
+
+Checked on 2026-12-11 with the Windows server: started as before, the server listened on UDP 27015 besides its game
+port, though nothing answered A2S there for the panel; with `?QueryPort=27098` in its URL it listened on 27098
+instead. Two servers on one node would have shared 27015, so template 1.6.0 gives each its own query port (internal:
+players find the server through Epic's list, so the firewall keeps it closed) and passes it as `?QueryPort=`. The server
+also listens on TCP 127.0.0.1:8888, on loopback only.

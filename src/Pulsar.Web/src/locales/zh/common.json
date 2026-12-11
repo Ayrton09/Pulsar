@@ -3180,6 +3180,10 @@
         "game": {
           "label": "游戏",
           "description": "玩家通过 UDP 连接。RCON 在同一端口上通过 TCP 监听，仅由本机上的 Pulsar 使用。"
+        },
+        "query": {
+          "label": "Steam 查询",
+          "description": "服务器在此监听 Steam 查询（玩家通过 Epic 的列表找到它，所以保持关闭）。每个服务器都需要自己的端口。"
         }
       }
     },
