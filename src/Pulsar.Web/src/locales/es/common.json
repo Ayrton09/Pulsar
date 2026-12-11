@@ -3993,7 +3993,7 @@
       }
     },
     "enshrouded": {
-      "description": "Servidor dedicado de Enshrouded, instalado de forma anónima con SteamCMD. Sus ajustes están en enshrouded_server.json y su mundo, en la carpeta savegame del servidor.",
+      "description": "Servidor dedicado de Enshrouded, instalado de forma anónima con SteamCMD. Sus ajustes están en enshrouded_server.json y su mundo, en la carpeta savegame del servidor. Para echar y banear, agregá a sus userGroups un grupo con canKickBan en true y una contraseña propia: quien entra con esa contraseña lo recibe.",
       "variables": {
         "name": {
           "label": "Nombre del servidor",
@@ -4172,12 +4172,13 @@
         },
         "enemyAmount": {
           "label": "Cantidad de enemigos",
-          "description": "Cuántos enemigos hay en el mundo. Solo con la dificultad Personalizada.",
+          "description": "Cuántos enemigos hay en el mundo (la del juego: Automática). Solo con la dificultad Personalizada.",
           "options": {
             "Few": "Pocos",
             "Normal": "Normal",
             "Many": "Muchos",
-            "Extreme": "Extremo"
+            "Extreme": "Extremo",
+            "Automatic": "Automática"
           }
         },
         "simultaneousAttacks": {

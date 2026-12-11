@@ -3993,7 +3993,7 @@
       }
     },
     "enshrouded": {
-      "description": "Server dedicato di Enshrouded, installato in modo anonimo con SteamCMD. Le sue impostazioni sono in enshrouded_server.json e il suo mondo nella cartella savegame del server.",
+      "description": "Server dedicato di Enshrouded, installato in modo anonimo con SteamCMD. Le sue impostazioni sono in enshrouded_server.json e il suo mondo nella cartella savegame del server. Per espellere e bannare, aggiungi ai suoi userGroups un gruppo con canKickBan true e una password propria: chi entra con quella password lo ottiene.",
       "variables": {
         "name": {
           "label": "Nome del server",
@@ -4172,12 +4172,13 @@
         },
         "enemyAmount": {
           "label": "Quantità di nemici",
-          "description": "Quanti nemici ci sono nel mondo. Solo con la difficoltà Personalizzata.",
+          "description": "Quanti nemici ci sono nel mondo (quella del gioco: Automatica). Solo con la difficoltà Personalizzata.",
           "options": {
             "Few": "Pochi",
             "Normal": "Normale",
             "Many": "Molti",
-            "Extreme": "Estremo"
+            "Extreme": "Estremo",
+            "Automatic": "Automatica"
           }
         },
         "simultaneousAttacks": {

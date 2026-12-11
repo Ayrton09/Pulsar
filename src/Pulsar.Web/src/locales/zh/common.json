@@ -3993,7 +3993,7 @@
       }
     },
     "enshrouded": {
-      "description": "Enshrouded 专用服务器，通过 SteamCMD 匿名安装。其设置位于 enshrouded_server.json，世界位于服务器的 savegame 文件夹。",
+      "description": "Enshrouded 专用服务器，通过 SteamCMD 匿名安装。其设置在 enshrouded_server.json 中，世界在服务器的 savegame 文件夹中。要踢人和封禁，请在 userGroups 中添加一个 canKickBan 为 true 且有自己密码的组：用该密码加入的人会获得该组权限。",
       "variables": {
         "name": {
           "label": "服务器名称",
@@ -4172,12 +4172,13 @@
         },
         "enemyAmount": {
           "label": "敌人数量",
-          "description": "世界中的敌人数量。仅在难度为自定义时生效。",
+          "description": "世界中的敌人数量（游戏默认：自动）。仅在自定义难度下生效。",
           "options": {
             "Few": "少",
             "Normal": "普通",
             "Many": "多",
-            "Extreme": "极端"
+            "Extreme": "极端",
+            "Automatic": "自动"
           }
         },
         "simultaneousAttacks": {

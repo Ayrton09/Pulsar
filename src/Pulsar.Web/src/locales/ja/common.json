@@ -3993,7 +3993,7 @@
       }
     },
     "enshrouded": {
-      "description": "Enshrouded の専用サーバーです。SteamCMD で匿名インストールされます。設定は enshrouded_server.json に、ワールドはサーバーの savegame フォルダーにあります。",
+      "description": "SteamCMD で匿名インストールされる Enshrouded の専用サーバー。設定は enshrouded_server.json、ワールドはサーバーの savegame フォルダーにあります。キックや BAN をするには、userGroups に canKickBan を true にした独自パスワードのグループを追加してください。そのパスワードで参加した人がそのグループになります。",
       "variables": {
         "name": {
           "label": "サーバー名",
@@ -4172,12 +4172,13 @@
         },
         "enemyAmount": {
           "label": "敵の数",
-          "description": "ワールドにいる敵の数です。難易度がカスタムのときだけ有効です。",
+          "description": "ワールドにいる敵の数（ゲーム既定：自動）。カスタム難易度のときのみ。",
           "options": {
             "Few": "少ない",
             "Normal": "ノーマル",
             "Many": "多い",
-            "Extreme": "極端"
+            "Extreme": "極端",
+            "Automatic": "自動"
           }
         },
         "simultaneousAttacks": {

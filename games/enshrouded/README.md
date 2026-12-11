@@ -27,3 +27,10 @@ Windows files and runs `enshrouded_server.exe` with Wine, in a prefix of the ser
 display. The node needs Wine (`install-pulsar-agent.sh --wine`, or `sudo apt-get install wine64` and a restart of the
 agent). Checked for real on a Linux node (Ubuntu 24.04, Wine 9.0): installed, started (ready once it said
 `HostOnline`), answered the Steam query, stopped with Ctrl+C and deleted.
+
+## The game's own file (template 1.2.1)
+
+Checked on 2026-12-11: with no file of ours, the Windows server writes `enshrouded_server.json` with four groups
+(Admin, Friend, Guest, Visitor), each with a random password and only Admin able to kick and ban, and
+`randomSpawnerAmount` `Automatic`. The template writes one group of its own instead (the join password), so its
+description says how to add a group that can kick and ban; the enemy amount offers Automatic, the game's own.

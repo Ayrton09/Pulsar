@@ -3993,7 +3993,7 @@
       }
     },
     "enshrouded": {
-      "description": "Enshrouded 전용 서버입니다. SteamCMD로 익명 설치됩니다. 설정은 enshrouded_server.json에, 월드는 서버의 savegame 폴더에 있습니다.",
+      "description": "SteamCMD로 익명 설치되는 Enshrouded 전용 서버입니다. 설정은 enshrouded_server.json에, 월드는 서버의 savegame 폴더에 있습니다. 추방과 차단을 하려면 userGroups에 canKickBan이 true이고 자체 비밀번호를 가진 그룹을 추가하세요. 그 비밀번호로 들어온 사람이 그 그룹이 됩니다.",
       "variables": {
         "name": {
           "label": "서버 이름",
@@ -4172,12 +4172,13 @@
         },
         "enemyAmount": {
           "label": "적 수",
-          "description": "월드에 있는 적의 수입니다. 난이도가 사용자 지정일 때만 적용됩니다.",
+          "description": "월드에 있는 적의 수(게임 기본값: 자동). 사용자 지정 난이도에서만.",
           "options": {
             "Few": "적음",
             "Normal": "보통",
             "Many": "많음",
-            "Extreme": "극단적"
+            "Extreme": "극단적",
+            "Automatic": "자동"
           }
         },
         "simultaneousAttacks": {
