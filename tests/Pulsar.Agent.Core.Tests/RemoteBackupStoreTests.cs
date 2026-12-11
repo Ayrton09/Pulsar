@@ -121,7 +121,8 @@ public sealed class RemoteBackupStoreTests : IDisposable
 
         await new S3RemoteBackupStore(Resolve).DeleteAsync(target, Ct);
 
-        Assert.StartsWith("DELETE /bucket/key.zip ", await served, StringComparison.Ordinal);
+        // The path, then the end of the target or its query (AWSSDK.S3 4.1.4 adds x-id=DeleteObject, as the other AWS SDKs do).
+        Assert.Matches(@"^DELETE /bucket/key\.zip[ ?]", await served);
     }
 
     [Theory]

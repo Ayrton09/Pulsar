@@ -37,13 +37,13 @@ updates:
       build:
         patterns: ['vite', '@vitejs/*', 'tailwindcss', '@tailwindcss/*', 'typescript']
     # The SignalR client follows the panel's ASP.NET Core version (.NET 10, see the nuget entry).
-    # typescript-eslint 8.73 and 8.74 ask for a development build of TypeScript 7 (@typescript/native 7.1.0-dev), which npm
-    # would install beside the panel's TypeScript 6: later versions are proposed as usual.
+    # typescript-eslint 8.73 and later (8.75 still) ask for a development build of TypeScript 7 (@typescript/native
+    # 7.1.0-dev), which npm would install beside the panel's TypeScript 6 and which breaks npm ci: 8.x stays on 8.72.
     ignore:
       - dependency-name: '@microsoft/signalr'
         update-types: ['version-update:semver-major']
       - dependency-name: 'typescript-eslint'
-        versions: ['8.73.x', '8.74.x']
+        versions: ['>=8.73.0 <9.0.0']
 
   - package-ecosystem: github-actions
     directory: /
