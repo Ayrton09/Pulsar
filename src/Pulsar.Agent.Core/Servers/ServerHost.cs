@@ -226,6 +226,8 @@ public sealed partial class ServerHost(
             yield return AgentCapabilities.VintageStory;
             yield return AgentCapabilities.Factorio;
             yield return AgentCapabilities.SatisfactoryApi;
+            yield return AgentCapabilities.XmlAttributes;
+            yield return AgentCapabilities.CursorAnswers;
             yield return AgentCapabilities.AddonKeep;
             yield return AgentCapabilities.AddonLayouts;
             yield return AgentCapabilities.SteamBranches;

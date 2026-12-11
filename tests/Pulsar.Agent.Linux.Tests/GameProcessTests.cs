@@ -77,6 +77,67 @@ public sealed class GameProcessTests : IAsyncLifetime
     }
 
     [LinuxRootFact]
+    public async Task APtyGameThatAsksWhereTheCursorIsGetsAnAnswer()
+    {
+        // Barotrauma's console asks before it reads a line; without an answer it reads garbage instead of the command.
+        var (server, _) = Provision();
+        await using var game = new RunningGame(await Manager().StartAsync(
+            Spec(server, ["--ready-after", "0"]) with { ConsoleMode = ConsoleMode.Pty, AnswerCursorQueries = true }, TestContext.Current.CancellationToken));
+        await game.WaitForAsync("Test server ready");
+
+        await game.Process.WriteInputAsync("cursor\n", TestContext.Current.CancellationToken);
+
+        Assert.Contains("cursor 0,49", await game.WaitForAsync("cursor "), StringComparison.Ordinal);
+        await game.Process.WriteInputAsync("whoami\n", TestContext.Current.CancellationToken);
+        await game.WaitForAsync("user="); // the answer was taken as the terminal's, not as a command
+    }
+
+    [Theory]
+    [InlineData(new byte[] { 0x1b, (byte)'[', (byte)'6', (byte)'n' }, 1, 0)]
+    [InlineData(new byte[] { 0x1b, (byte)'[', (byte)'6', (byte)'n', (byte)'x', 0x1b, (byte)'[', (byte)'6', (byte)'n' }, 2, 0)]
+    [InlineData(new byte[] { (byte)'a', 0x1b, (byte)'[' }, 0, 2)]
+    [InlineData(new byte[] { 0x1b, 0x1b, (byte)'[', (byte)'6', (byte)'n' }, 1, 0)]
+    [InlineData(new byte[] { 0x1b, (byte)'[', (byte)'5', (byte)'n' }, 0, 0)]
+    public void CursorQueriesAreCountedAcrossReads(byte[] bytes, int count, int carry)
+    {
+        var state = 0;
+        Assert.Equal(count, LinuxGameProcess.CursorQueries(bytes, ref state));
+        Assert.Equal(carry, state);
+    }
+
+    [LinuxRootFact]
+    public async Task AGameWhoseManifestDoesNotAskGetsNoAnswer()
+    {
+        // .NET then waits for the answer, gives up and says the cursor is at the start: nothing was written to the game.
+        var (server, _) = Provision();
+        await using var game = new RunningGame(await Manager().StartAsync(Spec(server, ["--ready-after", "0"]) with { ConsoleMode = ConsoleMode.Pty },
+            TestContext.Current.CancellationToken));
+        await game.WaitForAsync("Test server ready");
+
+        await game.Process.WriteInputAsync("cursor\n", TestContext.Current.CancellationToken);
+
+        Assert.DoesNotContain("cursor 0,49", await game.WaitForAsync("cursor "), StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData(new byte[] { (byte)'x', 0x1b, (byte)'[', (byte)'6', (byte)'n' }, true)]
+    [InlineData(new byte[] { (byte)'6', (byte)'n' }, true)]
+    [InlineData(new byte[] { 0x1b, (byte)'[', (byte)'6', (byte)'n', (byte)'h', (byte)'i' }, false)]
+    [InlineData(new byte[] { (byte)'x', (byte)'n' }, false)]
+    public void OnlyAQueryThatEndsTheOutputIsAnswered(byte[] bytes, bool ends)
+    {
+        Assert.Equal(ends, LinuxGameProcess.EndsWithCursorQuery(bytes));
+    }
+
+    [Fact]
+    public void AQuerySplitAcrossTwoReadsIsCountedOnce()
+    {
+        var state = 0;
+        Assert.Equal(0, LinuxGameProcess.CursorQueries(new byte[] { 0x1b, (byte)'[' }, ref state));
+        Assert.Equal(1, LinuxGameProcess.CursorQueries(new byte[] { (byte)'6', (byte)'n' }, ref state));
+    }
+
+    [LinuxRootFact]
     public async Task AGamesUserCannotReadRootsFilesNorTakeRootBack()
     {
         var (server, _) = Provision();

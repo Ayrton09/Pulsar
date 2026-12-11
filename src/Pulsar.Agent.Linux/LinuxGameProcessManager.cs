@@ -131,7 +131,7 @@ public sealed partial class LinuxGameProcessManager(LinuxServerAccounts accounts
             LinuxGameProcess game;
             try
             {
-                game = new LinuxGameProcess(process, cgroup, clock, environmentFile, terminal);
+                game = new LinuxGameProcess(process, cgroup, clock, environmentFile, terminal, spec.AnswerCursorQueries);
             }
             catch
             {

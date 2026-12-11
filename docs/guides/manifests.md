@@ -30,6 +30,8 @@ the closest one to `games/<key>/manifest.json` and change it:
   terminal.
 - `vintage-story` (Pulsar 1.1.9): a server from its publisher's own site (`vintageStoryServer`), its whole settings file
   written at the install and patched after, a pseudo terminal on Windows and plain input on Linux.
+- `barotrauma` (Pulsar 1.1.9): settings that are attributes of an XML file (`/serversettings/@ServerName`), and a console
+  in a pseudo terminal on both systems.
 - `satisfactory` (Pulsar 1.1.9): a game run through its HTTPS API (`"protocol": "satisfactory"`), saved and stopped
   with it, its first game started by a ready command.
 - `factorio` (Pulsar 1.1.9): a Linux-only server from its publisher's own site (`factorioServer`), the game's own

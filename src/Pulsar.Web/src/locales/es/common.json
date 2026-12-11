@@ -9454,6 +9454,106 @@
           "description": "La segunda conexión del juego con los jugadores, por TCP."
         }
       }
+    },
+    "barotrauma": {
+      "description": "Servidor dedicado de Barotrauma, instalado de forma anónima con SteamCMD. Sus ajustes son los atributos de serversettings.xml, que el juego completa y conserva; una campaña se guarda al final de cada ronda, así que apagar el servidor pierde la ronda que se está jugando. Hacé administrador a un jugador desde la consola con giverank <nombre> (el juego pregunta qué rango).",
+      "variables": {
+        "name": {
+          "label": "Nombre del servidor",
+          "description": "Dejalo vacío para conservar el de serversettings.xml."
+        },
+        "password": {
+          "label": "Contraseña para entrar",
+          "description": "Los jugadores la necesitan para entrar. Dejala vacía para conservar la de serversettings.xml (ninguna por defecto)."
+        },
+        "motd": {
+          "label": "Mensaje del lobby",
+          "description": "Se muestra en el lobby del servidor. Dejalo vacío para conservar el de serversettings.xml."
+        },
+        "maxPlayers": {
+          "label": "Lugares",
+          "description": "El valor del juego: 10."
+        },
+        "public": {
+          "label": "Lista pública de servidores",
+          "options": {
+            "True": "Prendida",
+            "False": "Apagada"
+          },
+          "description": "Publica el servidor en la lista pública del juego (el valor del juego: apagada)."
+        },
+        "gameMode": {
+          "label": "Modo de juego",
+          "options": {
+            "sandbox": "Sandbox",
+            "mission": "Misión",
+            "multiplayercampaign": "Campaña",
+            "pvp": "PvP"
+          },
+          "description": "El modo con el que empieza una ronda (el valor del juego: sandbox)."
+        },
+        "playStyle": {
+          "label": "Estilo de juego",
+          "options": {
+            "Serious": "Serio",
+            "Casual": "Casual",
+            "Roleplay": "Rol",
+            "Rampage": "Desmadre",
+            "SomethingDifferent": "Algo distinto"
+          },
+          "description": "Se muestra en la lista de servidores (el valor del juego: casual)."
+        },
+        "karma": {
+          "label": "Karma",
+          "options": {
+            "True": "Prendido",
+            "False": "Apagado"
+          },
+          "description": "Castiga solo a los jugadores que sabotean (el valor del juego: apagado)."
+        },
+        "friendlyFire": {
+          "label": "Fuego amigo",
+          "options": {
+            "True": "Prendido",
+            "False": "Apagado"
+          },
+          "description": "El valor del juego: prendido."
+        },
+        "voiceChat": {
+          "label": "Chat de voz",
+          "options": {
+            "True": "Prendido",
+            "False": "Apagado"
+          },
+          "description": "El valor del juego: prendido."
+        },
+        "autoRestart": {
+          "label": "Empezar rondas solo",
+          "options": {
+            "True": "Prendido",
+            "False": "Apagado"
+          },
+          "description": "Empieza la ronda siguiente después del intervalo de abajo, sin que la empiece un jugador (el valor del juego: apagado)."
+        },
+        "autoRestartInterval": {
+          "label": "Tiempo entre rondas (segundos)",
+          "description": "El valor del juego: 60."
+        },
+        "traitorProbability": {
+          "label": "Probabilidad de traidor",
+          "description": "La probabilidad de que una ronda tenga un traidor, de 0 a 1 (el valor del juego: 0)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Juego",
+          "description": "Los jugadores se conectan acá, por UDP."
+        },
+        "query": {
+          "label": "Consulta",
+          "description": "La lista de servidores de Steam le pregunta acá al servidor."
+        }
+      }
     }
   },
   "gameUpdates": {

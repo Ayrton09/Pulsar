@@ -329,7 +329,8 @@ public static partial class ConfigFileWriter
     /// <summary>
     /// The declared elements' text (keys are paths from the root, <c>/MyConfigDedicated/ServerName</c>): a missing element
     /// is added at the end of its parent, an empty value removes the element, an element with elements of its own is never
-    /// replaced by text. Read without DTDs or external entities; a missing file starts as the root alone.
+    /// replaced by text. A key ending in <c>/@name</c> (Pulsar 1.1.9) is that attribute of the element before it
+    /// (Barotrauma's <c>/serversettings/@ServerName</c>): replaced in place or added after the others, removed when empty. Read without DTDs or external entities; a missing file starts as the root alone.
     /// </summary>
     private static string XmlElements(RenderedConfigFile file, string? existing, IReadOnlyDictionary<string, IReadOnlyList<string>>? listed = null)
     {
@@ -363,6 +364,13 @@ public static partial class ConfigFileWriter
         foreach (var entry in file.Entries)
         {
             var names = entry.Key.Split('/')[2..];
+            // An attribute (Pulsar 1.1.9): the last name is '@' and the attribute's, of the element the names before it reach.
+            var attribute = names.Length > 0 && names[^1].StartsWith('@') ? names[^1][1..] : null;
+            if (attribute is not null)
+            {
+                names = names[..^1];
+            }
+
             var remove = entry.Value.Length == 0;
             var element = root;
             foreach (var name in names)
@@ -385,6 +393,18 @@ public static partial class ConfigFileWriter
 
             if (element is null)
             {
+                continue;
+            }
+
+            if (attribute is not null)
+            {
+                var name = XName.Get(attribute);
+                if (remove && entry.Former is { } formerValue && (string?)element.Attribute(name) != formerValue)
+                {
+                    continue; // not the value Pulsar wrote: the user's own
+                }
+
+                element.SetAttributeValue(name, remove ? null : entry.Value);
                 continue;
             }
 

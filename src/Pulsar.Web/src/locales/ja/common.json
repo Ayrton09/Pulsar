@@ -9454,6 +9454,106 @@
           "description": "ゲームとプレイヤーの 2 本目の接続 (TCP)。"
         }
       }
+    },
+    "barotrauma": {
+      "description": "Barotrauma の専用サーバー。SteamCMD で匿名インストールします。設定は serversettings.xml の属性で、ゲームが補完して保持します。キャンペーンは各ラウンドの終わりに保存されるため、サーバーを停止すると進行中のラウンドは失われます。コンソールで giverank <名前> を使うとプレイヤーを管理者にできます (ゲームがランクを尋ねます)。",
+      "variables": {
+        "name": {
+          "label": "サーバー名",
+          "description": "空欄にすると serversettings.xml の値を保持します。"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "プレイヤーが参加するのに必要です。空欄にすると serversettings.xml の値を保持します (既定ではなし)。"
+        },
+        "motd": {
+          "label": "ロビーのメッセージ",
+          "description": "サーバーのロビーに表示されます。空欄にすると serversettings.xml の値を保持します。"
+        },
+        "maxPlayers": {
+          "label": "スロット",
+          "description": "ゲームの既定値: 10。"
+        },
+        "public": {
+          "label": "公開サーバーリスト",
+          "options": {
+            "True": "オン",
+            "False": "オフ"
+          },
+          "description": "ゲームの公開リストにサーバーを載せます (ゲームの既定値: オフ)。"
+        },
+        "gameMode": {
+          "label": "ゲームモード",
+          "options": {
+            "sandbox": "サンドボックス",
+            "mission": "ミッション",
+            "multiplayercampaign": "キャンペーン",
+            "pvp": "PvP"
+          },
+          "description": "ラウンドを始めるモード (ゲームの既定値: サンドボックス)。"
+        },
+        "playStyle": {
+          "label": "プレイスタイル",
+          "options": {
+            "Serious": "シリアス",
+            "Casual": "カジュアル",
+            "Roleplay": "ロールプレイ",
+            "Rampage": "大暴れ",
+            "SomethingDifferent": "ひと味違う"
+          },
+          "description": "サーバーリストに表示されます (ゲームの既定値: カジュアル)。"
+        },
+        "karma": {
+          "label": "カルマ",
+          "options": {
+            "True": "オン",
+            "False": "オフ"
+          },
+          "description": "妨害するプレイヤーを自動で罰します (ゲームの既定値: オフ)。"
+        },
+        "friendlyFire": {
+          "label": "フレンドリーファイア",
+          "options": {
+            "True": "オン",
+            "False": "オフ"
+          },
+          "description": "ゲームの既定値: オン。"
+        },
+        "voiceChat": {
+          "label": "ボイスチャット",
+          "options": {
+            "True": "オン",
+            "False": "オフ"
+          },
+          "description": "ゲームの既定値: オン。"
+        },
+        "autoRestart": {
+          "label": "ラウンドを自動で開始",
+          "options": {
+            "True": "オン",
+            "False": "オフ"
+          },
+          "description": "下の間隔の後、プレイヤーが始めなくても次のラウンドを開始します (ゲームの既定値: オフ)。"
+        },
+        "autoRestartInterval": {
+          "label": "ラウンド間の時間 (秒)",
+          "description": "ゲームの既定値: 60。"
+        },
+        "traitorProbability": {
+          "label": "裏切り者の確率",
+          "description": "ラウンドに裏切り者が出る確率 (0 から 1、ゲームの既定値: 0)。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに UDP で接続します。"
+        },
+        "query": {
+          "label": "クエリ",
+          "description": "Steam のサーバーリストはここでサーバーに問い合わせます。"
+        }
+      }
     }
   },
   "gameUpdates": {

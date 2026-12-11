@@ -1686,6 +1686,11 @@ public static partial class ManifestValidator
             }
         }
 
+        if (console.AnswerCursorQueries && console.Mode != ManifestConsoleMode.Pty)
+        {
+            context.Error($"{path}.console.answerCursorQueries", "Only a 'pty' console has a terminal to ask.");
+        }
+
         if (console.PrivatePaths is { } privatePaths)
         {
             if (console.Rcon?.Protocol is not (RconProtocol.GoldSrc or RconProtocol.Satisfactory))
@@ -2003,9 +2008,11 @@ public static partial class ManifestValidator
                     context.Error($"{path}.mode", "'xml' files are patched (the game's other settings stay).");
                 }
 
-                // One root: every path starts at the same element, and none is inside another key's element.
+                // One root: every path starts at the same element, and none is inside another key's element (an attribute of
+                // an element whose text is set is not inside it).
                 if (file.Set.Keys.Select(k => k.Split('/').ElementAtOrDefault(1)).Distinct(StringComparer.Ordinal).Count() > 1
-                    || file.Set.Keys.Any(k => file.Set.Keys.Any(o => o.StartsWith(k + "/", StringComparison.Ordinal))))
+                    || file.Set.Keys.Any(k => file.Set.Keys.Any(o => o.StartsWith(k + "/", StringComparison.Ordinal)
+                        && !(o.Length > k.Length + 1 && o[k.Length + 1] == '@' && !o[(k.Length + 1)..].Contains('/')))))
                 {
                     context.Error($"{path}.set", "Paths from one root element, none inside another key's element.");
                 }
@@ -2040,7 +2047,7 @@ public static partial class ManifestValidator
                     ConfigFileFormat.SourceCfg => SourceCfgKeyPattern(),
                     ConfigFileFormat.UnrealIni => UnrealKeyPattern(),
                     ConfigFileFormat.Json => JsonPointerPattern(),
-                    ConfigFileFormat.Xml => XmlPathPattern(),
+                    ConfigFileFormat.Xml => XmlPathPattern().IsMatch(key) ? XmlPathPattern() : XmlAttributePattern(),
                     ConfigFileFormat.Lua => LuaKeyPattern(),
                     _ => PropertiesKeyPattern(),
                 };
@@ -2462,6 +2469,10 @@ public static partial class ManifestValidator
     /// <summary>An XML element's path from the root, the root and 1 to 7 names below it (no namespace prefixes).</summary>
     [GeneratedRegex(@"^(/[A-Za-z_][A-Za-z0-9_.-]{0,63}){2,8}\z", RegexOptions.CultureInvariant)]
     private static partial Regex XmlPathPattern();
+
+    /// <summary>An attribute of an XML element (Pulsar 1.1.9): the element's path from the root (the root and up to 6 names below it), then <c>/@name</c>.</summary>
+    [GeneratedRegex(@"^(/[A-Za-z_][A-Za-z0-9_.-]{0,63}){1,7}/@[A-Za-z_][A-Za-z0-9_.-]{0,63}\z", RegexOptions.CultureInvariant)]
+    public static partial Regex XmlAttributePattern();
 
     [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_]{0,63}\z", RegexOptions.CultureInvariant)]
     private static partial Regex LuaNamePattern();

@@ -654,6 +654,11 @@ public sealed record ArgumentText(string Text) : ArgumentTemplate;
 /// <c>{ "if": "var.x", "then": [...] }</c>: included when the variable is true or a non-empty string, or, for
 /// <c>port.&lt;name&gt;</c>, when that optional port has an allocation.
 /// </summary>
+/// <param name="AnswerCursorQueries">
+/// A <c>pty</c> game asks its terminal where the cursor is (<c>ESC [ 6 n</c>) before it reads a line, and reads garbage
+/// without an answer (Barotrauma's .NET console on Linux, Pulsar 1.1.9): the agent answers as a terminal would. Off for
+/// every other game, whose output then never makes the agent write to its input.
+/// </param>
 /// <param name="Else">What goes instead when the condition does not hold (Rust: turn a feature off when its port is not assigned).</param>
 public sealed record ArgumentCondition(string If, IReadOnlyList<ArgumentTemplate> Then, IReadOnlyList<ArgumentTemplate>? Else = null) : ArgumentTemplate;
 
@@ -697,7 +702,8 @@ public sealed record ConsoleDefinition(
     string? LogFile = null,
     RconDefinition? Rcon = null,
     IReadOnlyList<string>? PrivatePaths = null,
-    IReadOnlyList<string>? OtherLogFiles = null)
+    IReadOnlyList<string>? OtherLogFiles = null,
+    bool AnswerCursorQueries = false)
 {
     /// <summary>At most this many <see cref="OtherLogFiles"/>.</summary>
     public const int MaxOtherLogFiles = 4;

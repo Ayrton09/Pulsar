@@ -77,7 +77,8 @@ public sealed record ProcessLaunchSpec(
     string? UserProfile = null,
     IReadOnlyList<string>? LibraryPath = null,
     IReadOnlyList<string>? Preload = null,
-    bool Wine = false)
+    bool Wine = false,
+    bool AnswerCursorQueries = false)
 {
     // The default would print every argument and environment value: SteamCMD's come with the account's password.
     public override string ToString() => $"ProcessLaunchSpec {{ ServerId = {ServerId}, Executable = {Executable}, Arguments = {Arguments.Count} }}";

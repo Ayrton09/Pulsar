@@ -9454,6 +9454,106 @@
           "description": "La seconde connexion du jeu avec les joueurs, en TCP."
         }
       }
+    },
+    "barotrauma": {
+      "description": "Serveur dédié de Barotrauma, installé anonymement avec SteamCMD. Ses réglages sont les attributs de serversettings.xml, que le jeu complète et conserve ; une campagne est sauvegardée à la fin de chaque manche, donc arrêter le serveur perd la manche en cours. Nommez un joueur administrateur depuis la console avec giverank <nom> (le jeu demande quel rang).",
+      "variables": {
+        "name": {
+          "label": "Nom du serveur",
+          "description": "Laissez vide pour garder celui de serversettings.xml."
+        },
+        "password": {
+          "label": "Mot de passe pour rejoindre",
+          "description": "Les joueurs en ont besoin pour rejoindre. Laissez vide pour garder celui de serversettings.xml (aucun par défaut)."
+        },
+        "motd": {
+          "label": "Message du salon",
+          "description": "Affiché dans le salon du serveur. Laissez vide pour garder celui de serversettings.xml."
+        },
+        "maxPlayers": {
+          "label": "Places",
+          "description": "La valeur du jeu : 10."
+        },
+        "public": {
+          "label": "Liste publique des serveurs",
+          "options": {
+            "True": "Activée",
+            "False": "Désactivée"
+          },
+          "description": "Publie le serveur dans la liste publique du jeu (la valeur du jeu : désactivée)."
+        },
+        "gameMode": {
+          "label": "Mode de jeu",
+          "options": {
+            "sandbox": "Bac à sable",
+            "mission": "Mission",
+            "multiplayercampaign": "Campagne",
+            "pvp": "JcJ"
+          },
+          "description": "Le mode dans lequel une manche commence (la valeur du jeu : bac à sable)."
+        },
+        "playStyle": {
+          "label": "Style de jeu",
+          "options": {
+            "Serious": "Sérieux",
+            "Casual": "Détendu",
+            "Roleplay": "Jeu de rôle",
+            "Rampage": "Chaos",
+            "SomethingDifferent": "Autre chose"
+          },
+          "description": "Affiché dans la liste des serveurs (la valeur du jeu : détendu)."
+        },
+        "karma": {
+          "label": "Karma",
+          "options": {
+            "True": "Activé",
+            "False": "Désactivé"
+          },
+          "description": "Punit automatiquement les joueurs qui sabotent (la valeur du jeu : désactivé)."
+        },
+        "friendlyFire": {
+          "label": "Tir allié",
+          "options": {
+            "True": "Activé",
+            "False": "Désactivé"
+          },
+          "description": "La valeur du jeu : activé."
+        },
+        "voiceChat": {
+          "label": "Chat vocal",
+          "options": {
+            "True": "Activé",
+            "False": "Désactivé"
+          },
+          "description": "La valeur du jeu : activé."
+        },
+        "autoRestart": {
+          "label": "Lancer les manches automatiquement",
+          "options": {
+            "True": "Activé",
+            "False": "Désactivé"
+          },
+          "description": "Lance la manche suivante après l'intervalle ci-dessous, sans qu'un joueur la lance (la valeur du jeu : désactivé)."
+        },
+        "autoRestartInterval": {
+          "label": "Temps entre les manches (secondes)",
+          "description": "La valeur du jeu : 60."
+        },
+        "traitorProbability": {
+          "label": "Probabilité de traître",
+          "description": "La probabilité qu'une manche ait un traître, de 0 à 1 (la valeur du jeu : 0)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici, en UDP."
+        },
+        "query": {
+          "label": "Requête",
+          "description": "La liste des serveurs de Steam interroge le serveur ici."
+        }
+      }
     }
   },
   "gameUpdates": {

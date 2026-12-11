@@ -128,6 +128,20 @@ public static class ManifestFeatures
         return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<FactorioServerStep>().Any();
     }
 
+    /// <summary>A pty console whose game asks where the cursor is (Pulsar 1.1.9: Barotrauma).</summary>
+    public static bool UsesCursorAnswers(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.Runtime.Values.Any(r => r.Console.AnswerCursorQueries);
+    }
+
+    /// <summary>Attributes of an XML configuration file (Pulsar 1.1.9: Barotrauma's <c>serversettings.xml</c>).</summary>
+    public static bool UsesXmlAttributes(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.ConfigFileList.Any(f => f.Format == ConfigFileFormat.Xml && f.Set.Keys.Any(k => k.Contains("/@", StringComparison.Ordinal)));
+    }
+
     /// <summary>Satisfactory's HTTPS API as the remote console (Pulsar 1.1.9).</summary>
     public static bool UsesSatisfactoryApi(GameManifest manifest)
     {

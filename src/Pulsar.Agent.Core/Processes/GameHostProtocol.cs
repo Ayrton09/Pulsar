@@ -42,18 +42,20 @@ public sealed record GameHostLaunch(
     string? UserProfile = null,
     IReadOnlyList<string>? LibraryPath = null,
     IReadOnlyList<string>? Preload = null,
-    bool Wine = false)
+    bool Wine = false,
+    bool AnswerCursorQueries = false)
 {
     public static GameHostLaunch From(ProcessLaunchSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
         return new GameHostLaunch(spec.ServerId, spec.ServerRoot, spec.Executable, spec.Arguments, spec.WorkingDirectory, spec.Environment,
             spec.ConsoleMode, spec.Encoding, spec.Identity is ProcessIdentity.AccountIdentity account ? account.Name : null, spec.Limits, spec.UserProfile,
-            spec.LibraryPath, spec.Preload, spec.Wine);
+            spec.LibraryPath, spec.Preload, spec.Wine, spec.AnswerCursorQueries);
     }
 
     public ProcessLaunchSpec ToSpec() => new(ServerId, ServerRoot, Executable, Arguments, WorkingDirectory, Environment, ConsoleMode, Encoding,
-        Account is null ? ProcessIdentity.CurrentUser : ProcessIdentity.Account(Account), Limits, UserProfile, LibraryPath, Preload, Wine);
+        Account is null ? ProcessIdentity.CurrentUser : ProcessIdentity.Account(Account), Limits, UserProfile, LibraryPath, Preload, Wine,
+        AnswerCursorQueries);
 
     // The environment can hold a game's settings: never in logs.
     public override string ToString() => $"GameHostLaunch {{ ServerId = {ServerId} }}";

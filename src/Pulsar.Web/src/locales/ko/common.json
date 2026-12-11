@@ -9454,6 +9454,106 @@
           "description": "게임과 플레이어의 두 번째 연결(TCP)입니다."
         }
       }
+    },
+    "barotrauma": {
+      "description": "Barotrauma 전용 서버로, SteamCMD로 익명 설치합니다. 설정은 serversettings.xml의 속성이며 게임이 채우고 유지합니다. 캠페인은 각 라운드가 끝날 때 저장되므로, 서버를 멈추면 진행 중인 라운드는 사라집니다. 콘솔에서 giverank <이름>으로 플레이어를 관리자로 만드세요(게임이 등급을 묻습니다).",
+      "variables": {
+        "name": {
+          "label": "서버 이름",
+          "description": "비워 두면 serversettings.xml의 값을 유지합니다."
+        },
+        "password": {
+          "label": "참가 비밀번호",
+          "description": "플레이어가 참가하려면 필요합니다. 비워 두면 serversettings.xml의 값을 유지합니다(기본값은 없음)."
+        },
+        "motd": {
+          "label": "로비 메시지",
+          "description": "서버 로비에 표시됩니다. 비워 두면 serversettings.xml의 값을 유지합니다."
+        },
+        "maxPlayers": {
+          "label": "슬롯",
+          "description": "게임 기본값: 10."
+        },
+        "public": {
+          "label": "공개 서버 목록",
+          "options": {
+            "True": "켜기",
+            "False": "끄기"
+          },
+          "description": "게임의 공개 목록에 서버를 올립니다(게임 기본값: 끄기)."
+        },
+        "gameMode": {
+          "label": "게임 모드",
+          "options": {
+            "sandbox": "샌드박스",
+            "mission": "미션",
+            "multiplayercampaign": "캠페인",
+            "pvp": "PvP"
+          },
+          "description": "라운드가 시작되는 모드(게임 기본값: 샌드박스)."
+        },
+        "playStyle": {
+          "label": "플레이 스타일",
+          "options": {
+            "Serious": "진지함",
+            "Casual": "캐주얼",
+            "Roleplay": "롤플레이",
+            "Rampage": "난장판",
+            "SomethingDifferent": "색다름"
+          },
+          "description": "서버 목록에 표시됩니다(게임 기본값: 캐주얼)."
+        },
+        "karma": {
+          "label": "카르마",
+          "options": {
+            "True": "켜기",
+            "False": "끄기"
+          },
+          "description": "방해하는 플레이어를 자동으로 처벌합니다(게임 기본값: 끄기)."
+        },
+        "friendlyFire": {
+          "label": "아군 사격",
+          "options": {
+            "True": "켜기",
+            "False": "끄기"
+          },
+          "description": "게임 기본값: 켜기."
+        },
+        "voiceChat": {
+          "label": "음성 채팅",
+          "options": {
+            "True": "켜기",
+            "False": "끄기"
+          },
+          "description": "게임 기본값: 켜기."
+        },
+        "autoRestart": {
+          "label": "라운드 자동 시작",
+          "options": {
+            "True": "켜기",
+            "False": "끄기"
+          },
+          "description": "아래 간격이 지나면 플레이어가 시작하지 않아도 다음 라운드를 시작합니다(게임 기본값: 끄기)."
+        },
+        "autoRestartInterval": {
+          "label": "라운드 사이 시간(초)",
+          "description": "게임 기본값: 60."
+        },
+        "traitorProbability": {
+          "label": "배신자 확률",
+          "description": "라운드에 배신자가 있을 확률, 0부터 1(게임 기본값: 0)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어는 여기에 UDP로 접속합니다."
+        },
+        "query": {
+          "label": "쿼리",
+          "description": "Steam 서버 목록이 여기서 서버에 질의합니다."
+        }
+      }
     }
   },
   "gameUpdates": {

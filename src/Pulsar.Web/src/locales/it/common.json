@@ -9454,6 +9454,106 @@
           "description": "La seconda connessione del gioco con i giocatori, via TCP."
         }
       }
+    },
+    "barotrauma": {
+      "description": "Server dedicato di Barotrauma, installato in forma anonima con SteamCMD. Le sue impostazioni sono gli attributi di serversettings.xml, che il gioco completa e conserva; una campagna viene salvata alla fine di ogni round, quindi fermare il server perde il round in corso. Rendi amministratore un giocatore dalla console con giverank <nome> (il gioco chiede quale grado).",
+      "variables": {
+        "name": {
+          "label": "Nome del server",
+          "description": "Lascialo vuoto per mantenere quello di serversettings.xml."
+        },
+        "password": {
+          "label": "Password per entrare",
+          "description": "Serve ai giocatori per entrare. Lasciala vuota per mantenere quella di serversettings.xml (nessuna di default)."
+        },
+        "motd": {
+          "label": "Messaggio della lobby",
+          "description": "Mostrato nella lobby del server. Lascialo vuoto per mantenere quello di serversettings.xml."
+        },
+        "maxPlayers": {
+          "label": "Posti",
+          "description": "Il valore del gioco: 10."
+        },
+        "public": {
+          "label": "Elenco pubblico dei server",
+          "options": {
+            "True": "Attiva",
+            "False": "Disattivata"
+          },
+          "description": "Pubblica il server nell'elenco pubblico del gioco (il valore del gioco: disattivata)."
+        },
+        "gameMode": {
+          "label": "Modalità di gioco",
+          "options": {
+            "sandbox": "Sandbox",
+            "mission": "Missione",
+            "multiplayercampaign": "Campagna",
+            "pvp": "PvP"
+          },
+          "description": "La modalità con cui inizia un round (il valore del gioco: sandbox)."
+        },
+        "playStyle": {
+          "label": "Stile di gioco",
+          "options": {
+            "Serious": "Serio",
+            "Casual": "Casual",
+            "Roleplay": "Gioco di ruolo",
+            "Rampage": "Caos",
+            "SomethingDifferent": "Qualcosa di diverso"
+          },
+          "description": "Mostrato nell'elenco dei server (il valore del gioco: casual)."
+        },
+        "karma": {
+          "label": "Karma",
+          "options": {
+            "True": "Attivo",
+            "False": "Disattivato"
+          },
+          "description": "Punisce automaticamente i giocatori che sabotano (il valore del gioco: disattivato)."
+        },
+        "friendlyFire": {
+          "label": "Fuoco amico",
+          "options": {
+            "True": "Attivo",
+            "False": "Disattivato"
+          },
+          "description": "Il valore del gioco: attivo."
+        },
+        "voiceChat": {
+          "label": "Chat vocale",
+          "options": {
+            "True": "Attivo",
+            "False": "Disattivato"
+          },
+          "description": "Il valore del gioco: attivo."
+        },
+        "autoRestart": {
+          "label": "Avvia i round automaticamente",
+          "options": {
+            "True": "Attivo",
+            "False": "Disattivato"
+          },
+          "description": "Avvia il round successivo dopo l'intervallo qui sotto, senza che lo avvii un giocatore (il valore del gioco: disattivato)."
+        },
+        "autoRestartInterval": {
+          "label": "Tempo tra i round (secondi)",
+          "description": "Il valore del gioco: 60."
+        },
+        "traitorProbability": {
+          "label": "Probabilità di traditore",
+          "description": "La probabilità che un round abbia un traditore, da 0 a 1 (il valore del gioco: 0)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Gioco",
+          "description": "I giocatori si connettono qui, via UDP."
+        },
+        "query": {
+          "label": "Query",
+          "description": "L'elenco dei server di Steam interroga il server qui."
+        }
+      }
     }
   },
   "gameUpdates": {

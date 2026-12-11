@@ -9454,6 +9454,106 @@
           "description": "Die zweite Verbindung des Spiels zu den Spielern, über TCP."
         }
       }
+    },
+    "barotrauma": {
+      "description": "Dedizierter Server von Barotrauma, anonym mit SteamCMD installiert. Seine Einstellungen sind die Attribute von serversettings.xml, die das Spiel ergänzt und behält; eine Kampagne wird am Ende jeder Runde gespeichert, daher verliert ein Stopp des Servers die laufende Runde. Mach einen Spieler über die Konsole mit giverank <Name> zum Admin (das Spiel fragt nach dem Rang).",
+      "variables": {
+        "name": {
+          "label": "Servername",
+          "description": "Leer lassen, um den aus serversettings.xml zu behalten."
+        },
+        "password": {
+          "label": "Beitrittspasswort",
+          "description": "Spieler brauchen es zum Beitreten. Leer lassen, um das aus serversettings.xml zu behalten (standardmäßig keins)."
+        },
+        "motd": {
+          "label": "Lobby-Nachricht",
+          "description": "Wird in der Lobby des Servers angezeigt. Leer lassen, um die aus serversettings.xml zu behalten."
+        },
+        "maxPlayers": {
+          "label": "Plätze",
+          "description": "Der Wert des Spiels: 10."
+        },
+        "public": {
+          "label": "Öffentliche Serverliste",
+          "options": {
+            "True": "An",
+            "False": "Aus"
+          },
+          "description": "Listet den Server in der öffentlichen Liste des Spiels (der Wert des Spiels: aus)."
+        },
+        "gameMode": {
+          "label": "Spielmodus",
+          "options": {
+            "sandbox": "Sandbox",
+            "mission": "Mission",
+            "multiplayercampaign": "Kampagne",
+            "pvp": "PvP"
+          },
+          "description": "Der Modus, in dem eine Runde beginnt (der Wert des Spiels: Sandbox)."
+        },
+        "playStyle": {
+          "label": "Spielstil",
+          "options": {
+            "Serious": "Ernst",
+            "Casual": "Locker",
+            "Roleplay": "Rollenspiel",
+            "Rampage": "Chaos",
+            "SomethingDifferent": "Etwas anderes"
+          },
+          "description": "Wird in der Serverliste angezeigt (der Wert des Spiels: locker)."
+        },
+        "karma": {
+          "label": "Karma",
+          "options": {
+            "True": "An",
+            "False": "Aus"
+          },
+          "description": "Bestraft störende Spieler automatisch (der Wert des Spiels: aus)."
+        },
+        "friendlyFire": {
+          "label": "Eigenbeschuss",
+          "options": {
+            "True": "An",
+            "False": "Aus"
+          },
+          "description": "Der Wert des Spiels: an."
+        },
+        "voiceChat": {
+          "label": "Sprachchat",
+          "options": {
+            "True": "An",
+            "False": "Aus"
+          },
+          "description": "Der Wert des Spiels: an."
+        },
+        "autoRestart": {
+          "label": "Runden automatisch starten",
+          "options": {
+            "True": "An",
+            "False": "Aus"
+          },
+          "description": "Startet die nächste Runde nach dem Intervall unten, ohne dass ein Spieler sie startet (der Wert des Spiels: aus)."
+        },
+        "autoRestartInterval": {
+          "label": "Zeit zwischen Runden (Sekunden)",
+          "description": "Der Wert des Spiels: 60."
+        },
+        "traitorProbability": {
+          "label": "Verräter-Wahrscheinlichkeit",
+          "description": "Die Wahrscheinlichkeit, dass eine Runde einen Verräter hat, von 0 bis 1 (der Wert des Spiels: 0)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Spieler verbinden sich hier, über UDP."
+        },
+        "query": {
+          "label": "Abfrage",
+          "description": "Die Serverliste von Steam fragt den Server hier ab."
+        }
+      }
     }
   },
   "gameUpdates": {

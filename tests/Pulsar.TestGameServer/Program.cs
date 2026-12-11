@@ -199,6 +199,11 @@ while ((line = Console.ReadLine()) is not null)
                 Console.WriteLine($"Test server: locked {argument}");
             });
             break;
+        case "cursor":
+            // .NET asks the terminal where its cursor is (ESC [ 6 n), as Barotrauma's console does before reading a line.
+            var (left, top) = Console.GetCursorPosition();
+            Console.WriteLine($"Test server: cursor {left.ToString(CultureInfo.InvariantCulture)},{top.ToString(CultureInfo.InvariantCulture)}");
+            break;
         case "whoami":
             Console.WriteLine($"Test server: user={(OperatingSystem.IsWindows() ? WindowsIdentity.GetCurrent().Name : Environment.UserName)}");
             break;

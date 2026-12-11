@@ -9454,6 +9454,106 @@
           "description": "游戏与玩家之间的第二条连接，使用 TCP。"
         }
       }
+    },
+    "barotrauma": {
+      "description": "Barotrauma 专用服务器，用 SteamCMD 匿名安装。设置是 serversettings.xml 的属性，游戏会补全并保留它们；战役在每轮结束时保存，所以停止服务器会丢失正在进行的这一轮。在控制台用 giverank <名字> 把玩家设为管理员（游戏会询问哪个等级）。",
+      "variables": {
+        "name": {
+          "label": "服务器名称",
+          "description": "留空则保留 serversettings.xml 中的值。"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家加入时需要它。留空则保留 serversettings.xml 中的值（默认没有）。"
+        },
+        "motd": {
+          "label": "大厅消息",
+          "description": "显示在服务器大厅中。留空则保留 serversettings.xml 中的值。"
+        },
+        "maxPlayers": {
+          "label": "名额",
+          "description": "游戏默认值：10。"
+        },
+        "public": {
+          "label": "公开服务器列表",
+          "options": {
+            "True": "开启",
+            "False": "关闭"
+          },
+          "description": "把服务器列入游戏的公开列表（游戏默认值：关闭）。"
+        },
+        "gameMode": {
+          "label": "游戏模式",
+          "options": {
+            "sandbox": "沙盒",
+            "mission": "任务",
+            "multiplayercampaign": "战役",
+            "pvp": "PvP"
+          },
+          "description": "每轮开始时的模式（游戏默认值：沙盒）。"
+        },
+        "playStyle": {
+          "label": "游戏风格",
+          "options": {
+            "Serious": "严肃",
+            "Casual": "休闲",
+            "Roleplay": "角色扮演",
+            "Rampage": "狂暴",
+            "SomethingDifferent": "别具一格"
+          },
+          "description": "显示在服务器列表中（游戏默认值：休闲）。"
+        },
+        "karma": {
+          "label": "业力",
+          "options": {
+            "True": "开启",
+            "False": "关闭"
+          },
+          "description": "自动惩罚捣乱的玩家（游戏默认值：关闭）。"
+        },
+        "friendlyFire": {
+          "label": "友军伤害",
+          "options": {
+            "True": "开启",
+            "False": "关闭"
+          },
+          "description": "游戏默认值：开启。"
+        },
+        "voiceChat": {
+          "label": "语音聊天",
+          "options": {
+            "True": "开启",
+            "False": "关闭"
+          },
+          "description": "游戏默认值：开启。"
+        },
+        "autoRestart": {
+          "label": "自动开始回合",
+          "options": {
+            "True": "开启",
+            "False": "关闭"
+          },
+          "description": "在下面的间隔之后自动开始下一轮，无需玩家开始（游戏默认值：关闭）。"
+        },
+        "autoRestartInterval": {
+          "label": "回合间隔（秒）",
+          "description": "游戏默认值：60。"
+        },
+        "traitorProbability": {
+          "label": "叛徒概率",
+          "description": "一轮出现叛徒的概率，0 到 1（游戏默认值：0）。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家通过 UDP 连接到这里。"
+        },
+        "query": {
+          "label": "查询",
+          "description": "Steam 服务器列表在这里查询服务器。"
+        }
+      }
     }
   },
   "gameUpdates": {

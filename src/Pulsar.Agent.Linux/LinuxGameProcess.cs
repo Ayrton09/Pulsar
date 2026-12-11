@@ -37,7 +37,8 @@ internal sealed class LinuxGameProcess : IGameProcess
     /// The game's pseudo terminal (its console is 'pty'): its input goes there and its output comes from there, and from
     /// its pipes what <c>game-exec</c> said before the game had its terminal.
     /// </param>
-    internal LinuxGameProcess(Process process, GameCgroup? cgroup, TimeProvider clock, string? environmentFile = null, PseudoTerminal? terminal = null)
+    internal LinuxGameProcess(Process process, GameCgroup? cgroup, TimeProvider clock, string? environmentFile = null, PseudoTerminal? terminal = null,
+        bool answersCursorQueries = false)
     {
         _environmentFile = environmentFile;
         _terminal = terminal;
@@ -51,7 +52,7 @@ internal sealed class LinuxGameProcess : IGameProcess
         StartReader(process.StandardError.BaseStream, "err");
         if (terminal is not null)
         {
-            StartReader(terminal.OpenReader(), "tty");
+            StartReader(terminal.OpenReader(), "tty", answersCursorQueries);
         }
 
         _exited = WaitForExitAsync();
@@ -288,22 +289,98 @@ internal sealed class LinuxGameProcess : IGameProcess
         }
     }
 
-    private void StartReader(Stream stream, string name)
+    private void StartReader(Stream stream, string name, bool answersCursorQueries = false)
     {
         Interlocked.Increment(ref _readersRunning);
-        new Thread(() => Read(stream)) { IsBackground = true, Name = $"pulsar-output-{ProcessId}-{name}" }.Start();
+        new Thread(() => Read(stream, answersCursorQueries)) { IsBackground = true, Name = $"pulsar-output-{ProcessId}-{name}" }.Start();
     }
 
-    private void Read(Stream stream)
+    /// <summary>A terminal's question where its cursor is (<c>ESC [ 6 n</c>, "device status report").</summary>
+    private static readonly byte[] s_cursorQuery = "\u001b[6n"u8.ToArray();
+
+    /// <summary>
+    /// The answer a terminal gives (<c>ESC [ row ; column R</c>): the last row of <see cref="PseudoTerminal"/>'s size, the
+    /// first column, where a console that writes line after line is.
+    /// </summary>
+    private static readonly byte[] s_cursorAnswer = "\u001b[50;1R"u8.ToArray();
+
+    /// <summary>
+    /// How many cursor queries the bytes hold, the end of the previous read (<paramref name="carry"/>, its last bytes that
+    /// could start one) counted with them: a query split across two reads is counted once.
+    /// </summary>
+    /// <summary>Whether the bytes end with a cursor query (its last bytes, at least: the rest may be in the read before).</summary>
+    internal static bool EndsWithCursorQuery(ReadOnlySpan<byte> bytes) =>
+        bytes.EndsWith(s_cursorQuery) || (bytes.Length < s_cursorQuery.Length && s_cursorQuery.AsSpan().EndsWith(bytes));
+
+    internal static int CursorQueries(ReadOnlySpan<byte> bytes, ref int carry)
+    {
+        var count = 0;
+        var matched = carry;
+        foreach (var b in bytes)
+        {
+            matched = b == s_cursorQuery[matched] ? matched + 1 : b == s_cursorQuery[0] ? 1 : 0;
+            if (matched == s_cursorQuery.Length)
+            {
+                count++;
+                matched = 0;
+            }
+        }
+
+        carry = matched;
+        return count;
+    }
+
+    /// <summary>
+    /// Answers a game's cursor query as a terminal would. A .NET console line editor (Barotrauma's server) asks where the
+    /// cursor is before it reads a line, and without an answer reads garbage into it: commands typed in the panel never
+    /// run. The answer goes to the game's input like typed text, which a game takes as the terminal's.
+    /// </summary>
+    private async Task AnswerCursorQueryAsync()
+    {
+        // One answer at a time, and never for long: a game that floods its output with queries gets one answer per
+        // question it waits on, never a queue the agent pays for, nor one that keeps the panel's commands from its input.
+        if (Interlocked.CompareExchange(ref _answering, 1, 0) != 0)
+        {
+            return;
+        }
+
+        try
+        {
+            using var deadline = new CancellationTokenSource(s_answerTimeout);
+            await WriteAsync(s_cursorAnswer, deadline.Token).ConfigureAwait(false);
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or OperationCanceledException)
+        {
+            // The game exited meanwhile, or does not read its input: no answer.
+        }
+        finally
+        {
+            Volatile.Write(ref _answering, 0);
+        }
+    }
+
+    private static readonly TimeSpan s_answerTimeout = TimeSpan.FromSeconds(1);
+
+    private int _answering;
+
+    private void Read(Stream stream, bool answersCursorQueries)
     {
         var decoder = s_utf8.GetDecoder();
         var bytes = new byte[16 * 1024];
         var chars = new char[s_utf8.GetMaxCharCount(bytes.Length)];
+        var carry = 0;
         try
         {
             int read;
             while ((read = stream.Read(bytes)) > 0)
             {
+                // Only a question that ends what the game wrote: a game waiting for the answer has gone quiet, while one
+                // inside other text (a player's chat line printed raw) is not asked of the terminal at all.
+                if (answersCursorQueries && CursorQueries(bytes.AsSpan(0, read), ref carry) > 0 && EndsWithCursorQuery(bytes.AsSpan(0, read)))
+                {
+                    _ = AnswerCursorQueryAsync();
+                }
+
                 // Stateful: a UTF-8 sequence split across two reads is decoded once both halves arrived.
                 var count = decoder.GetChars(bytes, 0, read, chars, 0, flush: false);
                 if (count > 0 && !Publish(new string(chars, 0, count)))

@@ -1,0 +1,331 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "barotrauma",
+  "version": "1.0.0",
+  "name": "Barotrauma",
+  "description": "Barotrauma dedicated server, installed anonymously with SteamCMD. Its settings are the attributes of serversettings.xml, which the game completes and keeps; a campaign is saved at the end of every round, so stopping the server loses the round being played. Make a player an admin from the console with giverank <name> (the game asks which rank).",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 3,
+    "minMemoryMb": 2048
+  },
+  "variables": [
+    {
+      "key": "name",
+      "label": "Server name",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[^\"<>&\\\\]{1,64}$",
+      "description": "Leave it empty to keep the one in serversettings.xml."
+    },
+    {
+      "key": "password",
+      "label": "Join password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 64,
+      "pattern": "^[^\"<>&\\\\ ]{1,64}$",
+      "description": "Players need it to join. Leave it empty to keep the one in serversettings.xml (none by default)."
+    },
+    {
+      "key": "motd",
+      "label": "Lobby message",
+      "type": "string",
+      "maxLength": 256,
+      "pattern": "^[^\"<>&\\\\]{1,256}$",
+      "description": "Shown in the server's lobby. Leave it empty to keep the one in serversettings.xml."
+    },
+    {
+      "key": "maxPlayers",
+      "label": "Slots",
+      "type": "integer",
+      "min": 1,
+      "max": 32,
+      "description": "The game's own: 10."
+    },
+    {
+      "key": "public",
+      "label": "Public server list",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "Lists the server on the game's public list (the game's own: off)."
+    },
+    {
+      "key": "gameMode",
+      "label": "Game mode",
+      "type": "enum",
+      "options": [
+        {
+          "value": "sandbox",
+          "label": "Sandbox"
+        },
+        {
+          "value": "mission",
+          "label": "Mission"
+        },
+        {
+          "value": "multiplayercampaign",
+          "label": "Campaign"
+        },
+        {
+          "value": "pvp",
+          "label": "PvP"
+        }
+      ],
+      "description": "The mode a round starts in (the game's own: sandbox)."
+    },
+    {
+      "key": "playStyle",
+      "label": "Play style",
+      "type": "enum",
+      "options": [
+        {
+          "value": "Serious",
+          "label": "Serious"
+        },
+        {
+          "value": "Casual",
+          "label": "Casual"
+        },
+        {
+          "value": "Roleplay",
+          "label": "Roleplay"
+        },
+        {
+          "value": "Rampage",
+          "label": "Rampage"
+        },
+        {
+          "value": "SomethingDifferent",
+          "label": "Something different"
+        }
+      ],
+      "description": "Shown in the server list (the game's own: casual)."
+    },
+    {
+      "key": "karma",
+      "label": "Karma",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "Punishes griefing players automatically (the game's own: off)."
+    },
+    {
+      "key": "friendlyFire",
+      "label": "Friendly fire",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "The game's own: on."
+    },
+    {
+      "key": "voiceChat",
+      "label": "Voice chat",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "The game's own: on."
+    },
+    {
+      "key": "autoRestart",
+      "label": "Start rounds automatically",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "Starts the next round after the interval below, without a player starting it (the game's own: off)."
+    },
+    {
+      "key": "autoRestartInterval",
+      "label": "Time between rounds (seconds)",
+      "type": "integer",
+      "min": 10,
+      "max": 3600,
+      "description": "The game's own: 60."
+    },
+    {
+      "key": "traitorProbability",
+      "label": "Traitor chance",
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "description": "The chance a round has a traitor, from 0 to 1 (the game's own: 0)."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "udp"
+      ],
+      "default": 27015,
+      "description": "Players connect here, over UDP."
+    },
+    {
+      "name": "query",
+      "label": "Query",
+      "protocols": [
+        "udp"
+      ],
+      "default": 27016,
+      "description": "Steam's server list asks the server here."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 1026340
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 1026340
+      }
+    ]
+  },
+  "runtime": {
+    "windows-x64": {
+      "executable": "DedicatedServer.exe",
+      "arguments": [],
+      "allowExtraArguments": false,
+      "userProfile": "profile",
+      "console": {
+        "mode": "pty",
+        "encoding": "utf-8",
+        "sensitiveCommandPrefixes": [
+          "setpassword"
+        ]
+      }
+    },
+    "linux-x64": {
+      "executable": "DedicatedServer",
+      "arguments": [],
+      "allowExtraArguments": false,
+      "console": {
+        "mode": "pty",
+        "encoding": "utf-8",
+        "sensitiveCommandPrefixes": [
+          "setpassword"
+        ],
+        "answerCursorQueries": true
+      }
+    }
+  },
+  "configFiles": [
+    {
+      "path": "serversettings.xml",
+      "format": "xml",
+      "mode": "patch",
+      "set": {
+        "/serversettings/@port": "{{port.game}}",
+        "/serversettings/@queryport": "{{port.query}}",
+        "/serversettings/@ServerName": "{{var.name}}",
+        "/serversettings/@password": "{{var.password}}",
+        "/serversettings/@ServerMessageText": "{{var.motd}}",
+        "/serversettings/@MaxPlayers": "{{var.maxPlayers}}",
+        "/serversettings/@IsPublic": "{{var.public}}",
+        "/serversettings/@GameModeIdentifier": "{{var.gameMode}}",
+        "/serversettings/@PlayStyle": "{{var.playStyle}}",
+        "/serversettings/@KarmaEnabled": "{{var.karma}}",
+        "/serversettings/@AllowFriendlyFire": "{{var.friendlyFire}}",
+        "/serversettings/@VoiceChatEnabled": "{{var.voiceChat}}",
+        "/serversettings/@AutoRestart": "{{var.autoRestart}}",
+        "/serversettings/@AutoRestartInterval": "{{var.autoRestartInterval}}",
+        "/serversettings/@TraitorProbability": "{{var.traitorProbability}}"
+      },
+      "keepIfEmpty": [
+        "/serversettings/@ServerName",
+        "/serversettings/@password",
+        "/serversettings/@ServerMessageText",
+        "/serversettings/@MaxPlayers",
+        "/serversettings/@IsPublic",
+        "/serversettings/@GameModeIdentifier",
+        "/serversettings/@PlayStyle",
+        "/serversettings/@KarmaEnabled",
+        "/serversettings/@AllowFriendlyFire",
+        "/serversettings/@VoiceChatEnabled",
+        "/serversettings/@AutoRestart",
+        "/serversettings/@AutoRestartInterval",
+        "/serversettings/@TraitorProbability"
+      ]
+    }
+  ],
+  "readiness": {
+    "type": "logPattern",
+    "pattern": "^\\s*Server started",
+    "timeoutSeconds": 300
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "consoleCommand",
+        "command": "quit"
+      }
+    ],
+    "timeoutSeconds": 90
+  },
+  "commands": {
+    "broadcast": "say {{message}}"
+  },
+  "backup": {
+    "include": [
+      "serversettings.xml",
+      "Data/clientpermissions.xml",
+      "Data/bannedplayers.xml",
+      "Daedalic Entertainment GmbH/Barotrauma/Multiplayer/**",
+      "profile/AppData/Local/Daedalic Entertainment GmbH/Barotrauma/Multiplayer/**"
+    ]
+  }
+}

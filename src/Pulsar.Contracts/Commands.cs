@@ -986,6 +986,12 @@ public static class AgentCapabilities
     /// <summary>Not a command: the agent speaks Satisfactory's HTTPS API as a remote console (Pulsar 1.1.9).</summary>
     public const string SatisfactoryApi = "rcon.satisfactory";
 
+    /// <summary>Not a command: the agent writes attributes of an XML configuration file (Pulsar 1.1.9: Barotrauma's settings).</summary>
+    public const string XmlAttributes = "manifest.xml_attributes";
+
+    /// <summary>Not a command: the agent answers a pty game's cursor queries when its manifest asks (Pulsar 1.1.9: Barotrauma).</summary>
+    public const string CursorAnswers = "console.cursor_answers";
+
     /// <summary>
     /// Not a command: the agent writes an addon's kept files only while they are missing and leaves them when it removes
     /// the addon (Pulsar 1.1.0, SourceMod's admins); an older one refuses manifests whose addons keep files.
