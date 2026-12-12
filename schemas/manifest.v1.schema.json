@@ -448,7 +448,8 @@
         { "$ref": "#/$defs/RuntimeDefinition" },
         { "properties": { "executable": { "pattern": "\\.[eE][xX][eE]$" } } },
         { "not": { "required": ["libraryPath"] } },
-        { "not": { "required": ["wine"] } }
+        { "not": { "required": ["wine"] } },
+        { "not": { "required": ["virtualDisplay"] } }
       ]
     },
     "LinuxRuntimeDefinition": {
@@ -463,7 +464,7 @@
               "executable": { "pattern": "\\.[eE][xX][eE]$" },
               "environment": { "not": { "required": ["WINEPREFIX"] } }
             },
-            "not": { "anyOf": [ { "required": ["libraryPath"] }, { "required": ["userProfile"] } ] }
+            "not": { "anyOf": [ { "required": ["libraryPath"] }, { "required": ["userProfile"] }, { "required": ["virtualDisplay"] } ] }
           },
           "else": {
             "properties": {
@@ -488,7 +489,8 @@
         "environment": { "type": "object", "propertyNames": { "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$" }, "additionalProperties": { "type": "string" } },
         "console": { "$ref": "#/$defs/ConsoleDefinition" },
         "stop": { "$ref": "#/$defs/StopDefinition", "description": "How the game stops on this platform, in place of the manifest's 'stop' (Unturned on Linux: Ctrl+C)." },
-        "wine": { "type": "boolean", "description": "Linux only: the executable is the game's Windows program, run with Wine in a prefix of the server's own (.pulsar/wine) and without a display; the node installs the Windows files. Only nodes with Wine take it." }
+        "wine": { "type": "boolean", "description": "Linux only: the executable is the game's Windows program, run with Wine in a prefix of the server's own (.pulsar/wine) and without a display; the node installs the Windows files. Only nodes with Wine take it." },
+        "virtualDisplay": { "type": "boolean", "description": "Linux only, not with 'wine' (Pulsar 1.1.9): the game needs a display though it shows nothing (Core Keeper makes its worlds on the GPU). The agent starts a virtual one (Xvfb) as the server's user for each start, reachable only from the server's own /tmp, and sets DISPLAY. Only nodes with Xvfb take it." }
       }
     },
     "ArgumentTemplate": {
@@ -710,11 +712,12 @@
     "StopStep": {
       "type": "object",
       "required": ["type"],
-      "properties": { "type": { "enum": ["consoleCommand", "rconCommand", "ctrlC", "wait"] } },
+      "properties": { "type": { "enum": ["consoleCommand", "rconCommand", "ctrlC", "closeWindow", "wait"] } },
       "oneOf": [
         { "$ref": "#/$defs/ConsoleCommandStop" },
         { "$ref": "#/$defs/RconCommandStop" },
         { "$ref": "#/$defs/CtrlCStop" },
+        { "$ref": "#/$defs/CloseWindowStop" },
         { "$ref": "#/$defs/WaitStop" }
       ]
     },
@@ -735,6 +738,13 @@
       "additionalProperties": false,
       "required": ["type"],
       "properties": { "type": { "const": "ctrlC" } }
+    },
+    "CloseWindowStop": {
+      "description": "Windows only (Pulsar 1.1.9): asks the game's windows to close (WM_CLOSE, as closing them by hand or taskkill without /F does), for a game with no console that saves and quits when its window closes (Core Keeper).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": { "type": { "const": "closeWindow" } }
     },
     "WaitStop": {
       "type": "object",

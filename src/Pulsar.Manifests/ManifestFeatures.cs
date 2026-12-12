@@ -237,6 +237,23 @@ public static class ManifestFeatures
         return manifest.Commands is not null;
     }
 
+    /// <summary>Whether a node of <paramref name="platform"/> starts a virtual display for the game (<see cref="RuntimeDefinition.VirtualDisplay"/>).</summary>
+    public static bool UsesVirtualDisplay(GameManifest manifest, string platform)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.NeedsVirtualDisplay(platform);
+    }
+
+    /// <summary>
+    /// Whether a node of <paramref name="platform"/> stops the game by closing its windows (<see cref="CloseWindowStop"/>,
+    /// Pulsar 1.1.9): the stop its runtime there uses, its own or the manifest's.
+    /// </summary>
+    public static bool UsesCloseWindow(GameManifest manifest, string platform)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.Runtime.GetValueOrDefault(platform) is { } runtime && (runtime.Stop ?? manifest.Stop).Steps.OfType<CloseWindowStop>().Any();
+    }
+
     /// <summary>The commands for one player of Pulsar 1.0.11 (<see cref="CommandsDefinition.Players"/>).</summary>
     public static bool UsesPlayerCommands(GameManifest manifest)
     {

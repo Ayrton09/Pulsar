@@ -29,6 +29,8 @@ internal sealed class ServerWindowStation : IDisposable
 
     private readonly HWINSTA _station;
     private readonly HDESK _desktop;
+    private readonly Lock _gate = new(); // OnDesktop and Dispose one at a time: the handles are never closed while used
+    private int _disposed;
 
     private ServerWindowStation(string name, HWINSTA station, HDESK desktop)
     {
@@ -39,6 +41,66 @@ internal sealed class ServerWindowStation : IDisposable
 
     /// <summary>Value for <c>STARTUPINFO.lpDesktop</c> ("station\desktop").</summary>
     public string DesktopName { get; }
+
+    /// <summary>
+    /// Runs <paramref name="action"/> on a thread of its own on this station's desktop: what works only on the desktop of the
+    /// calling thread (listing the windows there) sees the server's. The process switches to the station only to switch the
+    /// thread's desktop, under the lock creating a station takes.
+    /// </summary>
+    public void OnDesktop(Action action)
+    {
+        ArgumentNullException.ThrowIfNull(action);
+        lock (_gate)
+        {
+            ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
+            RunOnDesktop(action);
+        }
+    }
+
+    private void RunOnDesktop(Action action)
+    {
+        Exception? failure = null;
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                lock (s_switchLock)
+                {
+                    var original = PInvoke.GetProcessWindowStation();
+                    if (!PInvoke.SetProcessWindowStation(_station))
+                    {
+                        throw new Win32Exception(Marshal.GetLastPInvokeError(), "SetProcessWindowStation failed.");
+                    }
+
+                    try
+                    {
+                        // A new thread has no window and no hook yet: its desktop can change.
+                        if (!PInvoke.SetThreadDesktop(_desktop))
+                        {
+                            throw new Win32Exception(Marshal.GetLastPInvokeError(), "SetThreadDesktop failed.");
+                        }
+                    }
+                    finally
+                    {
+                        PInvoke.SetProcessWindowStation(original);
+                    }
+                }
+
+                action();
+            }
+            catch (Exception ex)
+            {
+                failure = ex;
+            }
+        })
+        { IsBackground = true, Name = "Pulsar desktop" };
+        thread.Start();
+        thread.Join();
+        if (failure is not null)
+        {
+            System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(failure);
+        }
+    }
 
     /// <summary>
     /// A new station for one start of <paramref name="serverId"/>: its name ends with a random part, so the code of
@@ -133,7 +195,15 @@ internal sealed class ServerWindowStation : IDisposable
 
     public void Dispose()
     {
-        PInvoke.CloseDesktop(_desktop);
-        PInvoke.CloseWindowStation(_station);
+        lock (_gate)
+        {
+            if (Interlocked.Exchange(ref _disposed, 1) == 1)
+            {
+                return;
+            }
+
+            PInvoke.CloseDesktop(_desktop);
+            PInvoke.CloseWindowStation(_station);
+        }
     }
 }

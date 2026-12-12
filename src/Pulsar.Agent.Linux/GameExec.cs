@@ -17,6 +17,12 @@ public static partial class GameExec
 {
     public const string Command = "game-exec";
 
+    /// <summary>Where X keeps its sockets (<c>/tmp/.X11-unix/X0</c> for display 0): the only path <c>--x11-folder</c> takes.</summary>
+    public const string X11Folder = "/tmp/.X11-unix";
+
+    /// <summary>The variable of the environment file that brings a virtual display's cookie (hexadecimal) for <c>--xauthority</c>.</summary>
+    public const string XCookieVariable = "PULSAR_X_COOKIE";
+
     /// <summary>Exit codes as a shell has them: the program could not be run (126), or was not found (127).</summary>
     public const int CannotRun = 126;
     public const int NotFound = 127;
@@ -27,7 +33,7 @@ public static partial class GameExec
 
     /// <summary>
     /// The arguments the agent passes:
-    /// <c>game-exec --uid U --gid G --env-file FILE [--cgroup DIR] [--tty /dev/pts/N] [--mkdir DIR]... [--wine-prefix DIR] --cwd DIR -- EXECUTABLE [ARG...]</c>.
+    /// <c>game-exec --uid U --gid G --env-file FILE [--cgroup DIR] [--tty /dev/pts/N] [--mkdir DIR]... [--wine-prefix DIR] [--x11-folder /tmp/.X11-unix] [--xauthority FILE] --cwd DIR -- EXECUTABLE [ARG...]</c>.
     /// </summary>
     /// <param name="environmentFile">The game's environment (<see cref="WriteEnvironment"/>): never this process's own.</param>
     /// <param name="directories">Folders of the server made (when missing) as its user, before the game starts: its temporary folder, say.</param>
@@ -36,8 +42,17 @@ public static partial class GameExec
     /// A game run with Wine: its prefix, made as the server's user when it has no registry yet, with the one a new prefix
     /// starts with (<see cref="LinuxWine.UserRegistry"/>).
     /// </param>
+    /// <param name="x11Folder">
+    /// A virtual display (<see cref="LinuxVirtualDisplay"/>): the folder of X's sockets in <c>/tmp</c>, made by root (as X
+    /// expects it) when missing, before Xvfb starts as the server's user.
+    /// </param>
+    /// <param name="xauthority">
+    /// A virtual display's: the file of its cookie, written as the server's user (0600) before the program starts, with the
+    /// cookie the environment file brings (<see cref="XCookieVariable"/>, never passed on to the program).
+    /// </param>
     public static IReadOnlyList<string> Arguments(uint uid, uint gid, string environmentFile, string? cgroup, string workingDirectory, string executable,
-        IEnumerable<string> arguments, IEnumerable<string>? directories = null, string? terminal = null, string? winePrefix = null)
+        IEnumerable<string> arguments, IEnumerable<string>? directories = null, string? terminal = null, string? winePrefix = null, bool x11Folder = false,
+        string? xauthority = null)
     {
         List<string> list =
             [Command, "--uid", uid.ToString(CultureInfo.InvariantCulture), "--gid", gid.ToString(CultureInfo.InvariantCulture), "--env-file", environmentFile];
@@ -59,6 +74,16 @@ public static partial class GameExec
         if (winePrefix is not null)
         {
             list.AddRange(["--wine-prefix", winePrefix]);
+        }
+
+        if (x11Folder)
+        {
+            list.AddRange(["--x11-folder", X11Folder]);
+        }
+
+        if (xauthority is not null)
+        {
+            list.AddRange(["--xauthority", xauthority]);
         }
 
         list.AddRange(["--cwd", workingDirectory, "--", executable]);
@@ -135,9 +160,16 @@ public static partial class GameExec
         try
         {
             environment = ReadEnvironment(request.EnvironmentFile);
+            // The cookie goes to its file, never to the program's environment (which its own children would read).
+            var cookie = environment.FirstOrDefault(v => v.StartsWith(XCookieVariable + "=", StringComparison.Ordinal));
+            environment = [.. environment.Where(v => !v.StartsWith(XCookieVariable + "=", StringComparison.Ordinal))];
             Prepare(request);
+            if (request.XAuthority is { } file)
+            {
+                WriteXAuthority(file, Convert.FromHexString(cookie?[(XCookieVariable.Length + 1)..] ?? throw new IOException("no cookie for the display.")));
+            }
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or FormatException)
         {
             Console.Error.WriteLine($"Pulsar could not start the game: {ex.Message}");
             return CannotRun;
@@ -174,14 +206,19 @@ public static partial class GameExec
         public string? Terminal { get; init; }
 
         public string? WinePrefix { get; init; }
+
+        public bool X11Folder { get; init; }
+
+        public string? XAuthority { get; init; }
     }
 
     internal static bool TryParse(IReadOnlyList<string> args, out Request request, out string usage)
     {
         request = null!;
-        usage = "usage: game-exec --uid U --gid G --env-file FILE [--cgroup DIR] [--tty /dev/pts/N] [--mkdir DIR]... [--wine-prefix DIR] --cwd DIR -- EXECUTABLE [ARG...]";
+        usage = "usage: game-exec --uid U --gid G --env-file FILE [--cgroup DIR] [--tty /dev/pts/N] [--mkdir DIR]... [--wine-prefix DIR] [--x11-folder /tmp/.X11-unix] [--xauthority FILE] --cwd DIR -- EXECUTABLE [ARG...]";
         uint? uid = null, gid = null;
-        string? cgroup = null, cwd = null, environmentFile = null, terminal = null, winePrefix = null;
+        string? cgroup = null, cwd = null, environmentFile = null, terminal = null, winePrefix = null, xauthority = null;
+        var x11Folder = false;
         var directories = new List<string>();
         var i = args.Count > 0 && args[0] == Command ? 1 : 0;
         for (; i < args.Count && args[i] != "--"; i += 2)
@@ -218,6 +255,12 @@ public static partial class GameExec
                 case "--wine-prefix" when Path.IsPathFullyQualified(value) && winePrefix is null:
                     winePrefix = value;
                     break;
+                case "--x11-folder" when value == X11Folder && !x11Folder:
+                    x11Folder = true;
+                    break;
+                case "--xauthority" when Path.IsPathFullyQualified(value) && xauthority is null:
+                    xauthority = value;
+                    break;
                 default:
                     return false;
             }
@@ -236,7 +279,7 @@ public static partial class GameExec
             return false;
         }
 
-        request = new Request(user, group, cgroup, cwd, args[i + 1], [.. args.Skip(i + 2)]) { Directories = directories, EnvironmentFile = environmentFile, Terminal = terminal, WinePrefix = winePrefix };
+        request = new Request(user, group, cgroup, cwd, args[i + 1], [.. args.Skip(i + 2)]) { Directories = directories, EnvironmentFile = environmentFile, Terminal = terminal, WinePrefix = winePrefix, X11Folder = x11Folder, XAuthority = xauthority };
         return true;
     }
 
@@ -282,6 +325,12 @@ public static partial class GameExec
             // Still root: the folder in the shared /tmp where Wine's server keeps its socket, which another server's user
             // could otherwise make first (Wine refuses a folder its user does not own, and the game would never start).
             PrepareWineServerFolder(LinuxServerProvisioner.WineServerFolder(request.Uid), request.Uid, request.Gid);
+        }
+
+        if (request.X11Folder && root)
+        {
+            // Still root: X wants its sockets' folder root's (the server's user cannot make it, Xvfb would refuse).
+            PrepareX11Folder();
         }
 
         if (request.Cgroup is { } cgroup)
@@ -374,6 +423,91 @@ public static partial class GameExec
         }
 
         throw new IOException($"{folder} keeps being made by someone else.");
+    }
+
+    /// <summary>
+    /// As the server's user: an Xauthority file holding one entry for any display of this machine (family "wild", no
+    /// address, no number: Xvfb picks its number after reading it), <c>MIT-MAGIC-COOKIE-1</c> with <paramref name="cookie"/>.
+    /// Made anew, 0600; a link the user put there is deleted, never followed.
+    /// </summary>
+    internal static void WriteXAuthority(string path, byte[] cookie)
+    {
+        using var data = new MemoryStream();
+        void Field(ReadOnlySpan<byte> value)
+        {
+            data.WriteByte((byte)(value.Length >> 8));
+            data.WriteByte((byte)value.Length);
+            data.Write(value);
+        }
+
+        data.WriteByte(0xFF);
+        data.WriteByte(0xFF); // FamilyWild
+        Field([]);
+        Field([]);
+        Field("MIT-MAGIC-COOKIE-1"u8);
+        Field(cookie);
+        File.Delete(path);
+        using var file = new FileStream(path, new FileStreamOptions
+        {
+            Mode = FileMode.CreateNew,
+            Access = FileAccess.Write,
+            UnixCreateMode = UnixFileMode.UserRead | UnixFileMode.UserWrite,
+        });
+        file.Write(data.ToArray());
+    }
+
+    /// <summary>
+    /// Run as root: <see cref="X11Folder"/> as X makes it: root's, everyone may add a socket, the sticky bit keeping each
+    /// user's own (mode 1777). Anything else there (a folder another user made first, which would let that user replace a
+    /// display's socket, a file, a link only root did not make) is moved aside and deleted, never followed, and the folder
+    /// made anew with <c>mkdir</c>. Root's own link to a folder of root's (WSLg's, whatever its mode: the machine's own
+    /// displays use it) is X's as it is.
+    /// </summary>
+    internal static void PrepareX11Folder()
+    {
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            if (Libc.Lstat(X11Folder) is { } stat)
+            {
+                if (stat.Uid == 0 && ((stat.IsDirectory && stat.Permissions == 0x3FF)
+                    || (stat.IsSymbolicLink && Libc.StatFollowing(X11Folder) is { IsDirectory: true, Uid: 0 })))
+                {
+                    return;
+                }
+
+                var aside = $"{X11Folder}.removed-{Guid.NewGuid():N}";
+                if (rename(X11Folder, aside) == 0)
+                {
+                    RemoveAside(aside);
+                }
+                else if (Marshal.GetLastPInvokeError() is var error and not 2)
+                {
+                    throw new IOException($"rename {X11Folder} failed: {Describe(error)}");
+                }
+            }
+
+            if (mkdir(X11Folder, 0x3FF) != 0)
+            {
+                var error = Marshal.GetLastPInvokeError();
+                if (error == 17)
+                {
+                    continue; // EEXIST: made in between; looked at once more
+                }
+
+                throw new IOException($"mkdir {X11Folder} failed: {Describe(error)}");
+            }
+
+            // Made by root just now (the umask took bits away): root's alone, mode 1777, never through a link.
+            Libc.ChmodNoFollow(X11Folder, 0x3FF);
+            if (Libc.Lstat(X11Folder) is not { IsDirectory: true, Uid: 0 })
+            {
+                throw new IOException($"{X11Folder} was replaced by someone else.");
+            }
+
+            return;
+        }
+
+        throw new IOException($"{X11Folder} keeps being made by someone else.");
     }
 
     /// <summary>What was moved aside: GNU <c>rm</c> deletes it without following a link, on this file system only.</summary>

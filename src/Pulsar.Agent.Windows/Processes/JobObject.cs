@@ -158,7 +158,8 @@ internal sealed class JobObject : IDisposable
         return new ProcessUsage(cpu, memory, (int)accounting.ActiveProcesses, committed);
     }
 
-    private unsafe List<uint> ProcessIds()
+    /// <summary>The processes in the job now.</summary>
+    internal unsafe List<uint> ProcessIds()
     {
         // The list is a header followed by the ids; grown when the job holds more processes than fit.
         for (var capacity = 32; ; capacity *= 4)

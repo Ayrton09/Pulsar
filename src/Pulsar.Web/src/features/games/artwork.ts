@@ -29,6 +29,7 @@ const steamApps: Readonly<Record<string, number>> = {
   factorio: 427520,
   satisfactory: 526870,
   barotrauma: 602960,
+  'core-keeper': 1621690,
   palworld: 1623730,
   'project-zomboid': 108600,
   pvkii: 17570,

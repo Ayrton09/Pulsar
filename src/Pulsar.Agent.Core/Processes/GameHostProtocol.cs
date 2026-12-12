@@ -43,19 +43,20 @@ public sealed record GameHostLaunch(
     IReadOnlyList<string>? LibraryPath = null,
     IReadOnlyList<string>? Preload = null,
     bool Wine = false,
-    bool AnswerCursorQueries = false)
+    bool AnswerCursorQueries = false,
+    bool VirtualDisplay = false)
 {
     public static GameHostLaunch From(ProcessLaunchSpec spec)
     {
         ArgumentNullException.ThrowIfNull(spec);
         return new GameHostLaunch(spec.ServerId, spec.ServerRoot, spec.Executable, spec.Arguments, spec.WorkingDirectory, spec.Environment,
             spec.ConsoleMode, spec.Encoding, spec.Identity is ProcessIdentity.AccountIdentity account ? account.Name : null, spec.Limits, spec.UserProfile,
-            spec.LibraryPath, spec.Preload, spec.Wine, spec.AnswerCursorQueries);
+            spec.LibraryPath, spec.Preload, spec.Wine, spec.AnswerCursorQueries, spec.VirtualDisplay);
     }
 
     public ProcessLaunchSpec ToSpec() => new(ServerId, ServerRoot, Executable, Arguments, WorkingDirectory, Environment, ConsoleMode, Encoding,
         Account is null ? ProcessIdentity.CurrentUser : ProcessIdentity.Account(Account), Limits, UserProfile, LibraryPath, Preload, Wine,
-        AnswerCursorQueries);
+        AnswerCursorQueries, VirtualDisplay);
 
     // The environment can hold a game's settings: never in logs.
     public override string ToString() => $"GameHostLaunch {{ ServerId = {ServerId} }}";
@@ -72,6 +73,7 @@ public sealed record GameHostLaunch(
 [JsonDerivedType(typeof(HostSubscribe), "subscribe")]
 [JsonDerivedType(typeof(HostInput), "input")]
 [JsonDerivedType(typeof(HostInterrupt), "interrupt")]
+[JsonDerivedType(typeof(HostCloseWindows), "closeWindows")]
 [JsonDerivedType(typeof(HostTerminate), "terminate")]
 [JsonDerivedType(typeof(HostLimits), "limits")]
 [JsonDerivedType(typeof(HostSample), "sample")]
@@ -101,6 +103,9 @@ public sealed record HostInput(int Id, string Text) : HostRequest(Id)
 }
 
 public sealed record HostInterrupt(int Id) : HostRequest(Id);
+
+/// <summary>Closes the game's windows (<see cref="IGameProcess.CloseWindowsAsync"/>, Pulsar 1.1.9).</summary>
+public sealed record HostCloseWindows(int Id) : HostRequest(Id);
 
 public sealed record HostTerminate(int Id, int ExitCode) : HostRequest(Id);
 

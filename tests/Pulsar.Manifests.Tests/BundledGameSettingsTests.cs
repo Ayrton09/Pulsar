@@ -184,7 +184,7 @@ public sealed class BundledGameSettingsTests
             VariableType.Boolean => ["true"],
             _ => new[] { "Pulsar test 1", "pulsar1", "Passw0rd-123", "monthly,vanilla", "https://example.com/pulsar", "12345678", "admin@example.com",
                 "76561197960287930", "0123456789abcdef0123456789ABCDEF", "0123456789abcdef0123456789ABCDEF01234567",
-                "Renegado, Caos" },
+                "Renegado, Caos", "PulsarTestGameID7" },
         };
         return candidates.FirstOrDefault(c => VariableValues.Check(variable, c) is null)
             ?? throw new InvalidOperationException($"No sample value for {variable.Key}.");

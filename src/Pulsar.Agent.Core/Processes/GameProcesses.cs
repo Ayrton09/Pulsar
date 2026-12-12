@@ -63,6 +63,7 @@ public abstract record ProcessIdentity
 /// <param name="LibraryPath">Folders of the server a Linux game loads its own libraries from (<c>LD_LIBRARY_PATH</c>); Linux only.</param>
 /// <param name="Preload">Libraries of the server a Linux game loads before its own (<c>LD_PRELOAD</c>: an addon's loader); Linux only.</param>
 /// <param name="Wine">The executable is a Windows program, run with Wine in the server's own prefix; Linux only.</param>
+/// <param name="VirtualDisplay">The game gets a virtual display (Xvfb) of its own for this start; Linux only.</param>
 public sealed record ProcessLaunchSpec(
     Guid ServerId,
     string ServerRoot,
@@ -78,7 +79,8 @@ public sealed record ProcessLaunchSpec(
     IReadOnlyList<string>? LibraryPath = null,
     IReadOnlyList<string>? Preload = null,
     bool Wine = false,
-    bool AnswerCursorQueries = false)
+    bool AnswerCursorQueries = false,
+    bool VirtualDisplay = false)
 {
     // The default would print every argument and environment value: SteamCMD's come with the account's password.
     public override string ToString() => $"ProcessLaunchSpec {{ ServerId = {ServerId}, Executable = {Executable}, Arguments = {Arguments.Count} }}";
@@ -134,6 +136,14 @@ public interface IGameProcess : IAsyncDisposable
 
     /// <summary>Sends Ctrl+C (waits as <see cref="WriteInputAsync"/> does).</summary>
     ValueTask SendInterruptAsync(CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Asks the game's windows to close (<c>WM_CLOSE</c>, the <c>closeWindow</c> stop step, Pulsar 1.1.9): Windows only, where
+    /// a game with no console (Core Keeper's) saves and quits when its window is closed.
+    /// </summary>
+    /// <exception cref="NotSupportedException">A process with no windows Pulsar can close (any other platform's).</exception>
+    ValueTask CloseWindowsAsync(CancellationToken cancellationToken) =>
+        throw new NotSupportedException("Only a game run on Windows has windows to close.");
 
     /// <summary>Processes still alive in the tree, the main one included.</summary>
     int CountProcesses();

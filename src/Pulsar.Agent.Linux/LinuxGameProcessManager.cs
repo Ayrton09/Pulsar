@@ -21,8 +21,12 @@ namespace Pulsar.Agent.Linux;
 /// own user. In production that is root, so the default refuses it (and <see cref="GameExec"/> never runs a game as root).
 /// </param>
 [SupportedOSPlatform("linux")]
+/// <param name="virtualDisplays">
+/// Whether a game may get a virtual display here: in a game's host, whose <c>/tmp</c> is its own, and never in an agent
+/// whose games share its <c>/tmp</c> (<c>Pulsar:ServerHosts</c> false), where a server made earlier would get one all the same.
+/// </param>
 public sealed partial class LinuxGameProcessManager(LinuxServerAccounts accounts, string agentExecutable, TimeProvider clock,
-    ILogger<LinuxGameProcessManager> logger, GameCgroups? cgroups = null, bool allowCurrentUser = false)
+    ILogger<LinuxGameProcessManager> logger, GameCgroups? cgroups = null, bool allowCurrentUser = false, bool virtualDisplays = true)
     : IGameProcessManager
 {
     /// <summary>How long <see cref="EndProcessesOf"/> waits for a process it ended to be gone.</summary>
@@ -73,6 +77,19 @@ public sealed partial class LinuxGameProcessManager(LinuxServerAccounts accounts
                 "This game runs with Wine, which is not installed on this machine (sudo apt-get install wine64), or not where its packages put it.");
         }
 
+        string? xvfb = null;
+        if (spec.VirtualDisplay && !virtualDisplays)
+        {
+            throw new GameProcessException("process.display_refused",
+                "This game needs a virtual display, which games get only in hosts of their own (Pulsar:ServerHosts): this agent runs its games itself.");
+        }
+
+        if (spec.VirtualDisplay)
+        {
+            xvfb = LinuxVirtualDisplay.Find() ?? throw new GameProcessException("process.display_missing",
+                "This game needs a virtual display: Xvfb is not installed on this machine (sudo apt-get install xvfb), or not where its packages put it.");
+        }
+
         var workingDirectory = LinuxServerPaths.ResolveDirectory(root, spec.WorkingDirectory);
         string? home = spec.UserProfile is { } profile ? LinuxServerPaths.Combine(root, profile) : null;
         var libraries = LibraryPath(root, spec.LibraryPath);
@@ -80,6 +97,7 @@ public sealed partial class LinuxGameProcessManager(LinuxServerAccounts accounts
         GameCgroup? cgroup = null;
         string? environmentFile = null;
         PseudoTerminal? terminal = null;
+        LinuxVirtualDisplay? display = null;
         if (spec.Limits is not null && cgroups is null)
         {
             throw new GameProcessException("process.limits_failed", "This node cannot cap a server's CPU or memory: it has no cgroups for its games.");
@@ -88,23 +106,18 @@ public sealed partial class LinuxGameProcessManager(LinuxServerAccounts accounts
         try
         {
             cgroup = cgroups?.Create(spec.ServerId, spec.Limits);
+            // Before the game: the display it opens as it starts.
+            display = xvfb is null ? null : StartDisplay(xvfb, account, root, cgroup);
             // A game that reads commands only from a terminal gets one (its manifest's console is 'pty').
             terminal = spec.ConsoleMode == ConsoleMode.Pty ? PseudoTerminal.Open() : null;
-            var start = new ProcessStartInfo(agentExecutable)
-            {
-                RedirectStandardInput = true,
-                RedirectStandardOutput = true,
-                RedirectStandardError = true,
-                UseShellExecute = false,
-                WorkingDirectory = "/",
-            };
+            var start = AgentStart();
             string[] directories = home is null
                 ? [TempDirectory(root)]
                 : [TempDirectory(root), RoamingFolder(home), LocalFolder(home)];
             // game-exec runs as root until it becomes the server's user: with the agent's own environment, never the game's
             // (its DOTNET_ROOT, its TMPDIR are the server's), which it reads from a file only root can read.
             environmentFile = GameExec.WriteEnvironment(BuildEnvironment(spec.Environment, account, root, home, libraries, preload,
-                wine is null ? null : LinuxWine.PrefixOf(root)));
+                wine is null ? null : LinuxWine.PrefixOf(root), display?.Number, display?.XAuthority));
             foreach (var argument in GameExec.Arguments(account.Uid, account.Gid, environmentFile, cgroup?.Path, workingDirectory, wine ?? executable,
                          wine is null ? spec.Arguments : [executable, .. spec.Arguments], directories, terminal?.SlavePath,
                          wine is null ? null : LinuxWine.PrefixOf(root)))
@@ -112,26 +125,12 @@ public sealed partial class LinuxGameProcessManager(LinuxServerAccounts accounts
                 start.ArgumentList.Add(argument);
             }
 
-            start.Environment.Clear();
-            start.Environment["PATH"] = "/usr/sbin:/usr/bin:/sbin:/bin";
-            start.Environment["LANG"] = "C.UTF-8";
-            // Root's runtime opens no diagnostics pipe (in the temporary folder) for the moment it lives.
-            start.Environment["DOTNET_EnableDiagnostics"] = "0";
-            foreach (var name in (string[])["DOTNET_ROOT", "DOTNET_ROOT_X64"])
-            {
-                // Where a framework-dependent agent finds .NET: the agent's own, as it runs.
-                if (System.Environment.GetEnvironmentVariable(name) is { Length: > 0 } own)
-                {
-                    start.Environment[name] = own;
-                }
-            }
-
             var process = Process.Start(start) ?? throw new GameProcessException("process.start_failed", "The game's process could not be started.");
 
             LinuxGameProcess game;
             try
             {
-                game = new LinuxGameProcess(process, cgroup, clock, environmentFile, terminal, spec.AnswerCursorQueries);
+                game = new LinuxGameProcess(process, cgroup, clock, environmentFile, terminal, spec.AnswerCursorQueries, display);
             }
             catch
             {
@@ -152,6 +151,7 @@ public sealed partial class LinuxGameProcessManager(LinuxServerAccounts accounts
             cgroup = null; // the game's now
             environmentFile = null; // game-exec deletes it as it reads it, the game's process once it ends
             terminal = null;
+            display = null; // the game's now: it ends with it
             LogStarted(spec.ServerId, game.ProcessId, account.Name);
             return Task.FromResult<IGameProcess>(game);
         }
@@ -165,12 +165,117 @@ public sealed partial class LinuxGameProcessManager(LinuxServerAccounts accounts
         }
         finally
         {
+            if (display is not null)
+            {
+                display.Kill();
+                display.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            }
+
             terminal?.Dispose();
             cgroup?.Dispose();
             if (environmentFile is not null)
             {
                 File.Delete(environmentFile);
             }
+        }
+    }
+
+    /// <summary>
+    /// <c>game-exec</c> as the agent starts it: as root (for the service), with the agent's own environment, never the
+    /// game's (its <c>DOTNET_ROOT</c>, its <c>TMPDIR</c> are the server's), which it reads from a file only root can read.
+    /// </summary>
+    private ProcessStartInfo AgentStart()
+    {
+        var start = new ProcessStartInfo(agentExecutable)
+        {
+            RedirectStandardInput = true,
+            RedirectStandardOutput = true,
+            RedirectStandardError = true,
+            UseShellExecute = false,
+            WorkingDirectory = "/",
+        };
+        start.Environment.Clear();
+        start.Environment["PATH"] = "/usr/sbin:/usr/bin:/sbin:/bin";
+        start.Environment["LANG"] = "C.UTF-8";
+        // Root's runtime opens no diagnostics pipe (in the temporary folder) for the moment it lives.
+        start.Environment["DOTNET_EnableDiagnostics"] = "0";
+        foreach (var name in (string[])["DOTNET_ROOT", "DOTNET_ROOT_X64"])
+        {
+            // Where a framework-dependent agent finds .NET: the agent's own, as it runs.
+            if (System.Environment.GetEnvironmentVariable(name) is { Length: > 0 } own)
+            {
+                start.Environment[name] = own;
+            }
+        }
+
+        return start;
+    }
+
+    /// <summary>
+    /// The game's virtual display (<see cref="LinuxVirtualDisplay"/>): Xvfb as the server's user, in its cgroup, on the first
+    /// display number from a random one whose abstract name the host could take (another process holding one only moves it
+    /// on); one whose Xvfb does not start (its lock taken) moves it on too, a few times.
+    /// </summary>
+    private LinuxVirtualDisplay StartDisplay(string xvfb, LinuxAccount account, string root, GameCgroup? cgroup)
+    {
+        GameProcessException? last = null;
+        var attempts = 0;
+        // From a random number: whoever holds names to keep displays from starting must hold them all.
+        var first = System.Security.Cryptography.RandomNumberGenerator.GetInt32(LinuxVirtualDisplay.MaxDisplay + 1);
+        for (var probe = 0; probe <= LinuxVirtualDisplay.MaxDisplay && attempts < 4; probe++)
+        {
+            var number = (first + probe) % (LinuxVirtualDisplay.MaxDisplay + 1);
+            if (LinuxVirtualDisplay.HoldAbstractName(number) is not { } name)
+            {
+                continue;
+            }
+
+            attempts++;
+            try
+            {
+                return StartDisplay(xvfb, account, root, cgroup, number, name);
+            }
+            catch (GameProcessException ex) when (ex.Code == "process.display_failed")
+            {
+                name.Dispose();
+                last = ex;
+            }
+            catch
+            {
+                name.Dispose();
+                throw;
+            }
+        }
+
+        throw last ?? new GameProcessException("process.display_failed", "No display number was free for the virtual display.");
+    }
+
+    private LinuxVirtualDisplay StartDisplay(string xvfb, LinuxAccount account, string root, GameCgroup? cgroup, int number, System.Net.Sockets.Socket name)
+    {
+        var start = AgentStart();
+        var xauthority = LinuxVirtualDisplay.XAuthorityOf(TempDirectory(root));
+        // The cookie reaches game-exec in the file only root reads, never on a command line.
+        var environmentFile = GameExec.WriteEnvironment(new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["PATH"] = "/usr/sbin:/usr/bin:/sbin:/bin",
+            ["HOME"] = root,
+            ["LANG"] = "C.UTF-8",
+            [GameExec.XCookieVariable] = Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(16)),
+        });
+        try
+        {
+            foreach (var argument in GameExec.Arguments(account.Uid, account.Gid, environmentFile, cgroup?.Path, root, xvfb,
+                         LinuxVirtualDisplay.Arguments(number, xauthority), [TempDirectory(root)], x11Folder: true, xauthority: xauthority))
+            {
+                start.ArgumentList.Add(argument);
+            }
+
+            return LinuxVirtualDisplay.Start(start, xauthority, number, name);
+        }
+        finally
+        {
+            // game-exec deletes it as it reads it; one that never started leaves it.
+            File.Delete(environmentFile);
         }
     }
 
@@ -294,7 +399,7 @@ public sealed partial class LinuxGameProcessManager(LinuxServerAccounts accounts
     /// change, and Wine's quiet defaults, which it can.
     /// </summary>
     internal static IReadOnlyDictionary<string, string> BuildEnvironment(IReadOnlyDictionary<string, string> overrides, LinuxAccount account, string root,
-        string? home, string? libraryPath = null, string? preload = null, string? winePrefix = null)
+        string? home, string? libraryPath = null, string? preload = null, string? winePrefix = null, int? display = null, string? xauthority = null)
     {
         var variables = new SortedDictionary<string, string>(StringComparer.Ordinal)
         {
@@ -340,6 +445,16 @@ public sealed partial class LinuxGameProcessManager(LinuxServerAccounts accounts
             }
 
             variables[name] = value;
+        }
+
+        if (display is { } number)
+        {
+            // After the manifest's: the display is the agent's, made for this start.
+            variables["DISPLAY"] = string.Create(System.Globalization.CultureInfo.InvariantCulture, $":{number}");
+            if (xauthority is not null)
+            {
+                variables["XAUTHORITY"] = xauthority;
+            }
         }
 
         if (winePrefix is not null)

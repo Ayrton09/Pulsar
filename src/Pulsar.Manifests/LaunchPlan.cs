@@ -64,6 +64,9 @@ public sealed record LaunchPlan(
     /// <summary>The executable is a Windows program the Linux agent runs with Wine (<see cref="RuntimeDefinition.Wine"/>).</summary>
     public bool Wine { get; init; }
 
+    /// <summary>The Linux agent starts a virtual display for the game (<see cref="RuntimeDefinition.VirtualDisplay"/>).</summary>
+    public bool VirtualDisplay { get; init; }
+
     /// <summary>The platform the plan was rendered for (<see cref="ManifestValidator.WindowsX64"/> when not said).</summary>
     public string Platform { get; init; } = ManifestValidator.WindowsX64;
 
@@ -671,6 +674,7 @@ public static partial class LaunchPlanRenderer
             LibraryPath = runtime.LibraryPath ?? [],
             Preload = [.. addonRuns.SelectMany(r => r.PreloadList).Distinct(StringComparer.Ordinal)],
             Wine = runtime.Wine,
+            VirtualDisplay = runtime.VirtualDisplay,
             Platform = platform,
             Secrets = [.. manifest.VariableList.Where(v => v.Secret).Select(v => resolved.GetValueOrDefault(v.Key)).Append(rcon?.Password)
                 .Append(database?.Password).OfType<string>().Where(s => s.Length >= LaunchPlan.MinimumSecretLength).Distinct(StringComparer.Ordinal)],

@@ -86,18 +86,18 @@ public sealed class WineTests
         // A program of root's in root's folders. Some systems have /usr/bin/true as a link (CI's Ubuntu runners): a link is
         // never taken, the program it leads to is.
         var program = new FileInfo("/usr/bin/true").ResolveLinkTarget(returnFinalTarget: true)?.FullName ?? "/usr/bin/true";
-        Assert.True(LinuxWine.IsTrusted(program), Describe(program));
+        Assert.True(SystemPrograms.IsTrusted(program), Describe(program));
         if (program != "/usr/bin/true")
         {
-            Assert.False(LinuxWine.IsTrusted("/usr/bin/true"));
+            Assert.False(SystemPrograms.IsTrusted("/usr/bin/true"));
         }
 
         // A copy anyone could have put there: in the temporary folder, which every user can write to.
         var copy = Path.Combine(LinuxOnly.NewFolder(), "wine64");
         File.Copy("/usr/bin/true", copy);
-        Assert.False(LinuxWine.IsTrusted(copy));
-        Assert.False(LinuxWine.IsTrusted("/usr/bin/no-such-wine"));
-        Assert.False(LinuxWine.IsTrusted("/etc/passwd")); // not a program
+        Assert.False(SystemPrograms.IsTrusted(copy));
+        Assert.False(SystemPrograms.IsTrusted("/usr/bin/no-such-wine"));
+        Assert.False(SystemPrograms.IsTrusted("/etc/passwd")); // not a program
     }
 
     // What each part of the path is, for a machine where a program of root's is not taken.

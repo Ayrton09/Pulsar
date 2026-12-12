@@ -504,6 +504,9 @@ public sealed partial class GameHostService(
                     case HostInterrupt:
                         await game.SendInterruptAsync(writing.Token).ConfigureAwait(false);
                         return new HostReply(request.Id);
+                    case HostCloseWindows:
+                        await game.CloseWindowsAsync(writing.Token).ConfigureAwait(false);
+                        return new HostReply(request.Id);
                     case HostTerminate terminate:
                         game.TerminateTree(terminate.ExitCode);
                         return new HostReply(request.Id);

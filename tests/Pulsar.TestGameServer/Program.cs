@@ -8,7 +8,8 @@
 //   --ignore-interrupt        survive Ctrl+C
 //   --exit-after <ms> <code>  exit by itself with <code> after a delay (a crash when <code> is not 0)
 //   --print-args              print every argument between brackets (argv round trip)
-// Commands (one per line): quit, crash <code>, say <text>, color <text>, conout <text>, spam <count> <length>, spawn, whoami, env <name>, read <path>,
+//   --window                  Windows: a hidden top-level window (a Unity server's); closing it (WM_CLOSE) quits with 0
+// Commands (one per line): quit, crash <code>, say <text>, color <text>, conout <text>, spam <count> <length>, spawn, whoami, env <name>, read <path>, unix <socket>,
 //   write <path>, handle <value>, privileges, allocate <MB>, burn <seconds>, save-off, save, save-on (a world saved to
 //   world.dat, like Minecraft's), lock <path> (a file held open with no sharing, like a game's world).
 using System.Diagnostics;
@@ -55,6 +56,9 @@ for (var i = 0; i < args.Length; i++)
                 Console.WriteLine($"Test server: exiting by itself with {code}");
                 Environment.Exit(code);
             }, TaskScheduler.Default);
+            break;
+        case "--window" when OperatingSystem.IsWindows():
+            HiddenWindow.Start();
             break;
         case "--print-args":
             foreach (var argument in args)
@@ -242,6 +246,21 @@ while ((line = Console.ReadLine()) is not null)
         case "list":
             Try(() => Console.WriteLine($"Test server: list OK {Directory.EnumerateFileSystemEntries(argument).Count()}"));
             break;
+        case "unix":
+            // Connects to a Unix socket (an X display's): a game that opens its display does this first.
+            try
+            {
+                using var socket = new System.Net.Sockets.Socket(System.Net.Sockets.AddressFamily.Unix, System.Net.Sockets.SocketType.Stream,
+                    System.Net.Sockets.ProtocolType.Unspecified);
+                socket.Connect(new System.Net.Sockets.UnixDomainSocketEndPoint(argument));
+                Console.WriteLine("Test server: unix OK");
+            }
+            catch (System.Net.Sockets.SocketException ex)
+            {
+                Console.WriteLine($"Test server: unix FAILED {ex.SocketErrorCode}");
+            }
+
+            break;
         case "write":
             Try(() =>
             {
@@ -307,8 +326,106 @@ static void Try(Action action)
     }
 }
 
-internal static partial class Native
+/// <summary>A hidden top-level window with its own message loop: WM_CLOSE ends the server, as it ends a Unity server.</summary>
+internal static unsafe class HiddenWindow
 {
+    private const uint WmClose = 0x0010;
+
+    public static void Start()
+    {
+        using var created = new ManualResetEventSlim();
+        var thread = new Thread(() =>
+        {
+            var name = "PulsarTestServerWindow";
+            fixed (char* className = name)
+            {
+                var windowClass = new Native.WndClass
+                {
+                    WindowProcedure = (delegate* unmanaged<nint, uint, nint, nint, nint>)&Procedure,
+                    Instance = Native.GetModuleHandleW(null),
+                    ClassName = className,
+                };
+                _ = Native.RegisterClassW(&windowClass);
+                // Never shown (no WS_VISIBLE, never ShowWindow): listed among the desktop's windows all the same.
+                _ = Native.CreateWindowExW(0, className, className, 0, 0, 0, 1, 1, 0, 0, windowClass.Instance, 0);
+            }
+
+            created.Set();
+            Native.Msg message;
+            while (Native.GetMessageW(&message, 0, 0, 0) > 0)
+            {
+                _ = Native.DispatchMessageW(&message);
+            }
+        })
+        { IsBackground = true };
+        thread.Start();
+        created.Wait();
+        Console.WriteLine("Test server: window made");
+    }
+
+    [System.Runtime.InteropServices.UnmanagedCallersOnly]
+    private static nint Procedure(nint window, uint message, nint wParam, nint lParam)
+    {
+        if (message == WmClose)
+        {
+            Console.WriteLine("Test server: window closed");
+            Console.Out.Flush();
+            Environment.Exit(0);
+        }
+
+        return Native.DefWindowProcW(window, message, wParam, lParam);
+    }
+}
+
+internal static unsafe partial class Native
+{
+    [StructLayout(LayoutKind.Sequential)]
+    public struct WndClass
+    {
+        public uint Style;
+        public delegate* unmanaged<nint, uint, nint, nint, nint> WindowProcedure;
+        public int ClassExtra;
+        public int WindowExtra;
+        public nint Instance;
+        public nint Icon;
+        public nint Cursor;
+        public nint Background;
+        public char* MenuName;
+        public char* ClassName;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct Msg
+    {
+        public nint Window;
+        public uint Message;
+        public nint WParam;
+        public nint LParam;
+        public uint Time;
+        public int X;
+        public int Y;
+        public uint Private;
+    }
+
+    [LibraryImport("kernel32.dll", StringMarshalling = StringMarshalling.Utf16)]
+    public static partial nint GetModuleHandleW(string? name);
+
+    [LibraryImport("user32.dll")]
+    public static partial ushort RegisterClassW(WndClass* windowClass);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint CreateWindowExW(uint exStyle, char* className, char* windowName, uint style, int x, int y, int width, int height,
+        nint parent, nint menu, nint instance, nint parameter);
+
+    [LibraryImport("user32.dll")]
+    public static partial int GetMessageW(Msg* message, nint window, uint min, uint max);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint DispatchMessageW(Msg* message);
+
+    [LibraryImport("user32.dll")]
+    public static partial nint DefWindowProcW(nint window, uint message, nint wParam, nint lParam);
+
     [LibraryImport("kernel32.dll", SetLastError = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static partial bool GetHandleInformation(nint handle, out uint flags);

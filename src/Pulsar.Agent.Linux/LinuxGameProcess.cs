@@ -30,6 +30,7 @@ internal sealed class LinuxGameProcess : IGameProcess
     private readonly Task<int> _exited;
     private readonly string? _environmentFile;
     private readonly PseudoTerminal? _terminal;
+    private readonly LinuxVirtualDisplay? _display;
     private int _readersRunning;
     private int _disposed;
 
@@ -37,9 +38,11 @@ internal sealed class LinuxGameProcess : IGameProcess
     /// The game's pseudo terminal (its console is 'pty'): its input goes there and its output comes from there, and from
     /// its pipes what <c>game-exec</c> said before the game had its terminal.
     /// </param>
+    /// <param name="display">The game's virtual display (<see cref="LinuxVirtualDisplay"/>), ended once the game ends.</param>
     internal LinuxGameProcess(Process process, GameCgroup? cgroup, TimeProvider clock, string? environmentFile = null, PseudoTerminal? terminal = null,
-        bool answersCursorQueries = false)
+        bool answersCursorQueries = false, LinuxVirtualDisplay? display = null)
     {
+        _display = display;
         _environmentFile = environmentFile;
         _terminal = terminal;
         _process = process;
@@ -133,6 +136,8 @@ internal sealed class LinuxGameProcess : IGameProcess
 
     private void KillTree()
     {
+        // In its own session (and in the cgroup, when there is one): never left behind.
+        _display?.Kill();
         if (_cgroup is { } cgroup)
         {
             // Its cgroup holds the whole tree, and nothing else: it is killed whole. The main process too while it runs:
@@ -229,6 +234,11 @@ internal sealed class LinuxGameProcess : IGameProcess
         }
 
         DeleteEnvironmentFile();
+        if (_display is not null)
+        {
+            await _display.DisposeAsync().ConfigureAwait(false);
+        }
+
         _terminal?.Dispose();
         _cgroup?.Dispose();
         _process.Dispose();
@@ -241,6 +251,12 @@ internal sealed class LinuxGameProcess : IGameProcess
         DeleteEnvironmentFile();
         // Reading the terminal ends once nothing of the game holds its slave any more (EIO), this side's copy included.
         _terminal?.CloseSlave();
+        if (_display is not null)
+        {
+            // Ended before the exit is told: nothing of the game's start outlives it (its cgroup would look still busy).
+            await _display.StopAsync().ConfigureAwait(false);
+        }
+
         return _process.ExitCode;
     }
 

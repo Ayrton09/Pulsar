@@ -9554,6 +9554,83 @@
           "description": "Steam 服务器列表在这里查询服务器。"
         }
       }
+    },
+    "core-keeper": {
+      "description": "Core Keeper 专用服务器，用 SteamCMD 匿名安装（约 0.5 GB）。Steam 玩家使用服务器启动时控制台显示的 Game ID（\"Started session with info\"），通过 Steam 的中继加入，无需转发端口。其他商店的玩家在添加直接连接端口后，可以通过地址加入。第一个加入的玩家会成为管理员，并可以在游戏中把管理员权限授予其他人。世界和设置保存在 data 中。",
+      "variables": {
+        "worldName": {
+          "label": "世界名称",
+          "description": "向玩家显示。"
+        },
+        "world": {
+          "label": "世界存档位",
+          "description": "每个存档位是一个独立的世界（data/worlds/<存档位>.world.gzip）：使用新的存档位会创建新世界。"
+        },
+        "seed": {
+          "label": "新世界的种子",
+          "description": "任意文本；留空则随机。仅在创建世界时使用。"
+        },
+        "worldMode": {
+          "label": "世界模式",
+          "options": {
+            "0": "普通",
+            "1": "困难",
+            "2": "创造",
+            "4": "休闲"
+          },
+          "description": "以创造模式创建的世界之后无法更改为其他模式，其他世界也无法改为创造模式。"
+        },
+        "maxPlayers": {
+          "label": "名额",
+          "description": "游戏最多为 8 人设计；超过可能导致会话不稳定。"
+        },
+        "guestMode": {
+          "label": "访客模式",
+          "description": "非管理员玩家只能查看世界，不能修改。"
+        },
+        "season": {
+          "label": "季节活动",
+          "options": {
+            "-1": "跟随日历",
+            "0": "无",
+            "1": "复活节",
+            "2": "万圣节",
+            "3": "圣诞节",
+            "4": "情人节",
+            "5": "周年庆",
+            "6": "樱花",
+            "7": "农历新年"
+          }
+        },
+        "gameId": {
+          "label": "Game ID",
+          "description": "Steam 玩家用它来找到服务器：15 到 28 个字母和数字，不含 0、O、x、Y 和 y。留空则保留 data/ServerConfig.json 中的值（游戏在首次启动时生成并保留）。"
+        },
+        "password": {
+          "label": "直接连接密码",
+          "description": "仅用于通过地址加入（直接连接端口）；使用 Game ID 加入不需要。留空则保留 data/ServerConfig.json 中的值（起初没有：游戏会自动生成一个并写入 GameInfo.txt）。"
+        },
+        "platform": {
+          "label": "直接连接来源",
+          "options": {
+            "Steam": "仅 Steam",
+            "Epic": "仅 Epic",
+            "Microsoft": "仅 Microsoft",
+            "GOG": "仅 GOG"
+          },
+          "description": "将通过地址加入限制为一个商店。未设置：所有 PC 商店。"
+        }
+      },
+      "ports": {
+        "direct": {
+          "label": "直接连接",
+          "description": "仅用于通过地址加入（其他商店的玩家，或不使用 Steam 中继的局域网）。使用 Game ID 加入不需要端口。"
+        },
+        "direct_next": {
+          "label": "直接连接（第二个端口）",
+          "description": "游戏会在直接连接端口旁边打开它。"
+        }
+      }
     }
   },
   "gameUpdates": {

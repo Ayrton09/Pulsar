@@ -214,6 +214,16 @@ public static partial class ManifestValidator
             ValidateReadiness(manifest.Readiness, null, manifest.Query, Error);
             ValidateStop(manifest.Stop, null, Error);
         }
+
+        // Closing a game's windows is Windows' own: a stop another platform's runtime uses has no window to close.
+        foreach (var (platform, runtime, _) in runtimes.Where(r => r.Platform != WindowsX64))
+        {
+            if ((runtime.Stop ?? manifest.Stop).Steps.Any(s => s is CloseWindowStop))
+            {
+                Error(runtime.Stop is null ? "stop" : $"runtime.{platform}.stop",
+                    $"'closeWindow' stops a game on Windows only: give runtime.{platform} a stop of its own.");
+            }
+        }
         if (manifest.Backup is { } backup)
         {
             ValidateGlobs("backup.include", backup.Include ?? [], Error);
@@ -1462,6 +1472,16 @@ public static partial class ManifestValidator
     private static void ValidateRuntime(string path, string platform, RuntimeDefinition runtime, Context context)
     {
         ValidateRelativePath($"{path}.executable", runtime.Executable, context.Error);
+        if (runtime.VirtualDisplay && (platform != LinuxX64 || runtime.Wine))
+        {
+            // Wine runs a game with its null graphics driver; Windows gives every game a desktop of its own.
+            context.Error($"{path}.virtualDisplay", "Only a linux-x64 runtime that is not run with Wine gets a virtual display.");
+        }
+        else if (runtime.VirtualDisplay && runtime.Environment?.Keys.FirstOrDefault(name => name is "DISPLAY" or "XAUTHORITY") is { } display)
+        {
+            context.Error($"{path}.environment.{display}", "The agent sets the display (and its cookie) of a game that gets a virtual one.");
+        }
+
         if (platform == WindowsX64 && IsValidRelativePath(runtime.Executable) && !runtime.Executable.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
         {
             context.Error($"{path}.executable", "Only .exe files can be started (no scripts, installers or interpreters).");
@@ -2308,6 +2328,9 @@ public static partial class ManifestValidator
                         error(path, "RCON commands need an RCON console.");
                     }
 
+                    break;
+                case CloseWindowStop when mode == ManifestConsoleMode.LogfileRcon:
+                    error(path, "'closeWindow' is for a game run with 'pty' or 'pipes'.");
                     break;
                 case CtrlCStop when mode == ManifestConsoleMode.LogfileRcon:
                     error(path, "Ctrl+C needs console mode 'pty' or 'pipes' (a game that opens a console of its own).");

@@ -203,6 +203,9 @@ public sealed partial class HostedGameProcess : IHostedGameProcess
         await ControlAsync(id => new HostInterrupt(id), cancellationToken).ConfigureAwait(false);
     }
 
+    public async ValueTask CloseWindowsAsync(CancellationToken cancellationToken) =>
+        await ControlAsync(id => new HostCloseWindows(id), cancellationToken).ConfigureAwait(false);
+
     /// <summary>
     /// Once the game exited, what was left of its tree then (the host said so with the exit): no request, so handling an
     /// exit never waits for a host.

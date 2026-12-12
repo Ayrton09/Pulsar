@@ -919,7 +919,8 @@ public sealed partial class ServerManagement(
     /// Whether the node's agent reads <paramref name="manifest"/>: game settings need an agent of Pulsar 1.0.5 or newer, the
     /// json and space formats 1.0.7, Minecraft: Bedrock Edition 1.0.8, console commands for the players and Minecraft's
     /// server types 1.0.9, commands for one player 1.0.11, Ctrl+C with pipes, ini sections, user folders, .tar.gz addons, text files, GitHub releases and .NET runtimes 1.0.12, GoldSrc's RCON 1.0.15,
-    /// the Steam client's libraries 1.0.25, reserved HTTP URLs and a release's kept files 1.0.35, a game database 1.0.37.
+    /// the Steam client's libraries 1.0.25, reserved HTTP URLs and a release's kept files 1.0.35, a game database 1.0.37,
+    /// a stop that closes the game's windows 1.1.9. A game a node of <paramref name="platform"/> starts a virtual display for needs a node with Xvfb.
     /// A game a node of <paramref name="platform"/> runs with Wine needs a node with Wine. What it uses is judged on the manifest as
     /// that node reads it (<see cref="GameManifest.ForPlatform"/>): a game that uses a feature only in its other platform's runtime
     /// asks nothing of this agent for it.
@@ -928,6 +929,8 @@ public sealed partial class ServerManagement(
     {
         var manifest = whole.ForPlatform(platform);
         return (!ManifestFeatures.UsesWine(manifest, platform) || Announces(connection, AgentCapabilities.Wine))
+        && (!ManifestFeatures.UsesVirtualDisplay(manifest, platform) || Announces(connection, AgentCapabilities.VirtualDisplay))
+        && (!ManifestFeatures.UsesCloseWindow(manifest, platform) || Announces(connection, AgentCapabilities.CloseWindow))
         && (!ManifestFeatures.UsesGameSettings(manifest) || Announces(connection, AgentCapabilities.GameSettings))
         && (!ManifestFeatures.UsesMoreConfigFormats(manifest) || Announces(connection, AgentCapabilities.MoreConfigFormats))
         && (!ManifestFeatures.UsesMinecraftBedrock(manifest) || Announces(connection, AgentCapabilities.MinecraftBedrock))

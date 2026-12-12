@@ -36,6 +36,9 @@ internal static partial class Libc
     [LibraryImport("libc", EntryPoint = "lstat", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
     private static partial int LstatNative(string path, out Stat buffer);
 
+    [LibraryImport("libc", EntryPoint = "stat", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
+    private static partial int StatNative(string path, out Stat buffer);
+
     [LibraryImport("libc", EntryPoint = "open", SetLastError = true, StringMarshalling = StringMarshalling.Utf8)]
     private static partial int OpenNative(string path, int flags);
 
@@ -113,6 +116,18 @@ internal static partial class Libc
 
         var error = Marshal.GetLastPInvokeError();
         return error is 2 or 20 ? null : throw Failure("lstat", path, error); // ENOENT, ENOTDIR
+    }
+
+    /// <summary>What the path leads to (links followed); null when it leads nowhere.</summary>
+    public static Stat? StatFollowing(string path)
+    {
+        if (StatNative(path, out var stat) == 0)
+        {
+            return stat;
+        }
+
+        var error = Marshal.GetLastPInvokeError();
+        return error is 2 or 20 or 40 ? null : throw Failure("stat", path, error); // ENOENT, ENOTDIR, ELOOP
     }
 
     /// <summary>Gives the entry itself (never a link's target) this owner and group.</summary>

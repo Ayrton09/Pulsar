@@ -9554,6 +9554,83 @@
           "description": "La lista de servidores de Steam le pregunta acá al servidor."
         }
       }
+    },
+    "core-keeper": {
+      "description": "Servidor dedicado de Core Keeper, instalado de forma anónima con SteamCMD (unos 0,5 GB). Los jugadores de Steam entran con el Game ID que muestra la consola al arrancar (\"Started session with info\"), a través del relay de Steam: no hay que abrir ningún puerto. Los jugadores de otras tiendas entran por dirección una vez agregado el puerto de conexión directa. El primer jugador que entra pasa a ser administrador y puede dar el rol a otros desde el juego. Los mundos y los ajustes están en data.",
+      "variables": {
+        "worldName": {
+          "label": "Nombre del mundo",
+          "description": "Se muestra a los jugadores."
+        },
+        "world": {
+          "label": "Ranura del mundo",
+          "description": "Cada ranura es un mundo aparte (data/worlds/<ranura>.world.gzip): una ranura nueva crea un mundo nuevo."
+        },
+        "seed": {
+          "label": "Semilla de un mundo nuevo",
+          "description": "Cualquier texto; vacía para una al azar. Se usa solo mientras se crea el mundo."
+        },
+        "worldMode": {
+          "label": "Modo del mundo",
+          "options": {
+            "0": "Normal",
+            "1": "Difícil",
+            "2": "Creativo",
+            "4": "Casual"
+          },
+          "description": "Un mundo creado en Creativo no puede cambiar a otro modo después, ni otro mundo pasar a Creativo."
+        },
+        "maxPlayers": {
+          "label": "Lugares",
+          "description": "El juego está pensado para hasta 8; más pueden hacer inestable la sesión."
+        },
+        "guestMode": {
+          "label": "Modo invitado",
+          "description": "Los jugadores que no son administradores pueden mirar pero no cambiar el mundo."
+        },
+        "season": {
+          "label": "Evento de temporada",
+          "options": {
+            "-1": "Seguir el calendario",
+            "0": "Ninguno",
+            "1": "Pascua",
+            "2": "Halloween",
+            "3": "Navidad",
+            "4": "San Valentín",
+            "5": "Aniversario",
+            "6": "Flor de cerezo",
+            "7": "Año Nuevo Lunar"
+          }
+        },
+        "gameId": {
+          "label": "Game ID",
+          "description": "Así encuentran el servidor los jugadores de Steam: de 15 a 28 letras y dígitos, sin 0, O, x, Y ni y. Vacío: se conserva el de data/ServerConfig.json (el juego crea uno en su primer arranque y lo mantiene)."
+        },
+        "password": {
+          "label": "Contraseña de conexión directa",
+          "description": "Solo para entrar por dirección (el puerto de conexión directa); con un Game ID no hace falta. Vacía: se conserva la de data/ServerConfig.json (al principio ninguna: el juego inventa una y la escribe en GameInfo.txt)."
+        },
+        "platform": {
+          "label": "Conexiones directas desde",
+          "options": {
+            "Steam": "Solo Steam",
+            "Epic": "Solo Epic",
+            "Microsoft": "Solo Microsoft",
+            "GOG": "Solo GOG"
+          },
+          "description": "Limita la entrada por dirección a una sola tienda. Sin definir: todas las tiendas de PC."
+        }
+      },
+      "ports": {
+        "direct": {
+          "label": "Conexión directa",
+          "description": "Solo para entrar por dirección (jugadores de otras tiendas, o una LAN sin el relay de Steam). Entrar con un Game ID no necesita puerto."
+        },
+        "direct_next": {
+          "label": "Conexión directa (segundo puerto)",
+          "description": "El juego lo abre junto al puerto de conexión directa."
+        }
+      }
     }
   },
   "gameUpdates": {

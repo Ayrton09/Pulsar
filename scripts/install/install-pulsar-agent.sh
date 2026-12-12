@@ -13,6 +13,9 @@
 # --wine (with an install or an update) installs Wine too: games whose dedicated server is only for Windows (V Rising,
 # Enshrouded...) run with it on this node.
 #
+# Xvfb (a virtual display) and libXi come with every install and update where apt-get is there: a game whose server needs
+# a display though it shows nothing (Core Keeper) gets one. Elsewhere the script says how to add them, and goes on.
+#
 # The node code comes from the panel (Nodes > Add node). It carries a single-use enrollment token, so it never goes on
 # the command line, which other users can read: it is pasted on the terminal when asked for, or comes from the
 # environment (PULSAR_NODE_CODE) or from --secrets-file (a JSON file only root can read: {"nodeCode": ...}).
@@ -290,6 +293,18 @@ require_wine() {
         fail "$EXIT_UNSUPPORTED" "Install Wine first with your distribution's package manager (its 64-bit loader: wine64 or wine)."
     fi
     has_wine || fail "$EXIT_UNSUPPORTED" "Wine was installed, but its loader is not where the agent looks for it (/usr/lib/wine/wine64, /usr/bin/wine64, /usr/bin/wine)."
+}
+
+# Xvfb where the agent looks for it (LinuxVirtualDisplay.Candidates), and libXi, which Unity servers load for it.
+require_virtual_display() {
+    if [[ -f /usr/bin/Xvfb && ! -L /usr/bin/Xvfb ]] && has_library 'libXi\.so\.6'; then
+        return 0
+    fi
+    if has_apt && apt_install xvfb libxi6; then
+        return 0
+    fi
+    # Only the games that need a display miss it: the panel does not give them to this node.
+    warn "Xvfb is not installed: games that need a virtual display (Core Keeper) will not run on this node. Install Xvfb and libXi with your distribution's package manager, then run this script with --update."
 }
 
 take_lock() {
@@ -626,6 +641,7 @@ main() {
     require_trusted_parents
     require_tools
     require_wine
+    require_virtual_display
     case $MODE in
     install) install_agent ;;
     update) update_agent ;;

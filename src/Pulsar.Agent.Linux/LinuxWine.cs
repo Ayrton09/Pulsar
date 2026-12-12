@@ -54,27 +54,5 @@ public static class LinuxWine
     };
 
     /// <summary>The loader, or null when Wine is not installed.</summary>
-    public static string? Find() => Candidates.FirstOrDefault(IsTrusted);
-
-    /// <summary>A regular ELF file of root's, which nobody else may change, in folders nobody else may change either.</summary>
-    internal static bool IsTrusted(string path)
-    {
-        if (Libc.Lstat(path) is not { IsRegularFile: true } stat || !OnlyRootWrites(stat))
-        {
-            return false;
-        }
-
-        for (var folder = Path.GetDirectoryName(path); !string.IsNullOrEmpty(folder); folder = Path.GetDirectoryName(folder))
-        {
-            if (Libc.Lstat(folder) is not { IsDirectory: true } folderStat || !OnlyRootWrites(folderStat))
-            {
-                return false;
-            }
-        }
-
-        return GameExec.CheckProgram(path) is null;
-    }
-
-    // Owned by root, not writable by its group or others.
-    private static bool OnlyRootWrites(Libc.Stat stat) => stat.Uid == 0 && (stat.Permissions & 0x12) == 0;
+    public static string? Find() => SystemPrograms.Find(Candidates);
 }

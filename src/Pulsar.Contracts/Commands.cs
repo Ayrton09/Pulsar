@@ -817,6 +817,19 @@ public static class AgentCapabilities
     public const string Wine = "manifest.wine";
 
     /// <summary>
+    /// Not a command: a Linux agent starts a virtual display for a game that needs one (Pulsar 1.1.9,
+    /// <c>runtime.linux-x64.virtualDisplay</c>): Xvfb is installed on its machine. The panel gives a Linux node such a game
+    /// only when it announces this.
+    /// </summary>
+    public const string VirtualDisplay = "manifest.virtual_display";
+
+    /// <summary>
+    /// Not a command: a Windows agent stops a game by closing its windows (Pulsar 1.1.9, the <c>closeWindow</c> stop step);
+    /// an older one refuses such a manifest.
+    /// </summary>
+    public const string CloseWindow = "manifest.close_window";
+
+    /// <summary>
     /// Not a command: the agent reads manifests with console commands for the players (Pulsar 1.0.9,
     /// <c>commands</c>); an older one refuses them.
     /// </summary>

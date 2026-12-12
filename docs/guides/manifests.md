@@ -32,6 +32,9 @@ the closest one to `games/<key>/manifest.json` and change it:
   written at the install and patched after, a pseudo terminal on Windows and plain input on Linux.
 - `barotrauma` (Pulsar 1.1.9): settings that are attributes of an XML file (`/serversettings/@ServerName`), and a console
   in a pseudo terminal on both systems.
+- `core-keeper` (Pulsar 1.1.9): a game with no console, stopped on Windows by closing its hidden window
+  (`closeWindow`) and on Linux with Ctrl+C, given a virtual display on Linux (`virtualDisplay`); its settings in a JSON
+  file the game completes.
 - `satisfactory` (Pulsar 1.1.9): a game run through its HTTPS API (`"protocol": "satisfactory"`), saved and stopped
   with it, its first game started by a ready command.
 - `factorio` (Pulsar 1.1.9): a Linux-only server from its publisher's own site (`factorioServer`), the game's own

@@ -121,7 +121,7 @@ internal sealed partial class LinuxAgentPlatform : IAgentPlatform
         builder.Services.AddSingleton<IGameProcessManager>(services => new LinuxGameProcessManager(services.GetRequiredService<LinuxServerAccounts>(),
             Environment.ProcessPath!, services.GetRequiredService<TimeProvider>(), services.GetRequiredService<ILogger<LinuxGameProcessManager>>(),
             cgroups: options.ServerHosts ? null : DelegatedCgroups("agent", services.GetRequiredService<ILogger<LinuxAgentPlatform>>()),
-            allowCurrentUser: isDevelopment(services)));
+            allowCurrentUser: isDevelopment(services), virtualDisplays: false));
         // Each game in a host process of its own, in a systemd unit of its own, so games outlive the agent.
         builder.Services.AddSingleton<IGameHostLauncher>(services => new LinuxGameHostLauncher(
             () => options.ServerHosts
@@ -143,6 +143,8 @@ internal sealed partial class LinuxAgentPlatform : IAgentPlatform
             TestGameDirectory = builder.Configuration["Pulsar:TestGameDirectory"],
             Platform = ManifestValidator.LinuxX64,
             Wine = LinuxWine.Find() is not null,
+            // Virtual displays only for games in hosts, each with a /tmp of its own: games the agent runs itself share one.
+            VirtualDisplay = options.ServerHosts && LinuxVirtualDisplay.Find() is not null,
         });
         // The agent reaches the servers' folders as their users (docs/architecture/08, "File manager").
         builder.Services.AddSingleton<IServerFiles>(new LinuxServerFiles());

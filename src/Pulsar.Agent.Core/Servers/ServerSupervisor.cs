@@ -808,7 +808,8 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         };
         var spec = new ProcessLaunchSpec(ServerId, _definition.Directory, plan.Executable, plan.Arguments, plan.WorkingDirectory, plan.Environment,
             mode, Encoding(plan.Console.Encoding), _definition.Identity,
-            _definition.Limits, plan.UserProfile, plan.LibraryPath, plan.Preload, plan.Wine, plan.Console.AnswerCursorQueries);
+            _definition.Limits, plan.UserProfile, plan.LibraryPath, plan.Preload, plan.Wine, plan.Console.AnswerCursorQueries,
+            plan.VirtualDisplay);
         IGameProcess process;
         try
         {
@@ -1570,6 +1571,10 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
             {
                 await process.WriteInputAsync(text, both.Token);
             }
+            else if (write.CloseWindows)
+            {
+                await process.CloseWindowsAsync(both.Token);
+            }
             else
             {
                 await process.SendInterruptAsync(both.Token);
@@ -1862,6 +1867,9 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                     break;
                 case CtrlCStop when process.SupportsInterrupt:
                     QueueStopStep(new ConsoleWrite(null, null, _clock.GetUtcNow() + _options.InputTimeout, i));
+                    break;
+                case CloseWindowStop:
+                    QueueStopStep(new ConsoleWrite(null, null, _clock.GetUtcNow() + _options.InputTimeout, i) { CloseWindows = true });
                     break;
                 case WaitStop wait:
                     PostLater(TimeSpan.FromSeconds(wait.Seconds), new NextStopStep(_generation, i + 1));
@@ -2287,5 +2295,9 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     /// <summary>Console input for the running process: <paramref name="Text"/>, or Ctrl+C when null.</summary>
     /// <param name="Answer">The command's ack; null for a stop step (<paramref name="StopStep"/>, its index).</param>
     /// <param name="Deadline">When it must have been taken: <see cref="SupervisorOptions.InputTimeout"/> after it came.</param>
-    private sealed record ConsoleWrite(string? Text, TaskCompletionSource<AckStatus>? Answer, DateTimeOffset Deadline, int? StopStep = null);
+    private sealed record ConsoleWrite(string? Text, TaskCompletionSource<AckStatus>? Answer, DateTimeOffset Deadline, int? StopStep = null)
+    {
+        /// <summary>No text: the game's windows are closed (<see cref="CloseWindowStop"/>) instead of Ctrl+C sent.</summary>
+        public bool CloseWindows { get; init; }
+    }
 }

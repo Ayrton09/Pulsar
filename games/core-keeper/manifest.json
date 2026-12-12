@@ -1,0 +1,353 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "core-keeper",
+  "version": "1.0.0",
+  "name": "Core Keeper",
+  "description": "Core Keeper dedicated server, installed anonymously with SteamCMD (about 0.5 GB). Players on Steam join with the Game ID the console shows as it starts (\"Started session with info\"), through Steam's relay: no port to forward. Players of other stores join by address once the direct connection port is added. The first player to join becomes its admin, and gives admin to others from the game. Worlds and settings live in data.",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 3,
+    "minMemoryMb": 4096
+  },
+  "variables": [
+    {
+      "key": "worldName",
+      "label": "World name",
+      "type": "string",
+      "default": "Core Keeper Server",
+      "maxLength": 40,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._'!-]{0,39}$",
+      "description": "Shown to players."
+    },
+    {
+      "key": "world",
+      "label": "World slot",
+      "type": "integer",
+      "default": 0,
+      "min": 0,
+      "max": 29,
+      "description": "Each slot is a separate world (data/worlds/<slot>.world.gzip): a new slot makes a new world."
+    },
+    {
+      "key": "seed",
+      "label": "Seed of a new world",
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9 _-]{0,39}$",
+      "description": "Any text; empty for a random one. Used only while the world is made."
+    },
+    {
+      "key": "worldMode",
+      "label": "World mode",
+      "type": "enum",
+      "default": "0",
+      "options": [
+        {
+          "value": "0",
+          "label": "Normal"
+        },
+        {
+          "value": "1",
+          "label": "Hard"
+        },
+        {
+          "value": "2",
+          "label": "Creative"
+        },
+        {
+          "value": "4",
+          "label": "Casual"
+        }
+      ],
+      "description": "A world made in Creative cannot change to another mode later, nor another world to Creative."
+    },
+    {
+      "key": "maxPlayers",
+      "label": "Slots",
+      "type": "integer",
+      "default": 8,
+      "min": 1,
+      "max": 100,
+      "description": "The game is made for up to 8; more can make the session unstable."
+    },
+    {
+      "key": "guestMode",
+      "label": "Guest mode",
+      "type": "boolean",
+      "default": false,
+      "description": "Players who are not admins can look but not change the world."
+    },
+    {
+      "key": "season",
+      "label": "Seasonal event",
+      "type": "enum",
+      "default": "-1",
+      "options": [
+        {
+          "value": "-1",
+          "label": "Follow the calendar"
+        },
+        {
+          "value": "0",
+          "label": "None"
+        },
+        {
+          "value": "1",
+          "label": "Easter"
+        },
+        {
+          "value": "2",
+          "label": "Halloween"
+        },
+        {
+          "value": "3",
+          "label": "Christmas"
+        },
+        {
+          "value": "4",
+          "label": "Valentine"
+        },
+        {
+          "value": "5",
+          "label": "Anniversary"
+        },
+        {
+          "value": "6",
+          "label": "Cherry blossom"
+        },
+        {
+          "value": "7",
+          "label": "Lunar New Year"
+        }
+      ]
+    },
+    {
+      "key": "gameId",
+      "label": "Game ID",
+      "type": "string",
+      "maxLength": 28,
+      "pattern": "^[1-9A-NP-XZa-wz]{15,28}$",
+      "description": "How Steam players find the server: 15 to 28 letters and digits, without 0, O, x, Y and y. Empty: the one in data/ServerConfig.json stays (the game makes one at its first start and keeps it)."
+    },
+    {
+      "key": "password",
+      "label": "Direct connection password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 28,
+      "pattern": "^[A-Za-z0-9_.!?@#=:~-]{1,28}$",
+      "description": "Only for joining by address (the direct connection port); a Game ID needs none. Empty: the one in data/ServerConfig.json stays (none at first: the game makes one up and writes it in GameInfo.txt)."
+    },
+    {
+      "key": "platform",
+      "label": "Direct connections from",
+      "type": "enum",
+      "options": [
+        {
+          "value": "Steam",
+          "label": "Steam only"
+        },
+        {
+          "value": "Epic",
+          "label": "Epic only"
+        },
+        {
+          "value": "Microsoft",
+          "label": "Microsoft only"
+        },
+        {
+          "value": "GOG",
+          "label": "GOG only"
+        }
+      ],
+      "description": "Limits joining by address to one store. Unset: every PC store."
+    }
+  ],
+  "ports": [
+    {
+      "name": "direct",
+      "label": "Direct connection",
+      "protocols": [
+        "udp"
+      ],
+      "default": 7778,
+      "required": false,
+      "description": "Only to join by address (players of other stores, or a LAN without Steam's relay). Game ID joins need no port."
+    },
+    {
+      "name": "direct_next",
+      "label": "Direct connection (second port)",
+      "protocols": [
+        "udp"
+      ],
+      "default": 7779,
+      "required": false,
+      "follows": {
+        "port": "direct",
+        "offset": 1
+      },
+      "description": "The game opens it next to the direct connection port."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 1963720
+      },
+      {
+        "type": "ensureDirectory",
+        "path": "data"
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 1963720
+      }
+    ]
+  },
+  "configFiles": [
+    {
+      "path": "data/ServerConfig.json",
+      "format": "json",
+      "mode": "patch",
+      "set": {
+        "/worldName": "{{var.worldName}}",
+        "/world": "{{var.world}}",
+        "/worldMode": "{{var.worldMode}}",
+        "/maxNumberPlayers": "{{var.maxPlayers}}",
+        "/guestMode": "{{var.guestMode}}",
+        "/seasonOverride": "{{var.season}}",
+        "/gameId": "{{var.gameId}}",
+        "/password": "{{var.password}}"
+      },
+      "keepIfEmpty": [
+        "/gameId",
+        "/password"
+      ]
+    }
+  ],
+  "runtime": {
+    "windows-x64": {
+      "executable": "CoreKeeperServer.exe",
+      "arguments": [
+        "-batchmode",
+        "-logfile",
+        "CoreKeeperServerLog.txt",
+        "-datapath",
+        "{{server.dir}}/data",
+        {
+          "if": "var.seed",
+          "then": [
+            "-worldseed",
+            "{{var.seed}}"
+          ]
+        },
+        {
+          "if": "port.direct",
+          "then": [
+            "-ip",
+            "{{port.direct.ip}}",
+            "-port",
+            "{{port.direct}}"
+          ]
+        },
+        {
+          "if": "var.platform",
+          "then": [
+            "-allowonlyplatform",
+            "{{var.platform}}"
+          ]
+        }
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8",
+        "logFile": "CoreKeeperServerLog.txt"
+      }
+    },
+    "linux-x64": {
+      "executable": "CoreKeeperServer",
+      "arguments": [
+        "-batchmode",
+        "-logfile",
+        "CoreKeeperServerLog.txt",
+        "-datapath",
+        "{{server.dir}}/data",
+        {
+          "if": "var.seed",
+          "then": [
+            "-worldseed",
+            "{{var.seed}}"
+          ]
+        },
+        {
+          "if": "port.direct",
+          "then": [
+            "-ip",
+            "{{port.direct.ip}}",
+            "-port",
+            "{{port.direct}}"
+          ]
+        },
+        {
+          "if": "var.platform",
+          "then": [
+            "-allowonlyplatform",
+            "{{var.platform}}"
+          ]
+        }
+      ],
+      "allowExtraArguments": true,
+      "libraryPath": [
+        "linux64"
+      ],
+      "virtualDisplay": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8",
+        "logFile": "CoreKeeperServerLog.txt"
+      },
+      "stop": {
+        "steps": [
+          {
+            "type": "ctrlC"
+          }
+        ],
+        "timeoutSeconds": 90
+      }
+    }
+  },
+  "readiness": {
+    "type": "logPattern",
+    "pattern": "Started session with info",
+    "timeoutSeconds": 300
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "closeWindow"
+      }
+    ],
+    "timeoutSeconds": 90
+  },
+  "backup": {
+    "include": [
+      "data/**"
+    ],
+    "exclude": [
+      "data/**/*.tmp"
+    ]
+  }
+}

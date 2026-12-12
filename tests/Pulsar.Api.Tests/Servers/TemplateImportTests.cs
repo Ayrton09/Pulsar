@@ -202,8 +202,8 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
 
     /// <summary>
     /// 1.1.9: Space Engineers' administrators are a variable that lists plain values, Vintage Story and Factorio come from
-    /// the games' own sites, Satisfactory is run through its API and Barotrauma's settings are XML attributes: older agents
-    /// refuse them.
+    /// the games' own sites, Satisfactory is run through its API, Barotrauma's settings are XML attributes and Core Keeper
+    /// is stopped by closing its window: older agents refuse them.
     /// </summary>
     [DatabaseTheory]
     [InlineData("space-engineers", AgentCapabilities.ListVariables)]
@@ -211,6 +211,7 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
     [InlineData("factorio", AgentCapabilities.Factorio)]
     [InlineData("satisfactory", AgentCapabilities.SatisfactoryApi)]
     [InlineData("barotrauma", AgentCapabilities.XmlAttributes)]
+    [InlineData("core-keeper", AgentCapabilities.CloseWindow)]
     public async Task ANewerTemplateGoesOnlyToAgentsThatReadIt(string key, string capability)
     {
         using var admin = await factory.CreateAdminClientAsync();

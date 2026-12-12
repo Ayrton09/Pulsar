@@ -24,6 +24,7 @@ internal sealed class WindowsGameProcess : IGameProcess
     private readonly HPCON _pseudoConsole;
     private readonly bool _pipesInterrupt;
     private readonly IDisposable[] _resources;
+    private readonly Servers.ServerWindowStation? _station; // the game's desktop; none for a development agent's game (its own)
     private readonly Channel<ConsoleChunk> _output = Channel.CreateBounded<ConsoleChunk>(
         new BoundedChannelOptions(OutputCapacity) { SingleReader = true, FullMode = BoundedChannelFullMode.Wait });
     private static readonly TimeSpan s_closeTimeout = TimeSpan.FromSeconds(5);
@@ -40,6 +41,7 @@ internal sealed class WindowsGameProcess : IGameProcess
     internal WindowsGameProcess(JobObject job, SafeFileHandle process, int processId, FileStream input, Encoding inputEncoding,
         HPCON pseudoConsole, TimeProvider clock, IDisposable[] resources, bool pipesInterrupt = false)
     {
+        _station = resources.OfType<Servers.ServerWindowStation>().FirstOrDefault();
         _pipesInterrupt = pipesInterrupt;
         _job = job;
         _process = process;
@@ -119,6 +121,31 @@ internal sealed class WindowsGameProcess : IGameProcess
 
         // A pseudo console turns ETX into CTRL_C_EVENT for the attached processes.
         return new ValueTask(WriteAsync([0x03], cancellationToken));
+    }
+
+    public ValueTask CloseWindowsAsync(CancellationToken cancellationToken)
+    {
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) == 1, this);
+        if (_exited.Task.IsCompleted)
+        {
+            throw new InvalidOperationException("The process has exited.");
+        }
+
+        // The job's processes, which only the game's tree can be in: no other process's window is closed.
+        var processes = _job.ProcessIds().ToHashSet();
+        var posted = 0;
+        if (_station is { } station)
+        {
+            station.OnDesktop(() => posted = WindowCloser.Close(processes));
+        }
+        else
+        {
+            posted = WindowCloser.Close(processes);
+        }
+
+        return posted > 0
+            ? ValueTask.CompletedTask
+            : throw new GameProcessException("process.no_window", "The game has no window to close.");
     }
 
     public int CountProcesses() => Volatile.Read(ref _disposed) == 1 ? 0 : _job.ActiveProcesses;

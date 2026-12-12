@@ -66,6 +66,13 @@ AttachConsole
 FreeConsole
 GenerateConsoleCtrlEvent
 
+// The closeWindow stop: WM_CLOSE to the game's windows, on the desktop of its window station (docs/architecture/06)
+EnumWindows
+GetWindowThreadProcessId
+PostMessage
+SetThreadDesktop
+WM_CLOSE
+
 // Per-server accounts: logon, profile, restricted token, rights, window station (docs/architecture/06)
 LogonUser
 LoadUserProfile

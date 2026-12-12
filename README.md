@@ -135,11 +135,12 @@ Korean and Simplified Chinese**: each user picks theirs in My account (until the
 | Factorio | the game's own site (Linux only: the game has no Windows server) | console | Space Age | only |
 | Satisfactory | SteamCMD | the game's API | | yes |
 | Barotrauma | SteamCMD | console | | yes |
+| Core Keeper | SteamCMD | log | | with a virtual display |
 | Minecraft: Java Edition | Mojang's server, the version you choose | console | Paper, Purpur, Folia, Fabric, Forge, NeoForge; Modrinth and CurseForge mods and modpacks; game rules | yes |
 | Minecraft: Bedrock Edition | Mojang's server (signed by Microsoft), the version you choose or the preview | console | game rules | yes |
 
 On a Linux node, "with Wine" games run their Windows server with Wine when the node has it (the agent's install
-takes `--wine`).
+takes `--wine`); "with a virtual display" games get one from Xvfb, which the agent's install adds.
 
 Each game is a declarative [manifest](games/): how to install, start, stop, back up and query it. Adding one needs no
 change to Pulsar ([guide](docs/guides/manifests.md)).

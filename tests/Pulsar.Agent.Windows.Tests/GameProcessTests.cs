@@ -108,6 +108,33 @@ public sealed class GameProcessTests : IDisposable
     }
 
     [WindowsFact]
+    public async Task ClosingTheWindowsOfAGameWithoutAConsoleEndsIt()
+    {
+        // A Unity server (Core Keeper's) has a hidden window and no console: Ctrl+C never reaches it, WM_CLOSE does.
+        await using var process = await Start(ConsoleMode.Pipes, "--window");
+        var output = new OutputCollector(process);
+        await output.WaitForAsync("Test server: window made");
+
+        await process.CloseWindowsAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, await process.Exited.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+        await output.WaitForAsync("Test server: window closed");
+    }
+
+    [WindowsFact]
+    public async Task AGameWithNoWindowIsToldSoWhenItsWindowsAreClosed()
+    {
+        await using var process = await Start(ConsoleMode.Pipes);
+        var output = new OutputCollector(process);
+        await output.WaitForAsync("Test server ready");
+
+        var error = await Assert.ThrowsAsync<GameProcessException>(() => process.CloseWindowsAsync(TestContext.Current.CancellationToken).AsTask());
+
+        Assert.Equal("process.no_window", error.Code);
+        Assert.False(process.Exited.IsCompleted);
+    }
+
+    [WindowsFact]
     public async Task CtrlCReachesTheProcessThroughThePseudoConsole()
     {
         await using var process = await Start(ConsoleMode.Pty);

@@ -60,6 +60,9 @@ public sealed record GameManifest(
     /// <summary>Whether the game runs with Wine on <paramref name="platform"/> (<see cref="RuntimeDefinition.Wine"/>).</summary>
     public bool RunsWithWine(string platform) => Runtime.GetValueOrDefault(platform)?.Wine == true;
 
+    /// <summary>Whether the game needs a virtual display on <paramref name="platform"/> (<see cref="RuntimeDefinition.VirtualDisplay"/>).</summary>
+    public bool NeedsVirtualDisplay(string platform) => Runtime.GetValueOrDefault(platform)?.VirtualDisplay == true;
+
     /// <summary>
     /// The manifest as a node of <paramref name="platform"/> reads it (<see cref="ManifestPlatforms"/>): its runtime and the
     /// files written there alone. What the panel asks of a node's agent (<see cref="ManifestFeatures"/>) is judged on this,
@@ -629,6 +632,12 @@ public sealed record DotnetRuntimeStep(string Channel) : InstallStep
 /// depots), and the agent starts Wine with the program, a Wine prefix of the server's own in <c>.pulsar/wine</c>, and no
 /// display (Wine's null graphics driver). Only a node with Wine installed takes it (<c>manifest.wine</c>).
 /// </param>
+/// <param name="VirtualDisplay">
+/// Linux only (Pulsar 1.1.9): the game needs a display even when it shows nothing (Core Keeper's Unity server makes its
+/// worlds on the GPU, and makes none without one). The agent starts a virtual one (Xvfb) as the server's user for each
+/// start, reachable only from the server's own <c>/tmp</c>, and sets <c>DISPLAY</c>; it ends with the game. Only a
+/// node with Xvfb installed takes it (<c>manifest.virtual_display</c>).
+/// </param>
 public sealed record RuntimeDefinition(
     string Executable,
     ConsoleDefinition Console,
@@ -639,7 +648,8 @@ public sealed record RuntimeDefinition(
     string? UserProfile = null,
     IReadOnlyList<string>? LibraryPath = null,
     StopDefinition? Stop = null,
-    bool Wine = false)
+    bool Wine = false,
+    bool VirtualDisplay = false)
 {
     public IReadOnlyList<ArgumentTemplate> ArgumentList => Arguments ?? [];
 }
@@ -811,6 +821,7 @@ public sealed record ReadyDefinition(IReadOnlyList<ArgumentTemplate> Commands)
 [JsonDerivedType(typeof(ConsoleCommandStop), "consoleCommand")]
 [JsonDerivedType(typeof(RconCommandStop), "rconCommand")]
 [JsonDerivedType(typeof(CtrlCStop), "ctrlC")]
+[JsonDerivedType(typeof(CloseWindowStop), "closeWindow")]
 [JsonDerivedType(typeof(WaitStop), "wait")]
 public abstract record StopStep;
 
@@ -819,6 +830,13 @@ public sealed record ConsoleCommandStop(string Command) : StopStep;
 public sealed record RconCommandStop(string Command) : StopStep;
 
 public sealed record CtrlCStop : StopStep;
+
+/// <summary>
+/// Asks the game's windows to close (<c>WM_CLOSE</c>, what closing them by hand, or <c>taskkill</c> without <c>/F</c>,
+/// sends), on Windows only (Pulsar 1.1.9): a game with no console, which Ctrl+C never reaches, but which saves and quits
+/// when its window is closed (Core Keeper's Unity server, whose window is hidden).
+/// </summary>
+public sealed record CloseWindowStop : StopStep;
 
 public sealed record WaitStop(int Seconds) : StopStep;
 

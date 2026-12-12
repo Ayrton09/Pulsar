@@ -311,6 +311,26 @@ public sealed class ServerProvisioningTests : IDisposable
         Assert.Equal(0, await process.Exited.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
     }
 
+    [AccountFact]
+    public async Task TheWindowsOfAServerRunAsItsAccountAreClosedOnItsOwnDesktop()
+    {
+        Assert.SkipUnless(AccountFactAttribute.IsSystem, "CreateProcessAsUser needs SYSTEM (the agent service's account).");
+        var server = Provisioner(development: false).Provision(_root, NewShortId());
+        using var game = new TestServerDirectory();
+        CopyDirectory(Path.Combine(game.Root, "bin"), Path.Combine(server.Directory, "bin"));
+        var spec = new ProcessLaunchSpec(Guid.NewGuid(), server.Directory, TestServerDirectory.Executable, ["--window"], "",
+            new Dictionary<string, string>(), ConsoleMode.Pipes, ConsoleEncoding.Utf8, server.Identity);
+        await using var process = await TestServerDirectory.Manager().StartAsync(spec, TestContext.Current.CancellationToken);
+        var output = new OutputCollector(process);
+        await output.WaitForAsync("Test server: window made");
+
+        // Its window is on the desktop of its own window station, never the agent's.
+        await process.CloseWindowsAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, await process.Exited.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+        await output.WaitForAsync("Test server: window closed");
+    }
+
     private static WindowsServerProvisioner Provisioner(bool development) => new(TestAccounts.Create(),
         development, NullLogger<WindowsServerProvisioner>.Instance);
 

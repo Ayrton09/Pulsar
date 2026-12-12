@@ -248,6 +248,12 @@ public sealed partial class ServerHost(
                 yield return AgentCapabilities.ExtractArchive;
             }
 
+            if (options.Platform == ManifestValidator.WindowsX64)
+            {
+                // Windows only: a game's windows are closed on its own desktop.
+                yield return AgentCapabilities.CloseWindow;
+            }
+
             // Its install accepts the server only signed by Microsoft, and the Steam client's libraries only signed by Valve: an
             // agent that cannot check signatures does not offer them.
             if (installOptions.CodeSignatures is not null)
@@ -264,6 +270,11 @@ public sealed partial class ServerHost(
                 if (installOptions.Wine)
                 {
                     yield return AgentCapabilities.Wine;
+                }
+
+                if (installOptions.VirtualDisplay)
+                {
+                    yield return AgentCapabilities.VirtualDisplay;
                 }
             }
 

@@ -54,6 +54,20 @@ public sealed class GameProcessTests : IAsyncLifetime
     }
 
     [LinuxRootFact]
+    public async Task AnAgentWhoseGamesShareItsTmpStartsNoVirtualDisplay()
+    {
+        // Pulsar:ServerHosts false: a display there would be in the agent's /tmp, which every server's game shares.
+        var (server, _) = Provision();
+        var manager = new LinuxGameProcessManager(new LinuxServerAccounts(NullLogger<LinuxServerAccounts>.Instance), TestGame.Agent, TimeProvider.System,
+            NullLogger<LinuxGameProcessManager>.Instance, virtualDisplays: false);
+
+        var refused = await Assert.ThrowsAsync<GameProcessException>(() => manager.StartAsync(Spec(server, []) with { VirtualDisplay = true },
+            TestContext.Current.CancellationToken));
+
+        Assert.Equal("process.display_refused", refused.Code);
+    }
+
+    [LinuxRootFact]
     public async Task APtyGameReadsItsCommandsFromATerminalOfItsOwn()
     {
         // Unturned on Linux reads its commands only from a terminal.

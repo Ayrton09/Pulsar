@@ -101,6 +101,20 @@ public sealed class GameHostProcessTests : IAsyncDisposable
     }
 
     [WindowsFact]
+    public async Task AGamesHostClosesItsWindows()
+    {
+        var process = (IHostedGameProcess)await _hosts.StartAsync(_server.Spec(ConsoleMode.Pipes, "--window"), TestContext.Current.CancellationToken);
+        _started.Add(process.Host);
+        var output = new OutputCollector(process);
+        await output.WaitForAsync("Test server: window made");
+
+        await process.CloseWindowsAsync(TestContext.Current.CancellationToken);
+
+        Assert.Equal(0, await process.Exited.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+        Assert.Contains("Test server: window closed", output.Text, StringComparison.Ordinal);
+    }
+
+    [WindowsFact]
     public async Task CtrlCReachesAGameRunWithPipesThroughItsConsoleAndNotItsHost()
     {
         // A console program run with pipes has a console without a window, as an Unreal Engine server opens one with -log.
