@@ -10190,6 +10190,146 @@
           "description": "Assegnarla per attivare SourceTV."
         }
       }
+    },
+    "nmrih": {
+      "description": "Server dedicato di No More Room in Hell (srcds), installato in forma anonima con SteamCMD. Le mappe nmo_ sono a obiettivi, le nms_ di sopravvivenza.",
+      "variables": {
+        "hostname": {
+          "label": "Nome del server",
+          "description": "Lascialo vuoto per mantenere il nome dei file del gioco (o quello del gioco stesso)."
+        },
+        "maxPlayers": {
+          "label": "Slots"
+        },
+        "password": {
+          "label": "Password di accesso",
+          "description": "I giocatori ne hanno bisogno per entrare. Lasciare vuoto per un server pubblico."
+        },
+        "friendlyFire": {
+          "label": "Fuoco amico",
+          "options": {
+            "1": "Attivato",
+            "0": "Disattivato"
+          },
+          "description": "I giocatori possono ferirsi a vicenda (quello del gioco: disattivo)."
+        },
+        "timeLimit": {
+          "label": "Limite di tempo della mappa (min)",
+          "description": "Minuti prima del cambio mappa. 0: nessun limite (quello del gioco)."
+        },
+        "allTalk": {
+          "label": "Chat vocale globale",
+          "options": {
+            "1": "Attivato",
+            "0": "Disattivato"
+          },
+          "description": "Tutti si sentono in chat vocale (quello del gioco: disattivo)."
+        },
+        "voteKick": {
+          "label": "Voto di espulsione",
+          "options": {
+            "1": "Attivo",
+            "0": "Disattivo"
+          },
+          "description": "I giocatori possono votare per espellere qualcuno (quello del gioco: disattivo)."
+        },
+        "tags": {
+          "label": "Tag del server",
+          "description": "Tag separati da virgole mostrati nell'elenco dei server."
+        },
+        "region": {
+          "label": "Regione",
+          "description": "Regione mostrata nell'elenco dei server.",
+          "options": {
+            "-1": "Nessuna",
+            "0": "USA Est",
+            "1": "USA Ovest",
+            "2": "Sud America",
+            "3": "Europa",
+            "4": "Asia",
+            "5": "Australia",
+            "6": "Medio Oriente",
+            "7": "Africa",
+            "255": "Mondo"
+          }
+        },
+        "lan": {
+          "label": "Solo LAN",
+          "description": "Non è elencato su internet e i giocatori non vengono autenticati.",
+          "options": {
+            "0": "Disattivato",
+            "1": "Attivato"
+          }
+        },
+        "cheats": {
+          "label": "Cheat",
+          "description": "I giocatori possono usare i comandi cheat.",
+          "options": {
+            "0": "Disattivato",
+            "1": "Attivato"
+          }
+        },
+        "downloadUrl": {
+          "label": "URL di download rapido",
+          "description": "Da dove i giocatori scaricano mappe e file personalizzati invece che dal server."
+        },
+        "allowDownload": {
+          "label": "Consenti download",
+          "options": {
+            "1": "Attivato",
+            "0": "Disattivato"
+          }
+        },
+        "pure": {
+          "label": "Server pure",
+          "description": "Quali file dei client sono consentiti.",
+          "options": {
+            "-1": "Disattivato",
+            "0": "Solo pure_server_minimal.txt",
+            "1": "Regole complete più whitelist",
+            "2": "Regole complete"
+          }
+        },
+        "map": {
+          "label": "Mappa iniziale",
+          "description": "Mappe a obiettivi: nmo_anxiety, nmo_asylum, nmo_boardwalk, nmo_broadway, nmo_broadway2, nmo_brooklyn, nmo_cabin, nmo_chinatown, nmo_cleopas, nmo_fema, nmo_junction, nmo_lakeside, nmo_quarantine, nmo_rockpit, nmo_shelter, nmo_shoreline, nmo_suzhou, nmo_toxteth, nmo_underground, nmo_zephyr. Mappe di sopravvivenza: nms_arpley, nms_camilla, nms_campblood, nms_drugstore, nms_favela, nms_flooded, nms_isolated, nms_laundry, nms_midwest, nms_northway, nms_notld, nms_ransack, nms_silence."
+        },
+        "difficulty": {
+          "label": "Difficoltà",
+          "options": {
+            "casual": "Casual",
+            "classic": "Classica",
+            "nightmare": "Incubo"
+          },
+          "description": "Quella del gioco è Classica."
+        },
+        "realism": {
+          "label": "Realismo",
+          "options": {
+            "1": "Attivo",
+            "0": "Disattivo"
+          },
+          "description": "Solo i colpi alla testa uccidono gli zombie (quello del gioco: disattivo)."
+        },
+        "hardcoreSurvival": {
+          "label": "Sopravvivenza estrema",
+          "options": {
+            "1": "Attivo",
+            "0": "Disattivo"
+          },
+          "description": "Quello del gioco è disattivo."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Gioco",
+          "description": "I giocatori si connettono via UDP. RCON ascolta via TCP sulla stessa porta ed è usato solo da Pulsar su questa macchina."
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "Assegnarla per attivare SourceTV."
+        }
+      }
     }
   },
   "gameUpdates": {

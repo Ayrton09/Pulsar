@@ -10190,6 +10190,146 @@
           "description": "割り当てるとSourceTVが有効になります。"
         }
       }
+    },
+    "nmrih": {
+      "description": "No More Room in Hell の専用サーバー (srcds)。SteamCMD で匿名インストールします。nmo_ マップは目標マップ、nms_ マップはサバイバルです。",
+      "variables": {
+        "hostname": {
+          "label": "サーバー名",
+          "description": "空欄にするとゲームのファイルにある名前（またはゲーム自身の名前）を使います。"
+        },
+        "maxPlayers": {
+          "label": "スロット数"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "参加するにはこのパスワードが必要です。公開サーバーにする場合は空のままにしてください。"
+        },
+        "friendlyFire": {
+          "label": "フレンドリーファイア",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          },
+          "description": "プレイヤー同士でダメージを与えられます (ゲーム既定: オフ)。"
+        },
+        "timeLimit": {
+          "label": "マップの制限時間(分)",
+          "description": "マップが変わるまでの分数。0: 無制限 (ゲーム既定)。"
+        },
+        "allTalk": {
+          "label": "オールトーク",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          },
+          "description": "全員がボイスチャットで互いの声を聞けます (ゲーム既定: オフ)。"
+        },
+        "voteKick": {
+          "label": "投票キック",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          },
+          "description": "プレイヤーが投票でキックできます (ゲーム既定: オフ)。"
+        },
+        "tags": {
+          "label": "サーバータグ",
+          "description": "サーバー一覧に表示される、カンマ区切りのタグです。"
+        },
+        "region": {
+          "label": "リージョン",
+          "description": "サーバー一覧に表示されるリージョンです。",
+          "options": {
+            "-1": "なし",
+            "0": "米国東部",
+            "1": "米国西部",
+            "2": "南米",
+            "3": "ヨーロッパ",
+            "4": "アジア",
+            "5": "オーストラリア",
+            "6": "中東",
+            "7": "アフリカ",
+            "255": "ワールド"
+          }
+        },
+        "lan": {
+          "label": "LAN 専用",
+          "description": "インターネットに公開されず、プレイヤーの認証も行われません。",
+          "options": {
+            "0": "オフ",
+            "1": "オン"
+          }
+        },
+        "cheats": {
+          "label": "チート",
+          "description": "プレイヤーがチートコマンドを使えます。",
+          "options": {
+            "0": "オフ",
+            "1": "オン"
+          }
+        },
+        "downloadUrl": {
+          "label": "高速ダウンロード URL",
+          "description": "プレイヤーがサーバーの代わりにカスタムマップやファイルをダウンロードする場所です。"
+        },
+        "allowDownload": {
+          "label": "ダウンロードを許可",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          }
+        },
+        "pure": {
+          "label": "ピュアサーバー",
+          "description": "クライアントのどのファイルを許可するかを決めます。",
+          "options": {
+            "-1": "オフ",
+            "0": "pure_server_minimal.txt のみ",
+            "1": "完全なルール+ホワイトリスト",
+            "2": "完全なルール"
+          }
+        },
+        "map": {
+          "label": "開始マップ",
+          "description": "目標マップ: nmo_anxiety, nmo_asylum, nmo_boardwalk, nmo_broadway, nmo_broadway2, nmo_brooklyn, nmo_cabin, nmo_chinatown, nmo_cleopas, nmo_fema, nmo_junction, nmo_lakeside, nmo_quarantine, nmo_rockpit, nmo_shelter, nmo_shoreline, nmo_suzhou, nmo_toxteth, nmo_underground, nmo_zephyr。サバイバルマップ: nms_arpley, nms_camilla, nms_campblood, nms_drugstore, nms_favela, nms_flooded, nms_isolated, nms_laundry, nms_midwest, nms_northway, nms_notld, nms_ransack, nms_silence。"
+        },
+        "difficulty": {
+          "label": "難易度",
+          "options": {
+            "casual": "カジュアル",
+            "classic": "クラシック",
+            "nightmare": "ナイトメア"
+          },
+          "description": "ゲーム既定はクラシックです。"
+        },
+        "realism": {
+          "label": "リアリズム",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          },
+          "description": "ゾンビはヘッドショットでのみ倒せます (ゲーム既定: オフ)。"
+        },
+        "hardcoreSurvival": {
+          "label": "ハードコアサバイバル",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          },
+          "description": "ゲーム既定はオフです。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはUDPで接続します。RCONは同じポートでTCPを待ち受け、このマシン上のPulsarだけが使用します。"
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "割り当てるとSourceTVが有効になります。"
+        }
+      }
     }
   },
   "gameUpdates": {

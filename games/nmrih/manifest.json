@@ -1,0 +1,511 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "nmrih",
+  "version": "1.0.0",
+  "name": "No More Room in Hell",
+  "description": "No More Room in Hell dedicated server (srcds), installed anonymously with SteamCMD. nmo_ maps are objective maps, nms_ maps survival.",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 8,
+    "minMemoryMb": 1024
+  },
+  "variables": [
+    {
+      "key": "hostname",
+      "label": "Server name",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[^\";]{1,64}$",
+      "description": "Leave it empty to keep the name set in the game's files (or the game's own)."
+    },
+    {
+      "key": "map",
+      "label": "Starting map",
+      "type": "string",
+      "default": "nmo_broadway",
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_]{1,64}$",
+      "description": "Objective maps: nmo_anxiety, nmo_asylum, nmo_boardwalk, nmo_broadway, nmo_broadway2, nmo_brooklyn, nmo_cabin, nmo_chinatown, nmo_cleopas, nmo_fema, nmo_junction, nmo_lakeside, nmo_quarantine, nmo_rockpit, nmo_shelter, nmo_shoreline, nmo_suzhou, nmo_toxteth, nmo_underground, nmo_zephyr. Survival maps: nms_arpley, nms_camilla, nms_campblood, nms_drugstore, nms_favela, nms_flooded, nms_isolated, nms_laundry, nms_midwest, nms_northway, nms_notld, nms_ransack, nms_silence."
+    },
+    {
+      "key": "maxPlayers",
+      "label": "Slots",
+      "type": "integer",
+      "default": 8,
+      "min": 2,
+      "max": 16
+    },
+    {
+      "key": "password",
+      "label": "Join password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9_-]{1,32}$",
+      "description": "Players need it to join. Leave empty for a public server."
+    },
+    {
+      "key": "difficulty",
+      "label": "Difficulty",
+      "type": "enum",
+      "options": [
+        {
+          "value": "casual",
+          "label": "Casual"
+        },
+        {
+          "value": "classic",
+          "label": "Classic"
+        },
+        {
+          "value": "nightmare",
+          "label": "Nightmare"
+        }
+      ],
+      "description": "The game's own is Classic."
+    },
+    {
+      "key": "realism",
+      "label": "Realism",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "Only headshots kill zombies (the game's own: off)."
+    },
+    {
+      "key": "hardcoreSurvival",
+      "label": "Hardcore survival",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "The game's own is off."
+    },
+    {
+      "key": "friendlyFire",
+      "label": "Friendly fire",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "Players can hurt each other (the game's own: off)."
+    },
+    {
+      "key": "timeLimit",
+      "label": "Map time limit (min)",
+      "type": "integer",
+      "min": 0,
+      "max": 1440,
+      "description": "Minutes before the map changes. 0: no limit (the game's own)."
+    },
+    {
+      "key": "allTalk",
+      "label": "All talk",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "Everyone hears everyone on voice chat (the game's own: off)."
+    },
+    {
+      "key": "voteKick",
+      "label": "Vote kick",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "Players can vote to kick a player (the game's own: off)."
+    },
+    {
+      "key": "tags",
+      "label": "Server tags",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_,-]{1,128}$",
+      "description": "Comma-separated tags shown in the server browser."
+    },
+    {
+      "key": "region",
+      "label": "Region",
+      "type": "enum",
+      "options": [
+        {
+          "value": "-1",
+          "label": "None"
+        },
+        {
+          "value": "0",
+          "label": "US East"
+        },
+        {
+          "value": "1",
+          "label": "US West"
+        },
+        {
+          "value": "2",
+          "label": "South America"
+        },
+        {
+          "value": "3",
+          "label": "Europe"
+        },
+        {
+          "value": "4",
+          "label": "Asia"
+        },
+        {
+          "value": "5",
+          "label": "Australia"
+        },
+        {
+          "value": "6",
+          "label": "Middle East"
+        },
+        {
+          "value": "7",
+          "label": "Africa"
+        },
+        {
+          "value": "255",
+          "label": "World"
+        }
+      ],
+      "description": "Region shown in the server browser."
+    },
+    {
+      "key": "lan",
+      "label": "LAN only",
+      "type": "enum",
+      "options": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": "Not listed on the internet and players are not authenticated."
+    },
+    {
+      "key": "cheats",
+      "label": "Cheats",
+      "type": "enum",
+      "options": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": "Players can use cheat commands."
+    },
+    {
+      "key": "downloadUrl",
+      "label": "Fast download URL",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,=%-]{1,190}$",
+      "description": "Where players download custom maps and files instead of the server."
+    },
+    {
+      "key": "allowDownload",
+      "label": "Allow downloads",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ]
+    },
+    {
+      "key": "pure",
+      "label": "Pure server",
+      "type": "enum",
+      "options": [
+        {
+          "value": "-1",
+          "label": "Off"
+        },
+        {
+          "value": "0",
+          "label": "pure_server_minimal.txt only"
+        },
+        {
+          "value": "1",
+          "label": "Full rules plus whitelist"
+        },
+        {
+          "value": "2",
+          "label": "Full rules"
+        }
+      ],
+      "description": "Which client files are allowed."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "udp"
+      ],
+      "default": 27015,
+      "description": "Players connect over UDP. RCON listens on TCP on the same port and is only used by Pulsar on this machine."
+    },
+    {
+      "name": "tv",
+      "label": "SourceTV",
+      "protocols": [
+        "udp"
+      ],
+      "default": 27020,
+      "required": false,
+      "description": "Assign it to enable SourceTV."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 317670
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 317670
+      }
+    ]
+  },
+  "runtime": {
+    "windows-x64": {
+      "executable": "srcds.exe",
+      "arguments": [
+        "-game",
+        "nmrih",
+        "-console",
+        "-condebug",
+        "-nocrashdialog",
+        "-ip",
+        "{{port.game.ip}}",
+        "-port",
+        "{{port.game}}",
+        {
+          "if": "port.tv",
+          "then": [
+            "+tv_enable",
+            "1",
+            "+tv_port",
+            "{{port.tv}}"
+          ]
+        },
+        "+maxplayers",
+        "{{var.maxPlayers}}",
+        "+map",
+        "{{var.map}}",
+        "+rcon_password",
+        "{{rcon.password}}",
+        "+sv_rcon_maxfailures",
+        "5",
+        "+sv_rcon_banpenalty",
+        "30"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "logfile+rcon",
+        "logFile": "nmrih/console.log",
+        "rcon": {
+          "protocol": "source",
+          "port": "game"
+        },
+        "sensitiveCommandPrefixes": [
+          "rcon_password",
+          "sv_password"
+        ]
+      }
+    },
+    "linux-x64": {
+      "executable": "srcds_linux",
+      "libraryPath": [
+        "bin"
+      ],
+      "arguments": [
+        "-game",
+        "nmrih",
+        "-console",
+        "-condebug",
+        "-ip",
+        "{{port.game.ip}}",
+        "-port",
+        "{{port.game}}",
+        {
+          "if": "port.tv",
+          "then": [
+            "+tv_enable",
+            "1",
+            "+tv_port",
+            "{{port.tv}}"
+          ]
+        },
+        "+maxplayers",
+        "{{var.maxPlayers}}",
+        "+map",
+        "{{var.map}}",
+        "+rcon_password",
+        "{{rcon.password}}",
+        "+sv_rcon_maxfailures",
+        "5",
+        "+sv_rcon_banpenalty",
+        "30"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "logfile+rcon",
+        "logFile": "nmrih/console.log",
+        "rcon": {
+          "protocol": "source",
+          "port": "game"
+        },
+        "sensitiveCommandPrefixes": [
+          "rcon_password",
+          "sv_password"
+        ]
+      }
+    }
+  },
+  "configFiles": [
+    {
+      "path": "nmrih/cfg/server.cfg",
+      "format": "source-cfg",
+      "mode": "patch",
+      "set": {
+        "hostname": "{{var.hostname}}",
+        "sv_password": "{{var.password}}",
+        "rcon_password": "",
+        "sv_difficulty": "{{var.difficulty}}",
+        "sv_realism": "{{var.realism}}",
+        "sv_hardcore_survival": "{{var.hardcoreSurvival}}",
+        "mp_friendlyfire": "{{var.friendlyFire}}",
+        "mp_timelimit": "{{var.timeLimit}}",
+        "sv_alltalk": "{{var.allTalk}}",
+        "sv_vote_issue_kick_allowed": "{{var.voteKick}}",
+        "sv_tags": "{{var.tags}}",
+        "sv_region": "{{var.region}}",
+        "sv_lan": "{{var.lan}}",
+        "sv_cheats": "{{var.cheats}}",
+        "sv_downloadurl": "{{var.downloadUrl}}",
+        "sv_allowdownload": "{{var.allowDownload}}",
+        "sv_pure": "{{var.pure}}"
+      },
+      "keepIfEmpty": [
+        "hostname",
+        "sv_difficulty",
+        "sv_realism",
+        "sv_hardcore_survival",
+        "mp_friendlyfire",
+        "mp_timelimit",
+        "sv_alltalk",
+        "sv_vote_issue_kick_allowed",
+        "sv_tags",
+        "sv_region",
+        "sv_lan",
+        "sv_cheats",
+        "sv_downloadurl",
+        "sv_allowdownload",
+        "sv_pure"
+      ]
+    }
+  ],
+  "query": {
+    "protocol": "a2s",
+    "port": "game"
+  },
+  "readiness": {
+    "type": "rcon",
+    "timeoutSeconds": 180
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "rconCommand",
+        "command": "quit"
+      }
+    ],
+    "timeoutSeconds": 5
+  },
+  "backup": {
+    "include": [
+      "nmrih/cfg/**",
+      "nmrih/addons/**",
+      "nmrih/custom/**",
+      "nmrih/maps/**",
+      "nmrih/download/**"
+    ],
+    "exclude": [
+      "**/*.log",
+      "**/*.dmp"
+    ]
+  },
+  "commands": {
+    "broadcast": "say {{message}}",
+    "players": {
+      "kick": "kick \"{{player}}\"",
+      "spaces": true
+    }
+  }
+}

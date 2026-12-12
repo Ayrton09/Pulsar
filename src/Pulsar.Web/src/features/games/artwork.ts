@@ -36,6 +36,7 @@ const steamApps: Readonly<Record<string, number>> = {
   'myth-of-empires': 1371580,
   dods: 300,
   insurgency: 222880,
+  nmrih: 224260,
   palworld: 1623730,
   'project-zomboid': 108600,
   pvkii: 17570,

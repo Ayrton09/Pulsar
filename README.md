@@ -142,6 +142,7 @@ Korean and Simplified Chinese**: each user picks theirs in My account (until the
 | Myth of Empires | SteamCMD | log + RCON | | no |
 | Day of Defeat: Source | SteamCMD | log + RCON | | yes |
 | Insurgency (2014) | SteamCMD | log + RCON | | yes |
+| No More Room in Hell | SteamCMD | log + RCON | | yes |
 | Minecraft: Java Edition | Mojang's server, the version you choose | console | Paper, Purpur, Folia, Fabric, Forge, NeoForge; Modrinth and CurseForge mods and modpacks; game rules | yes |
 | Minecraft: Bedrock Edition | Mojang's server (signed by Microsoft), the version you choose or the preview | console | game rules | yes |
 
