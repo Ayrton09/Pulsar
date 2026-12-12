@@ -100,7 +100,8 @@ Then:
    console but read commands only over RCON (`"protocol": "source"`) or telnet (`"protocol": "telnet"`, 7 Days to Die).
    `"protocol": "goldsrc"` (Pulsar 1.0.15) is HLDS's RCON over UDP, on a port that declares UDP, in `logfile+rcon` mode
    with a log file named in full, and `privatePaths` for the other files or folders the game writes RCON commands to
-   (its logs): HLDS writes the password there, so Pulsar keeps them from whoever handles the server's files.
+   (its logs): HLDS writes the password there, so Pulsar keeps them from whoever handles the server's files. From
+   Pulsar 1.1.9 `privatePaths` works with any RCON (Satisfactory's logs, Myth of Empires' logs and crash reports).
    Agents of 1.0.12 mask the values of secret variables in the console, but a game that writes its command line to its
    log file keeps them there: where the game takes them from a configuration file, put them there. A game that writes
    only to its log takes `pipes` with `logFile` (1.0.12), whose file name may hold one `*` for a log named by the game's

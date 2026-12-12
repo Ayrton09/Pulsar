@@ -9857,6 +9857,43 @@
           "description": "仅 Pulsar 在本机使用：控制台命令和停止。"
         }
       }
+    },
+    "myth-of-empires": {
+      "description": "Myth of Empires 专用服务器，通过 SteamCMD 匿名安装（约 8 GB），命令经由其远程控制台发送。即使无人游玩也会占用约 9 GB 内存。世界在 MOE/Saved/SaveGames 中；含有控制台密码的日志和崩溃报告不出现在文件管理器和备份中。",
+      "variables": {
+        "map": {
+          "label": "地图",
+          "options": {
+            "LargeTerrain_Central_Main": "中州",
+            "LargeTerrain_Central2_Main": "东州"
+          }
+        },
+        "name": {
+          "label": "服务器名称",
+          "description": "留空则使用游戏默认名称。"
+        },
+        "maxPlayers": {
+          "label": "人数上限"
+        },
+        "admin": {
+          "label": "管理员 (SteamID64)",
+          "description": "该玩家获得游戏的服务器设置和控制台。游戏与其官方工具一样以 -NotCheckServerSteamAuth 启动，因此可能不会向 Steam 验证此 ID。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家连接此端口。"
+        },
+        "query": {
+          "label": "查询",
+          "description": "服务器列表在此查询。"
+        },
+        "rcon": {
+          "label": "远程控制台",
+          "description": "仅 Pulsar 在本机使用：控制台命令、保存和停止。"
+        }
+      }
     }
   },
   "gameUpdates": {

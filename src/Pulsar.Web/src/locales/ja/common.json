@@ -9857,6 +9857,43 @@
           "description": "このマシン上で Pulsar だけが使います: コンソールコマンドと停止。"
         }
       }
+    },
+    "myth-of-empires": {
+      "description": "Myth of Empires の専用サーバー。SteamCMD で匿名インストールし (約 8 GB)、コマンドはリモートコンソールで送ります。誰も遊んでいなくても約 9 GB のメモリを使います。ワールドは MOE/Saved/SaveGames にあり、コンソールのパスワードを含むログとクラッシュレポートはファイルマネージャーとバックアップから除外されます。",
+      "variables": {
+        "map": {
+          "label": "マップ",
+          "options": {
+            "LargeTerrain_Central_Main": "中央大陸",
+            "LargeTerrain_Central2_Main": "東部大陸"
+          }
+        },
+        "name": {
+          "label": "サーバー名",
+          "description": "空にするとゲーム既定の名前になります。"
+        },
+        "maxPlayers": {
+          "label": "スロット数"
+        },
+        "admin": {
+          "label": "管理者 (SteamID64)",
+          "description": "このプレイヤーがゲームのサーバー設定とコンソールを使えます。ゲームは公式ツールと同じく -NotCheckServerSteamAuth で起動するため、この ID を Steam で確認しない可能性があります。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに接続します。"
+        },
+        "query": {
+          "label": "クエリ",
+          "description": "サーバー一覧がここに問い合わせます。"
+        },
+        "rcon": {
+          "label": "リモートコンソール",
+          "description": "このマシン上で Pulsar だけが使います: コンソールコマンド、保存、停止。"
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -65,11 +65,13 @@ public sealed class GoldSrcManifestTests
     }
 
     [Fact]
-    public void PrivatePathsBelongToGoldSrcsRcon()
+    public void PrivatePathsNeedAnRconConsole()
     {
-        var errors = TestManifests.Errors(TestManifests.Change("css", m => m["runtime"]!["windows-x64"]!["console"]!["privatePaths"] = new JsonArray("cstrike/logs")));
+        var errors = TestManifests.Errors(TestManifests.Change("valheim", m => m["runtime"]!["windows-x64"]!["console"]!["privatePaths"] = new JsonArray("logs")));
+        var source = TestManifests.ErrorsOrNone(TestManifests.Change("css", m => m["runtime"]!["windows-x64"]!["console"]!["privatePaths"] = new JsonArray("cstrike/logs")));
 
         Assert.Contains(errors, e => e.Path == "runtime.windows-x64.console.privatePaths");
+        Assert.DoesNotContain(source, e => e.Path.EndsWith("console.privatePaths", StringComparison.Ordinal));
     }
 
     [Fact]

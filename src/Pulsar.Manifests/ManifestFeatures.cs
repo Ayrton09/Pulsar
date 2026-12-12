@@ -135,6 +135,16 @@ public static class ManifestFeatures
         return manifest.Runtime.Values.Any(r => r.Console.AnswerCursorQueries);
     }
 
+    /// <summary>
+    /// Private paths of a console whose RCON is neither GoldSrc's nor Satisfactory's, which their own capabilities cover
+    /// (Pulsar 1.1.9: Myth of Empires logs its remote console's password).
+    /// </summary>
+    public static bool UsesPrivatePaths(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.Runtime.Values.Any(r => r.Console.PrivatePaths is { Count: > 0 } && r.Console.Rcon?.Protocol is not (RconProtocol.GoldSrc or RconProtocol.Satisfactory));
+    }
+
     /// <summary>Keys under a top-level map of a YAML file (Pulsar 1.1.9: Empyrion's <c>dedicated.yaml</c>).</summary>
     public static bool UsesYamlSections(GameManifest manifest)
     {

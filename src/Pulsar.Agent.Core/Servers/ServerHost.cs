@@ -228,6 +228,7 @@ public sealed partial class ServerHost(
             yield return AgentCapabilities.SatisfactoryApi;
             yield return AgentCapabilities.XmlAttributes;
             yield return AgentCapabilities.YamlSections;
+            yield return AgentCapabilities.PrivatePaths;
             yield return AgentCapabilities.CursorAnswers;
             yield return AgentCapabilities.AddonKeep;
             yield return AgentCapabilities.AddonLayouts;
@@ -2357,7 +2358,8 @@ public sealed partial class ServerHost(
 
     /// <summary>
     /// Where a server lives and who it runs as, with the files the file manager keeps from its users: the console log of a
-    /// game that writes its RCON password there (GoldSrc), and the logs of one that logs its command line with it (Satisfactory).
+    /// game that writes its RCON password there (GoldSrc), and the logs of one that logs its command line or its password
+    /// (Satisfactory, Myth of Empires).
     /// </summary>
     private ProvisionedServer Describe(Server server) =>
         provisioner.Describe(_config!.ServersRootOrDefault(configs.Paths), server.ShortId) with { PrivateFiles = PrivateFiles(server.Manifest) };
@@ -2365,8 +2367,9 @@ public sealed partial class ServerHost(
     internal static IReadOnlyList<string> PrivateFiles(GameManifest manifest) =>
         [.. manifest.Runtime.Values.Where(r => r.Console.Rcon?.Protocol == RconProtocol.GoldSrc && r.Console.LogFile is not null)
             .SelectMany(r => (r.Console.PrivatePaths ?? []).Prepend(r.Console.LogFile!))
-            // Satisfactory's server logs its command line, which claims it with the password (-AutoClaimServer).
-            .Concat(manifest.Runtime.Values.Where(r => r.Console.Rcon?.Protocol == RconProtocol.Satisfactory).SelectMany(r => r.Console.PrivatePaths ?? []))
+            // Satisfactory's server logs its command line, which claims it with the password (-AutoClaimServer); Myth of
+            // Empires' logs its remote console's password (1.1.9).
+            .Concat(manifest.Runtime.Values.Where(r => r.Console.Rcon is { Protocol: not RconProtocol.GoldSrc }).SelectMany(r => r.Console.PrivatePaths ?? []))
             .Select(p => p.Replace('\\', '/'))
             .Distinct(StringComparer.OrdinalIgnoreCase)];
 

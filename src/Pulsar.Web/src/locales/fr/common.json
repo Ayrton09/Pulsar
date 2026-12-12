@@ -9857,6 +9857,43 @@
           "description": "Seul Pulsar l'utilise, sur cette machine : commandes de console et l'arrêt."
         }
       }
+    },
+    "myth-of-empires": {
+      "description": "Serveur dédié Myth of Empires, installé anonymement avec SteamCMD (environ 8 Go), avec des commandes par sa console distante. Il utilise environ 9 Go de mémoire même sans joueur. Son monde est dans MOE/Saved/SaveGames ; ses journaux et rapports de plantage, qui contiennent le mot de passe de la console, restent hors du gestionnaire de fichiers et des sauvegardes.",
+      "variables": {
+        "map": {
+          "label": "Carte",
+          "options": {
+            "LargeTerrain_Central_Main": "Continent central",
+            "LargeTerrain_Central2_Main": "Continent oriental"
+          }
+        },
+        "name": {
+          "label": "Nom du serveur",
+          "description": "Laissez vide pour celui du jeu."
+        },
+        "maxPlayers": {
+          "label": "Places"
+        },
+        "admin": {
+          "label": "Administrateur (SteamID64)",
+          "description": "Ce joueur obtient les réglages du serveur et la console du jeu. Le jeu démarre avec -NotCheckServerSteamAuth, comme son propre outil, il peut donc ne pas vérifier cet identifiant auprès de Steam."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici."
+        },
+        "query": {
+          "label": "Requêtes",
+          "description": "La liste des serveurs interroge ici."
+        },
+        "rcon": {
+          "label": "Console distante",
+          "description": "Seul Pulsar l'utilise, sur cette machine : commandes de console, sauvegardes et l'arrêt."
+        }
+      }
     }
   },
   "gameUpdates": {

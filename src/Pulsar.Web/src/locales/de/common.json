@@ -9857,6 +9857,43 @@
           "description": "Nur Pulsar nutzt ihn, auf diesem Rechner: Konsolenbefehle und das Beenden."
         }
       }
+    },
+    "myth-of-empires": {
+      "description": "Dedizierter Myth-of-Empires-Server, anonym mit SteamCMD installiert (etwa 8 GB), mit Befehlen über seine Fernkonsole. Er braucht etwa 9 GB Speicher, auch wenn niemand spielt. Seine Welt liegt in MOE/Saved/SaveGames; seine Logs und Absturzberichte, die das Passwort der Konsole enthalten, bleiben aus dem Dateimanager und den Sicherungen heraus.",
+      "variables": {
+        "map": {
+          "label": "Karte",
+          "options": {
+            "LargeTerrain_Central_Main": "Zentrales Festland",
+            "LargeTerrain_Central2_Main": "Östliches Festland"
+          }
+        },
+        "name": {
+          "label": "Servername",
+          "description": "Leer lassen für den des Spiels."
+        },
+        "maxPlayers": {
+          "label": "Plätze"
+        },
+        "admin": {
+          "label": "Admin (SteamID64)",
+          "description": "Dieser Spieler erhält die Servereinstellungen und die Konsole des Spiels. Das Spiel startet wie sein eigenes Tool mit -NotCheckServerSteamAuth und prüft diese ID daher womöglich nicht bei Steam."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Spieler verbinden sich hier."
+        },
+        "query": {
+          "label": "Abfrage",
+          "description": "Die Serverliste fragt hier ab."
+        },
+        "rcon": {
+          "label": "Fernkonsole",
+          "description": "Nur Pulsar nutzt ihn, auf diesem Rechner: Konsolenbefehle, Speichern und das Beenden."
+        }
+      }
     }
   },
   "gameUpdates": {

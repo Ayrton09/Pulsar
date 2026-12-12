@@ -1005,6 +1005,9 @@ public static class AgentCapabilities
     /// <summary>Not a command: the agent writes keys under a top-level map of a YAML file (Pulsar 1.1.9: Empyrion's dedicated.yaml).</summary>
     public const string YamlSections = "manifest.yaml_sections";
 
+    /// <summary>Not a command: the agent keeps a console's private paths from users with any RCON protocol (Pulsar 1.1.9: Myth of Empires' logs).</summary>
+    public const string PrivatePaths = "console.private_paths";
+
     /// <summary>Not a command: the agent answers a pty game's cursor queries when its manifest asks (Pulsar 1.1.9: Barotrauma).</summary>
     public const string CursorAnswers = "console.cursor_answers";
 

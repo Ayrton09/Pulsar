@@ -1,0 +1,67 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "myth-of-empires",
+  "version": "1.0.0",
+  "name": "Myth of Empires",
+  "description": "Myth of Empires dedicated server, installed anonymously with SteamCMD (about 8 GB), with commands over its remote console. It takes about 9 GB of memory with nobody playing. Its world is in MOE/Saved/SaveGames; its logs and crash reports, which hold the console's password, stay out of the file manager and backups.",
+  "authors": ["Pulsar contributors"],
+  "platforms": ["windows-x64"],
+
+  "requirements": { "minDiskGb": 20, "minMemoryMb": 12288 },
+
+  "variables": [
+    { "key": "map", "label": "Map", "type": "enum", "default": "LargeTerrain_Central_Main",
+      "options": [ { "value": "LargeTerrain_Central_Main", "label": "Central Mainland" }, { "value": "LargeTerrain_Central2_Main", "label": "Eastern Mainland" } ] },
+    { "key": "name", "label": "Server name", "type": "string", "maxLength": 64, "pattern": "^[^\"]{1,64}$",
+      "description": "Leave it empty for the game's own." },
+    { "key": "maxPlayers", "label": "Slots", "type": "integer", "default": 100, "min": 1, "max": 150 },
+    { "key": "admin", "label": "Admin (SteamID64)", "type": "string", "maxLength": 17, "pattern": "^7656[0-9]{13}$",
+      "description": "This player gets the game's server settings and console. The game starts with -NotCheckServerSteamAuth, as its own tool does, so it may not check this id with Steam." }
+  ],
+
+  "ports": [
+    { "name": "game", "label": "Game", "protocols": ["udp"], "default": 11888, "description": "Players connect here." },
+    { "name": "query", "label": "Query", "protocols": ["udp"], "default": 12888, "description": "The server list asks here." },
+    { "name": "rcon", "label": "Remote console", "protocols": ["tcp"], "default": 13888, "internal": true,
+      "description": "Only Pulsar uses it, on this machine: console commands, saves and the stop." }
+  ],
+
+  "install": { "steps": [ { "type": "steamcmd", "appId": 1794810 } ] },
+  "update": { "steps": [ { "type": "steamcmd", "appId": 1794810 } ] },
+
+  "runtime": {
+    "windows-x64": {
+      "executable": "MOE/Binaries/Win64/MOEServer.exe",
+      "arguments": [
+        "{{var.map}}", "-game", "-server", "-DataLocalFile", "-NotCheckServerSteamAuth", "-log", "log=pulsar.log", "-LOCALLOGTIMES", "-PrivateServer",
+        "-MaxPlayers={{var.maxPlayers}}", "-ServerId=100", "-ClusterId=1",
+        "-Port={{port.game}}", "-QueryPort={{port.query}}",
+        "-bStartShutDownServiceInPrivateServer=true", "-ShutDownServiceIP=127.0.0.1", "-ShutDownServicePort={{port.rcon}}", "-ShutDownServiceKey={{rcon.password}}",
+        { "if": "var.name", "then": ["-SessionName={{var.name}}"] },
+        { "if": "var.admin", "then": ["-ServerAdminAccounts={{var.admin}}"] }
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "logfile+rcon",
+        "encoding": "utf-8",
+        "logFile": "MOE/Saved/Logs/pulsar.log",
+        "rcon": { "protocol": "source", "port": "rcon", "logsCommands": true },
+        "privatePaths": ["MOE/Saved/Logs", "MOE/Saved/Crashes"],
+        "sensitiveCommandPrefixes": ["ShutDownService", "bStartShutDownService", "ABSLOG"]
+      }
+    }
+  },
+
+  "readiness": { "type": "rcon", "timeoutSeconds": 900 },
+
+  "stop": {
+    "steps": [ { "type": "rconCommand", "command": "ShutdownServer" } ],
+    "timeoutSeconds": 180
+  },
+
+  "backup": {
+    "include": ["MOE/Saved/SaveGames/**"],
+    "save": { "commands": ["SaveWorld"], "confirmation": "OnSaveLevelData, save succeed", "timeoutSeconds": 300 }
+  }
+}

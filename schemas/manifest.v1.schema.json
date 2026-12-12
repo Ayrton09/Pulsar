@@ -529,7 +529,7 @@
         "rcon": { "$ref": "#/$defs/RconDefinition" },
         "privatePaths": {
           "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 260 },
-          "description": "With GoldSrc's RCON (Pulsar 1.0.15) or Satisfactory's API (1.1.9): files or folders the game writes the password to (HLDS's logs folder; Satisfactory's logs, which hold its command line). Pulsar keeps them, what is in them and the folders that hold them from whoever handles the server's files."
+          "description": "With GoldSrc's RCON (Pulsar 1.0.15), Satisfactory's API or, from 1.1.9, any RCON: files or folders the game writes the password to (HLDS's logs folder; Satisfactory's logs, which hold its command line; Myth of Empires' logs and crash reports). Pulsar keeps them, what is in them and the folders that hold them from whoever handles the server's files."
         },
         "answerCursorQueries": { "type": "boolean", "default": false, "description": "Pulsar 1.1.9, 'pty' only: the game asks its terminal where the cursor is (ESC [ 6 n) before it reads a line, and the agent answers as a terminal would (Barotrauma's .NET console on Linux). Off, the game's output never makes the agent write to its input." },
         "otherLogFiles": {

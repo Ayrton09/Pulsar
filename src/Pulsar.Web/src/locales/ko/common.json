@@ -9857,6 +9857,43 @@
           "description": "이 컴퓨터에서 Pulsar만 사용합니다: 콘솔 명령과 종료."
         }
       }
+    },
+    "myth-of-empires": {
+      "description": "Myth of Empires 전용 서버입니다. SteamCMD로 익명 설치되며(약 8GB) 명령은 원격 콘솔로 보냅니다. 아무도 플레이하지 않아도 약 9GB의 메모리를 씁니다. 월드는 MOE/Saved/SaveGames에 있고, 콘솔 비밀번호가 담긴 로그와 충돌 보고서는 파일 관리자와 백업에서 제외됩니다.",
+      "variables": {
+        "map": {
+          "label": "맵",
+          "options": {
+            "LargeTerrain_Central_Main": "중앙 대륙",
+            "LargeTerrain_Central2_Main": "동부 대륙"
+          }
+        },
+        "name": {
+          "label": "서버 이름",
+          "description": "비워 두면 게임 기본 이름을 씁니다."
+        },
+        "maxPlayers": {
+          "label": "슬롯"
+        },
+        "admin": {
+          "label": "관리자 (SteamID64)",
+          "description": "이 플레이어가 게임의 서버 설정과 콘솔을 쓸 수 있습니다. 게임은 자체 도구처럼 -NotCheckServerSteamAuth로 시작하므로 이 ID를 Steam으로 확인하지 않을 수 있습니다."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어가 여기로 접속합니다."
+        },
+        "query": {
+          "label": "쿼리",
+          "description": "서버 목록이 여기로 조회합니다."
+        },
+        "rcon": {
+          "label": "원격 콘솔",
+          "description": "이 컴퓨터에서 Pulsar만 사용합니다: 콘솔 명령, 저장, 종료."
+        }
+      }
     }
   },
   "gameUpdates": {

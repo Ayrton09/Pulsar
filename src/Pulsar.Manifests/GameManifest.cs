@@ -698,6 +698,8 @@ public enum ManifestConsoleEncoding
 /// <param name="PrivatePaths">
 /// With GoldSrc's RCON (Pulsar 1.0.15): other files or folders the game writes its RCON commands to, password included
 /// (HLDS's <c>logs</c> folder once logging is on). Like the console's log, they and what is in them are Pulsar's to keep.
+/// Any RCON protocol from 1.1.9: Satisfactory logs its command line with the password, Myth of Empires its remote
+/// console's password.
 /// </param>
 /// <param name="OtherLogFiles">
 /// Other places the game may write the same log to (Pulsar 1.0.44): CS2 writes <c>console.log</c> to the first folder of

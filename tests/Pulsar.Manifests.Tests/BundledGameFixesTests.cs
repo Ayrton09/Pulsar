@@ -252,13 +252,12 @@ public sealed class BundledGameFixesTests
         var udpOnly = TestManifests.Change("satisfactory", m => m["ports"]![0]!["protocols"] = new System.Text.Json.Nodes.JsonArray("udp"));
         Assert.Contains(TestManifests.Errors(udpOnly), e => e.Path.EndsWith("console.rcon.port", StringComparison.Ordinal));
 
-        // Another protocol still needs the password given to the game, and has no private paths.
+        // Another protocol still needs the password given to the game.
         var source = TestManifests.Change("satisfactory", m =>
         {
             ((System.Text.Json.Nodes.JsonArray)m["runtime"]!["windows-x64"]!["arguments"]!).RemoveAt(4);
             m["runtime"]!["windows-x64"]!["console"]!["rcon"]!["protocol"] = "source";
         });
         Assert.Contains(TestManifests.Errors(source), e => e.Path == "runtime");
-        Assert.Contains(TestManifests.Errors(source), e => e.Path.EndsWith("console.privatePaths", StringComparison.Ordinal));
     }
 }

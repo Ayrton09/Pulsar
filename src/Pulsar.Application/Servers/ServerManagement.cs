@@ -965,6 +965,7 @@ public sealed partial class ServerManagement(
         && (!ManifestFeatures.UsesSatisfactoryApi(manifest) || Announces(connection, AgentCapabilities.SatisfactoryApi))
         && (!ManifestFeatures.UsesXmlAttributes(manifest) || Announces(connection, AgentCapabilities.XmlAttributes))
         && (!ManifestFeatures.UsesYamlSections(manifest) || Announces(connection, AgentCapabilities.YamlSections))
+        && (!ManifestFeatures.UsesPrivatePaths(manifest) || Announces(connection, AgentCapabilities.PrivatePaths))
         && (!ManifestFeatures.UsesCursorAnswers(manifest) || Announces(connection, AgentCapabilities.CursorAnswers))
         && (!ManifestFeatures.UsesAddonKeep(manifest) || Announces(connection, AgentCapabilities.AddonKeep))
         && (!ManifestFeatures.UsesAddonLayouts(manifest) || Announces(connection, AgentCapabilities.AddonLayouts))

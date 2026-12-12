@@ -1713,9 +1713,9 @@ public static partial class ManifestValidator
 
         if (console.PrivatePaths is { } privatePaths)
         {
-            if (console.Rcon?.Protocol is not (RconProtocol.GoldSrc or RconProtocol.Satisfactory))
+            if (console.Rcon is null)
             {
-                context.Error($"{path}.console.privatePaths", "Only for GoldSrc's RCON and Satisfactory's API, whose games write the password to their logs.");
+                context.Error($"{path}.console.privatePaths", "Only for a console with RCON, whose game writes the password to its logs (GoldSrc, Satisfactory, Myth of Empires).");
             }
             else if (privatePaths.Count > 8)
             {
