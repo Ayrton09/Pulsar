@@ -9714,6 +9714,57 @@
           "description": "このマシン上で Pulsar だけが使います: コンソールコマンドと停止。"
         }
       }
+    },
+    "eco": {
+      "description": "Eco の専用サーバー。SteamCMD で匿名インストールし (約 1 GB)、コマンドは RCON で送ります。サーバートークンがないとオフラインモードで起動し、オフラインモードのゲームからしか参加できず、一覧にも載りません。ワールド、バックアップ、設定はサーバーのフォルダーにあります。 Linux ではシステムの libgdiplus が必要で、エージェントのインストーラーが追加します。",
+      "variables": {
+        "token": {
+          "label": "サーバートークン",
+          "description": "play.eco の Account、Server Authentication で取得します (アカウントが Eco を所有している必要があります)。あるとオンライン、ないとオフラインになります。間違ったトークンではサーバーが起動しません。"
+        },
+        "name": {
+          "label": "サーバー名",
+          "description": "空のままにすると Configs/Network.eco の名前のままになります。"
+        },
+        "description": {
+          "label": "説明",
+          "description": "サーバー一覧に表示されます。"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "参加にはこのパスワードが必要です。空にすると誰でも参加できます。"
+        },
+        "public": {
+          "label": "サーバー一覧",
+          "options": {
+            "true": "掲載する",
+            "false": "掲載しない"
+          },
+          "description": "一覧に載せるにはサーバートークンが必要です。ゲーム既定では掲載しません。"
+        },
+        "slots": {
+          "label": "スロット数",
+          "description": "-1 は無制限 (ゲーム既定)。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに接続します。"
+        },
+        "web": {
+          "label": "Web",
+          "description": "サーバーの Web ページと、サーバー一覧からの問い合わせ。"
+        },
+        "steam": {
+          "label": "Steam",
+          "description": "サーバーがオンラインのときの Steam。"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "このマシン上で Pulsar だけが使います: コンソールコマンド。"
+        }
+      }
     }
   },
   "gameUpdates": {

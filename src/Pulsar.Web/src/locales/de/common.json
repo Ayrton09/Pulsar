@@ -9714,6 +9714,57 @@
           "description": "Nur Pulsar nutzt ihn, auf diesem Rechner: Konsolenbefehle und das Beenden."
         }
       }
+    },
+    "eco": {
+      "description": "Dedizierter Eco-Server, anonym mit SteamCMD installiert (etwa 1 GB), mit Befehlen über RCON. Ohne Server-Token startet er im Offline-Modus: Nur Spieler, deren Spiel offline ist, können beitreten, und er wird nicht gelistet. Welt, Sicherungen und Einstellungen liegen im Ordner des Servers. Unter Linux braucht er die libgdiplus des Systems, die der Installer des Agenten hinzufügt.",
+      "variables": {
+        "token": {
+          "label": "Server-Token",
+          "description": "Von play.eco, Account, Server Authentication (das Konto muss Eco besitzen). Mit ihm ist der Server online, ohne ihn offline. Ein falsches Token verhindert den Start des Servers."
+        },
+        "name": {
+          "label": "Servername",
+          "description": "Leer lassen, um den aus Configs/Network.eco zu behalten."
+        },
+        "description": {
+          "label": "Beschreibung",
+          "description": "Wird in der Serverliste angezeigt."
+        },
+        "password": {
+          "label": "Beitrittspasswort",
+          "description": "Spieler brauchen es zum Beitreten. Leer lassen für einen offenen Server."
+        },
+        "public": {
+          "label": "Serverliste",
+          "options": {
+            "true": "Gelistet",
+            "false": "Nicht gelistet"
+          },
+          "description": "Für die Liste ist ein Server-Token nötig. Standardmäßig ist das Spiel nicht gelistet."
+        },
+        "slots": {
+          "label": "Plätze",
+          "description": "-1 ist unbegrenzt (der des Spiels)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Spieler verbinden sich hier."
+        },
+        "web": {
+          "label": "Web",
+          "description": "Die Webseite des Servers und die Abfragen der Serverliste."
+        },
+        "steam": {
+          "label": "Steam",
+          "description": "Steam, wenn der Server online ist."
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Nur Pulsar nutzt ihn, auf diesem Rechner: Konsolenbefehle."
+        }
+      }
     }
   },
   "gameUpdates": {

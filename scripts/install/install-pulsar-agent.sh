@@ -15,6 +15,7 @@
 #
 # Xvfb (a virtual display) and libXi come with every install and update where apt-get is there: a game whose server needs
 # a display though it shows nothing (Core Keeper) gets one. Elsewhere the script says how to add them, and goes on.
+# libgdiplus comes the same way, for Eco's server, which loads it while it starts.
 #
 # The node code comes from the panel (Nodes > Add node). It carries a single-use enrollment token, so it never goes on
 # the command line, which other users can read: it is pasted on the terminal when asked for, or comes from the
@@ -305,6 +306,17 @@ require_virtual_display() {
     fi
     # Only the games that need a display miss it: the panel does not give them to this node.
     warn "Xvfb is not installed: games that need a virtual display (Core Keeper) will not run on this node. Install Xvfb and libXi with your distribution's package manager, then run this script with --update."
+}
+
+# libgdiplus, which Eco's server (.NET's System.Drawing on Linux) loads while it starts.
+require_gdiplus() {
+    if has_library 'libgdiplus\.so'; then
+        return 0
+    fi
+    if has_apt && apt_install libgdiplus; then
+        return 0
+    fi
+    warn "libgdiplus is not installed: Eco will not start on this node. Install libgdiplus with your distribution's package manager, then run this script with --update."
 }
 
 take_lock() {
@@ -642,6 +654,7 @@ main() {
     require_tools
     require_wine
     require_virtual_display
+    require_gdiplus
     case $MODE in
     install) install_agent ;;
     update) update_agent ;;

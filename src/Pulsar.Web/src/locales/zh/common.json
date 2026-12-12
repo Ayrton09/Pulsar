@@ -9714,6 +9714,57 @@
           "description": "仅 Pulsar 在本机使用：控制台命令和停止。"
         }
       }
+    },
+    "eco": {
+      "description": "Eco 专用服务器，通过 SteamCMD 匿名安装（约 1 GB），命令经由 RCON 发送。没有服务器令牌时以离线模式启动：只有离线模式的游戏能加入，且不会列出。世界、备份和设置都在服务器的文件夹中。 在 Linux 上需要系统的 libgdiplus，代理安装程序会添加它。",
+      "variables": {
+        "token": {
+          "label": "服务器令牌",
+          "description": "在 play.eco 的 Account、Server Authentication 中获取（账户需拥有 Eco）。有令牌时服务器在线，没有则离线。令牌错误会导致服务器无法启动。"
+        },
+        "name": {
+          "label": "服务器名称",
+          "description": "留空则保留 Configs/Network.eco 中的名称。"
+        },
+        "description": {
+          "label": "描述",
+          "description": "显示在服务器列表中。"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家加入时需要此密码。留空则为开放服务器。"
+        },
+        "public": {
+          "label": "服务器列表",
+          "options": {
+            "true": "列出",
+            "false": "不列出"
+          },
+          "description": "列出需要服务器令牌。游戏默认不列出。"
+        },
+        "slots": {
+          "label": "人数上限",
+          "description": "-1 为不限（游戏默认）。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家连接此端口。"
+        },
+        "web": {
+          "label": "Web",
+          "description": "服务器的网页以及服务器列表的查询。"
+        },
+        "steam": {
+          "label": "Steam",
+          "description": "服务器在线时的 Steam。"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "仅 Pulsar 在本机使用：控制台命令。"
+        }
+      }
     }
   },
   "gameUpdates": {

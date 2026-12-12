@@ -496,6 +496,17 @@ public static partial class ConfigFileWriter
                 continue; // not the name Pulsar wrote: the user's own
             }
 
+            // The same name in other letters is the same setting to a game that reads names without case (Newtonsoft's
+            // default, Eco's): a copy written by hand there would win over the panel's, so it goes.
+            if (parent is JsonObject members)
+            {
+                foreach (var other in members.Select(m => m.Key)
+                    .Where(k => !k.Equals(names[^1], StringComparison.Ordinal) && k.Equals(names[^1], StringComparison.OrdinalIgnoreCase)).ToList())
+                {
+                    members.Remove(other);
+                }
+            }
+
             if (remove)
             {
                 // An array keeps its elements: removing one would move the others to other indexes.

@@ -9714,6 +9714,57 @@
           "description": "이 컴퓨터에서 Pulsar만 사용합니다: 콘솔 명령과 종료."
         }
       }
+    },
+    "eco": {
+      "description": "Eco 전용 서버입니다. SteamCMD로 익명 설치되며(약 1GB) 명령은 RCON으로 보냅니다. 서버 토큰이 없으면 오프라인 모드로 시작해 오프라인 모드인 게임만 참가할 수 있고 목록에도 나오지 않습니다. 월드, 백업, 설정은 서버 폴더에 있습니다. Linux에서는 시스템의 libgdiplus가 필요하며, 에이전트 설치 프로그램이 추가합니다.",
+      "variables": {
+        "token": {
+          "label": "서버 토큰",
+          "description": "play.eco의 Account, Server Authentication에서 받습니다(계정에 Eco가 있어야 합니다). 있으면 온라인, 없으면 오프라인입니다. 잘못된 토큰이면 서버가 시작되지 않습니다."
+        },
+        "name": {
+          "label": "서버 이름",
+          "description": "비워 두면 Configs/Network.eco의 이름이 유지됩니다."
+        },
+        "description": {
+          "label": "설명",
+          "description": "서버 목록에 표시됩니다."
+        },
+        "password": {
+          "label": "참가 비밀번호",
+          "description": "플레이어가 참가하려면 필요합니다. 비워 두면 누구나 참가할 수 있습니다."
+        },
+        "public": {
+          "label": "서버 목록",
+          "options": {
+            "true": "목록에 표시",
+            "false": "목록에 표시 안 함"
+          },
+          "description": "목록에 표시하려면 서버 토큰이 필요합니다. 게임 기본값은 표시 안 함입니다."
+        },
+        "slots": {
+          "label": "슬롯",
+          "description": "-1은 제한 없음(게임 기본값)입니다."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어가 여기로 접속합니다."
+        },
+        "web": {
+          "label": "웹",
+          "description": "서버 웹 페이지와 서버 목록의 조회."
+        },
+        "steam": {
+          "label": "Steam",
+          "description": "서버가 온라인일 때의 Steam."
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "이 컴퓨터에서 Pulsar만 사용합니다: 콘솔 명령."
+        }
+      }
     }
   },
   "gameUpdates": {

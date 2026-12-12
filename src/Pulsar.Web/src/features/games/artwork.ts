@@ -31,6 +31,7 @@ const steamApps: Readonly<Record<string, number>> = {
   barotrauma: 602960,
   'core-keeper': 1621690,
   avorion: 445220,
+  eco: 382310,
   palworld: 1623730,
   'project-zomboid': 108600,
   pvkii: 17570,

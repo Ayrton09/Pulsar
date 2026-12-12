@@ -1,0 +1,116 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "eco",
+  "version": "1.0.0",
+  "name": "Eco",
+  "description": "Eco dedicated server, installed anonymously with SteamCMD (about 1 GB), with commands over RCON. Without a server token it starts in offline mode: only players whose game is in offline mode can join, and it is not listed. Its world, backups and settings live in the server's folder. On Linux it needs the system's libgdiplus, which the agent's installer adds.",
+  "authors": ["Pulsar contributors"],
+  "platforms": ["windows-x64", "linux-x64"],
+
+  "requirements": { "minDiskGb": 5, "minMemoryMb": 4096 },
+
+  "variables": [
+    { "key": "token", "label": "Server token", "type": "string", "secret": true, "maxLength": 1024, "pattern": "^[A-Za-z0-9._~+/=-]{8,1024}$",
+      "description": "From play.eco, Account, Server Authentication (the account must own Eco). With it the server is online; without it, offline. A wrong one stops the server from starting." },
+    { "key": "name", "label": "Server name", "type": "string", "maxLength": 64, "pattern": "^[^\\u0000-\\u001f]{1,64}$",
+      "description": "Leave it empty to keep the one in Configs/Network.eco." },
+    { "key": "description", "label": "Description", "type": "string", "maxLength": 500, "pattern": "^[^\\u0000-\\u001f]{1,500}$",
+      "description": "Shown in the server browser." },
+    { "key": "password", "label": "Join password", "type": "string", "secret": true, "maxLength": 64, "pattern": "^[^\\u0000-\\u001f]{1,64}$",
+      "description": "Players need it to join. Leave empty for an open server." },
+    { "key": "public", "label": "Server browser", "type": "enum",
+      "options": [ { "value": "true", "label": "Listed" }, { "value": "false", "label": "Not listed" } ],
+      "description": "Listing needs a server token. The game's own is not listed." },
+    { "key": "slots", "label": "Slots", "type": "integer", "min": -1, "max": 1000,
+      "description": "-1 has no limit (the game's own)." }
+  ],
+
+  "ports": [
+    { "name": "game", "label": "Game", "protocols": ["udp"], "default": 3000, "description": "Players connect here." },
+    { "name": "web", "label": "Web", "protocols": ["tcp"], "default": 3001,
+      "description": "The server's web page, and the server browser's questions about it." },
+    { "name": "steam", "label": "Steam", "protocols": ["udp"], "default": 3003, "description": "Steam, when the server is online." },
+    { "name": "rcon", "label": "RCON", "protocols": ["tcp"], "default": 3002, "internal": true,
+      "description": "Only Pulsar uses it, on this machine: console commands." }
+  ],
+
+  "install": { "steps": [
+    { "type": "steamcmd", "appId": 739590 },
+    { "type": "copyFileIfMissing", "from": "Configs/Network.eco.template", "to": "Configs/Network.eco" }
+  ] },
+  "update": { "steps": [ { "type": "steamcmd", "appId": 739590 } ] },
+
+  "runtime": {
+    "windows-x64": {
+      "executable": "EcoServer.exe",
+      "arguments": [
+        "-nogui",
+        { "if": "var.token", "then": ["-userToken={{var.token}}"], "else": ["-offline"] }
+      ],
+      "console": {
+        "mode": "pty",
+        "encoding": "utf-8",
+        "rcon": { "protocol": "source", "port": "rcon" }
+      }
+    },
+    "linux-x64": {
+      "executable": "EcoServer",
+      "libraryPath": ["."],
+      "arguments": [
+        "-nogui",
+        { "if": "var.token", "then": ["-userToken={{var.token}}"], "else": ["-offline"] }
+      ],
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8",
+        "rcon": { "protocol": "source", "port": "rcon" }
+      }
+    }
+  },
+
+  "configFiles": [
+    { "path": "Configs/Network.eco", "format": "json", "mode": "patch",
+      "set": {
+        "/GameServerPort": "{{port.game}}",
+        "/WebServerPort": "{{port.web}}",
+        "/SteamServerPort": "{{port.steam}}",
+        "/RconServerPort": "{{port.rcon}}",
+        "/RconIPAddress": "127.0.0.1",
+        "/RconPassword": "{{rcon.password}}",
+        "/UPnPEnabled": "false",
+        "/Name": "{{var.name}}",
+        "/DetailedDescription": "{{var.description}}",
+        "/Password": "{{var.password}}",
+        "/PublicServer": "{{var.public}}",
+        "/DefaultSlots": "{{var.slots}}"
+      },
+      "keepIfEmpty": ["/Name", "/DetailedDescription", "/PublicServer", "/DefaultSlots"] }
+  ],
+
+  "readiness": { "type": "logPattern", "pattern": "Server is ready, accepting player connections", "timeoutSeconds": 1800 },
+
+  "stop": {
+    "steps": [ { "type": "consoleCommand", "command": "exit" } ],
+    "timeoutSeconds": 300
+  },
+
+  "backup": {
+    "include": ["Storage/**", "Configs/**", "Mods/**"],
+    "exclude": ["Storage/Backup/**", "Mods/__core__/**"],
+    "save": { "commands": ["/manage save"], "confirmation": "You saved the world!", "timeoutSeconds": 300 }
+  },
+
+  "commands": {
+    "broadcast": "/manage announce {{message}}",
+    "players": {
+      "kick": "/manage kick {{player}}",
+      "ban": "/manage ban {{player}}",
+      "unban": "/manage unban {{player}}",
+      "whitelistAdd": "/manage whitelist {{player}}",
+      "whitelistRemove": "/manage unwhitelist {{player}}",
+      "adminAdd": "/manage admin {{player}}",
+      "adminRemove": "/manage removeadmin {{player}}"
+    }
+  }
+}

@@ -9714,6 +9714,57 @@
           "description": "Lo usa solo Pulsar, su questa macchina: comandi della console e lo spegnimento."
         }
       }
+    },
+    "eco": {
+      "description": "Server dedicato di Eco, installato in forma anonima con SteamCMD (circa 1 GB), con comandi via RCON. Senza token del server parte in modalità offline: entrano solo i giocatori con il gioco in modalità offline e non compare nell'elenco. Il mondo, i backup e le impostazioni si trovano nella cartella del server. Su Linux serve la libgdiplus di sistema, che l'installer dell'agente aggiunge.",
+      "variables": {
+        "token": {
+          "label": "Token del server",
+          "description": "Da play.eco, Account, Server Authentication (l'account deve possedere Eco). Con il token il server è online; senza, offline. Un token sbagliato impedisce al server di avviarsi."
+        },
+        "name": {
+          "label": "Nome del server",
+          "description": "Lascialo vuoto per mantenere quello di Configs/Network.eco."
+        },
+        "description": {
+          "label": "Descrizione",
+          "description": "Mostrata nell'elenco dei server."
+        },
+        "password": {
+          "label": "Password per entrare",
+          "description": "I giocatori ne hanno bisogno per entrare. Lasciala vuota per un server aperto."
+        },
+        "public": {
+          "label": "Elenco dei server",
+          "options": {
+            "true": "In elenco",
+            "false": "Non in elenco"
+          },
+          "description": "Comparire nell'elenco richiede un token del server. Il gioco di base non è in elenco."
+        },
+        "slots": {
+          "label": "Posti",
+          "description": "-1 è senza limite (quello del gioco)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Gioco",
+          "description": "I giocatori si collegano qui."
+        },
+        "web": {
+          "label": "Web",
+          "description": "La pagina web del server e le richieste dell'elenco dei server."
+        },
+        "steam": {
+          "label": "Steam",
+          "description": "Steam, quando il server è online."
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Lo usa solo Pulsar, su questa macchina: comandi della console."
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -9714,6 +9714,57 @@
           "description": "Seul Pulsar l'utilise, sur cette machine : commandes de console et l'arrêt."
         }
       }
+    },
+    "eco": {
+      "description": "Serveur dédié Eco, installé anonymement avec SteamCMD (environ 1 Go), avec des commandes par RCON. Sans jeton de serveur, il démarre hors ligne : seuls les joueurs dont le jeu est hors ligne peuvent rejoindre et il n'est pas listé. Son monde, ses sauvegardes et ses réglages se trouvent dans le dossier du serveur. Sous Linux, il lui faut la libgdiplus du système, que l'installateur de l'agent ajoute.",
+      "variables": {
+        "token": {
+          "label": "Jeton du serveur",
+          "description": "Depuis play.eco, Account, Server Authentication (le compte doit posséder Eco). Avec lui le serveur est en ligne ; sans lui, hors ligne. Un jeton erroné empêche le serveur de démarrer."
+        },
+        "name": {
+          "label": "Nom du serveur",
+          "description": "Laissez vide pour garder celui de Configs/Network.eco."
+        },
+        "description": {
+          "label": "Description",
+          "description": "Affichée dans la liste des serveurs."
+        },
+        "password": {
+          "label": "Mot de passe pour rejoindre",
+          "description": "Les joueurs en ont besoin pour rejoindre. Laissez vide pour un serveur ouvert."
+        },
+        "public": {
+          "label": "Liste des serveurs",
+          "options": {
+            "true": "Listé",
+            "false": "Non listé"
+          },
+          "description": "Être listé nécessite un jeton de serveur. Par défaut, le jeu n'est pas listé."
+        },
+        "slots": {
+          "label": "Places",
+          "description": "-1 est sans limite (celui du jeu)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici."
+        },
+        "web": {
+          "label": "Web",
+          "description": "La page web du serveur et les requêtes de la liste des serveurs."
+        },
+        "steam": {
+          "label": "Steam",
+          "description": "Steam, quand le serveur est en ligne."
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Seul Pulsar l'utilise, sur cette machine : commandes de console."
+        }
+      }
     }
   },
   "gameUpdates": {
