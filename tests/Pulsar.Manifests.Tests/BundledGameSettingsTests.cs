@@ -100,8 +100,8 @@ public sealed class BundledGameSettingsTests
         else
         {
             // Arma Reforger's file must have a name; AO 2027's name came with template 1.0.6, Icarus' with 1.2.0, ARK:
-            // Survival Evolved's, Vintage Story's, Factorio's, Barotrauma's, Avorion's, Eco's, Empyrion's and Myth of Empires' with their first: Pulsar never wrote one before.
-            Assert.Contains(game, (string[])["arma-reforger", "ao2027", "icarus", "ark-se", "vintage-story", "factorio", "barotrauma", "avorion", "eco", "empyrion", "myth-of-empires"]);
+            // Survival Evolved's, Vintage Story's, Factorio's, Barotrauma's, Avorion's, Eco's, Empyrion's and Myth of Empires' and Day of Defeat: Source's with their first: Pulsar never wrote one before.
+            Assert.Contains(game, (string[])["arma-reforger", "ao2027", "icarus", "ark-se", "vintage-story", "factorio", "barotrauma", "avorion", "eco", "empyrion", "myth-of-empires", "dods"]);
         }
     }
 

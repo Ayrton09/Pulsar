@@ -9894,6 +9894,159 @@
           "description": "이 컴퓨터에서 Pulsar만 사용합니다: 콘솔 명령, 저장, 종료."
         }
       }
+    },
+    "dods": {
+      "description": "Day of Defeat: Source 전용 서버(srcds). SteamCMD로 익명 설치합니다.",
+      "variables": {
+        "hostname": {
+          "label": "서버 이름",
+          "description": "비워 두면 게임 파일에 있는 이름(또는 게임 자체의 이름)을 사용합니다."
+        },
+        "map": {
+          "label": "시작 맵",
+          "description": "게임의 맵: dod_anzio, dod_argentan, dod_avalanche, dod_colmar, dod_donner, dod_flash, dod_jagd, dod_kalt, dod_palermo."
+        },
+        "maxPlayers": {
+          "label": "슬롯"
+        },
+        "password": {
+          "label": "접속 비밀번호",
+          "description": "참가하려면 필요합니다. 공개 서버로 두려면 비워 두세요."
+        },
+        "timeLimit": {
+          "label": "맵 제한 시간(분)",
+          "description": "맵이 바뀌기까지의 분. 0: 제한 없음(게임 기본값)."
+        },
+        "winLimit": {
+          "label": "승리 라운드 수",
+          "description": "맵이 끝나려면 팀이 이겨야 하는 라운드 수. 0: 제한 없음(게임 기본값)."
+        },
+        "friendlyFire": {
+          "label": "팀킬",
+          "description": "팀원끼리 피해를 줄 수 있습니다(게임 기본값: 끄기).",
+          "options": {
+            "1": "켬",
+            "0": "끔"
+          }
+        },
+        "limitTeams": {
+          "label": "팀 인원 차이 상한",
+          "description": "한 팀이 다른 팀보다 더 가질 수 있는 인원. 0: 제한 없음, 게임 기본값은 2."
+        },
+        "allowSpectators": {
+          "label": "관전자",
+          "options": {
+            "0": "허용 안 함",
+            "1": "허용"
+          }
+        },
+        "forceCamera": {
+          "label": "사망한 플레이어는 자기 팀만 관전",
+          "options": {
+            "0": "꺼짐",
+            "1": "켜짐"
+          }
+        },
+        "allTalk": {
+          "label": "전체 음성",
+          "description": "음성 채팅에서 양 팀이 서로의 목소리를 듣습니다.",
+          "options": {
+            "1": "켬",
+            "0": "끔"
+          }
+        },
+        "tags": {
+          "label": "서버 태그",
+          "description": "서버 목록에 표시되는 쉼표로 구분된 태그입니다."
+        },
+        "region": {
+          "label": "지역",
+          "description": "서버 목록에 표시되는 지역입니다.",
+          "options": {
+            "-1": "없음",
+            "0": "미국 동부",
+            "1": "미국 서부",
+            "2": "남미",
+            "3": "유럽",
+            "4": "아시아",
+            "5": "오스트레일리아",
+            "6": "중동",
+            "7": "아프리카",
+            "255": "월드"
+          }
+        },
+        "lan": {
+          "label": "LAN 전용",
+          "description": "인터넷에 공개되지 않으며 플레이어도 인증하지 않습니다.",
+          "options": {
+            "0": "끔",
+            "1": "켬"
+          }
+        },
+        "cheats": {
+          "label": "치트",
+          "description": "플레이어가 치트 명령어를 사용할 수 있습니다.",
+          "options": {
+            "0": "끔",
+            "1": "켬"
+          }
+        },
+        "downloadUrl": {
+          "label": "고속 다운로드 URL",
+          "description": "플레이어가 서버 대신 커스텀 맵과 파일을 내려받는 위치입니다."
+        },
+        "allowDownload": {
+          "label": "다운로드 허용",
+          "options": {
+            "1": "켬",
+            "0": "끔"
+          }
+        },
+        "pure": {
+          "label": "퓨어 서버",
+          "description": "클라이언트의 어떤 파일을 허용할지 정합니다.",
+          "options": {
+            "-1": "끔",
+            "0": "pure_server_minimal.txt만",
+            "1": "전체 규칙 + 화이트리스트",
+            "2": "전체 규칙"
+          }
+        },
+        "autoKick": {
+          "label": "잠수 및 팀킬 플레이어 추방",
+          "options": {
+            "1": "켜기",
+            "0": "끄기"
+          },
+          "description": "게임 기본값은 끄기입니다."
+        },
+        "bonusRound": {
+          "label": "보너스 라운드",
+          "options": {
+            "1": "켜기",
+            "0": "끄기"
+          },
+          "description": "라운드 사이에도 승자가 공격할 수 있습니다(게임 기본값: 켜기)."
+        },
+        "freezeCam": {
+          "label": "프리즈 캠",
+          "options": {
+            "1": "켜기",
+            "0": "끄기"
+          },
+          "description": "죽은 플레이어에게 자신을 죽인 상대를 보여 줍니다(게임 기본값: 켜기)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어는 UDP로 접속합니다. RCON은 같은 포트에서 TCP로 대기하며 이 컴퓨터의 Pulsar만 사용합니다."
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "할당하면 SourceTV가 활성화됩니다."
+        }
+      }
     }
   },
   "gameUpdates": {

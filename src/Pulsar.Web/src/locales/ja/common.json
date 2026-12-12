@@ -9894,6 +9894,159 @@
           "description": "このマシン上で Pulsar だけが使います: コンソールコマンド、保存、停止。"
         }
       }
+    },
+    "dods": {
+      "description": "Day of Defeat: Source の専用サーバー（srcds）。SteamCMD で匿名インストールします。",
+      "variables": {
+        "hostname": {
+          "label": "サーバー名",
+          "description": "空欄にするとゲームのファイルにある名前（またはゲーム自身の名前）を使います。"
+        },
+        "map": {
+          "label": "開始マップ",
+          "description": "ゲームのマップ: dod_anzio, dod_argentan, dod_avalanche, dod_colmar, dod_donner, dod_flash, dod_jagd, dod_kalt, dod_palermo。"
+        },
+        "maxPlayers": {
+          "label": "スロット数"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "参加するにはこのパスワードが必要です。公開サーバーにする場合は空のままにしてください。"
+        },
+        "timeLimit": {
+          "label": "マップの制限時間(分)",
+          "description": "マップが変わるまでの分数。0: 無制限 (ゲーム既定)。"
+        },
+        "winLimit": {
+          "label": "勝利ラウンド数",
+          "description": "マップ終了までにチームが勝つ必要があるラウンド数。0: 無制限 (ゲーム既定)。"
+        },
+        "friendlyFire": {
+          "label": "フレンドリーファイア",
+          "description": "味方同士でダメージを与えられます (ゲーム既定: オフ)。",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          }
+        },
+        "limitTeams": {
+          "label": "チーム人数差の上限",
+          "description": "片方のチームが相手より多く持てる人数。0: 無制限、ゲーム既定は 2。"
+        },
+        "allowSpectators": {
+          "label": "観戦者",
+          "options": {
+            "0": "不許可",
+            "1": "許可"
+          }
+        },
+        "forceCamera": {
+          "label": "死亡したプレイヤーは自チームのみ観戦",
+          "options": {
+            "0": "オフ",
+            "1": "オン"
+          }
+        },
+        "allTalk": {
+          "label": "オールトーク",
+          "description": "ボイスチャットで両チームの声が聞こえます。",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          }
+        },
+        "tags": {
+          "label": "サーバータグ",
+          "description": "サーバー一覧に表示される、カンマ区切りのタグです。"
+        },
+        "region": {
+          "label": "リージョン",
+          "description": "サーバー一覧に表示されるリージョンです。",
+          "options": {
+            "-1": "なし",
+            "0": "米国東部",
+            "1": "米国西部",
+            "2": "南米",
+            "3": "ヨーロッパ",
+            "4": "アジア",
+            "5": "オーストラリア",
+            "6": "中東",
+            "7": "アフリカ",
+            "255": "ワールド"
+          }
+        },
+        "lan": {
+          "label": "LAN 専用",
+          "description": "インターネットに公開されず、プレイヤーの認証も行われません。",
+          "options": {
+            "0": "オフ",
+            "1": "オン"
+          }
+        },
+        "cheats": {
+          "label": "チート",
+          "description": "プレイヤーがチートコマンドを使えます。",
+          "options": {
+            "0": "オフ",
+            "1": "オン"
+          }
+        },
+        "downloadUrl": {
+          "label": "高速ダウンロード URL",
+          "description": "プレイヤーがサーバーの代わりにカスタムマップやファイルをダウンロードする場所です。"
+        },
+        "allowDownload": {
+          "label": "ダウンロードを許可",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          }
+        },
+        "pure": {
+          "label": "ピュアサーバー",
+          "description": "クライアントのどのファイルを許可するかを決めます。",
+          "options": {
+            "-1": "オフ",
+            "0": "pure_server_minimal.txt のみ",
+            "1": "完全なルール+ホワイトリスト",
+            "2": "完全なルール"
+          }
+        },
+        "autoKick": {
+          "label": "放置やチームキルのプレイヤーをキック",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          },
+          "description": "ゲーム既定はオフです。"
+        },
+        "bonusRound": {
+          "label": "ボーナスラウンド",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          },
+          "description": "ラウンド間も勝者が攻撃できます (ゲーム既定: オン)。"
+        },
+        "freezeCam": {
+          "label": "フリーズカメラ",
+          "options": {
+            "1": "オン",
+            "0": "オフ"
+          },
+          "description": "倒されたプレイヤーに倒した相手の映像を表示します (ゲーム既定: オン)。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはUDPで接続します。RCONは同じポートでTCPを待ち受け、このマシン上のPulsarだけが使用します。"
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "割り当てるとSourceTVが有効になります。"
+        }
+      }
     }
   },
   "gameUpdates": {

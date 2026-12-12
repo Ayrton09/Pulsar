@@ -9894,6 +9894,159 @@
           "description": "Nur Pulsar nutzt ihn, auf diesem Rechner: Konsolenbefehle, Speichern und das Beenden."
         }
       }
+    },
+    "dods": {
+      "description": "Dedizierter Server für Day of Defeat: Source (srcds), anonym mit SteamCMD installiert.",
+      "variables": {
+        "hostname": {
+          "label": "Servername",
+          "description": "Leer lassen, um den Namen aus den Dateien des Spiels (oder seinen eigenen) zu behalten."
+        },
+        "map": {
+          "label": "Startkarte",
+          "description": "Die Karten des Spiels: dod_anzio, dod_argentan, dod_avalanche, dod_colmar, dod_donner, dod_flash, dod_jagd, dod_kalt, dod_palermo."
+        },
+        "maxPlayers": {
+          "label": "Slots"
+        },
+        "password": {
+          "label": "Beitrittspasswort",
+          "description": "Spieler brauchen es zum Beitreten. Leer lassen für einen öffentlichen Server."
+        },
+        "timeLimit": {
+          "label": "Zeitlimit pro Karte (Min.)",
+          "description": "Minuten bis zum Kartenwechsel. 0: kein Limit (der des Spiels)."
+        },
+        "winLimit": {
+          "label": "Siegesgrenze",
+          "description": "Runden, die ein Team gewinnen muss, um die Karte zu beenden. 0: kein Limit (der des Spiels)."
+        },
+        "friendlyFire": {
+          "label": "Friendly Fire",
+          "description": "Teamkameraden können sich verletzen (der des Spiels: aus).",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          }
+        },
+        "limitTeams": {
+          "label": "Max. Teamgrößenunterschied",
+          "description": "Wie viele Spieler ein Team mehr haben darf als das andere. 0: kein Limit; der des Spiels ist 2."
+        },
+        "allowSpectators": {
+          "label": "Zuschauer",
+          "options": {
+            "0": "Nicht erlaubt",
+            "1": "Erlaubt"
+          }
+        },
+        "forceCamera": {
+          "label": "Tote Spieler sehen nur ihr eigenes Team",
+          "options": {
+            "0": "Aus",
+            "1": "An"
+          }
+        },
+        "allTalk": {
+          "label": "All Talk",
+          "description": "Beide Teams hören sich im Sprachchat.",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          }
+        },
+        "tags": {
+          "label": "Server-Tags",
+          "description": "Durch Kommas getrennte Tags, die in der Serverliste angezeigt werden."
+        },
+        "region": {
+          "label": "Region",
+          "description": "Region, die in der Serverliste angezeigt wird.",
+          "options": {
+            "-1": "Keine",
+            "0": "USA Ost",
+            "1": "USA West",
+            "2": "Südamerika",
+            "3": "Europa",
+            "4": "Asien",
+            "5": "Australien",
+            "6": "Naher Osten",
+            "7": "Afrika",
+            "255": "Welt"
+          }
+        },
+        "lan": {
+          "label": "Nur LAN",
+          "description": "Wird nicht im Internet gelistet, und Spieler werden nicht authentifiziert.",
+          "options": {
+            "0": "Aus",
+            "1": "An"
+          }
+        },
+        "cheats": {
+          "label": "Cheats",
+          "description": "Spieler können Cheat-Befehle benutzen.",
+          "options": {
+            "0": "Aus",
+            "1": "An"
+          }
+        },
+        "downloadUrl": {
+          "label": "Fast-Download-URL",
+          "description": "Wo Spieler eigene Karten und Dateien statt vom Server herunterladen."
+        },
+        "allowDownload": {
+          "label": "Downloads erlauben",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          }
+        },
+        "pure": {
+          "label": "Pure-Server",
+          "description": "Welche Client-Dateien erlaubt sind.",
+          "options": {
+            "-1": "Aus",
+            "0": "Nur pure_server_minimal.txt",
+            "1": "Volle Regeln plus Whitelist",
+            "2": "Volle Regeln"
+          }
+        },
+        "autoKick": {
+          "label": "Untätige Spieler und Teamkiller kicken",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          },
+          "description": "Der des Spiels ist aus."
+        },
+        "bonusRound": {
+          "label": "Bonusrunde",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          },
+          "description": "Die Gewinner können zwischen den Runden noch angreifen (der des Spiels: an)."
+        },
+        "freezeCam": {
+          "label": "Freeze-Cam",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          },
+          "description": "Tote Spieler sehen ein Bild ihres Mörders (der des Spiels: an)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Spieler verbinden sich über UDP. RCON lauscht per TCP auf demselben Port und wird nur von Pulsar auf diesem Rechner genutzt."
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "Weisen Sie ihn zu, um SourceTV zu aktivieren."
+        }
+      }
     }
   },
   "gameUpdates": {

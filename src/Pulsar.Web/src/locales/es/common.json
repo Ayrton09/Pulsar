@@ -9894,6 +9894,159 @@
           "description": "Solo lo usa Pulsar, en esta máquina: comandos de consola, guardados y el apagado."
         }
       }
+    },
+    "dods": {
+      "description": "Servidor dedicado de Day of Defeat: Source (srcds), instalado de forma anónima con SteamCMD.",
+      "variables": {
+        "hostname": {
+          "label": "Nombre del servidor",
+          "description": "Dejalo vacío para usar el nombre que tengan los archivos del juego (o el del propio juego)."
+        },
+        "map": {
+          "label": "Mapa inicial",
+          "description": "Los mapas del juego: dod_anzio, dod_argentan, dod_avalanche, dod_colmar, dod_donner, dod_flash, dod_jagd, dod_kalt, dod_palermo."
+        },
+        "maxPlayers": {
+          "label": "Slots"
+        },
+        "password": {
+          "label": "Contraseña de acceso",
+          "description": "Los jugadores la necesitan para unirse. Dejala vacía para un servidor público."
+        },
+        "timeLimit": {
+          "label": "Límite de tiempo del mapa (min)",
+          "description": "Minutos antes de cambiar de mapa. 0: sin límite (lo del juego)."
+        },
+        "winLimit": {
+          "label": "Límite de victorias",
+          "description": "Rondas que un equipo tiene que ganar para terminar el mapa. 0: sin límite (lo del juego)."
+        },
+        "friendlyFire": {
+          "label": "Fuego amigo",
+          "description": "Los compañeros de equipo pueden herirse (lo del juego: desactivado).",
+          "options": {
+            "1": "Activado",
+            "0": "Desactivado"
+          }
+        },
+        "limitTeams": {
+          "label": "Diferencia máx. de tamaño entre equipos",
+          "description": "Cuántos jugadores más puede tener un equipo que el otro. 0: sin límite; lo del juego es 2."
+        },
+        "allowSpectators": {
+          "label": "Espectadores",
+          "options": {
+            "0": "No permitidos",
+            "1": "Permitidos"
+          }
+        },
+        "forceCamera": {
+          "label": "Los jugadores muertos solo ven a su equipo",
+          "options": {
+            "0": "Desactivado",
+            "1": "Activado"
+          }
+        },
+        "allTalk": {
+          "label": "Chat de voz global",
+          "description": "Ambos equipos se escuchan por el chat de voz.",
+          "options": {
+            "1": "Activado",
+            "0": "Desactivado"
+          }
+        },
+        "tags": {
+          "label": "Etiquetas del servidor",
+          "description": "Etiquetas separadas por comas que se muestran en la lista de servidores."
+        },
+        "region": {
+          "label": "Región",
+          "description": "Región que se muestra en la lista de servidores.",
+          "options": {
+            "-1": "Ninguna",
+            "0": "EE. UU. Este",
+            "1": "EE. UU. Oeste",
+            "2": "Sudamérica",
+            "3": "Europa",
+            "4": "Asia",
+            "5": "Australia",
+            "6": "Oriente Medio",
+            "7": "África",
+            "255": "Mundo"
+          }
+        },
+        "lan": {
+          "label": "Solo LAN",
+          "description": "No aparece en internet y los jugadores no se autentican.",
+          "options": {
+            "0": "Desactivado",
+            "1": "Activado"
+          }
+        },
+        "cheats": {
+          "label": "Trucos",
+          "description": "Los jugadores pueden usar comandos de trucos.",
+          "options": {
+            "0": "Desactivado",
+            "1": "Activado"
+          }
+        },
+        "downloadUrl": {
+          "label": "URL de descarga rápida",
+          "description": "Desde dónde descargan los jugadores mapas y archivos personalizados en lugar de hacerlo del servidor."
+        },
+        "allowDownload": {
+          "label": "Permitir descargas",
+          "options": {
+            "1": "Activado",
+            "0": "Desactivado"
+          }
+        },
+        "pure": {
+          "label": "Servidor pure",
+          "description": "Qué archivos de los clientes se permiten.",
+          "options": {
+            "-1": "Desactivado",
+            "0": "Solo pure_server_minimal.txt",
+            "1": "Reglas completas más lista blanca",
+            "2": "Reglas completas"
+          }
+        },
+        "autoKick": {
+          "label": "Expulsar jugadores inactivos o que matan compañeros",
+          "options": {
+            "1": "Activado",
+            "0": "Desactivado"
+          },
+          "description": "Lo del juego es desactivado."
+        },
+        "bonusRound": {
+          "label": "Ronda extra",
+          "options": {
+            "1": "Activado",
+            "0": "Desactivado"
+          },
+          "description": "Los ganadores todavía pueden atacar entre rondas (lo del juego: activado)."
+        },
+        "freezeCam": {
+          "label": "Cámara de muerte",
+          "options": {
+            "1": "Activado",
+            "0": "Desactivado"
+          },
+          "description": "Los jugadores muertos ven una toma de quien los mató (lo del juego: activado)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Juego",
+          "description": "Los jugadores se conectan por UDP. RCON escucha por TCP en el mismo puerto y solo lo usa Pulsar en esta máquina."
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "Asignalo para habilitar SourceTV."
+        }
+      }
     }
   },
   "gameUpdates": {

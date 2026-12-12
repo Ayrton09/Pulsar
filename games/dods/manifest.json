@@ -1,0 +1,639 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "dods",
+  "version": "1.0.0",
+  "name": "Day of Defeat: Source",
+  "description": "Day of Defeat: Source dedicated server (srcds), installed anonymously with SteamCMD.",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 4,
+    "minMemoryMb": 1024
+  },
+  "variables": [
+    {
+      "key": "hostname",
+      "label": "Server name",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[^\";]{1,64}$",
+      "description": "Leave it empty to keep the name set in the game's files (or the game's own)."
+    },
+    {
+      "key": "map",
+      "label": "Starting map",
+      "type": "string",
+      "default": "dod_anzio",
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_]{1,64}$",
+      "description": "The game's maps: dod_anzio, dod_argentan, dod_avalanche, dod_colmar, dod_donner, dod_flash, dod_jagd, dod_kalt, dod_palermo."
+    },
+    {
+      "key": "maxPlayers",
+      "label": "Slots",
+      "type": "integer",
+      "default": 24,
+      "min": 2,
+      "max": 32
+    },
+    {
+      "key": "password",
+      "label": "Join password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9_-]{1,32}$",
+      "description": "Players need it to join. Leave empty for a public server."
+    },
+    {
+      "key": "timeLimit",
+      "label": "Map time limit (min)",
+      "type": "integer",
+      "min": 0,
+      "max": 1440,
+      "description": "Minutes before the map changes. 0: no limit (the game's own)."
+    },
+    {
+      "key": "winLimit",
+      "label": "Win limit",
+      "type": "integer",
+      "min": 0,
+      "max": 100,
+      "description": "Rounds a team must win to end the map. 0: no limit (the game's own)."
+    },
+    {
+      "key": "friendlyFire",
+      "label": "Friendly fire",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "Teammates can hurt each other (the game's own: off)."
+    },
+    {
+      "key": "limitTeams",
+      "label": "Max team size difference",
+      "type": "integer",
+      "min": 0,
+      "max": 30,
+      "description": "How many more players one team may have than the other. 0: no limit; the game's own is 2."
+    },
+    {
+      "key": "allowSpectators",
+      "label": "Spectators",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "Allowed"
+        },
+        {
+          "value": "0",
+          "label": "Not allowed"
+        }
+      ]
+    },
+    {
+      "key": "forceCamera",
+      "label": "Dead players spectate own team only",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ]
+    },
+    {
+      "key": "autoKick",
+      "label": "Kick idle and team-killing players",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "The game's own is off."
+    },
+    {
+      "key": "bonusRound",
+      "label": "Bonus round",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "The winners can still attack between rounds (the game's own: on)."
+    },
+    {
+      "key": "freezeCam",
+      "label": "Freeze cam",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "Dead players see a shot of their killer (the game's own: on)."
+    },
+    {
+      "key": "allTalk",
+      "label": "All talk",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "Both teams hear each other on voice chat."
+    },
+    {
+      "key": "tags",
+      "label": "Server tags",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_,-]{1,128}$",
+      "description": "Comma-separated tags shown in the server browser."
+    },
+    {
+      "key": "region",
+      "label": "Region",
+      "type": "enum",
+      "options": [
+        {
+          "value": "-1",
+          "label": "None"
+        },
+        {
+          "value": "0",
+          "label": "US East"
+        },
+        {
+          "value": "1",
+          "label": "US West"
+        },
+        {
+          "value": "2",
+          "label": "South America"
+        },
+        {
+          "value": "3",
+          "label": "Europe"
+        },
+        {
+          "value": "4",
+          "label": "Asia"
+        },
+        {
+          "value": "5",
+          "label": "Australia"
+        },
+        {
+          "value": "6",
+          "label": "Middle East"
+        },
+        {
+          "value": "7",
+          "label": "Africa"
+        },
+        {
+          "value": "255",
+          "label": "World"
+        }
+      ],
+      "description": "Region shown in the server browser."
+    },
+    {
+      "key": "lan",
+      "label": "LAN only",
+      "type": "enum",
+      "options": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": "Not listed on the internet and players are not authenticated."
+    },
+    {
+      "key": "cheats",
+      "label": "Cheats",
+      "type": "enum",
+      "options": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": "Players can use cheat commands."
+    },
+    {
+      "key": "downloadUrl",
+      "label": "Fast download URL",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,=%-]{1,190}$",
+      "description": "Where players download custom maps and files instead of the server."
+    },
+    {
+      "key": "allowDownload",
+      "label": "Allow downloads",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ]
+    },
+    {
+      "key": "pure",
+      "label": "Pure server",
+      "type": "enum",
+      "options": [
+        {
+          "value": "-1",
+          "label": "Off"
+        },
+        {
+          "value": "0",
+          "label": "pure_server_minimal.txt only"
+        },
+        {
+          "value": "1",
+          "label": "Full rules plus whitelist"
+        },
+        {
+          "value": "2",
+          "label": "Full rules"
+        }
+      ],
+      "description": "Which client files are allowed."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "udp"
+      ],
+      "default": 27015,
+      "description": "Players connect over UDP. RCON listens on TCP on the same port and is only used by Pulsar on this machine."
+    },
+    {
+      "name": "tv",
+      "label": "SourceTV",
+      "protocols": [
+        "udp"
+      ],
+      "default": 27020,
+      "required": false,
+      "description": "Assign it to enable SourceTV."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 232290
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 232290
+      }
+    ]
+  },
+  "runtime": {
+    "windows-x64": {
+      "executable": "srcds.exe",
+      "arguments": [
+        "-game",
+        "dod",
+        "-console",
+        "-condebug",
+        "-nocrashdialog",
+        "-ip",
+        "{{port.game.ip}}",
+        "-port",
+        "{{port.game}}",
+        {
+          "if": "port.tv",
+          "then": [
+            "+tv_enable",
+            "1",
+            "+tv_port",
+            "{{port.tv}}"
+          ]
+        },
+        "+maxplayers",
+        "{{var.maxPlayers}}",
+        "+map",
+        "{{var.map}}",
+        "+rcon_password",
+        "{{rcon.password}}",
+        "+sv_rcon_maxfailures",
+        "5",
+        "+sv_rcon_banpenalty",
+        "30"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "logfile+rcon",
+        "logFile": "dod/console.log",
+        "rcon": {
+          "protocol": "source",
+          "port": "game"
+        },
+        "sensitiveCommandPrefixes": [
+          "rcon_password",
+          "sv_password"
+        ]
+      }
+    },
+    "linux-x64": {
+      "executable": "srcds_linux",
+      "libraryPath": [
+        "bin"
+      ],
+      "arguments": [
+        "-game",
+        "dod",
+        "-console",
+        "-condebug",
+        "-ip",
+        "{{port.game.ip}}",
+        "-port",
+        "{{port.game}}",
+        {
+          "if": "port.tv",
+          "then": [
+            "+tv_enable",
+            "1",
+            "+tv_port",
+            "{{port.tv}}"
+          ]
+        },
+        "+maxplayers",
+        "{{var.maxPlayers}}",
+        "+map",
+        "{{var.map}}",
+        "+rcon_password",
+        "{{rcon.password}}",
+        "+sv_rcon_maxfailures",
+        "5",
+        "+sv_rcon_banpenalty",
+        "30"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "logfile+rcon",
+        "logFile": "dod/console.log",
+        "rcon": {
+          "protocol": "source",
+          "port": "game"
+        },
+        "sensitiveCommandPrefixes": [
+          "rcon_password",
+          "sv_password"
+        ]
+      }
+    }
+  },
+  "configFiles": [
+    {
+      "path": "dod/cfg/server.cfg",
+      "format": "source-cfg",
+      "mode": "patch",
+      "set": {
+        "hostname": "{{var.hostname}}",
+        "sv_password": "{{var.password}}",
+        "rcon_password": "",
+        "mp_timelimit": "{{var.timeLimit}}",
+        "mp_winlimit": "{{var.winLimit}}",
+        "mp_friendlyfire": "{{var.friendlyFire}}",
+        "mp_limitteams": "{{var.limitTeams}}",
+        "mp_allowspectators": "{{var.allowSpectators}}",
+        "mp_forcecamera": "{{var.forceCamera}}",
+        "mp_autokick": "{{var.autoKick}}",
+        "dod_bonusround": "{{var.bonusRound}}",
+        "dod_freezecam": "{{var.freezeCam}}",
+        "sv_alltalk": "{{var.allTalk}}",
+        "sv_tags": "{{var.tags}}",
+        "sv_region": "{{var.region}}",
+        "sv_lan": "{{var.lan}}",
+        "sv_cheats": "{{var.cheats}}",
+        "sv_downloadurl": "{{var.downloadUrl}}",
+        "sv_allowdownload": "{{var.allowDownload}}",
+        "sv_pure": "{{var.pure}}"
+      },
+      "keepIfEmpty": [
+        "hostname",
+        "mp_timelimit",
+        "mp_winlimit",
+        "mp_friendlyfire",
+        "mp_limitteams",
+        "mp_allowspectators",
+        "mp_forcecamera",
+        "mp_autokick",
+        "dod_bonusround",
+        "dod_freezecam",
+        "sv_alltalk",
+        "sv_tags",
+        "sv_region",
+        "sv_lan",
+        "sv_cheats",
+        "sv_downloadurl",
+        "sv_allowdownload",
+        "sv_pure"
+      ]
+    }
+  ],
+  "query": {
+    "protocol": "a2s",
+    "port": "game"
+  },
+  "readiness": {
+    "type": "rcon",
+    "timeoutSeconds": 180
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "rconCommand",
+        "command": "quit"
+      }
+    ],
+    "timeoutSeconds": 5
+  },
+  "backup": {
+    "include": [
+      "dod/cfg/**",
+      "dod/addons/**",
+      "dod/custom/**",
+      "dod/maps/**",
+      "dod/download/**"
+    ],
+    "exclude": [
+      "**/*.log",
+      "**/*.dmp"
+    ]
+  },
+  "commands": {
+    "broadcast": "say {{message}}",
+    "players": {
+      "kick": "kick \"{{player}}\"",
+      "spaces": true
+    }
+  },
+  "addons": [
+    {
+      "key": "metamod",
+      "name": "Metamod:Source",
+      "license": "zlib",
+      "url": "https://www.metamodsource.net/",
+      "description": "Plugin loader SourceMod and other server plugins run on: its latest stable release.",
+      "source": {
+        "type": "githubRelease",
+        "repo": "alliedmodders/metamod-source",
+        "asset": "^mmsource-[0-9.]+-git[0-9]+-windows\\.zip$",
+        "linuxAsset": "^mmsource-[0-9.]+-git[0-9]+-linux\\.tar\\.gz$"
+      },
+      "target": "dod",
+      "conflicts": [
+        "metamod-dev"
+      ]
+    },
+    {
+      "key": "metamod-dev",
+      "name": "Metamod:Source (development build)",
+      "license": "zlib",
+      "url": "https://www.metamodsource.net/",
+      "description": "The latest development build of Metamod:Source (its 2.0 line), for Metamod plugins that need it. SourceMod does not load on it: it runs on the stable release.",
+      "source": {
+        "type": "githubRelease",
+        "repo": "alliedmodders/metamod-source",
+        "asset": "^mmsource-2\\.0\\.0-git[0-9]+-windows\\.zip$",
+        "linuxAsset": "^mmsource-2\\.0\\.0-git[0-9]+-linux\\.tar\\.gz$",
+        "prerelease": true
+      },
+      "target": "dod"
+    },
+    {
+      "key": "sourcemod",
+      "name": "SourceMod",
+      "license": "GPL-3.0",
+      "url": "https://www.sourcemod.net/",
+      "description": "Admin menu, commands, bans and SourcePawn plugins: its latest stable release. Plugins go in addons/sourcemod/plugins; admins in addons/sourcemod/configs/admins_simple.ini, which updates keep.",
+      "source": {
+        "type": "githubRelease",
+        "repo": "alliedmodders/sourcemod",
+        "asset": "^sourcemod-[0-9.]+-git[0-9]+-windows\\.zip$",
+        "linuxAsset": "^sourcemod-[0-9.]+-git[0-9]+-linux\\.tar\\.gz$"
+      },
+      "target": "dod",
+      "requires": [
+        "metamod"
+      ],
+      "conflicts": [
+        "sourcemod-dev"
+      ],
+      "keep": [
+        "addons/sourcemod/configs/admins.cfg",
+        "addons/sourcemod/configs/admins_simple.ini",
+        "addons/sourcemod/configs/admin_groups.cfg",
+        "addons/sourcemod/configs/admin_overrides.cfg",
+        "addons/sourcemod/configs/adminmenu_custom.txt",
+        "addons/sourcemod/configs/banreasons.txt",
+        "addons/sourcemod/configs/core.cfg",
+        "addons/sourcemod/configs/databases.cfg",
+        "addons/sourcemod/configs/maplists.cfg",
+        "cfg/sourcemod/sourcemod.cfg"
+      ]
+    },
+    {
+      "key": "sourcemod-dev",
+      "name": "SourceMod (development build)",
+      "license": "GPL-3.0",
+      "url": "https://www.sourcemod.net/",
+      "description": "The latest development build of SourceMod (its 1.13 line), for plugins that need it or a game update its stable release does not handle yet.",
+      "source": {
+        "type": "githubRelease",
+        "repo": "alliedmodders/sourcemod",
+        "asset": "^sourcemod-1\\.13\\.0-git[0-9]+-windows\\.zip$",
+        "linuxAsset": "^sourcemod-1\\.13\\.0-git[0-9]+-linux\\.tar\\.gz$",
+        "prerelease": true
+      },
+      "target": "dod",
+      "requires": [
+        "metamod"
+      ],
+      "keep": [
+        "addons/sourcemod/configs/admins.cfg",
+        "addons/sourcemod/configs/admins_simple.ini",
+        "addons/sourcemod/configs/admin_groups.cfg",
+        "addons/sourcemod/configs/admin_overrides.cfg",
+        "addons/sourcemod/configs/adminmenu_custom.txt",
+        "addons/sourcemod/configs/banreasons.txt",
+        "addons/sourcemod/configs/core.cfg",
+        "addons/sourcemod/configs/databases.cfg",
+        "addons/sourcemod/configs/maplists.cfg",
+        "cfg/sourcemod/sourcemod.cfg"
+      ]
+    }
+  ]
+}
