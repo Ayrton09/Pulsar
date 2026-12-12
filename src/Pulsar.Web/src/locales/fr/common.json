@@ -9631,6 +9631,89 @@
           "description": "Le jeu l'ouvre à côté du port de connexion directe."
         }
       }
+    },
+    "avorion": {
+      "description": "Serveur dédié Avorion, installé anonymement avec SteamCMD, avec des commandes par RCON. La galaxie (ses sauvegardes et server.ini) se trouve dans le dossier galaxy du serveur.",
+      "variables": {
+        "galaxy": {
+          "label": "Galaxie",
+          "description": "Le dossier de la galaxie dans galaxy/. Un autre nom démarre une nouvelle galaxie ; l'ancienne est conservée."
+        },
+        "name": {
+          "label": "Nom du serveur",
+          "description": "Laissez vide pour garder celui de server.ini (celui du jeu : Avorion Server)."
+        },
+        "description": {
+          "label": "Description",
+          "description": "Affichée dans la liste des serveurs."
+        },
+        "password": {
+          "label": "Mot de passe pour rejoindre",
+          "description": "Les joueurs en ont besoin pour rejoindre. Laissez vide pour un serveur ouvert."
+        },
+        "maxPlayers": {
+          "label": "Places",
+          "description": "Un administrateur de plus peut toujours rejoindre. Le jeu déconseille d'avoir beaucoup de joueurs sur un même serveur."
+        },
+        "listed": {
+          "label": "Liste des serveurs",
+          "options": {
+            "true": "Listé",
+            "false": "Non listé"
+          },
+          "description": "Non listé : les joueurs rejoignent par l'adresse."
+        },
+        "difficulty": {
+          "label": "Difficulté",
+          "options": {
+            "-3": "Débutant",
+            "-2": "Facile",
+            "-1": "Normal",
+            "0": "Vétéran",
+            "1": "Expert",
+            "2": "Hardcore",
+            "3": "Démentiel"
+          },
+          "description": "Celle du jeu est Vétéran."
+        },
+        "pvp": {
+          "label": "Les joueurs se blessent entre eux",
+          "options": {
+            "true": "Activé",
+            "false": "Désactivé"
+          }
+        },
+        "collisionDamage": {
+          "label": "Dégâts de collision",
+          "description": "0 désactive, 1 est complet (celui du jeu)."
+        },
+        "saveInterval": {
+          "label": "Sauvegarde auto toutes les (s)",
+          "description": "Celui du jeu est 600."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici quand le réseau Steam n'est pas utilisé."
+        },
+        "query": {
+          "label": "Requêtes",
+          "description": "La liste des serveurs du jeu interroge ici."
+        },
+        "steam_query": {
+          "label": "Steam query",
+          "description": "Réseau Steam : les joueurs se connectent par ce port."
+        },
+        "steam_master": {
+          "label": "Steam master",
+          "description": "La liste des serveurs de Steam."
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Seul Pulsar l'utilise, sur cette machine : commandes de console et l'arrêt."
+        }
+      }
     }
   },
   "gameUpdates": {

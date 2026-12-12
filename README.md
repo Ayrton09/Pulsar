@@ -136,6 +136,7 @@ Korean and Simplified Chinese**: each user picks theirs in My account (until the
 | Satisfactory | SteamCMD | the game's API | | yes |
 | Barotrauma | SteamCMD | console | | yes |
 | Core Keeper | SteamCMD | log | | with a virtual display |
+| Avorion | SteamCMD | console + RCON | | yes |
 | Minecraft: Java Edition | Mojang's server, the version you choose | console | Paper, Purpur, Folia, Fabric, Forge, NeoForge; Modrinth and CurseForge mods and modpacks; game rules | yes |
 | Minecraft: Bedrock Edition | Mojang's server (signed by Microsoft), the version you choose or the preview | console | game rules | yes |
 

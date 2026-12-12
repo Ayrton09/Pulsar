@@ -9631,6 +9631,89 @@
           "description": "游戏会在直接连接端口旁边打开它。"
         }
       }
+    },
+    "avorion": {
+      "description": "Avorion 专用服务器，通过 SteamCMD 匿名安装，命令经由 RCON 发送。星系（存档和 server.ini）位于服务器的 galaxy 文件夹中。",
+      "variables": {
+        "galaxy": {
+          "label": "星系",
+          "description": "galaxy/ 中的星系文件夹。换一个名称会开始新的星系，旧的星系会保留。"
+        },
+        "name": {
+          "label": "服务器名称",
+          "description": "留空则保留 server.ini 中的名称（游戏默认：Avorion Server）。"
+        },
+        "description": {
+          "label": "描述",
+          "description": "显示在服务器列表中。"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家加入时需要此密码。留空则为开放服务器。"
+        },
+        "maxPlayers": {
+          "label": "人数上限",
+          "description": "始终可以多进入一名管理员。游戏不建议在同一服务器上容纳太多玩家。"
+        },
+        "listed": {
+          "label": "服务器列表",
+          "options": {
+            "true": "列出",
+            "false": "不列出"
+          },
+          "description": "不列出时，玩家通过地址加入。"
+        },
+        "difficulty": {
+          "label": "难度",
+          "options": {
+            "-3": "新手",
+            "-2": "简单",
+            "-1": "普通",
+            "0": "老兵",
+            "1": "专家",
+            "2": "硬核",
+            "3": "疯狂"
+          },
+          "description": "游戏默认为老兵。"
+        },
+        "pvp": {
+          "label": "玩家互相伤害",
+          "options": {
+            "true": "开启",
+            "false": "关闭"
+          }
+        },
+        "collisionDamage": {
+          "label": "碰撞伤害",
+          "description": "0 为无伤害，1 为完全伤害（游戏默认）。"
+        },
+        "saveInterval": {
+          "label": "自动保存间隔（秒）",
+          "description": "游戏默认为 600。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "不使用 Steam 网络时，玩家连接此端口。"
+        },
+        "query": {
+          "label": "查询",
+          "description": "游戏的服务器列表在此查询。"
+        },
+        "steam_query": {
+          "label": "Steam 查询",
+          "description": "Steam 网络：玩家通过此端口连接。"
+        },
+        "steam_master": {
+          "label": "Steam 主服务器",
+          "description": "Steam 服务器列表。"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "仅 Pulsar 在本机使用：控制台命令和停止。"
+        }
+      }
     }
   },
   "gameUpdates": {

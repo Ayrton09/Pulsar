@@ -1,0 +1,139 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "avorion",
+  "version": "1.0.0",
+  "name": "Avorion",
+  "description": "Avorion dedicated server, installed anonymously with SteamCMD, with commands over RCON. The galaxy (its saves and server.ini) lives in the galaxy folder of the server.",
+  "authors": ["Pulsar contributors"],
+  "platforms": ["windows-x64", "linux-x64"],
+
+  "requirements": { "minDiskGb": 5, "minMemoryMb": 4096 },
+
+  "variables": [
+    { "key": "galaxy", "label": "Galaxy", "type": "string", "default": "avorion_galaxy", "maxLength": 32, "pattern": "^[A-Za-z0-9_-]{1,32}$",
+      "description": "The galaxy's folder in galaxy/. Another name starts a new galaxy; the old one stays." },
+    { "key": "name", "label": "Server name", "type": "string", "maxLength": 64, "pattern": "^[^\\r\\n#;]{1,64}$",
+      "description": "Leave it empty to keep the one in server.ini (the game's own: Avorion Server)." },
+    { "key": "description", "label": "Description", "type": "string", "maxLength": 200, "pattern": "^[^\\r\\n#;]{1,200}$",
+      "description": "Shown in the server list." },
+    { "key": "password", "label": "Join password", "type": "string", "secret": true, "maxLength": 32, "pattern": "^[^\\r\\n#; ]{1,32}$",
+      "description": "Players need it to join. Leave empty for an open server." },
+    { "key": "maxPlayers", "label": "Slots", "type": "integer", "default": 10, "min": 1, "max": 100,
+      "description": "One more admin can always join. The game advises against many players on one server." },
+    { "key": "listed", "label": "Server list", "type": "enum",
+      "options": [ { "value": "true", "label": "Listed" }, { "value": "false", "label": "Not listed" } ],
+      "description": "Not listed: players join by address." },
+    { "key": "difficulty", "label": "Difficulty", "type": "enum",
+      "options": [
+        { "value": "-3", "label": "Beginner" }, { "value": "-2", "label": "Easy" }, { "value": "-1", "label": "Normal" },
+        { "value": "0", "label": "Veteran" }, { "value": "1", "label": "Expert" }, { "value": "2", "label": "Hardcore" }, { "value": "3", "label": "Insane" }
+      ],
+      "description": "The game's own is Veteran." },
+    { "key": "pvp", "label": "Players damage each other", "type": "enum",
+      "options": [ { "value": "true", "label": "On" }, { "value": "false", "label": "Off" } ] },
+    { "key": "collisionDamage", "label": "Collision damage", "type": "number", "min": 0, "max": 1,
+      "description": "0 is off, 1 is full (the game's own)." },
+    { "key": "saveInterval", "label": "Autosave every (s)", "type": "integer", "min": 60, "max": 7200,
+      "description": "The game's own is 600." }
+  ],
+
+  "ports": [
+    { "name": "game", "label": "Game", "protocols": ["udp", "tcp"], "default": 27000,
+      "description": "Players connect here when Steam networking is not used." },
+    { "name": "query", "label": "Query", "protocols": ["udp"], "default": 27003, "description": "The game's server list asks here." },
+    { "name": "steam_query", "label": "Steam query", "protocols": ["udp"], "default": 27020, "description": "Steam networking: players connect through it." },
+    { "name": "steam_master", "label": "Steam master", "protocols": ["udp"], "default": 27021, "description": "Steam's server list." },
+    { "name": "rcon", "label": "RCON", "protocols": ["tcp"], "default": 27015, "internal": true,
+      "description": "Only Pulsar uses it, on this machine: console commands and the stop." }
+  ],
+
+  "install": { "steps": [
+    { "type": "steamcmd", "appId": 565060 },
+    { "type": "ensureDirectory", "path": "galaxy" }
+  ] },
+  "update": { "steps": [ { "type": "steamcmd", "appId": 565060 } ] },
+
+  "runtime": {
+    "windows-x64": {
+      "executable": "bin/AvorionServer.exe",
+      "arguments": [
+        "--datapath", "galaxy",
+        "--galaxy-name", "{{var.galaxy}}",
+        "--port", "{{port.game}}",
+        "--query-port", "{{port.query}}",
+        "--steam-query-port", "{{port.steam_query}}",
+        "--steam-master-port", "{{port.steam_master}}"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8",
+        "rcon": { "protocol": "source", "port": "rcon" },
+        "sensitiveCommandPrefixes": ["rcon"]
+      }
+    },
+    "linux-x64": {
+      "executable": "bin/AvorionServer",
+      "libraryPath": ["linux64"],
+      "arguments": [
+        "--datapath", "galaxy",
+        "--galaxy-name", "{{var.galaxy}}",
+        "--port", "{{port.game}}",
+        "--query-port", "{{port.query}}",
+        "--steam-query-port", "{{port.steam_query}}",
+        "--steam-master-port", "{{port.steam_master}}"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8",
+        "rcon": { "protocol": "source", "port": "rcon" },
+        "sensitiveCommandPrefixes": ["rcon"]
+      }
+    }
+  },
+
+  "configFiles": [
+    { "path": "galaxy/{{var.galaxy}}/server.ini", "format": "unreal-ini", "mode": "patch",
+      "section": "Networking",
+      "set": { "rconIp": "127.0.0.1", "rconPassword": "{{rcon.password}}", "rconPort": "{{port.rcon}}", "isListed": "{{var.listed}}" },
+      "keepIfEmpty": ["isListed"] },
+    { "path": "galaxy/{{var.galaxy}}/server.ini", "format": "unreal-ini", "mode": "patch",
+      "section": "System",
+      "set": { "backupsPath": "galaxy-backups", "saveInterval": "{{var.saveInterval}}" },
+      "keepIfEmpty": ["saveInterval"] },
+    { "path": "galaxy/{{var.galaxy}}/server.ini", "format": "unreal-ini", "mode": "patch",
+      "section": "Administration",
+      "set": { "name": "{{var.name}}", "description": "{{var.description}}", "password": "{{var.password}}", "maxPlayers": "{{var.maxPlayers}}" },
+      "keepIfEmpty": ["name", "description"] },
+    { "path": "galaxy/{{var.galaxy}}/server.ini", "format": "unreal-ini", "mode": "patch",
+      "section": "Game",
+      "set": { "Difficulty": "{{var.difficulty}}", "PlayerToPlayerDamage": "{{var.pvp}}", "CollisionDamage": "{{var.collisionDamage}}" },
+      "keepIfEmpty": ["Difficulty", "PlayerToPlayerDamage", "CollisionDamage"] }
+  ],
+
+  "readiness": { "type": "rcon", "timeoutSeconds": 600 },
+
+  "stop": {
+    "steps": [ { "type": "rconCommand", "command": "/save" }, { "type": "rconCommand", "command": "/stop" } ],
+    "timeoutSeconds": 120
+  },
+
+  "backup": {
+    "include": ["galaxy/**"],
+    "exclude": ["galaxy/*/serverlog *.txt", "galaxy/*/server-stats *.csv"],
+    "save": { "commands": ["/save"], "confirmation": "All sectors saved successfully", "timeoutSeconds": 120 }
+  },
+
+  "commands": {
+    "broadcast": "/say {{message}}",
+    "players": {
+      "kick": "/kick {{player}}",
+      "ban": "/ban {{player}}",
+      "unban": "/unban {{player}}",
+      "adminAdd": "/admin -a {{player}}",
+      "adminRemove": "/admin -r {{player}}"
+    }
+  }
+}

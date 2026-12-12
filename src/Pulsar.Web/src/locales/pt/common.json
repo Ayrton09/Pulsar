@@ -9631,6 +9631,89 @@
           "description": "O jogo a abre ao lado da porta de conexão direta."
         }
       }
+    },
+    "avorion": {
+      "description": "Servidor dedicado de Avorion, instalado anonimamente com o SteamCMD, com comandos por RCON. A galáxia (seus saves e o server.ini) fica na pasta galaxy do servidor.",
+      "variables": {
+        "galaxy": {
+          "label": "Galáxia",
+          "description": "A pasta da galáxia dentro de galaxy/. Outro nome começa uma galáxia nova; a anterior fica guardada."
+        },
+        "name": {
+          "label": "Nome do servidor",
+          "description": "Deixe vazio para manter o do server.ini (o do jogo: Avorion Server)."
+        },
+        "description": {
+          "label": "Descrição",
+          "description": "Aparece na lista de servidores."
+        },
+        "password": {
+          "label": "Senha para entrar",
+          "description": "Os jogadores precisam dela para entrar. Deixe vazia para um servidor aberto."
+        },
+        "maxPlayers": {
+          "label": "Vagas",
+          "description": "Sempre pode entrar mais um administrador. O jogo desaconselha muitos jogadores no mesmo servidor."
+        },
+        "listed": {
+          "label": "Lista de servidores",
+          "options": {
+            "true": "Na lista",
+            "false": "Fora da lista"
+          },
+          "description": "Fora da lista: os jogadores entram pelo endereço."
+        },
+        "difficulty": {
+          "label": "Dificuldade",
+          "options": {
+            "-3": "Iniciante",
+            "-2": "Fácil",
+            "-1": "Normal",
+            "0": "Veterano",
+            "1": "Especialista",
+            "2": "Hardcore",
+            "3": "Insano"
+          },
+          "description": "A do jogo é Veterano."
+        },
+        "pvp": {
+          "label": "Jogadores causam dano entre si",
+          "options": {
+            "true": "Ativado",
+            "false": "Desativado"
+          }
+        },
+        "collisionDamage": {
+          "label": "Dano por colisão",
+          "description": "0 é sem dano, 1 é completo (o do jogo)."
+        },
+        "saveInterval": {
+          "label": "Salvamento automático a cada (s)",
+          "description": "O do jogo é 600."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jogo",
+          "description": "Os jogadores se conectam aqui quando a rede da Steam não é usada."
+        },
+        "query": {
+          "label": "Consultas",
+          "description": "A lista de servidores do jogo consulta aqui."
+        },
+        "steam_query": {
+          "label": "Steam query",
+          "description": "Rede da Steam: os jogadores se conectam por esta porta."
+        },
+        "steam_master": {
+          "label": "Steam master",
+          "description": "A lista de servidores da Steam."
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Só o Pulsar usa, nesta máquina: comandos do console e o desligamento."
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -9631,6 +9631,89 @@
           "description": "ゲームがダイレクト接続ポートの隣に開きます。"
         }
       }
+    },
+    "avorion": {
+      "description": "Avorion の専用サーバー。SteamCMD で匿名インストールし、コマンドは RCON で送ります。銀河 (セーブと server.ini) はサーバーの galaxy フォルダーにあります。",
+      "variables": {
+        "galaxy": {
+          "label": "銀河",
+          "description": "galaxy/ 内の銀河のフォルダー。別の名前にすると新しい銀河が始まり、以前の銀河は残ります。"
+        },
+        "name": {
+          "label": "サーバー名",
+          "description": "空のままにすると server.ini の名前 (ゲーム既定: Avorion Server) のままになります。"
+        },
+        "description": {
+          "label": "説明",
+          "description": "サーバー一覧に表示されます。"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "参加にはこのパスワードが必要です。空にすると誰でも参加できます。"
+        },
+        "maxPlayers": {
+          "label": "スロット数",
+          "description": "管理者はさらに 1 人いつでも参加できます。ゲームは 1 台のサーバーに多くのプレイヤーを入れることを推奨していません。"
+        },
+        "listed": {
+          "label": "サーバー一覧",
+          "options": {
+            "true": "掲載する",
+            "false": "掲載しない"
+          },
+          "description": "掲載しない場合、プレイヤーはアドレスで参加します。"
+        },
+        "difficulty": {
+          "label": "難易度",
+          "options": {
+            "-3": "ビギナー",
+            "-2": "イージー",
+            "-1": "ノーマル",
+            "0": "ベテラン",
+            "1": "エキスパート",
+            "2": "ハードコア",
+            "3": "インセイン"
+          },
+          "description": "ゲーム既定はベテランです。"
+        },
+        "pvp": {
+          "label": "プレイヤー同士のダメージ",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          }
+        },
+        "collisionDamage": {
+          "label": "衝突ダメージ",
+          "description": "0 はダメージなし、1 は最大 (ゲーム既定)。"
+        },
+        "saveInterval": {
+          "label": "自動保存の間隔 (秒)",
+          "description": "ゲーム既定は 600 です。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "Steam ネットワークを使わないとき、プレイヤーはここに接続します。"
+        },
+        "query": {
+          "label": "クエリ",
+          "description": "ゲームのサーバー一覧がここに問い合わせます。"
+        },
+        "steam_query": {
+          "label": "Steam クエリ",
+          "description": "Steam ネットワーク: プレイヤーはこのポート経由で接続します。"
+        },
+        "steam_master": {
+          "label": "Steam マスター",
+          "description": "Steam のサーバー一覧。"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "このマシン上で Pulsar だけが使います: コンソールコマンドと停止。"
+        }
+      }
     }
   },
   "gameUpdates": {

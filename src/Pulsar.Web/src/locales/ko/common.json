@@ -9631,6 +9631,89 @@
           "description": "게임이 직접 연결 포트 바로 옆에 엽니다."
         }
       }
+    },
+    "avorion": {
+      "description": "Avorion 전용 서버입니다. SteamCMD로 익명 설치되며 명령은 RCON으로 보냅니다. 은하(저장 데이터와 server.ini)는 서버의 galaxy 폴더에 있습니다.",
+      "variables": {
+        "galaxy": {
+          "label": "은하",
+          "description": "galaxy/ 안의 은하 폴더입니다. 다른 이름을 쓰면 새 은하가 시작되고 이전 은하는 그대로 남습니다."
+        },
+        "name": {
+          "label": "서버 이름",
+          "description": "비워 두면 server.ini의 이름(게임 기본값: Avorion Server)이 유지됩니다."
+        },
+        "description": {
+          "label": "설명",
+          "description": "서버 목록에 표시됩니다."
+        },
+        "password": {
+          "label": "참가 비밀번호",
+          "description": "플레이어가 참가하려면 필요합니다. 비워 두면 누구나 참가할 수 있습니다."
+        },
+        "maxPlayers": {
+          "label": "슬롯",
+          "description": "관리자 한 명은 항상 추가로 참가할 수 있습니다. 게임은 한 서버에 많은 플레이어를 두는 것을 권장하지 않습니다."
+        },
+        "listed": {
+          "label": "서버 목록",
+          "options": {
+            "true": "목록에 표시",
+            "false": "목록에 표시 안 함"
+          },
+          "description": "목록에 표시하지 않으면 플레이어는 주소로 참가합니다."
+        },
+        "difficulty": {
+          "label": "난이도",
+          "options": {
+            "-3": "초보자",
+            "-2": "쉬움",
+            "-1": "보통",
+            "0": "베테랑",
+            "1": "전문가",
+            "2": "하드코어",
+            "3": "광기"
+          },
+          "description": "게임 기본값은 베테랑입니다."
+        },
+        "pvp": {
+          "label": "플레이어 간 피해",
+          "options": {
+            "true": "켜기",
+            "false": "끄기"
+          }
+        },
+        "collisionDamage": {
+          "label": "충돌 피해",
+          "description": "0은 피해 없음, 1은 최대(게임 기본값)입니다."
+        },
+        "saveInterval": {
+          "label": "자동 저장 간격(초)",
+          "description": "게임 기본값은 600입니다."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "Steam 네트워크를 쓰지 않을 때 플레이어가 여기로 접속합니다."
+        },
+        "query": {
+          "label": "쿼리",
+          "description": "게임의 서버 목록이 여기로 조회합니다."
+        },
+        "steam_query": {
+          "label": "Steam 쿼리",
+          "description": "Steam 네트워크: 플레이어가 이 포트를 통해 접속합니다."
+        },
+        "steam_master": {
+          "label": "Steam 마스터",
+          "description": "Steam 서버 목록."
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "이 컴퓨터에서 Pulsar만 사용합니다: 콘솔 명령과 종료."
+        }
+      }
     }
   },
   "gameUpdates": {
