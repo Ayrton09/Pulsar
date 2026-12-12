@@ -1060,6 +1060,9 @@ afterwards:
 "RateLimiting": { "Auth": { "EnrollPermitLimit": 200 } }
 ```
 
+Agents also sign in at most 120 times a minute from one address (`AgentPermitLimit`), which only hundreds of nodes
+behind one address restarting together reach.
+
 ### What the installer downloads
 
 Only what the machine lacks, only over HTTPS (TLS 1.2 or later, following redirects to HTTPS addresses only, with

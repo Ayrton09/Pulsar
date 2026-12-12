@@ -52,6 +52,9 @@ public sealed class AuthRateLimitOptions
     /// <summary>Agent enrollments per minute from one address (<c>RateLimiting:Auth:EnrollPermitLimit</c>).</summary>
     public int EnrollPermitLimit { get; set; } = 10;
 
+    /// <summary>Agent sign-ins (challenges and tokens) per minute from one address (<c>RateLimiting:Auth:AgentPermitLimit</c>).</summary>
+    public int AgentPermitLimit { get; set; } = 120;
+
     /// <summary>
     /// Requests per minute from one address to the anonymous routes that read the database: the session check every page
     /// load makes and readiness (<c>RateLimiting:Auth:AnonymousPermitLimit</c>).
@@ -289,9 +292,9 @@ internal static class ApiServiceCollectionExtensions
             throw new InvalidOperationException($"{DownloadsOptions.SectionName}:ConcurrentPerAddress and PerAddressPerHour must be at least 1.");
         }
 
-        if (limits.ApiKeyPermitLimit < 1 || limits.ApiKeyLookupPermitLimit < 1)
+        if (limits.ApiKeyPermitLimit < 1 || limits.ApiKeyLookupPermitLimit < 1 || limits.AgentPermitLimit < 1)
         {
-            throw new InvalidOperationException($"{AuthRateLimitOptions.SectionName}:ApiKeyPermitLimit and ApiKeyLookupPermitLimit must be at least 1.");
+            throw new InvalidOperationException($"{AuthRateLimitOptions.SectionName}:ApiKeyPermitLimit, ApiKeyLookupPermitLimit and AgentPermitLimit must be at least 1.");
         }
 
         // Each API key has its own budget (a script in a loop must not slow the panel down), checked before the key is
@@ -315,7 +318,7 @@ internal static class ApiServiceCollectionExtensions
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.EnrollPermitLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
             options.AddPolicy(AgentEndpoints.AuthRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
                 ClientAddress.PartitionOf(context.Connection.RemoteIpAddress),
-                _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = limits.AgentPermitLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
             // Per node, whoever asks: each answer is the agent listing its machine's ports.
             options.AddPolicy(NodeEndpoints.PortsInUseRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
                 context.GetRouteValue("id")?.ToString() ?? "",

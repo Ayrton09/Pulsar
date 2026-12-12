@@ -103,6 +103,7 @@ public class PulsarApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("ConnectionStrings:Pulsar", _database?.ConnectionString ?? "Host=database-tests-disabled");
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "1000");
         builder.UseSetting("RateLimiting:Auth:EnrollPermitLimit", "1000"); // a test class enrolls an agent per test
+        builder.UseSetting("RateLimiting:Auth:AgentPermitLimit", "1000"); // and signs each in (TemplateImportTests: dozens a minute)
         builder.UseSetting("RateLimiting:Auth:AnonymousPermitLimit", "100000"); // every client starts with the session check
         builder.UseSetting("RateLimiting:Auth:FailedPasswordCheckTime", "00:00:00"); // SftpSignInTimingTests sees it
         builder.UseSetting("DataProtection:KeysPath", KeysDirectory);
