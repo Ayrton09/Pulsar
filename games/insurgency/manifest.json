@@ -1,0 +1,547 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "insurgency",
+  "version": "1.0.0",
+  "name": "Insurgency (2014)",
+  "description": "Insurgency (2014) dedicated server (srcds), installed anonymously with SteamCMD. Cooperative modes (checkpoint, hunt, outpost, survival, conquer) need a _coop map; each mode's own config sets its rounds and rules.",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 12,
+    "minMemoryMb": 2048
+  },
+  "variables": [
+    {
+      "key": "hostname",
+      "label": "Server name",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[^\";]{1,64}$",
+      "description": "Leave it empty to keep the name set in the game's files (or the game's own)."
+    },
+    {
+      "key": "map",
+      "label": "Starting map",
+      "type": "string",
+      "default": "market",
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_]{1,64}$",
+      "description": "The game's maps: buhriz, contact, district, drycanal, embassy, heights, kandagal, market, ministry, panj, peak, revolt, siege, sinjar, station, tell, uprising, verticality (most with _coop and _night versions)."
+    },
+    {
+      "key": "mode",
+      "label": "Mode",
+      "type": "enum",
+      "default": "push",
+      "options": [
+        {
+          "value": "push",
+          "label": "Push"
+        },
+        {
+          "value": "firefight",
+          "label": "Firefight"
+        },
+        {
+          "value": "skirmish",
+          "label": "Skirmish"
+        },
+        {
+          "value": "occupy",
+          "label": "Occupy"
+        },
+        {
+          "value": "ambush",
+          "label": "Ambush"
+        },
+        {
+          "value": "flashpoint",
+          "label": "Flashpoint"
+        },
+        {
+          "value": "infiltrate",
+          "label": "Infiltrate"
+        },
+        {
+          "value": "strike",
+          "label": "Strike"
+        },
+        {
+          "value": "battle",
+          "label": "Battle"
+        },
+        {
+          "value": "elimination",
+          "label": "Elimination"
+        },
+        {
+          "value": "vendetta",
+          "label": "Vendetta"
+        },
+        {
+          "value": "checkpoint",
+          "label": "Checkpoint (coop)"
+        },
+        {
+          "value": "hunt",
+          "label": "Hunt (coop)"
+        },
+        {
+          "value": "outpost",
+          "label": "Outpost (coop)"
+        },
+        {
+          "value": "survival",
+          "label": "Survival (coop)"
+        },
+        {
+          "value": "conquer",
+          "label": "Conquer (coop)"
+        }
+      ],
+      "description": "Cooperative modes need a _coop map (ministry_coop)."
+    },
+    {
+      "key": "maxPlayers",
+      "label": "Slots",
+      "type": "integer",
+      "default": 24,
+      "min": 2,
+      "max": 49
+    },
+    {
+      "key": "password",
+      "label": "Join password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9_-]{1,32}$",
+      "description": "Players need it to join. Leave empty for a public server."
+    },
+    {
+      "key": "coopLobby",
+      "label": "Coop players",
+      "type": "integer",
+      "min": 1,
+      "max": 16,
+      "description": "How many players a cooperative game takes (the game's own: 6)."
+    },
+    {
+      "key": "botDifficulty",
+      "label": "Bot difficulty",
+      "type": "enum",
+      "options": [
+        {
+          "value": "0",
+          "label": "Easy"
+        },
+        {
+          "value": "1",
+          "label": "Normal"
+        },
+        {
+          "value": "2",
+          "label": "Hard"
+        },
+        {
+          "value": "3",
+          "label": "Impossible"
+        }
+      ],
+      "description": "The game's own is Normal."
+    },
+    {
+      "key": "allTalk",
+      "label": "All talk",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "Both teams hear each other on voice chat (the game's own: on)."
+    },
+    {
+      "key": "voteKick",
+      "label": "Vote kick",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ],
+      "description": "Players can vote to kick a player (the game's own: on)."
+    },
+    {
+      "key": "idleKick",
+      "label": "Kick idle players after (min)",
+      "type": "integer",
+      "min": 0,
+      "max": 120,
+      "description": "0 never kicks them (the game's own)."
+    },
+    {
+      "key": "tags",
+      "label": "Server tags",
+      "type": "string",
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9_,-]{1,128}$",
+      "description": "Comma-separated tags shown in the server browser."
+    },
+    {
+      "key": "region",
+      "label": "Region",
+      "type": "enum",
+      "options": [
+        {
+          "value": "-1",
+          "label": "None"
+        },
+        {
+          "value": "0",
+          "label": "US East"
+        },
+        {
+          "value": "1",
+          "label": "US West"
+        },
+        {
+          "value": "2",
+          "label": "South America"
+        },
+        {
+          "value": "3",
+          "label": "Europe"
+        },
+        {
+          "value": "4",
+          "label": "Asia"
+        },
+        {
+          "value": "5",
+          "label": "Australia"
+        },
+        {
+          "value": "6",
+          "label": "Middle East"
+        },
+        {
+          "value": "7",
+          "label": "Africa"
+        },
+        {
+          "value": "255",
+          "label": "World"
+        }
+      ],
+      "description": "Region shown in the server browser."
+    },
+    {
+      "key": "lan",
+      "label": "LAN only",
+      "type": "enum",
+      "options": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": "Not listed on the internet and players are not authenticated."
+    },
+    {
+      "key": "cheats",
+      "label": "Cheats",
+      "type": "enum",
+      "options": [
+        {
+          "value": "0",
+          "label": "Off"
+        },
+        {
+          "value": "1",
+          "label": "On"
+        }
+      ],
+      "description": "Players can use cheat commands."
+    },
+    {
+      "key": "downloadUrl",
+      "label": "Fast download URL",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^https?://[A-Za-z0-9._~:/?#@!$&'()*+,=%-]{1,190}$",
+      "description": "Where players download custom maps and files instead of the server."
+    },
+    {
+      "key": "allowDownload",
+      "label": "Allow downloads",
+      "type": "enum",
+      "options": [
+        {
+          "value": "1",
+          "label": "On"
+        },
+        {
+          "value": "0",
+          "label": "Off"
+        }
+      ]
+    },
+    {
+      "key": "pure",
+      "label": "Pure server",
+      "type": "enum",
+      "options": [
+        {
+          "value": "-1",
+          "label": "Off"
+        },
+        {
+          "value": "0",
+          "label": "pure_server_minimal.txt only"
+        },
+        {
+          "value": "1",
+          "label": "Full rules plus whitelist"
+        },
+        {
+          "value": "2",
+          "label": "Full rules"
+        }
+      ],
+      "description": "Which client files are allowed."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "udp"
+      ],
+      "default": 27015,
+      "description": "Players connect over UDP. RCON listens on TCP on the same port and is only used by Pulsar on this machine."
+    },
+    {
+      "name": "tv",
+      "label": "SourceTV",
+      "protocols": [
+        "udp"
+      ],
+      "default": 27020,
+      "required": false,
+      "description": "Assign it to enable SourceTV."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 237410
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 237410
+      }
+    ]
+  },
+  "runtime": {
+    "windows-x64": {
+      "executable": "srcds_x64.exe",
+      "arguments": [
+        "-game",
+        "insurgency",
+        "-console",
+        "-condebug",
+        "-nocrashdialog",
+        "-ip",
+        "{{port.game.ip}}",
+        "-port",
+        "{{port.game}}",
+        {
+          "if": "port.tv",
+          "then": [
+            "+tv_enable",
+            "1",
+            "+tv_port",
+            "{{port.tv}}"
+          ]
+        },
+        "+maxplayers",
+        "{{var.maxPlayers}}",
+        "+map",
+        "{{var.map}}",
+        "{{var.mode}}",
+        "+rcon_password",
+        "{{rcon.password}}",
+        "+sv_rcon_maxfailures",
+        "5",
+        "+sv_rcon_banpenalty",
+        "30"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "logfile+rcon",
+        "logFile": "insurgency/console.log",
+        "rcon": {
+          "protocol": "source",
+          "port": "game"
+        },
+        "sensitiveCommandPrefixes": [
+          "rcon_password",
+          "sv_password"
+        ]
+      }
+    },
+    "linux-x64": {
+      "executable": "srcds_linux",
+      "libraryPath": [
+        "bin",
+        "."
+      ],
+      "arguments": [
+        "-game",
+        "insurgency",
+        "-console",
+        "-condebug",
+        "-ip",
+        "{{port.game.ip}}",
+        "-port",
+        "{{port.game}}",
+        {
+          "if": "port.tv",
+          "then": [
+            "+tv_enable",
+            "1",
+            "+tv_port",
+            "{{port.tv}}"
+          ]
+        },
+        "+maxplayers",
+        "{{var.maxPlayers}}",
+        "+map",
+        "{{var.map}}",
+        "{{var.mode}}",
+        "+rcon_password",
+        "{{rcon.password}}",
+        "+sv_rcon_maxfailures",
+        "5",
+        "+sv_rcon_banpenalty",
+        "30"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "logfile+rcon",
+        "logFile": "insurgency/console.log",
+        "rcon": {
+          "protocol": "source",
+          "port": "game"
+        },
+        "sensitiveCommandPrefixes": [
+          "rcon_password",
+          "sv_password"
+        ]
+      }
+    }
+  },
+  "configFiles": [
+    {
+      "path": "insurgency/cfg/server.cfg",
+      "format": "source-cfg",
+      "mode": "patch",
+      "set": {
+        "hostname": "{{var.hostname}}",
+        "sv_password": "{{var.password}}",
+        "rcon_password": "",
+        "mp_coop_lobbysize": "{{var.coopLobby}}",
+        "ins_bot_difficulty": "{{var.botDifficulty}}",
+        "sv_alltalk": "{{var.allTalk}}",
+        "sv_vote_issue_kick_allowed": "{{var.voteKick}}",
+        "mp_autokick_idlers": "{{var.idleKick}}",
+        "sv_tags": "{{var.tags}}",
+        "sv_region": "{{var.region}}",
+        "sv_lan": "{{var.lan}}",
+        "sv_cheats": "{{var.cheats}}",
+        "sv_downloadurl": "{{var.downloadUrl}}",
+        "sv_allowdownload": "{{var.allowDownload}}",
+        "sv_pure": "{{var.pure}}"
+      },
+      "keepIfEmpty": [
+        "hostname",
+        "mp_coop_lobbysize",
+        "ins_bot_difficulty",
+        "sv_alltalk",
+        "sv_vote_issue_kick_allowed",
+        "mp_autokick_idlers",
+        "sv_tags",
+        "sv_region",
+        "sv_lan",
+        "sv_cheats",
+        "sv_downloadurl",
+        "sv_allowdownload",
+        "sv_pure"
+      ]
+    }
+  ],
+  "query": {
+    "protocol": "a2s",
+    "port": "game"
+  },
+  "readiness": {
+    "type": "rcon",
+    "timeoutSeconds": 180
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "rconCommand",
+        "command": "quit"
+      }
+    ],
+    "timeoutSeconds": 5
+  },
+  "backup": {
+    "include": [
+      "insurgency/cfg/**",
+      "insurgency/addons/**",
+      "insurgency/custom/**",
+      "insurgency/maps/**",
+      "insurgency/download/**"
+    ],
+    "exclude": [
+      "**/*.log",
+      "**/*.dmp"
+    ]
+  },
+  "commands": {
+    "broadcast": "say {{message}}",
+    "players": {
+      "kick": "kick \"{{player}}\"",
+      "spaces": true
+    }
+  }
+}

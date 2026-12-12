@@ -10047,6 +10047,149 @@
           "description": "Attribuez-le pour activer SourceTV."
         }
       }
+    },
+    "insurgency": {
+      "description": "Serveur dédié Insurgency (2014) (srcds), installé anonymement avec SteamCMD. Les modes coopératifs (checkpoint, hunt, outpost, survival, conquer) demandent une carte _coop ; la configuration de chaque mode fixe ses manches et ses règles.",
+      "variables": {
+        "hostname": {
+          "label": "Nom du serveur",
+          "description": "Laissez vide pour garder le nom des fichiers du jeu (ou celui du jeu)."
+        },
+        "maxPlayers": {
+          "label": "Slots"
+        },
+        "password": {
+          "label": "Mot de passe d'accès",
+          "description": "Les joueurs en ont besoin pour rejoindre le serveur. Laissez vide pour un serveur public."
+        },
+        "allTalk": {
+          "label": "Chat vocal global",
+          "description": "Les deux équipes s'entendent dans le chat vocal (celui du jeu : activé).",
+          "options": {
+            "1": "Activé",
+            "0": "Désactivé"
+          }
+        },
+        "tags": {
+          "label": "Étiquettes du serveur",
+          "description": "Étiquettes séparées par des virgules, affichées dans la liste des serveurs."
+        },
+        "region": {
+          "label": "Région",
+          "description": "Région affichée dans la liste des serveurs.",
+          "options": {
+            "-1": "Aucune",
+            "0": "États-Unis Est",
+            "1": "États-Unis Ouest",
+            "2": "Amérique du Sud",
+            "3": "Europe",
+            "4": "Asie",
+            "5": "Australie",
+            "6": "Moyen-Orient",
+            "7": "Afrique",
+            "255": "Monde"
+          }
+        },
+        "lan": {
+          "label": "LAN uniquement",
+          "description": "Non listé sur Internet et les joueurs ne sont pas authentifiés.",
+          "options": {
+            "0": "Désactivé",
+            "1": "Activé"
+          }
+        },
+        "cheats": {
+          "label": "Triche",
+          "description": "Les joueurs peuvent utiliser les commandes de triche.",
+          "options": {
+            "0": "Désactivé",
+            "1": "Activé"
+          }
+        },
+        "downloadUrl": {
+          "label": "URL de téléchargement rapide",
+          "description": "Où les joueurs téléchargent les cartes et fichiers personnalisés au lieu du serveur."
+        },
+        "allowDownload": {
+          "label": "Autoriser les téléchargements",
+          "options": {
+            "1": "Activé",
+            "0": "Désactivé"
+          }
+        },
+        "pure": {
+          "label": "Serveur pure",
+          "description": "Quels fichiers des clients sont autorisés.",
+          "options": {
+            "-1": "Désactivé",
+            "0": "pure_server_minimal.txt uniquement",
+            "1": "Règles complètes plus liste blanche",
+            "2": "Règles complètes"
+          }
+        },
+        "map": {
+          "label": "Carte de départ",
+          "description": "Les cartes du jeu : buhriz, contact, district, drycanal, embassy, heights, kandagal, market, ministry, panj, peak, revolt, siege, sinjar, station, tell, uprising, verticality (la plupart en versions _coop et _night)."
+        },
+        "mode": {
+          "label": "Mode",
+          "options": {
+            "push": "Push",
+            "firefight": "Firefight",
+            "skirmish": "Skirmish",
+            "occupy": "Occupy",
+            "ambush": "Ambush",
+            "flashpoint": "Flashpoint",
+            "infiltrate": "Infiltrate",
+            "strike": "Strike",
+            "battle": "Battle",
+            "elimination": "Elimination",
+            "vendetta": "Vendetta",
+            "checkpoint": "Checkpoint (coop)",
+            "hunt": "Hunt (coop)",
+            "outpost": "Outpost (coop)",
+            "survival": "Survival (coop)",
+            "conquer": "Conquer (coop)"
+          },
+          "description": "Les modes coopératifs demandent une carte _coop (ministry_coop)."
+        },
+        "coopLobby": {
+          "label": "Joueurs en coop",
+          "description": "Combien de joueurs une partie coopérative accepte (celui du jeu : 6)."
+        },
+        "botDifficulty": {
+          "label": "Difficulté des bots",
+          "options": {
+            "0": "Facile",
+            "1": "Normal",
+            "2": "Difficile",
+            "3": "Impossible"
+          },
+          "description": "Celle du jeu est Normal."
+        },
+        "voteKick": {
+          "label": "Vote d'expulsion",
+          "options": {
+            "1": "Activé",
+            "0": "Désactivé"
+          },
+          "description": "Les joueurs peuvent voter pour expulser quelqu'un (celui du jeu : activé)."
+        },
+        "idleKick": {
+          "label": "Expulser les inactifs après (min)",
+          "description": "0 ne les expulse jamais (celui du jeu)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent en UDP. RCON écoute en TCP sur le même port et n'est utilisé que par Pulsar sur cette machine."
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "Attribuez-le pour activer SourceTV."
+        }
+      }
     }
   },
   "gameUpdates": {

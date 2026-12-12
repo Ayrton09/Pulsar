@@ -10047,6 +10047,149 @@
           "description": "分配后即可启用 SourceTV。"
         }
       }
+    },
+    "insurgency": {
+      "description": "Insurgency (2014) 专用服务器（srcds），通过 SteamCMD 匿名安装。合作模式（checkpoint、hunt、outpost、survival、conquer）需要 _coop 地图；每个模式的配置决定其回合和规则。",
+      "variables": {
+        "hostname": {
+          "label": "服务器名称",
+          "description": "留空则使用游戏文件中的名称（或游戏自带的名称）。"
+        },
+        "maxPlayers": {
+          "label": "玩家名额"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家需要它才能加入。留空则为公开服务器。"
+        },
+        "allTalk": {
+          "label": "全员语音",
+          "description": "双方在语音聊天中可以互相听到（游戏默认：开启）。",
+          "options": {
+            "1": "开",
+            "0": "关"
+          }
+        },
+        "tags": {
+          "label": "服务器标签",
+          "description": "显示在服务器列表中的标签,以逗号分隔。"
+        },
+        "region": {
+          "label": "地区",
+          "description": "显示在服务器列表中的地区。",
+          "options": {
+            "-1": "无",
+            "0": "美国东部",
+            "1": "美国西部",
+            "2": "南美洲",
+            "3": "欧洲",
+            "4": "亚洲",
+            "5": "澳大利亚",
+            "6": "中东",
+            "7": "非洲",
+            "255": "世界"
+          }
+        },
+        "lan": {
+          "label": "仅限局域网",
+          "description": "不会在互联网上列出,玩家也不会被验证。",
+          "options": {
+            "0": "关",
+            "1": "开"
+          }
+        },
+        "cheats": {
+          "label": "作弊",
+          "description": "玩家可以使用作弊命令。",
+          "options": {
+            "0": "关",
+            "1": "开"
+          }
+        },
+        "downloadUrl": {
+          "label": "快速下载 URL",
+          "description": "玩家下载自定义地图和文件的地址(不经过服务器)。"
+        },
+        "allowDownload": {
+          "label": "允许下载",
+          "options": {
+            "1": "开",
+            "0": "关"
+          }
+        },
+        "pure": {
+          "label": "纯净服务器",
+          "description": "允许哪些客户端文件。",
+          "options": {
+            "-1": "关",
+            "0": "仅 pure_server_minimal.txt",
+            "1": "完整规则加白名单",
+            "2": "完整规则"
+          }
+        },
+        "map": {
+          "label": "初始地图",
+          "description": "游戏的地图：buhriz、contact、district、drycanal、embassy、heights、kandagal、market、ministry、panj、peak、revolt、siege、sinjar、station、tell、uprising、verticality（多数有 _coop 和 _night 版本）。"
+        },
+        "mode": {
+          "label": "模式",
+          "options": {
+            "push": "Push",
+            "firefight": "Firefight",
+            "skirmish": "Skirmish",
+            "occupy": "Occupy",
+            "ambush": "Ambush",
+            "flashpoint": "Flashpoint",
+            "infiltrate": "Infiltrate",
+            "strike": "Strike",
+            "battle": "Battle",
+            "elimination": "Elimination",
+            "vendetta": "Vendetta",
+            "checkpoint": "Checkpoint（合作）",
+            "hunt": "Hunt（合作）",
+            "outpost": "Outpost（合作）",
+            "survival": "Survival（合作）",
+            "conquer": "Conquer（合作）"
+          },
+          "description": "合作模式需要 _coop 地图（ministry_coop）。"
+        },
+        "coopLobby": {
+          "label": "合作人数",
+          "description": "一局合作游戏容纳的玩家数（游戏默认：6）。"
+        },
+        "botDifficulty": {
+          "label": "机器人难度",
+          "options": {
+            "0": "简单",
+            "1": "普通",
+            "2": "困难",
+            "3": "不可能"
+          },
+          "description": "游戏默认为普通。"
+        },
+        "voteKick": {
+          "label": "投票踢人",
+          "options": {
+            "1": "开启",
+            "0": "关闭"
+          },
+          "description": "玩家可以投票踢出某人（游戏默认：开启）。"
+        },
+        "idleKick": {
+          "label": "挂机多久后踢出（分钟）",
+          "description": "0 为从不踢出（游戏默认）。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家通过 UDP 连接。RCON 在同一端口上通过 TCP 监听，仅由本机上的 Pulsar 使用。"
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "分配后即可启用 SourceTV。"
+        }
+      }
     }
   },
   "gameUpdates": {

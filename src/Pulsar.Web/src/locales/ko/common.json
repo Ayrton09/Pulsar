@@ -10047,6 +10047,149 @@
           "description": "할당하면 SourceTV가 활성화됩니다."
         }
       }
+    },
+    "insurgency": {
+      "description": "Insurgency (2014) 전용 서버(srcds)입니다. SteamCMD로 익명 설치됩니다. 협동 모드(checkpoint, hunt, outpost, survival, conquer)는 _coop 맵이 필요하며, 각 모드의 설정이 라운드와 규칙을 정합니다.",
+      "variables": {
+        "hostname": {
+          "label": "서버 이름",
+          "description": "비워 두면 게임 파일에 있는 이름(또는 게임 자체의 이름)을 사용합니다."
+        },
+        "maxPlayers": {
+          "label": "슬롯"
+        },
+        "password": {
+          "label": "접속 비밀번호",
+          "description": "참가하려면 필요합니다. 공개 서버로 두려면 비워 두세요."
+        },
+        "allTalk": {
+          "label": "전체 음성",
+          "description": "두 팀이 음성 채팅으로 서로 듣습니다(게임 기본값: 켜기).",
+          "options": {
+            "1": "켬",
+            "0": "끔"
+          }
+        },
+        "tags": {
+          "label": "서버 태그",
+          "description": "서버 목록에 표시되는 쉼표로 구분된 태그입니다."
+        },
+        "region": {
+          "label": "지역",
+          "description": "서버 목록에 표시되는 지역입니다.",
+          "options": {
+            "-1": "없음",
+            "0": "미국 동부",
+            "1": "미국 서부",
+            "2": "남미",
+            "3": "유럽",
+            "4": "아시아",
+            "5": "오스트레일리아",
+            "6": "중동",
+            "7": "아프리카",
+            "255": "월드"
+          }
+        },
+        "lan": {
+          "label": "LAN 전용",
+          "description": "인터넷에 공개되지 않으며 플레이어도 인증하지 않습니다.",
+          "options": {
+            "0": "끔",
+            "1": "켬"
+          }
+        },
+        "cheats": {
+          "label": "치트",
+          "description": "플레이어가 치트 명령어를 사용할 수 있습니다.",
+          "options": {
+            "0": "끔",
+            "1": "켬"
+          }
+        },
+        "downloadUrl": {
+          "label": "고속 다운로드 URL",
+          "description": "플레이어가 서버 대신 커스텀 맵과 파일을 내려받는 위치입니다."
+        },
+        "allowDownload": {
+          "label": "다운로드 허용",
+          "options": {
+            "1": "켬",
+            "0": "끔"
+          }
+        },
+        "pure": {
+          "label": "퓨어 서버",
+          "description": "클라이언트의 어떤 파일을 허용할지 정합니다.",
+          "options": {
+            "-1": "끔",
+            "0": "pure_server_minimal.txt만",
+            "1": "전체 규칙 + 화이트리스트",
+            "2": "전체 규칙"
+          }
+        },
+        "map": {
+          "label": "시작 맵",
+          "description": "게임의 맵: buhriz, contact, district, drycanal, embassy, heights, kandagal, market, ministry, panj, peak, revolt, siege, sinjar, station, tell, uprising, verticality(대부분 _coop, _night 버전 있음)."
+        },
+        "mode": {
+          "label": "모드",
+          "options": {
+            "push": "Push",
+            "firefight": "Firefight",
+            "skirmish": "Skirmish",
+            "occupy": "Occupy",
+            "ambush": "Ambush",
+            "flashpoint": "Flashpoint",
+            "infiltrate": "Infiltrate",
+            "strike": "Strike",
+            "battle": "Battle",
+            "elimination": "Elimination",
+            "vendetta": "Vendetta",
+            "checkpoint": "Checkpoint (협동)",
+            "hunt": "Hunt (협동)",
+            "outpost": "Outpost (협동)",
+            "survival": "Survival (협동)",
+            "conquer": "Conquer (협동)"
+          },
+          "description": "협동 모드는 _coop 맵(ministry_coop)이 필요합니다."
+        },
+        "coopLobby": {
+          "label": "협동 인원",
+          "description": "협동 게임에 참가할 수 있는 인원(게임 기본값: 6)."
+        },
+        "botDifficulty": {
+          "label": "봇 난이도",
+          "options": {
+            "0": "쉬움",
+            "1": "보통",
+            "2": "어려움",
+            "3": "불가능"
+          },
+          "description": "게임 기본값은 보통입니다."
+        },
+        "voteKick": {
+          "label": "추방 투표",
+          "options": {
+            "1": "켜기",
+            "0": "끄기"
+          },
+          "description": "플레이어가 투표로 추방할 수 있습니다(게임 기본값: 켜기)."
+        },
+        "idleKick": {
+          "label": "잠수 추방까지(분)",
+          "description": "0은 추방하지 않습니다(게임 기본값)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어는 UDP로 접속합니다. RCON은 같은 포트에서 TCP로 대기하며 이 컴퓨터의 Pulsar만 사용합니다."
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "할당하면 SourceTV가 활성화됩니다."
+        }
+      }
     }
   },
   "gameUpdates": {
