@@ -62,6 +62,28 @@ public sealed class TelnetConsoleTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task EmpyrionsWordsLogOnAndAnswer()
+    {
+        var endpoint = Serve(password: "s3cret", empyrion: true);
+
+        await using var session = await new TelnetConsoleConnector().ConnectAsync(endpoint, ProcessIdentity.CurrentUser, TestContext.Current.CancellationToken);
+
+        Assert.Equal("Players connected (0)", await session.ExecuteAsync("plys", TestContext.Current.CancellationToken));
+        Assert.Equal(["s3cret", "plys"], _received);
+    }
+
+    [Fact]
+    public async Task EmpyrionsWrongPasswordIsRefusedNotRetried()
+    {
+        var endpoint = Serve(password: "s3cret", empyrion: true) with { Password = "wrong" };
+
+        var error = await Assert.ThrowsAsync<RconException>(() => new TelnetConsoleConnector().ConnectAsync(endpoint, ProcessIdentity.CurrentUser, TestContext.Current.CancellationToken));
+
+        Assert.True(error.AuthenticationFailed);
+        Assert.Equal(["wrong"], _received);
+    }
+
+    [Fact]
     public async Task ThePasswordGoesOnlyToAProcessRunningAsTheServersAccount()
     {
         var endpoint = Serve(password: "s3cret");
@@ -112,14 +134,14 @@ public sealed class TelnetConsoleTests : IAsyncDisposable
             "2026-10-05T12:14:40 71.457 INF Executing command 'version' by Telnet from 127.0.0.1:62479\r\n" +
             "Game version: V 3.2.0\r\n\r\nMod TFP_Harmony: 1.1.0.4\r\n2026-10-05T12:14:41 72.001 WRN something else\r\n"));
 
-    private RconEndpoint Serve(string? password, bool greets = true)
+    private RconEndpoint Serve(string? password, bool greets = true, bool empyrion = false)
     {
         _listener.Start();
-        _server = Task.Run(() => RunAsync(password, greets, _stop.Token));
+        _server = Task.Run(() => RunAsync(password, greets, empyrion, _stop.Token));
         return new RconEndpoint(RconProtocol.Telnet, "127.0.0.1", ((IPEndPoint)_listener.LocalEndpoint).Port, password ?? "unused");
     }
 
-    private async Task RunAsync(string? password, bool greets, CancellationToken cancellationToken)
+    private async Task RunAsync(string? password, bool greets, bool empyrion, CancellationToken cancellationToken)
     {
         using var client = await _listener.AcceptTcpClientAsync(cancellationToken);
         await using var stream = client.GetStream();
@@ -137,6 +159,31 @@ public sealed class TelnetConsoleTests : IAsyncDisposable
             {
                 writeLock.Release();
             }
+        }
+
+        if (empyrion)
+        {
+            // Empyrion's words (checked on its server 2026-12-12): it asks again after a wrong password, and greets with a banner.
+            await WriteAsync("Enter password:\r\n");
+            while (await reader.ReadLineAsync(cancellationToken) is { } attempt)
+            {
+                _received.Add(attempt);
+                if (attempt == password)
+                {
+                    break;
+                }
+
+                await WriteAsync("Wrong password, please reenter password:\r\n");
+            }
+
+            await WriteAsync("Logged in successfully\r\n\r\n= \r\n= Empyrion dedicated server\r\n= Port:      30000\r\n\r\n");
+            while (await reader.ReadLineAsync(cancellationToken) is { } command)
+            {
+                _received.Add(command);
+                await WriteAsync(command == "plys" ? "Players connected (0)\r\n" : $"Unknown command '{command}'\r\n");
+            }
+
+            return;
         }
 
         if (password is not null)

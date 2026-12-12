@@ -135,6 +135,13 @@ public static class ManifestFeatures
         return manifest.Runtime.Values.Any(r => r.Console.AnswerCursorQueries);
     }
 
+    /// <summary>Keys under a top-level map of a YAML file (Pulsar 1.1.9: Empyrion's <c>dedicated.yaml</c>).</summary>
+    public static bool UsesYamlSections(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return manifest.ConfigFileList.Any(f => f.Format == ConfigFileFormat.Colon && f.Section is not null);
+    }
+
     /// <summary>Attributes of an XML configuration file (Pulsar 1.1.9: Barotrauma's <c>serversettings.xml</c>).</summary>
     public static bool UsesXmlAttributes(GameManifest manifest)
     {

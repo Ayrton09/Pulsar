@@ -9765,6 +9765,98 @@
           "description": "Seul Pulsar l'utilise, sur cette machine : commandes de console."
         }
       }
+    },
+    "empyrion": {
+      "description": "Serveur dédié Empyrion, installé anonymement avec SteamCMD (environ 19 Go), avec des commandes par sa console telnet. Ses réglages sont dans pulsar-dedicated.yaml (une copie du dedicated.yaml du jeu, que les mises à jour remplacent) et ses mondes dans Saves/Games. Nommez les administrateurs avec l'action de joueur ou avec setrole <joueur> admin. Windows uniquement : sous Wine, le jeu ne peut pas vérifier le certificat de Steam et n'ouvre jamais son port de jeu.",
+      "variables": {
+        "name": {
+          "label": "Nom du serveur",
+          "description": "Laissez vide pour garder celui de pulsar-dedicated.yaml (celui du jeu : My Server)."
+        },
+        "password": {
+          "label": "Mot de passe pour rejoindre",
+          "description": "Les joueurs en ont besoin pour rejoindre. Laissez vide pour un serveur ouvert. Le jeu accepte jusqu'à 16 caractères."
+        },
+        "maxPlayers": {
+          "label": "Places",
+          "description": "Celui du jeu est 8."
+        },
+        "description": {
+          "label": "Description",
+          "description": "Affichée dans la liste des serveurs."
+        },
+        "listed": {
+          "label": "Liste des serveurs",
+          "options": {
+            "true": "Listé",
+            "false": "Non listé"
+          },
+          "description": "Non listé : les joueurs rejoignent par l'adresse ou via un ami. Par défaut, le jeu est listé."
+        },
+        "eac": {
+          "label": "Easy Anti-Cheat",
+          "options": {
+            "true": "Activé",
+            "false": "Désactivé"
+          },
+          "description": "Pour rejoindre un serveur qui l'a, les joueurs l'activent dans Options, Divers du jeu (celui du jeu : activé)."
+        },
+        "gameName": {
+          "label": "Monde",
+          "description": "Le dossier du monde dans Saves/Games. Un autre nom démarre un nouveau monde ; l'ancien est conservé."
+        },
+        "mode": {
+          "label": "Mode de jeu (nouveaux mondes)",
+          "options": {
+            "Survival": "Survie",
+            "Creative": "Créatif"
+          },
+          "description": "Pris en compte seulement à la création d'un monde."
+        },
+        "seed": {
+          "label": "Graine (nouveaux mondes)",
+          "description": "Chiffres. Pris en compte seulement à la création d'un monde."
+        },
+        "scenario": {
+          "label": "Scénario (nouveaux mondes)",
+          "description": "Un dossier de Content/Scenarios, écrit exactement (celui du jeu : Default Multiplayer). Pris en compte seulement à la création d'un monde."
+        },
+        "reservePlayfields": {
+          "label": "Serveurs de playfield en réserve",
+          "description": "Processus de playfield inactifs tenus prêts (celui du jeu : 1). Le jeu conseille 2 ou plus pour les serveurs chargés."
+        },
+        "maxSizeClass": {
+          "label": "Classe de taille maximale des plans",
+          "description": "0 est sans limite ; celui du jeu est 10."
+        },
+        "blueprints": {
+          "label": "Plans",
+          "options": {
+            "All": "Tous",
+            "StockOnly": "Ceux du jeu seulement",
+            "None": "Aucun"
+          },
+          "description": "Quels plans les usines fabriquent (celui du jeu : tous)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici."
+        },
+        "game_next": {
+          "label": "Jeu (deuxième port)",
+          "description": "Le jeu ouvre aussi le port suivant."
+        },
+        "playfields": {
+          "label": "Serveurs de playfield",
+          "description": "Les processus de playfield du jeu se connectent ici, sur cette machine."
+        },
+        "telnet": {
+          "label": "Console telnet",
+          "description": "Seul Pulsar l'utilise, sur cette machine : commandes de console et l'arrêt."
+        }
+      }
     }
   },
   "gameUpdates": {

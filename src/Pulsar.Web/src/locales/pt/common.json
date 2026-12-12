@@ -9765,6 +9765,98 @@
           "description": "Só o Pulsar usa, nesta máquina: comandos do console."
         }
       }
+    },
+    "empyrion": {
+      "description": "Servidor dedicado de Empyrion, instalado anonimamente com o SteamCMD (cerca de 19 GB), com comandos pelo console telnet. As configurações ficam em pulsar-dedicated.yaml (uma cópia do dedicated.yaml do jogo, que as atualizações substituem) e os mundos em Saves/Games. Crie administradores com a ação de jogador ou com setrole <jogador> admin. Só Windows: com Wine o jogo não consegue verificar o certificado da Steam e nunca abre a porta de jogo.",
+      "variables": {
+        "name": {
+          "label": "Nome do servidor",
+          "description": "Deixe vazio para manter o do pulsar-dedicated.yaml (o do jogo: My Server)."
+        },
+        "password": {
+          "label": "Senha para entrar",
+          "description": "Os jogadores precisam dela para entrar. Deixe vazia para um servidor aberto. O jogo aceita até 16 caracteres."
+        },
+        "maxPlayers": {
+          "label": "Vagas",
+          "description": "O do jogo é 8."
+        },
+        "description": {
+          "label": "Descrição",
+          "description": "Aparece na lista de servidores."
+        },
+        "listed": {
+          "label": "Lista de servidores",
+          "options": {
+            "true": "Na lista",
+            "false": "Fora da lista"
+          },
+          "description": "Fora da lista: os jogadores entram pelo endereço ou por um amigo. O jogo vem na lista."
+        },
+        "eac": {
+          "label": "Easy Anti-Cheat",
+          "options": {
+            "true": "Ativado",
+            "false": "Desativado"
+          },
+          "description": "Para entrar num servidor que o tem, os jogadores o ativam em Opções, Misc do jogo (o do jogo: ativado)."
+        },
+        "gameName": {
+          "label": "Mundo",
+          "description": "A pasta do mundo em Saves/Games. Outro nome começa um mundo novo; o anterior fica guardado."
+        },
+        "mode": {
+          "label": "Modo de jogo (mundos novos)",
+          "options": {
+            "Survival": "Sobrevivência",
+            "Creative": "Criativo"
+          },
+          "description": "Só é usado ao criar um mundo."
+        },
+        "seed": {
+          "label": "Semente (mundos novos)",
+          "description": "Dígitos. Só é usado ao criar um mundo."
+        },
+        "scenario": {
+          "label": "Cenário (mundos novos)",
+          "description": "Uma pasta de Content/Scenarios, escrita exatamente (a do jogo: Default Multiplayer). Só é usado ao criar um mundo."
+        },
+        "reservePlayfields": {
+          "label": "Servidores de playfield de reserva",
+          "description": "Processos de playfield ociosos, prontos para uso (o do jogo: 1). O jogo recomenda 2 ou mais para servidores movimentados."
+        },
+        "maxSizeClass": {
+          "label": "Classe de tamanho máxima de projetos",
+          "description": "0 não tem limite; o do jogo é 10."
+        },
+        "blueprints": {
+          "label": "Projetos",
+          "options": {
+            "All": "Todos",
+            "StockOnly": "Só os do jogo",
+            "None": "Nenhum"
+          },
+          "description": "Quais projetos as fábricas produzem (o do jogo: todos)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jogo",
+          "description": "Os jogadores se conectam aqui."
+        },
+        "game_next": {
+          "label": "Jogo (segunda porta)",
+          "description": "O jogo também abre a porta seguinte."
+        },
+        "playfields": {
+          "label": "Servidores de playfield",
+          "description": "Os processos de playfield do jogo se conectam aqui, nesta máquina."
+        },
+        "telnet": {
+          "label": "Console telnet",
+          "description": "Só o Pulsar usa, nesta máquina: comandos do console e o desligamento."
+        }
+      }
     }
   },
   "gameUpdates": {

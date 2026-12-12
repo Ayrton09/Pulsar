@@ -1,0 +1,118 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "empyrion",
+  "version": "1.0.0",
+  "name": "Empyrion - Galactic Survival",
+  "description": "Empyrion dedicated server, installed anonymously with SteamCMD (about 19 GB), with commands over its telnet console. Its settings are in pulsar-dedicated.yaml (a copy of the game's dedicated.yaml, which updates replace) and its worlds in Saves/Games. Make admins with the player action or setrole <player> admin. Windows only: under Wine the game cannot check Steam's certificate and never opens its game port.",
+  "authors": ["Pulsar contributors"],
+  "platforms": ["windows-x64"],
+
+  "requirements": { "minDiskGb": 40, "minMemoryMb": 8192 },
+
+  "variables": [
+    { "key": "name", "label": "Server name", "type": "string", "maxLength": 64, "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._'()\\[\\]-]{0,63}$",
+      "description": "Leave it empty to keep the one in pulsar-dedicated.yaml (the game's own: My Server)." },
+    { "key": "password", "label": "Join password", "type": "string", "secret": true, "maxLength": 16, "pattern": "^[A-Za-z0-9][A-Za-z0-9_.@-]{0,15}$",
+      "description": "Players need it to join. Leave empty for an open server. The game takes up to 16 characters." },
+    { "key": "maxPlayers", "label": "Slots", "type": "integer", "min": 1, "max": 64, "description": "The game's own is 8." },
+    { "key": "description", "label": "Description", "type": "string", "maxLength": 127, "pattern": "^[A-Za-z0-9][A-Za-z0-9 .,!?'()-]{0,126}$",
+      "description": "Shown in the server browser." },
+    { "key": "listed", "label": "Server browser", "type": "enum",
+      "options": [ { "value": "true", "label": "Listed" }, { "value": "false", "label": "Not listed" } ],
+      "description": "Not listed: players join by address or through a friend. The game's own is listed." },
+    { "key": "eac", "label": "Easy Anti-Cheat", "type": "enum",
+      "options": [ { "value": "true", "label": "On" }, { "value": "false", "label": "Off" } ],
+      "description": "Players turn it on in the game's Options, Misc to join a server that has it (the game's own: on)." },
+    { "key": "gameName", "label": "World", "type": "string", "default": "DediGame", "maxLength": 40, "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$",
+      "description": "The world's folder in Saves/Games. Another name starts a new world; the old one stays." },
+    { "key": "mode", "label": "Game mode (new worlds)", "type": "enum",
+      "options": [ { "value": "Survival", "label": "Survival" }, { "value": "Creative", "label": "Creative" } ],
+      "description": "Taken only when a world is made." },
+    { "key": "seed", "label": "Seed (new worlds)", "type": "string", "maxLength": 9, "pattern": "^[0-9]{1,9}$",
+      "description": "Digits. Taken only when a world is made." },
+    { "key": "scenario", "label": "Scenario (new worlds)", "type": "string", "maxLength": 64, "pattern": "^[A-Za-z0-9][A-Za-z0-9 _.-]{0,63}$",
+      "description": "A folder of Content/Scenarios, written exactly (the game's own: Default Multiplayer). Taken only when a world is made." },
+    { "key": "reservePlayfields", "label": "Spare playfield servers", "type": "integer", "min": 0, "max": 10,
+      "description": "Idle playfield processes kept ready (the game's own: 1). The game advises 2 or more for busy servers." },
+    { "key": "maxSizeClass", "label": "Largest blueprint size class", "type": "integer", "min": 0, "max": 50,
+      "description": "0 has no limit; the game's own is 10." },
+    { "key": "blueprints", "label": "Blueprints", "type": "enum",
+      "options": [ { "value": "All", "label": "All" }, { "value": "StockOnly", "label": "Stock only" }, { "value": "None", "label": "None" } ],
+      "description": "Which blueprints factories make (the game's own: all)." }
+  ],
+
+  "ports": [
+    { "name": "game", "label": "Game", "protocols": ["tcp", "udp"], "default": 30000, "description": "Players connect here." },
+    { "name": "game_next", "label": "Game (second port)", "protocols": ["udp"], "default": 30001, "follows": { "port": "game", "offset": 1 },
+      "description": "The game also opens the port after it." },
+    { "name": "playfields", "label": "Playfield servers", "protocols": ["tcp"], "default": 30003, "follows": { "port": "game", "offset": 3 }, "internal": true,
+      "description": "The game's own playfield processes connect here, on this machine." },
+    { "name": "telnet", "label": "Telnet console", "protocols": ["tcp"], "default": 30004, "internal": true,
+      "description": "Only Pulsar uses it, on this machine: console commands and the stop." }
+  ],
+
+  "install": { "steps": [
+    { "type": "steamcmd", "appId": 530870 },
+    { "type": "ensureDirectory", "path": "Logs" },
+    { "type": "copyFileIfMissing", "from": "dedicated.yaml", "to": "pulsar-dedicated.yaml" }
+  ] },
+  "update": { "steps": [ { "type": "steamcmd", "appId": 530870 } ] },
+
+  "runtime": {
+    "windows-x64": {
+      "executable": "DedicatedServer/EmpyrionDedicated.exe",
+      "arguments": ["-batchmode", "-nographics", "-logFile", "Logs/server.log", "-dedicated", "pulsar-dedicated.yaml"],
+      "console": {
+        "mode": "logfile+rcon",
+        "encoding": "utf-8",
+        "logFile": "Logs/server.log",
+        "rcon": { "protocol": "telnet", "port": "telnet" }
+      }
+    }
+  },
+
+  "configFiles": [
+    { "path": "pulsar-dedicated.yaml", "format": "colon", "mode": "patch", "section": "ServerConfig",
+      "set": {
+        "Srv_Port": "{{port.game}}",
+        "Tel_Enabled": "true",
+        "Tel_Port": "{{port.telnet}}",
+        "Tel_Pwd": "{{rcon.password}}",
+        "Srv_Name": "{{var.name}}",
+        "Srv_Password": "{{var.password}}",
+        "Srv_MaxPlayers": "{{var.maxPlayers}}",
+        "Srv_Description": "{{var.description}}",
+        "Srv_Public": "{{var.listed}}",
+        "EACActive": "{{var.eac}}",
+        "Srv_ReservePlayfields": "{{var.reservePlayfields}}",
+        "MaxAllowedSizeClass": "{{var.maxSizeClass}}",
+        "AllowedBlueprints": "{{var.blueprints}}"
+      },
+      "keepIfEmpty": ["Srv_Name", "Srv_MaxPlayers", "Srv_Description", "Srv_Public", "EACActive", "Srv_ReservePlayfields", "MaxAllowedSizeClass", "AllowedBlueprints"] },
+    { "path": "pulsar-dedicated.yaml", "format": "colon", "mode": "patch", "section": "GameConfig",
+      "set": { "GameName": "{{var.gameName}}", "Mode": "{{var.mode}}", "Seed": "{{var.seed}}", "CustomScenario": "{{var.scenario}}" },
+      "keepIfEmpty": ["Mode", "Seed", "CustomScenario"] }
+  ],
+
+  "readiness": { "type": "logPattern", "pattern": "Server started listening on port", "timeoutSeconds": 600 },
+
+  "stop": {
+    "steps": [ { "type": "rconCommand", "command": "saveandexit 0" } ],
+    "timeoutSeconds": 180
+  },
+
+  "backup": {
+    "include": ["Saves/**", "pulsar-dedicated.yaml", "Content/Mods/**"]
+  },
+
+  "commands": {
+    "players": {
+      "kick": "kick {{player}}",
+      "ban": "ban {{player}} 365d",
+      "unban": "unban {{player}}",
+      "adminAdd": "setrole {{player}} admin",
+      "adminRemove": "setrole {{player}} player"
+    }
+  }
+}

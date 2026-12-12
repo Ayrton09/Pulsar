@@ -1901,14 +1901,16 @@ public static partial class ManifestValidator
             context.Error("configFiles", "At most 16 files.");
         }
 
-        // An ini file's sections can be declared one by one (Pulsar 1.0.12): they are patched in turn, each on what the one
-        // before wrote. Any other file is declared once.
+        // An ini file's sections can be declared one by one (Pulsar 1.0.12), and a YAML file's top-level maps (1.1.9): they
+        // are patched in turn, each on what the one before wrote. Any other file is declared once.
         foreach (var same in files.GroupBy(f => f.Path.ToUpperInvariant()).Where(g => g.Count() > 1))
         {
-            if (same.Any(f => f.Format != ConfigFileFormat.UnrealIni || f.Mode != ConfigFileMode.Patch || f.Struct is not null)
-                || same.Select(f => f.Section?.ToUpperInvariant()).Distinct().Count() != same.Count())
+            var sections = same.All(f => f.Format == ConfigFileFormat.UnrealIni && f.Struct is null)
+                || same.All(f => f.Format == ConfigFileFormat.Colon && f.Section is not null);
+            if (!sections || same.Any(f => f.Mode != ConfigFileMode.Patch)
+                || same.Select(f => f.Format == ConfigFileFormat.Colon ? f.Section : f.Section?.ToUpperInvariant()).Distinct().Count() != same.Count())
             {
-                context.Error("configFiles", "Each file can be declared once, except an ini file's sections ('unreal-ini', 'patch', one section each).");
+                context.Error("configFiles", "Each file can be declared once, except an ini file's sections ('unreal-ini', 'patch', one section each) or a YAML file's maps ('colon', 'patch', one section each).");
             }
 
             // The agent keeps the ids a file's lists wrote per file: one of its sections has lists.
@@ -2016,9 +2018,26 @@ public static partial class ManifestValidator
                     context.Error($"{path}.set", "A key cannot be inside another key's value ('a' and 'a.b').");
                 }
             }
+            else if (file.Format == ConfigFileFormat.Colon && (file.Section is not null || file.Struct is not null))
+            {
+                if (file.Section is null || !YamlSectionPattern().IsMatch(file.Section))
+                {
+                    context.Error($"{path}.section", "The YAML file's top-level key the keys go under ('ServerConfig').");
+                }
+
+                if (file.Struct is not null)
+                {
+                    context.Error($"{path}.struct", "'struct' belongs to the 'unreal-ini' format.");
+                }
+
+                if (file.Mode != ConfigFileMode.Patch)
+                {
+                    context.Error($"{path}.mode", "A YAML file's map is patched (the game's other settings stay).");
+                }
+            }
             else if (file.Section is not null || file.Struct is not null)
             {
-                context.Error(path, "'section' and 'struct' belong to the 'unreal-ini', 'xml-properties' and 'lua' formats.");
+                context.Error(path, "'section' and 'struct' belong to the 'unreal-ini', 'xml-properties', 'lua' and 'colon' formats.");
             }
 
             if (file.Format == ConfigFileFormat.Xml)
@@ -2522,6 +2541,9 @@ public static partial class ManifestValidator
 
     [GeneratedRegex(@"^[A-Za-z0-9_./:-]{1,128}\z", RegexOptions.CultureInvariant)]
     private static partial Regex UnrealSectionPattern();
+
+    [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_]{0,63}\z", RegexOptions.CultureInvariant)]
+    private static partial Regex YamlSectionPattern();
 
     [GeneratedRegex(@"^[A-Za-z_][A-Za-z0-9_.-]{0,63}\z", RegexOptions.CultureInvariant)]
     private static partial Regex XmlElementPattern();

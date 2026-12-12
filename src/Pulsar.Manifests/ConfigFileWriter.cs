@@ -92,6 +92,11 @@ public static partial class ConfigFileWriter
             return Lua(file, existing, newline);
         }
 
+        if (file.Format == ConfigFileFormat.Colon && file.Section is not null)
+        {
+            return Join(YamlSection(file, existing), newline);
+        }
+
         if (file.Format == ConfigFileFormat.Text)
         {
             // The value is the file; a value kept while empty is not rendered, so the file stays as it is.
@@ -251,6 +256,70 @@ public static partial class ConfigFileWriter
         section.AddRange(Enumerable.Repeat("", trailing));
         lines.RemoveRange(start + 1, end - start - 1);
         lines.InsertRange(start + 1, section);
+        return lines;
+    }
+
+    /// <summary>
+    /// The declared keys of a YAML file's top-level map (Pulsar 1.1.9: Empyrion's <c>dedicated.yaml</c>, keys under
+    /// <c>ServerConfig:</c>): only the lines at the map's own indentation are its keys (deeper ones are values of them), each
+    /// replaced with the indentation it had, repeats and empty values removed, missing keys added at the end of the map with
+    /// its indentation (a missing map at the end of the file). Comments, other maps and the rest of the file stay.
+    /// </summary>
+    private static List<string> YamlSection(RenderedConfigFile file, string? existing)
+    {
+        static bool IsComment(string line) => line.TrimStart().StartsWith('#');
+        static string Indentation(string line) => line[..(line.Length - line.TrimStart(' ', '\t').Length)];
+
+        var lines = Lines(existing);
+        var start = lines.FindIndex(l => Indentation(l).Length == 0 && !IsComment(l) && KeyOf(ConfigFileFormat.Colon, l) is { } key
+            && key.Equals(file.Section, StringComparison.Ordinal) && l[(l.IndexOf(':', StringComparison.Ordinal) + 1)..].Trim() is "" or ['#', ..]);
+        if (start < 0)
+        {
+            if (file.Entries.All(e => e.Value.Length == 0))
+            {
+                return lines;
+            }
+
+            if (lines.Count > 0 && lines[^1].Trim().Length > 0)
+            {
+                lines.Add("");
+            }
+
+            lines.Add($"{file.Section}:");
+            start = lines.Count - 1;
+        }
+
+        // The map ends at the next line at the left edge that is not a comment: another top-level key.
+        var end = lines.FindIndex(start + 1, l => l.Trim().Length > 0 && Indentation(l).Length == 0 && !IsComment(l));
+        end = end < 0 ? lines.Count : end;
+        var section = lines.GetRange(start + 1, end - start - 1);
+        var trailing = section.Count - 1 - section.FindLastIndex(l => l.Trim().Length > 0); // blank lines before the next key
+        section.RemoveRange(section.Count - trailing, trailing);
+
+        var first = section.FirstOrDefault(l => l.Trim().Length > 0 && !IsComment(l));
+        var indent = first is null ? "    " : Indentation(first);
+        string Write(ConfigEntry entry) => indent + Line(ConfigFileFormat.Colon, entry);
+
+        var pending = file.Entries.ToDictionary(e => e.Key, StringComparer.OrdinalIgnoreCase);
+        var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var output = new List<string>();
+        foreach (var line in section)
+        {
+            var key = Indentation(line) == indent && !IsComment(line) ? KeyOf(ConfigFileFormat.Colon, line) : null;
+            if (key is null || !pending.TryGetValue(key, out var entry) || Keeps(entry, line, Write))
+            {
+                output.Add(line);
+            }
+            else if (entry.Value.Length > 0 && written.Add(entry.Key))
+            {
+                output.Add(Write(entry));
+            }
+        }
+
+        output.AddRange(file.Entries.Where(e => e.Value.Length > 0 && written.Add(e.Key)).Select(Write));
+        output.AddRange(Enumerable.Repeat("", trailing));
+        lines.RemoveRange(start + 1, end - start - 1);
+        lines.InsertRange(start + 1, output);
         return lines;
     }
 

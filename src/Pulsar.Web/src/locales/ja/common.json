@@ -9765,6 +9765,98 @@
           "description": "このマシン上で Pulsar だけが使います: コンソールコマンド。"
         }
       }
+    },
+    "empyrion": {
+      "description": "Empyrion の専用サーバー。SteamCMD で匿名インストールし (約 19 GB)、コマンドは telnet コンソールで送ります。設定は pulsar-dedicated.yaml (アップデートで置き換わるゲームの dedicated.yaml のコピー)、ワールドは Saves/Games にあります。管理者はプレイヤー操作か setrole <プレイヤー> admin で設定します。Windows のみ: Wine ではゲームが Steam の証明書を検証できず、ゲームポートを開きません。",
+      "variables": {
+        "name": {
+          "label": "サーバー名",
+          "description": "空のままにすると pulsar-dedicated.yaml の名前 (ゲーム既定: My Server) のままになります。"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "参加にはこのパスワードが必要です。空にすると誰でも参加できます。ゲームは 16 文字まで受け付けます。"
+        },
+        "maxPlayers": {
+          "label": "スロット数",
+          "description": "ゲーム既定は 8 です。"
+        },
+        "description": {
+          "label": "説明",
+          "description": "サーバー一覧に表示されます。"
+        },
+        "listed": {
+          "label": "サーバー一覧",
+          "options": {
+            "true": "掲載する",
+            "false": "掲載しない"
+          },
+          "description": "掲載しない場合、プレイヤーはアドレスかフレンド経由で参加します。ゲーム既定では掲載します。"
+        },
+        "eac": {
+          "label": "Easy Anti-Cheat",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          },
+          "description": "有効なサーバーに参加するには、プレイヤーがゲームのオプション、その他で有効にします (ゲーム既定: オン)。"
+        },
+        "gameName": {
+          "label": "ワールド",
+          "description": "Saves/Games 内のワールドのフォルダー。別の名前にすると新しいワールドが始まり、以前のワールドは残ります。"
+        },
+        "mode": {
+          "label": "ゲームモード (新しいワールド)",
+          "options": {
+            "Survival": "サバイバル",
+            "Creative": "クリエイティブ"
+          },
+          "description": "ワールド作成時にのみ使われます。"
+        },
+        "seed": {
+          "label": "シード (新しいワールド)",
+          "description": "数字。ワールド作成時にのみ使われます。"
+        },
+        "scenario": {
+          "label": "シナリオ (新しいワールド)",
+          "description": "Content/Scenarios のフォルダー名を正確に (ゲーム既定: Default Multiplayer)。ワールド作成時にのみ使われます。"
+        },
+        "reservePlayfields": {
+          "label": "予備のプレイフィールドサーバー",
+          "description": "待機させておくプレイフィールドプロセスの数 (ゲーム既定: 1)。混雑するサーバーには 2 以上が推奨されています。"
+        },
+        "maxSizeClass": {
+          "label": "設計図の最大サイズクラス",
+          "description": "0 は無制限、ゲーム既定は 10 です。"
+        },
+        "blueprints": {
+          "label": "設計図",
+          "options": {
+            "All": "すべて",
+            "StockOnly": "標準のみ",
+            "None": "なし"
+          },
+          "description": "工場が生産できる設計図 (ゲーム既定: すべて)。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに接続します。"
+        },
+        "game_next": {
+          "label": "ゲーム (2 番目のポート)",
+          "description": "ゲームは次のポートも開きます。"
+        },
+        "playfields": {
+          "label": "プレイフィールドサーバー",
+          "description": "ゲームのプレイフィールドプロセスがこのマシン上でここに接続します。"
+        },
+        "telnet": {
+          "label": "telnet コンソール",
+          "description": "このマシン上で Pulsar だけが使います: コンソールコマンドと停止。"
+        }
+      }
     }
   },
   "gameUpdates": {

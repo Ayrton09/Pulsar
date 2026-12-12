@@ -36,7 +36,8 @@ public sealed class RconConnectors(IRconConnector? source = null, IRconConnector
 
 /// <summary>
 /// A line console over telnet, as 7 Days to Die serves it (Phase 12 spike): a banner, a password prompt when the game
-/// has a password, then commands one per line. The game also streams its whole log to every telnet client, without
+/// has a password, then commands one per line. Empyrion's (1.1.9) words its prompt and answers differently ("Enter
+/// password:", "Wrong password, please reenter password:", "Logged in successfully") and streams no log. The game also streams its whole log to every telnet client, without
 /// marking where an answer ends: a reader drains the connection all the time (the game must never block writing to
 /// it), and an answer is the lines that arrive after the command, without the log lines (<c>2026-10-05T12:14:43
 /// 74.506 INF …</c>) the console already shows from the game's own output, until no answer line came for a moment.
@@ -123,7 +124,7 @@ internal sealed partial class TelnetConsoleSession : IRconSession
         while (DateTimeOffset.UtcNow < deadline)
         {
             var text = Snapshot(0);
-            if (text.Contains("Please enter password", StringComparison.OrdinalIgnoreCase) && !sentPassword)
+            if (text.Contains("enter password", StringComparison.OrdinalIgnoreCase) && !sentPassword)
             {
                 Clear();
                 await WriteLineAsync(password, cancellationToken);
@@ -131,12 +132,12 @@ internal sealed partial class TelnetConsoleSession : IRconSession
                 continue;
             }
 
-            if (sentPassword && text.Contains("incorrect", StringComparison.OrdinalIgnoreCase))
+            if (sentPassword && (text.Contains("incorrect", StringComparison.OrdinalIgnoreCase) || text.Contains("wrong password", StringComparison.OrdinalIgnoreCase)))
             {
                 throw new RconException("The telnet password was refused.") { AuthenticationFailed = true };
             }
 
-            if ((sentPassword && text.Contains("Logon successful", StringComparison.OrdinalIgnoreCase))
+            if ((sentPassword && (text.Contains("Logon successful", StringComparison.OrdinalIgnoreCase) || text.Contains("Logged in successfully", StringComparison.OrdinalIgnoreCase)))
                 || (!sentPassword && text.Contains("Press 'help'", StringComparison.OrdinalIgnoreCase)))
             {
                 return;

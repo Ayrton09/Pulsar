@@ -9765,6 +9765,98 @@
           "description": "Solo lo usa Pulsar, en esta máquina: comandos de consola."
         }
       }
+    },
+    "empyrion": {
+      "description": "Servidor dedicado de Empyrion, instalado de forma anónima con SteamCMD (unos 19 GB), con comandos por su consola telnet. Su configuración está en pulsar-dedicated.yaml (una copia del dedicated.yaml del juego, que las actualizaciones reemplazan) y sus mundos en Saves/Games. Hacé administradores con la acción de jugador o con setrole <jugador> admin. Solo Windows: con Wine el juego no puede verificar el certificado de Steam y nunca abre su puerto de juego.",
+      "variables": {
+        "name": {
+          "label": "Nombre del servidor",
+          "description": "Dejalo vacío para mantener el de pulsar-dedicated.yaml (el del juego: My Server)."
+        },
+        "password": {
+          "label": "Contraseña para entrar",
+          "description": "Los jugadores la necesitan para entrar. Dejala vacía para un servidor abierto. El juego acepta hasta 16 caracteres."
+        },
+        "maxPlayers": {
+          "label": "Lugares",
+          "description": "Lo del juego es 8."
+        },
+        "description": {
+          "label": "Descripción",
+          "description": "Se muestra en la lista de servidores."
+        },
+        "listed": {
+          "label": "Lista de servidores",
+          "options": {
+            "true": "En la lista",
+            "false": "Fuera de la lista"
+          },
+          "description": "Fuera de la lista: los jugadores entran por dirección o a través de un amigo. El juego viene en la lista."
+        },
+        "eac": {
+          "label": "Easy Anti-Cheat",
+          "options": {
+            "true": "Activado",
+            "false": "Desactivado"
+          },
+          "description": "Para entrar a un servidor que lo tiene, los jugadores lo activan en Opciones, Misc del juego (lo del juego: activado)."
+        },
+        "gameName": {
+          "label": "Mundo",
+          "description": "La carpeta del mundo en Saves/Games. Otro nombre empieza un mundo nuevo; el anterior queda guardado."
+        },
+        "mode": {
+          "label": "Modo de juego (mundos nuevos)",
+          "options": {
+            "Survival": "Supervivencia",
+            "Creative": "Creativo"
+          },
+          "description": "Se usa solo al crear un mundo."
+        },
+        "seed": {
+          "label": "Semilla (mundos nuevos)",
+          "description": "Dígitos. Se usa solo al crear un mundo."
+        },
+        "scenario": {
+          "label": "Escenario (mundos nuevos)",
+          "description": "Una carpeta de Content/Scenarios, escrita exacta (la del juego: Default Multiplayer). Se usa solo al crear un mundo."
+        },
+        "reservePlayfields": {
+          "label": "Servidores de playfield de reserva",
+          "description": "Procesos de playfield en espera, listos para usar (lo del juego: 1). El juego aconseja 2 o más para servidores con mucha gente."
+        },
+        "maxSizeClass": {
+          "label": "Clase de tamaño máxima de planos",
+          "description": "0 no tiene límite; lo del juego es 10."
+        },
+        "blueprints": {
+          "label": "Planos",
+          "options": {
+            "All": "Todos",
+            "StockOnly": "Solo los del juego",
+            "None": "Ninguno"
+          },
+          "description": "Qué planos fabrican las fábricas (lo del juego: todos)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Juego",
+          "description": "Los jugadores se conectan acá."
+        },
+        "game_next": {
+          "label": "Juego (segundo puerto)",
+          "description": "El juego también abre el puerto siguiente."
+        },
+        "playfields": {
+          "label": "Servidores de playfield",
+          "description": "Los procesos de playfield del juego se conectan acá, en esta máquina."
+        },
+        "telnet": {
+          "label": "Consola telnet",
+          "description": "Solo lo usa Pulsar, en esta máquina: comandos de consola y el apagado."
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -9765,6 +9765,98 @@
           "description": "이 컴퓨터에서 Pulsar만 사용합니다: 콘솔 명령."
         }
       }
+    },
+    "empyrion": {
+      "description": "Empyrion 전용 서버입니다. SteamCMD로 익명 설치되며(약 19GB) 명령은 telnet 콘솔로 보냅니다. 설정은 pulsar-dedicated.yaml(업데이트가 덮어쓰는 게임의 dedicated.yaml 사본)에, 월드는 Saves/Games에 있습니다. 관리자는 플레이어 작업이나 setrole <플레이어> admin으로 지정합니다. Windows 전용: Wine에서는 게임이 Steam 인증서를 확인하지 못해 게임 포트를 열지 않습니다.",
+      "variables": {
+        "name": {
+          "label": "서버 이름",
+          "description": "비워 두면 pulsar-dedicated.yaml의 이름(게임 기본값: My Server)이 유지됩니다."
+        },
+        "password": {
+          "label": "참가 비밀번호",
+          "description": "플레이어가 참가하려면 필요합니다. 비워 두면 누구나 참가할 수 있습니다. 게임은 16자까지 받습니다."
+        },
+        "maxPlayers": {
+          "label": "슬롯",
+          "description": "게임 기본값은 8입니다."
+        },
+        "description": {
+          "label": "설명",
+          "description": "서버 목록에 표시됩니다."
+        },
+        "listed": {
+          "label": "서버 목록",
+          "options": {
+            "true": "목록에 표시",
+            "false": "목록에 표시 안 함"
+          },
+          "description": "목록에 표시하지 않으면 플레이어는 주소나 친구를 통해 참가합니다. 게임 기본값은 표시입니다."
+        },
+        "eac": {
+          "label": "Easy Anti-Cheat",
+          "options": {
+            "true": "켜기",
+            "false": "끄기"
+          },
+          "description": "이 기능을 쓰는 서버에 참가하려면 플레이어가 게임의 옵션, 기타에서 켭니다(게임 기본값: 켜기)."
+        },
+        "gameName": {
+          "label": "월드",
+          "description": "Saves/Games 안의 월드 폴더입니다. 다른 이름을 쓰면 새 월드가 시작되고 이전 월드는 그대로 남습니다."
+        },
+        "mode": {
+          "label": "게임 모드(새 월드)",
+          "options": {
+            "Survival": "서바이벌",
+            "Creative": "크리에이티브"
+          },
+          "description": "월드를 만들 때만 적용됩니다."
+        },
+        "seed": {
+          "label": "시드(새 월드)",
+          "description": "숫자. 월드를 만들 때만 적용됩니다."
+        },
+        "scenario": {
+          "label": "시나리오(새 월드)",
+          "description": "Content/Scenarios의 폴더 이름을 정확히(게임 기본값: Default Multiplayer). 월드를 만들 때만 적용됩니다."
+        },
+        "reservePlayfields": {
+          "label": "예비 플레이필드 서버",
+          "description": "대기 상태로 준비해 두는 플레이필드 프로세스 수(게임 기본값: 1). 붐비는 서버에는 2 이상을 권장합니다."
+        },
+        "maxSizeClass": {
+          "label": "블루프린트 최대 크기 등급",
+          "description": "0은 제한 없음, 게임 기본값은 10입니다."
+        },
+        "blueprints": {
+          "label": "블루프린트",
+          "options": {
+            "All": "전체",
+            "StockOnly": "기본만",
+            "None": "없음"
+          },
+          "description": "공장이 만드는 블루프린트(게임 기본값: 전체)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어가 여기로 접속합니다."
+        },
+        "game_next": {
+          "label": "게임(두 번째 포트)",
+          "description": "게임은 다음 포트도 엽니다."
+        },
+        "playfields": {
+          "label": "플레이필드 서버",
+          "description": "게임의 플레이필드 프로세스가 이 컴퓨터에서 여기로 접속합니다."
+        },
+        "telnet": {
+          "label": "telnet 콘솔",
+          "description": "이 컴퓨터에서 Pulsar만 사용합니다: 콘솔 명령과 종료."
+        }
+      }
     }
   },
   "gameUpdates": {

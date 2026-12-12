@@ -9765,6 +9765,98 @@
           "description": "Nur Pulsar nutzt ihn, auf diesem Rechner: Konsolenbefehle."
         }
       }
+    },
+    "empyrion": {
+      "description": "Dedizierter Empyrion-Server, anonym mit SteamCMD installiert (etwa 19 GB), mit Befehlen über seine Telnet-Konsole. Seine Einstellungen stehen in pulsar-dedicated.yaml (einer Kopie der dedicated.yaml des Spiels, die Updates ersetzen) und seine Welten in Saves/Games. Admins ernennst du mit der Spieleraktion oder mit setrole <Spieler> admin. Nur Windows: Unter Wine kann das Spiel das Zertifikat von Steam nicht prüfen und öffnet seinen Spielport nie.",
+      "variables": {
+        "name": {
+          "label": "Servername",
+          "description": "Leer lassen, um den aus pulsar-dedicated.yaml zu behalten (den des Spiels: My Server)."
+        },
+        "password": {
+          "label": "Beitrittspasswort",
+          "description": "Spieler brauchen es zum Beitreten. Leer lassen für einen offenen Server. Das Spiel nimmt bis zu 16 Zeichen."
+        },
+        "maxPlayers": {
+          "label": "Plätze",
+          "description": "Der des Spiels ist 8."
+        },
+        "description": {
+          "label": "Beschreibung",
+          "description": "Wird in der Serverliste angezeigt."
+        },
+        "listed": {
+          "label": "Serverliste",
+          "options": {
+            "true": "Gelistet",
+            "false": "Nicht gelistet"
+          },
+          "description": "Nicht gelistet: Spieler treten über die Adresse oder über einen Freund bei. Standardmäßig ist das Spiel gelistet."
+        },
+        "eac": {
+          "label": "Easy Anti-Cheat",
+          "options": {
+            "true": "An",
+            "false": "Aus"
+          },
+          "description": "Um einem Server mit ihm beizutreten, schalten Spieler es in den Optionen des Spiels unter Misc ein (der des Spiels: an)."
+        },
+        "gameName": {
+          "label": "Welt",
+          "description": "Der Ordner der Welt in Saves/Games. Ein anderer Name startet eine neue Welt; die alte bleibt erhalten."
+        },
+        "mode": {
+          "label": "Spielmodus (neue Welten)",
+          "options": {
+            "Survival": "Überleben",
+            "Creative": "Kreativ"
+          },
+          "description": "Gilt nur, wenn eine Welt erstellt wird."
+        },
+        "seed": {
+          "label": "Seed (neue Welten)",
+          "description": "Ziffern. Gilt nur, wenn eine Welt erstellt wird."
+        },
+        "scenario": {
+          "label": "Szenario (neue Welten)",
+          "description": "Ein Ordner aus Content/Scenarios, genau geschrieben (der des Spiels: Default Multiplayer). Gilt nur, wenn eine Welt erstellt wird."
+        },
+        "reservePlayfields": {
+          "label": "Reserve-Playfield-Server",
+          "description": "Untätige Playfield-Prozesse, die bereitgehalten werden (der des Spiels: 1). Das Spiel rät zu 2 oder mehr für volle Server."
+        },
+        "maxSizeClass": {
+          "label": "Größte Blueprint-Größenklasse",
+          "description": "0 ist unbegrenzt; der des Spiels ist 10."
+        },
+        "blueprints": {
+          "label": "Blueprints",
+          "options": {
+            "All": "Alle",
+            "StockOnly": "Nur die des Spiels",
+            "None": "Keine"
+          },
+          "description": "Welche Blueprints Fabriken herstellen (der des Spiels: alle)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Spieler verbinden sich hier."
+        },
+        "game_next": {
+          "label": "Spiel (zweiter Port)",
+          "description": "Das Spiel öffnet auch den nächsten Port."
+        },
+        "playfields": {
+          "label": "Playfield-Server",
+          "description": "Die Playfield-Prozesse des Spiels verbinden sich hier, auf diesem Rechner."
+        },
+        "telnet": {
+          "label": "Telnet-Konsole",
+          "description": "Nur Pulsar nutzt ihn, auf diesem Rechner: Konsolenbefehle und das Beenden."
+        }
+      }
     }
   },
   "gameUpdates": {

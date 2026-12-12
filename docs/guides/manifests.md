@@ -37,6 +37,8 @@ the closest one to `games/<key>/manifest.json` and change it:
   file the game completes.
 - `avorion` (Pulsar 1.1.9): a game whose console reads no piped input, run over RCON kept on this machine by its own
   settings file, in a folder named by a setting.
+- `empyrion` (Pulsar 1.1.9): settings under the maps of a YAML file (`"format": "colon"` with a `section`), patched in a
+  copy of the game's file that updates do not replace, and a telnet console that is its only command channel.
 - `satisfactory` (Pulsar 1.1.9): a game run through its HTTPS API (`"protocol": "satisfactory"`), saved and stopped
   with it, its first game started by a ready command.
 - `factorio` (Pulsar 1.1.9): a Linux-only server from its publisher's own site (`factorioServer`), the game's own

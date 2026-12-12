@@ -212,6 +212,7 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
     [InlineData("satisfactory", AgentCapabilities.SatisfactoryApi)]
     [InlineData("barotrauma", AgentCapabilities.XmlAttributes)]
     [InlineData("core-keeper", AgentCapabilities.CloseWindow)]
+    [InlineData("empyrion", AgentCapabilities.YamlSections)]
     public async Task ANewerTemplateGoesOnlyToAgentsThatReadIt(string key, string capability)
     {
         using var admin = await factory.CreateAdminClientAsync();
