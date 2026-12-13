@@ -10330,6 +10330,149 @@
           "description": "分配后即可启用 SourceTV。"
         }
       }
+    },
+    "bms": {
+      "description": "Black Mesa: Deathmatch 专用服务器 (srcds)，通过 SteamCMD 匿名安装。下载体积较大（约 33 GB）。",
+      "variables": {
+        "hostname": {
+          "label": "服务器名称",
+          "description": "留空则使用游戏文件中的名称（或游戏自带的名称）。"
+        },
+        "maxPlayers": {
+          "label": "玩家名额"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家需要它才能加入。留空则为公开服务器。"
+        },
+        "friendlyFire": {
+          "label": "友军伤害",
+          "options": {
+            "1": "开",
+            "0": "关"
+          },
+          "description": "玩家之间可以互相伤害（游戏默认：关闭）。"
+        },
+        "allTalk": {
+          "label": "全员语音",
+          "options": {
+            "1": "开",
+            "0": "关"
+          },
+          "description": "所有人在语音聊天中可以互相听到（游戏默认：关闭）。"
+        },
+        "tags": {
+          "label": "服务器标签",
+          "description": "显示在服务器列表中的标签,以逗号分隔。"
+        },
+        "region": {
+          "label": "地区",
+          "description": "显示在服务器列表中的地区。",
+          "options": {
+            "-1": "无",
+            "0": "美国东部",
+            "1": "美国西部",
+            "2": "南美洲",
+            "3": "欧洲",
+            "4": "亚洲",
+            "5": "澳大利亚",
+            "6": "中东",
+            "7": "非洲",
+            "255": "世界"
+          }
+        },
+        "lan": {
+          "label": "仅限局域网",
+          "description": "不会在互联网上列出,玩家也不会被验证。",
+          "options": {
+            "0": "关",
+            "1": "开"
+          }
+        },
+        "cheats": {
+          "label": "作弊",
+          "description": "玩家可以使用作弊命令。",
+          "options": {
+            "0": "关",
+            "1": "开"
+          }
+        },
+        "downloadUrl": {
+          "label": "快速下载 URL",
+          "description": "玩家下载自定义地图和文件的地址(不经过服务器)。"
+        },
+        "allowDownload": {
+          "label": "允许下载",
+          "options": {
+            "1": "开",
+            "0": "关"
+          }
+        },
+        "pure": {
+          "label": "纯净服务器",
+          "description": "允许哪些客户端文件。",
+          "options": {
+            "-1": "关",
+            "0": "仅 pure_server_minimal.txt",
+            "1": "完整规则加白名单",
+            "2": "完整规则"
+          }
+        },
+        "map": {
+          "label": "初始地图",
+          "description": "游戏自带地图：dm_boom, dm_bounce, dm_chopper, dm_crossfire, dm_gasworks, dm_lambdabunker, dm_power, dm_rail, dm_stack, dm_stalkyard, dm_subtransit, dm_undertow。"
+        },
+        "teamplay": {
+          "label": "团队死斗",
+          "options": {
+            "1": "开启",
+            "0": "关闭"
+          },
+          "description": "玩家分成两队对战（游戏文件：开启）。"
+        },
+        "timeLimit": {
+          "label": "地图时间限制（秒）",
+          "description": "切换地图前的秒数。0：不限制。游戏文件：900。"
+        },
+        "fragLimit": {
+          "label": "击杀上限",
+          "description": "结束地图所需的击杀数。0：不限制。游戏文件：30。"
+        },
+        "weaponStay": {
+          "label": "武器保留",
+          "options": {
+            "1": "开启",
+            "0": "关闭"
+          },
+          "description": "有人拾取后武器仍留在地图上（游戏默认：关闭）。"
+        },
+        "fallDamage": {
+          "label": "坠落伤害",
+          "options": {
+            "1": "开启",
+            "0": "关闭"
+          },
+          "description": "玩家坠落时会受到伤害（游戏默认：关闭）。"
+        },
+        "flashlight": {
+          "label": "手电筒",
+          "options": {
+            "1": "开启",
+            "0": "关闭"
+          },
+          "description": "玩家可以使用手电筒（游戏默认：关闭）。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家通过 UDP 连接。RCON 在同一端口上通过 TCP 监听，仅由本机上的 Pulsar 使用。"
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "分配后即可启用 SourceTV。"
+        }
+      }
     }
   },
   "gameUpdates": {

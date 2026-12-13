@@ -10330,6 +10330,149 @@
           "description": "Weisen Sie ihn zu, um SourceTV zu aktivieren."
         }
       }
+    },
+    "bms": {
+      "description": "Dedizierter Server für Black Mesa: Deathmatch (srcds), anonym mit SteamCMD installiert. Der Download ist groß (etwa 33 GB).",
+      "variables": {
+        "hostname": {
+          "label": "Servername",
+          "description": "Leer lassen, um den Namen aus den Dateien des Spiels (oder seinen eigenen) zu behalten."
+        },
+        "maxPlayers": {
+          "label": "Slots"
+        },
+        "password": {
+          "label": "Beitrittspasswort",
+          "description": "Spieler brauchen es zum Beitreten. Leer lassen für einen öffentlichen Server."
+        },
+        "friendlyFire": {
+          "label": "Friendly Fire",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          },
+          "description": "Spieler können sich gegenseitig verletzen (der des Spiels: aus)."
+        },
+        "allTalk": {
+          "label": "All Talk",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          },
+          "description": "Alle hören sich im Sprachchat (der des Spiels: aus)."
+        },
+        "tags": {
+          "label": "Server-Tags",
+          "description": "Durch Kommas getrennte Tags, die in der Serverliste angezeigt werden."
+        },
+        "region": {
+          "label": "Region",
+          "description": "Region, die in der Serverliste angezeigt wird.",
+          "options": {
+            "-1": "Keine",
+            "0": "USA Ost",
+            "1": "USA West",
+            "2": "Südamerika",
+            "3": "Europa",
+            "4": "Asien",
+            "5": "Australien",
+            "6": "Naher Osten",
+            "7": "Afrika",
+            "255": "Welt"
+          }
+        },
+        "lan": {
+          "label": "Nur LAN",
+          "description": "Wird nicht im Internet gelistet, und Spieler werden nicht authentifiziert.",
+          "options": {
+            "0": "Aus",
+            "1": "An"
+          }
+        },
+        "cheats": {
+          "label": "Cheats",
+          "description": "Spieler können Cheat-Befehle benutzen.",
+          "options": {
+            "0": "Aus",
+            "1": "An"
+          }
+        },
+        "downloadUrl": {
+          "label": "Fast-Download-URL",
+          "description": "Wo Spieler eigene Karten und Dateien statt vom Server herunterladen."
+        },
+        "allowDownload": {
+          "label": "Downloads erlauben",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          }
+        },
+        "pure": {
+          "label": "Pure-Server",
+          "description": "Welche Client-Dateien erlaubt sind.",
+          "options": {
+            "-1": "Aus",
+            "0": "Nur pure_server_minimal.txt",
+            "1": "Volle Regeln plus Whitelist",
+            "2": "Volle Regeln"
+          }
+        },
+        "map": {
+          "label": "Startkarte",
+          "description": "Die Karten des Spiels: dm_boom, dm_bounce, dm_chopper, dm_crossfire, dm_gasworks, dm_lambdabunker, dm_power, dm_rail, dm_stack, dm_stalkyard, dm_subtransit, dm_undertow."
+        },
+        "teamplay": {
+          "label": "Team-Deathmatch",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          },
+          "description": "Die Spieler spielen in zwei Teams (Dateien des Spiels: an)."
+        },
+        "timeLimit": {
+          "label": "Zeitlimit der Karte (Sekunden)",
+          "description": "Sekunden bis zum Kartenwechsel. 0: kein Limit. Dateien des Spiels: 900."
+        },
+        "fragLimit": {
+          "label": "Frag-Limit",
+          "description": "Kills, die die Karte beenden. 0: kein Limit. Dateien des Spiels: 30."
+        },
+        "weaponStay": {
+          "label": "Waffen bleiben liegen",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          },
+          "description": "Waffen bleiben auf der Karte, nachdem jemand sie aufgehoben hat (Standard des Spiels: aus)."
+        },
+        "fallDamage": {
+          "label": "Fallschaden",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          },
+          "description": "Spieler nehmen Schaden durch Stürze (Standard des Spiels: aus)."
+        },
+        "flashlight": {
+          "label": "Taschenlampe",
+          "options": {
+            "1": "An",
+            "0": "Aus"
+          },
+          "description": "Spieler können die Taschenlampe benutzen (Standard des Spiels: aus)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Spieler verbinden sich über UDP. RCON lauscht per TCP auf demselben Port und wird nur von Pulsar auf diesem Rechner genutzt."
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "Weisen Sie ihn zu, um SourceTV zu aktivieren."
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -10330,6 +10330,149 @@
           "description": "Attribuez-le pour activer SourceTV."
         }
       }
+    },
+    "bms": {
+      "description": "Serveur dédié de Black Mesa: Deathmatch (srcds), installé anonymement avec SteamCMD. Le téléchargement est volumineux (environ 33 Go).",
+      "variables": {
+        "hostname": {
+          "label": "Nom du serveur",
+          "description": "Laissez vide pour garder le nom des fichiers du jeu (ou celui du jeu)."
+        },
+        "maxPlayers": {
+          "label": "Slots"
+        },
+        "password": {
+          "label": "Mot de passe d'accès",
+          "description": "Les joueurs en ont besoin pour rejoindre le serveur. Laissez vide pour un serveur public."
+        },
+        "friendlyFire": {
+          "label": "Tir allié",
+          "options": {
+            "1": "Activé",
+            "0": "Désactivé"
+          },
+          "description": "Les joueurs peuvent se blesser entre eux (celui du jeu : désactivé)."
+        },
+        "allTalk": {
+          "label": "Chat vocal global",
+          "options": {
+            "1": "Activé",
+            "0": "Désactivé"
+          },
+          "description": "Tout le monde s'entend dans le chat vocal (celui du jeu : désactivé)."
+        },
+        "tags": {
+          "label": "Étiquettes du serveur",
+          "description": "Étiquettes séparées par des virgules, affichées dans la liste des serveurs."
+        },
+        "region": {
+          "label": "Région",
+          "description": "Région affichée dans la liste des serveurs.",
+          "options": {
+            "-1": "Aucune",
+            "0": "États-Unis Est",
+            "1": "États-Unis Ouest",
+            "2": "Amérique du Sud",
+            "3": "Europe",
+            "4": "Asie",
+            "5": "Australie",
+            "6": "Moyen-Orient",
+            "7": "Afrique",
+            "255": "Monde"
+          }
+        },
+        "lan": {
+          "label": "LAN uniquement",
+          "description": "Non listé sur Internet et les joueurs ne sont pas authentifiés.",
+          "options": {
+            "0": "Désactivé",
+            "1": "Activé"
+          }
+        },
+        "cheats": {
+          "label": "Triche",
+          "description": "Les joueurs peuvent utiliser les commandes de triche.",
+          "options": {
+            "0": "Désactivé",
+            "1": "Activé"
+          }
+        },
+        "downloadUrl": {
+          "label": "URL de téléchargement rapide",
+          "description": "Où les joueurs téléchargent les cartes et fichiers personnalisés au lieu du serveur."
+        },
+        "allowDownload": {
+          "label": "Autoriser les téléchargements",
+          "options": {
+            "1": "Activé",
+            "0": "Désactivé"
+          }
+        },
+        "pure": {
+          "label": "Serveur pure",
+          "description": "Quels fichiers des clients sont autorisés.",
+          "options": {
+            "-1": "Désactivé",
+            "0": "pure_server_minimal.txt uniquement",
+            "1": "Règles complètes plus liste blanche",
+            "2": "Règles complètes"
+          }
+        },
+        "map": {
+          "label": "Carte de départ",
+          "description": "Les cartes du jeu : dm_boom, dm_bounce, dm_chopper, dm_crossfire, dm_gasworks, dm_lambdabunker, dm_power, dm_rail, dm_stack, dm_stalkyard, dm_subtransit, dm_undertow."
+        },
+        "teamplay": {
+          "label": "Deathmatch par équipe",
+          "options": {
+            "1": "Activé",
+            "0": "Désactivé"
+          },
+          "description": "Les joueurs jouent en deux équipes (fichiers du jeu : activé)."
+        },
+        "timeLimit": {
+          "label": "Limite de temps de la carte (secondes)",
+          "description": "Secondes avant le changement de carte. 0 : pas de limite. Fichiers du jeu : 900."
+        },
+        "fragLimit": {
+          "label": "Limite de frags",
+          "description": "Nombre d'éliminations qui termine la carte. 0 : pas de limite. Fichiers du jeu : 30."
+        },
+        "weaponStay": {
+          "label": "Les armes restent",
+          "options": {
+            "1": "Activé",
+            "0": "Désactivé"
+          },
+          "description": "Les armes restent sur la carte après avoir été ramassées (valeur du jeu : désactivé)."
+        },
+        "fallDamage": {
+          "label": "Dégâts de chute",
+          "options": {
+            "1": "Activé",
+            "0": "Désactivé"
+          },
+          "description": "Les joueurs subissent des dégâts en tombant (valeur du jeu : désactivé)."
+        },
+        "flashlight": {
+          "label": "Lampe torche",
+          "options": {
+            "1": "Activé",
+            "0": "Désactivé"
+          },
+          "description": "Les joueurs peuvent utiliser la lampe torche (valeur du jeu : désactivé)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent en UDP. RCON écoute en TCP sur le même port et n'est utilisé que par Pulsar sur cette machine."
+        },
+        "tv": {
+          "label": "SourceTV",
+          "description": "Attribuez-le pour activer SourceTV."
+        }
+      }
     }
   },
   "gameUpdates": {

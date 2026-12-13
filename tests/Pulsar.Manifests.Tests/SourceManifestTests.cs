@@ -341,6 +341,7 @@ public sealed class SourceManifestTests
     [InlineData("dods")]
     [InlineData("insurgency")]
     [InlineData("nmrih")]
+    [InlineData("bms")]
     public void SourceAndGoldSrcGamesAreEndedSoonAfterTheirQuit(string game)
     {
         // They keep no world to save: a game still there seconds after its quit (stuck, or held while Windows reports its
@@ -363,6 +364,7 @@ public sealed class SourceManifestTests
     [InlineData("dods", "dod/cfg/server.cfg")]
     [InlineData("insurgency", "insurgency/cfg/server.cfg")]
     [InlineData("nmrih", "nmrih/cfg/server.cfg")]
+    [InlineData("bms", "bms/cfg/server.cfg")]
     public void AnRconPasswordInTheServerCfgIsTakenOutSoPulsarsStays(string game, string path)
     {
         // The game runs server.cfg after its command line: a password there (an old host's) replaced Pulsar's, which then

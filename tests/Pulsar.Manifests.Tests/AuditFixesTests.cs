@@ -90,4 +90,28 @@ public sealed class AuditFixesTests
             Assert.True(result.IsValid, $"{file}: {string.Join("; ", result.Errors)}");
         }
     }
+
+    /// <summary>An update downloads the game it installed: another app's files would land in the server's folder.</summary>
+    [Fact]
+    public void EveryBundledManifestUpdatesTheSteamAppsItInstalls()
+    {
+        var games = Path.GetDirectoryName(Path.GetDirectoryName(TestManifests.PathOf("css")))!;
+        foreach (var file in Directory.EnumerateFiles(games, "manifest.json", SearchOption.AllDirectories))
+        {
+            var manifest = JsonNode.Parse(File.ReadAllText(file))!;
+            if (manifest["update"]?["steps"] is not JsonArray updates)
+            {
+                continue;
+            }
+
+            var installed = AppIds(manifest["install"]?["steps"] as JsonArray);
+            foreach (var appId in AppIds(updates))
+            {
+                Assert.True(installed.Contains(appId), $"{file}: the update downloads Steam app {appId}, which the install never did.");
+            }
+        }
+
+        static HashSet<long> AppIds(JsonArray? steps) =>
+            [.. (steps ?? []).Where(s => (string?)s?["type"] == "steamcmd").Select(s => (long)s!["appId"]!)];
+    }
 }

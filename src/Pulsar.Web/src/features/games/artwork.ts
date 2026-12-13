@@ -37,6 +37,7 @@ const steamApps: Readonly<Record<string, number>> = {
   dods: 300,
   insurgency: 222880,
   nmrih: 224260,
+  bms: 362890,
   palworld: 1623730,
   'project-zomboid': 108600,
   pvkii: 17570,
