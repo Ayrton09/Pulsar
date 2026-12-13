@@ -10473,6 +10473,92 @@
           "description": "Attribuez-le pour activer SourceTV."
         }
       }
+    },
+    "mordhau": {
+      "description": "Serveur dédié de Mordhau, installé anonymement avec SteamCMD. Le préfixe de la carte choisit le mode : FFA_ chacun pour soi, TDM_ deathmatch par équipe, SKM_ escarmouche, FL_ frontline, INV_ invasion, HRD_ horde, SG_ battle royale.",
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici."
+        },
+        "query": {
+          "label": "Query",
+          "description": "La liste des serveurs Steam interroge ici, seulement si l'annonce Steam est activée dans Game.ini (le jeu se liste via PlayFab)."
+        },
+        "beacon": {
+          "label": "Beacon"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Seul Pulsar l'utilise, sur cette machine : commandes de console. Le jeu écoute sur toutes les adresses, gardez-le donc fermé dans le pare-feu."
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "Nom du serveur",
+          "description": "Laissez vide pour garder le nom des fichiers du jeu (valeur du jeu : Server)."
+        },
+        "map": {
+          "label": "Carte de départ",
+          "description": "Ensuite le serveur suit la liste MapRotation de Game.ini. Son préfixe choisit le mode."
+        },
+        "maxPlayers": {
+          "label": "Places",
+          "description": "Valeur du jeu : 16."
+        },
+        "password": {
+          "label": "Mot de passe d'accès",
+          "description": "Les joueurs en ont besoin pour rejoindre. Laissez vide pour un serveur public."
+        },
+        "adminPassword": {
+          "label": "Mot de passe admin",
+          "description": "Les joueurs qui le tapent en jeu deviennent admins jusqu'à leur départ. Le jeu le garde dans son Game.ini. Laissez vide pour aucun."
+        },
+        "respawnTime": {
+          "label": "Délai de réapparition (s)",
+          "description": "Valeur du jeu : 5."
+        },
+        "teamDamage": {
+          "label": "Dégâts alliés",
+          "description": "Part des dégâts qui touchent les coéquipiers : 0 aucun, 1 tous (valeur du jeu : 0,25)."
+        },
+        "teamKillKick": {
+          "label": "Expulsion après tirs alliés",
+          "description": "Éliminations d'alliés qui expulsent un joueur. 0 : jamais. Valeur du jeu : 5."
+        },
+        "thirdPersonDisabled": {
+          "label": "Première personne uniquement",
+          "options": {
+            "True": "Activé",
+            "False": "Désactivé"
+          },
+          "description": "Les joueurs ne peuvent pas utiliser la caméra à la troisième personne (valeur du jeu : désactivé)."
+        },
+        "clientModsDisabled": {
+          "label": "Bloquer les mods client",
+          "options": {
+            "True": "Activé",
+            "False": "Désactivé"
+          },
+          "description": "Les joueurs ne peuvent pas rejoindre avec leurs propres mods (valeur du jeu : désactivé)."
+        },
+        "logChat": {
+          "label": "Journaliser le chat",
+          "options": {
+            "True": "Activé",
+            "False": "Désactivé"
+          },
+          "description": "Le chat va dans le journal du serveur (valeur du jeu : désactivé)."
+        },
+        "logKills": {
+          "label": "Journaliser les éliminations",
+          "options": {
+            "True": "Activé",
+            "False": "Désactivé"
+          },
+          "description": "Le fil des éliminations va dans le journal du serveur (valeur du jeu : désactivé)."
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -10473,6 +10473,92 @@
           "description": "Asignalo para habilitar SourceTV."
         }
       }
+    },
+    "mordhau": {
+      "description": "Servidor dedicado de Mordhau, instalado de forma anónima con SteamCMD. El prefijo del mapa elige el modo: FFA_ todos contra todos, TDM_ deathmatch por equipos, SKM_ escaramuza, FL_ frontline, INV_ invasión, HRD_ horda, SG_ battle royale.",
+      "ports": {
+        "game": {
+          "label": "Juego",
+          "description": "Los jugadores se conectan acá."
+        },
+        "query": {
+          "label": "Query",
+          "description": "La lista de servidores de Steam consulta acá, solo si el anuncio por Steam está activado en Game.ini (el juego se lista por PlayFab)."
+        },
+        "beacon": {
+          "label": "Beacon"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Solo lo usa Pulsar, en esta máquina: comandos de consola. El juego escucha en todas las direcciones, así que mantenelo cerrado en el firewall."
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "Nombre del servidor",
+          "description": "Dejalo vacío para usar el nombre que tengan los archivos del juego (el del juego: Server)."
+        },
+        "map": {
+          "label": "Mapa inicial",
+          "description": "Después el servidor sigue la lista MapRotation de Game.ini. Su prefijo elige el modo."
+        },
+        "maxPlayers": {
+          "label": "Slots",
+          "description": "Lo del juego es 16."
+        },
+        "password": {
+          "label": "Contraseña de acceso",
+          "description": "Los jugadores la necesitan para unirse. Dejala vacía para un servidor público."
+        },
+        "adminPassword": {
+          "label": "Contraseña de administrador",
+          "description": "Quien la escribe en el juego queda como admin hasta que se va. El juego la guarda en su Game.ini. Dejala vacía para no tener ninguna."
+        },
+        "respawnTime": {
+          "label": "Tiempo de reaparición (s)",
+          "description": "Lo del juego es 5."
+        },
+        "teamDamage": {
+          "label": "Daño a compañeros",
+          "description": "Parte del daño que reciben los compañeros: 0 nada, 1 todo (lo del juego: 0,25)."
+        },
+        "teamKillKick": {
+          "label": "Expulsar tras matar compañeros",
+          "description": "Muertes de compañeros que expulsan a un jugador. 0: nunca. Lo del juego es 5."
+        },
+        "thirdPersonDisabled": {
+          "label": "Solo primera persona",
+          "options": {
+            "True": "Activado",
+            "False": "Desactivado"
+          },
+          "description": "Los jugadores no pueden usar la cámara en tercera persona (lo del juego: desactivado)."
+        },
+        "clientModsDisabled": {
+          "label": "Bloquear mods del cliente",
+          "options": {
+            "True": "Activado",
+            "False": "Desactivado"
+          },
+          "description": "Los jugadores no pueden entrar con mods propios (lo del juego: desactivado)."
+        },
+        "logChat": {
+          "label": "Registrar el chat",
+          "options": {
+            "True": "Activado",
+            "False": "Desactivado"
+          },
+          "description": "El chat va al registro del servidor (lo del juego: desactivado)."
+        },
+        "logKills": {
+          "label": "Registrar las muertes",
+          "options": {
+            "True": "Activado",
+            "False": "Desactivado"
+          },
+          "description": "Las muertes van al registro del servidor (lo del juego: desactivado)."
+        }
+      }
     }
   },
   "gameUpdates": {

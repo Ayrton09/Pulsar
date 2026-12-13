@@ -10473,6 +10473,92 @@
           "description": "割り当てるとSourceTVが有効になります。"
         }
       }
+    },
+    "mordhau": {
+      "description": "Mordhau の専用サーバー。SteamCMD で匿名インストールします。マップの接頭辞でモードが決まります: FFA_ バトルロイヤル形式の個人戦、TDM_ チームデスマッチ、SKM_ スカーミッシュ、FL_ フロントライン、INV_ インベージョン、HRD_ ホード、SG_ バトルロイヤル。",
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに接続します。"
+        },
+        "query": {
+          "label": "Query",
+          "description": "Game.ini で Steam への掲載をオンにしたときだけ、Steam のサーバーリストがここに問い合わせます (ゲームは PlayFab で掲載されます)。"
+        },
+        "beacon": {
+          "label": "Beacon"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Pulsar だけがこのマシンで使います: コンソールコマンド。ゲームはすべてのアドレスで待ち受けるので、ファイアウォールで閉じておいてください。"
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "サーバー名",
+          "description": "空のままにするとゲームのファイルにある名前を使います (ゲームの既定: Server)。"
+        },
+        "map": {
+          "label": "開始マップ",
+          "description": "その後は Game.ini の MapRotation リストに従います。接頭辞でモードが決まります。"
+        },
+        "maxPlayers": {
+          "label": "スロット",
+          "description": "ゲームの既定は 16 です。"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "参加に必要です。公開サーバーにするには空のままにします。"
+        },
+        "adminPassword": {
+          "label": "管理者パスワード",
+          "description": "ゲーム内で入力したプレイヤーは退出するまで管理者になります。ゲームは Game.ini に保存します。不要なら空のままにします。"
+        },
+        "respawnTime": {
+          "label": "リスポーン時間 (秒)",
+          "description": "ゲームの既定は 5 です。"
+        },
+        "teamDamage": {
+          "label": "味方へのダメージ",
+          "description": "味方に当たるダメージの割合: 0 なし、1 すべて (ゲームの既定: 0.25)。"
+        },
+        "teamKillKick": {
+          "label": "味方キルでキック",
+          "description": "プレイヤーがキックされる味方キル数。0: しない。ゲームの既定は 5 です。"
+        },
+        "thirdPersonDisabled": {
+          "label": "一人称のみ",
+          "options": {
+            "True": "オン",
+            "False": "オフ"
+          },
+          "description": "三人称カメラを使えなくします (ゲームの既定: オフ)。"
+        },
+        "clientModsDisabled": {
+          "label": "クライアント Mod を禁止",
+          "options": {
+            "True": "オン",
+            "False": "オフ"
+          },
+          "description": "独自の Mod を入れたプレイヤーは参加できません (ゲームの既定: オフ)。"
+        },
+        "logChat": {
+          "label": "チャットを記録",
+          "options": {
+            "True": "オン",
+            "False": "オフ"
+          },
+          "description": "チャットをサーバーログに残します (ゲームの既定: オフ)。"
+        },
+        "logKills": {
+          "label": "キルを記録",
+          "options": {
+            "True": "オン",
+            "False": "オフ"
+          },
+          "description": "キルフィードをサーバーログに残します (ゲームの既定: オフ)。"
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -10473,6 +10473,92 @@
           "description": "할당하면 SourceTV가 활성화됩니다."
         }
       }
+    },
+    "mordhau": {
+      "description": "Mordhau 전용 서버로, SteamCMD로 익명 설치합니다. 맵 접두사로 모드가 정해집니다: FFA_ 개인전, TDM_ 팀 데스매치, SKM_ 교전, FL_ 프론트라인, INV_ 침공, HRD_ 호드, SG_ 배틀로얄.",
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어가 여기로 접속합니다."
+        },
+        "query": {
+          "label": "Query",
+          "description": "Game.ini에서 Steam 광고를 켰을 때만 Steam 서버 목록이 여기로 조회합니다(게임은 PlayFab으로 목록에 올라갑니다)."
+        },
+        "beacon": {
+          "label": "Beacon"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "이 컴퓨터에서 Pulsar만 사용합니다: 콘솔 명령. 게임이 모든 주소에서 수신하므로 방화벽에서 닫아 두세요."
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "서버 이름",
+          "description": "비워 두면 게임 파일에 있는 이름을 그대로 씁니다(게임 기본값: Server)."
+        },
+        "map": {
+          "label": "시작 맵",
+          "description": "그다음에는 Game.ini의 MapRotation 목록을 따릅니다. 접두사로 모드가 정해집니다."
+        },
+        "maxPlayers": {
+          "label": "슬롯",
+          "description": "게임 기본값은 16입니다."
+        },
+        "password": {
+          "label": "접속 비밀번호",
+          "description": "참가하려면 필요합니다. 공개 서버로 하려면 비워 두세요."
+        },
+        "adminPassword": {
+          "label": "관리자 비밀번호",
+          "description": "게임에서 입력한 플레이어는 나갈 때까지 관리자가 됩니다. 게임은 이 값을 Game.ini에 저장합니다. 없으면 비워 두세요."
+        },
+        "respawnTime": {
+          "label": "부활 시간(초)",
+          "description": "게임 기본값은 5입니다."
+        },
+        "teamDamage": {
+          "label": "아군 피해",
+          "description": "아군에게 들어가는 피해 비율: 0 없음, 1 전부(게임 기본값: 0.25)."
+        },
+        "teamKillKick": {
+          "label": "아군 처치 시 추방",
+          "description": "플레이어를 추방하는 아군 처치 수. 0: 안 함. 게임 기본값은 5입니다."
+        },
+        "thirdPersonDisabled": {
+          "label": "1인칭만",
+          "options": {
+            "True": "켜짐",
+            "False": "꺼짐"
+          },
+          "description": "3인칭 카메라를 쓸 수 없습니다(게임 기본값: 꺼짐)."
+        },
+        "clientModsDisabled": {
+          "label": "클라이언트 모드 차단",
+          "options": {
+            "True": "켜짐",
+            "False": "꺼짐"
+          },
+          "description": "자기 모드를 쓴 플레이어는 들어올 수 없습니다(게임 기본값: 꺼짐)."
+        },
+        "logChat": {
+          "label": "채팅 기록",
+          "options": {
+            "True": "켜짐",
+            "False": "꺼짐"
+          },
+          "description": "채팅을 서버 로그에 남깁니다(게임 기본값: 꺼짐)."
+        },
+        "logKills": {
+          "label": "처치 기록",
+          "options": {
+            "True": "켜짐",
+            "False": "꺼짐"
+          },
+          "description": "처치 피드를 서버 로그에 남깁니다(게임 기본값: 꺼짐)."
+        }
+      }
     }
   },
   "gameUpdates": {

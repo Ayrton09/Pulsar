@@ -10473,6 +10473,92 @@
           "description": "分配后即可启用 SourceTV。"
         }
       }
+    },
+    "mordhau": {
+      "description": "Mordhau 专用服务器，通过 SteamCMD 匿名安装。地图前缀决定模式：FFA_ 混战，TDM_ 团队死斗，SKM_ 遭遇战，FL_ 前线，INV_ 入侵，HRD_ 部落，SG_ 大逃杀。",
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家从这里连接。"
+        },
+        "query": {
+          "label": "Query",
+          "description": "仅在 Game.ini 中开启 Steam 公告时，Steam 服务器列表才会查询这里（游戏通过 PlayFab 上架）。"
+        },
+        "beacon": {
+          "label": "Beacon"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "只有 Pulsar 在本机使用：控制台命令。游戏会监听所有地址，请在防火墙中保持关闭。"
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "服务器名称",
+          "description": "留空则保留游戏文件中的名称（游戏默认：Server）。"
+        },
+        "map": {
+          "label": "初始地图",
+          "description": "之后服务器按 Game.ini 中的 MapRotation 列表轮换。前缀决定模式。"
+        },
+        "maxPlayers": {
+          "label": "人数上限",
+          "description": "游戏默认为 16。"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家加入时需要输入。留空则为公开服务器。"
+        },
+        "adminPassword": {
+          "label": "管理员密码",
+          "description": "在游戏中输入该密码的玩家在离开前都是管理员。游戏会把它保存在 Game.ini 中。留空则不设置。"
+        },
+        "respawnTime": {
+          "label": "重生时间（秒）",
+          "description": "游戏默认为 5。"
+        },
+        "teamDamage": {
+          "label": "友军伤害",
+          "description": "命中队友的伤害比例：0 无，1 全部（游戏默认：0.25）。"
+        },
+        "teamKillKick": {
+          "label": "误杀队友后踢出",
+          "description": "踢出玩家所需的误杀次数。0：从不。游戏默认为 5。"
+        },
+        "thirdPersonDisabled": {
+          "label": "仅限第一人称",
+          "options": {
+            "True": "开启",
+            "False": "关闭"
+          },
+          "description": "玩家不能使用第三人称视角（游戏默认：关闭）。"
+        },
+        "clientModsDisabled": {
+          "label": "禁止客户端模组",
+          "options": {
+            "True": "开启",
+            "False": "关闭"
+          },
+          "description": "玩家不能带着自己的模组加入（游戏默认：关闭）。"
+        },
+        "logChat": {
+          "label": "记录聊天",
+          "options": {
+            "True": "开启",
+            "False": "关闭"
+          },
+          "description": "聊天写入服务器日志（游戏默认：关闭）。"
+        },
+        "logKills": {
+          "label": "记录击杀",
+          "options": {
+            "True": "开启",
+            "False": "关闭"
+          },
+          "description": "击杀信息写入服务器日志（游戏默认：关闭）。"
+        }
+      }
     }
   },
   "gameUpdates": {

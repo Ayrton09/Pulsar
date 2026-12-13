@@ -1,0 +1,381 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "mordhau",
+  "version": "1.0.0",
+  "name": "Mordhau",
+  "description": "Mordhau dedicated server, installed anonymously with SteamCMD. The map's prefix picks the mode: FFA_ free for all, TDM_ team deathmatch, SKM_ skirmish, FL_ frontline, INV_ invasion, HRD_ horde, SG_ battle royale.",
+  "authors": [
+    "Pulsar"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 10,
+    "minMemoryMb": 4096
+  },
+  "variables": [
+    {
+      "key": "name",
+      "label": "Server name",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[^\"\\\\]{1,64}$",
+      "description": "Leave it empty to keep the name set in the game's files (the game's own: Server)."
+    },
+    {
+      "key": "map",
+      "label": "Starting map",
+      "type": "string",
+      "default": "FFA_ThePit",
+      "maxLength": 64,
+      "pattern": "^[A-Za-z0-9_]{1,64}$",
+      "description": "After it the server follows the MapRotation list in Game.ini. Its prefix picks the mode."
+    },
+    {
+      "key": "maxPlayers",
+      "label": "Slots",
+      "type": "integer",
+      "min": 2,
+      "max": 64,
+      "description": "The game's own is 16."
+    },
+    {
+      "key": "password",
+      "label": "Join password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9_-]{1,32}$",
+      "description": "Players need it to join. Leave empty for a public server."
+    },
+    {
+      "key": "adminPassword",
+      "label": "Admin password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9_-]{8,32}$",
+      "description": "Players who type it in the game become admins until they leave. The game keeps it in its Game.ini. Leave empty for none."
+    },
+    {
+      "key": "respawnTime",
+      "label": "Respawn time (s)",
+      "type": "number",
+      "min": 0,
+      "max": 120,
+      "description": "The game's own is 5."
+    },
+    {
+      "key": "teamDamage",
+      "label": "Team damage",
+      "type": "number",
+      "min": 0,
+      "max": 1,
+      "description": "Share of the damage that hits teammates: 0 none, 1 all (the game's own: 0.25)."
+    },
+    {
+      "key": "teamKillKick",
+      "label": "Kick after team kills",
+      "type": "integer",
+      "min": 0,
+      "max": 100,
+      "description": "Team kills that kick a player. 0: never. The game's own is 5."
+    },
+    {
+      "key": "thirdPersonDisabled",
+      "label": "First person only",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "Players cannot use the third-person camera (the game's own: off)."
+    },
+    {
+      "key": "clientModsDisabled",
+      "label": "Block client mods",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "Players cannot join with their own mods (the game's own: off)."
+    },
+    {
+      "key": "logChat",
+      "label": "Log the chat",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "The chat goes to the server log (the game's own: off)."
+    },
+    {
+      "key": "logKills",
+      "label": "Log the kills",
+      "type": "enum",
+      "options": [
+        {
+          "value": "True",
+          "label": "On"
+        },
+        {
+          "value": "False",
+          "label": "Off"
+        }
+      ],
+      "description": "The kill feed goes to the server log (the game's own: off)."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "udp"
+      ],
+      "default": 7777,
+      "description": "Players connect here."
+    },
+    {
+      "name": "query",
+      "label": "Query",
+      "protocols": [
+        "udp"
+      ],
+      "default": 27015,
+      "description": "The Steam server list asks here, only when Steam advertising is turned on in Game.ini (the game lists itself through PlayFab)."
+    },
+    {
+      "name": "beacon",
+      "label": "Beacon",
+      "protocols": [
+        "udp"
+      ],
+      "default": 15000
+    },
+    {
+      "name": "rcon",
+      "label": "RCON",
+      "protocols": [
+        "tcp"
+      ],
+      "default": 27020,
+      "internal": true,
+      "description": "Only Pulsar uses it, on this machine: console commands. The game listens on every address, so keep it closed in the firewall."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 629800
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 629800
+      }
+    ]
+  },
+  "runtime": {
+    "windows-x64": {
+      "executable": "Mordhau/Binaries/Win64/MordhauServer-Win64-Shipping.exe",
+      "arguments": [
+        "{{var.map}}",
+        "-log",
+        "-Port={{port.game}}",
+        "-QueryPort={{port.query}}",
+        "-BeaconPort={{port.beacon}}"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8",
+        "rcon": {
+          "protocol": "source",
+          "port": "rcon"
+        },
+        "sensitiveCommandPrefixes": [
+          "modifyinivar"
+        ]
+      }
+    },
+    "linux-x64": {
+      "executable": "Mordhau/Binaries/Linux/MordhauServer-Linux-Shipping",
+      "arguments": [
+        "Mordhau",
+        "{{var.map}}",
+        "-log",
+        "-Port={{port.game}}",
+        "-QueryPort={{port.query}}",
+        "-BeaconPort={{port.beacon}}"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8",
+        "rcon": {
+          "protocol": "source",
+          "port": "rcon"
+        },
+        "sensitiveCommandPrefixes": [
+          "modifyinivar"
+        ]
+      }
+    }
+  },
+  "configFiles": [
+    {
+      "path": "Mordhau/Saved/Config/WindowsServer/Game.ini",
+      "platforms": [
+        "windows-x64"
+      ],
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "/Script/Mordhau.MordhauGameSession",
+      "set": {
+        "RconPort": "{{port.rcon}}",
+        "RconPassword": "{{rcon.password}}",
+        "ServerName": "{{var.name}}",
+        "MaxSlots": "{{var.maxPlayers}}",
+        "ServerPassword": "{{var.password}}",
+        "AdminPassword": "{{var.adminPassword}}"
+      },
+      "keepIfEmpty": [
+        "ServerName",
+        "MaxSlots"
+      ]
+    },
+    {
+      "path": "Mordhau/Saved/Config/WindowsServer/Game.ini",
+      "platforms": [
+        "windows-x64"
+      ],
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "/Script/Mordhau.MordhauGameMode",
+      "set": {
+        "PlayerRespawnTime": "{{var.respawnTime}}",
+        "TeamDamageFactor": "{{var.teamDamage}}",
+        "AutoKickOnTeamKillAmount": "{{var.teamKillKick}}",
+        "bIsThirdPersonCameraDisabled": "{{var.thirdPersonDisabled}}",
+        "bDisableClientMods": "{{var.clientModsDisabled}}",
+        "bLogChat": "{{var.logChat}}",
+        "bLogKillfeed": "{{var.logKills}}"
+      },
+      "keepIfEmpty": [
+        "PlayerRespawnTime",
+        "TeamDamageFactor",
+        "AutoKickOnTeamKillAmount",
+        "bIsThirdPersonCameraDisabled",
+        "bDisableClientMods",
+        "bLogChat",
+        "bLogKillfeed"
+      ]
+    },
+    {
+      "path": "Mordhau/Saved/Config/LinuxServer/Game.ini",
+      "platforms": [
+        "linux-x64"
+      ],
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "/Script/Mordhau.MordhauGameSession",
+      "set": {
+        "RconPort": "{{port.rcon}}",
+        "RconPassword": "{{rcon.password}}",
+        "ServerName": "{{var.name}}",
+        "MaxSlots": "{{var.maxPlayers}}",
+        "ServerPassword": "{{var.password}}",
+        "AdminPassword": "{{var.adminPassword}}"
+      },
+      "keepIfEmpty": [
+        "ServerName",
+        "MaxSlots"
+      ]
+    },
+    {
+      "path": "Mordhau/Saved/Config/LinuxServer/Game.ini",
+      "platforms": [
+        "linux-x64"
+      ],
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "/Script/Mordhau.MordhauGameMode",
+      "set": {
+        "PlayerRespawnTime": "{{var.respawnTime}}",
+        "TeamDamageFactor": "{{var.teamDamage}}",
+        "AutoKickOnTeamKillAmount": "{{var.teamKillKick}}",
+        "bIsThirdPersonCameraDisabled": "{{var.thirdPersonDisabled}}",
+        "bDisableClientMods": "{{var.clientModsDisabled}}",
+        "bLogChat": "{{var.logChat}}",
+        "bLogKillfeed": "{{var.logKills}}"
+      },
+      "keepIfEmpty": [
+        "PlayerRespawnTime",
+        "TeamDamageFactor",
+        "AutoKickOnTeamKillAmount",
+        "bIsThirdPersonCameraDisabled",
+        "bDisableClientMods",
+        "bLogChat",
+        "bLogKillfeed"
+      ]
+    }
+  ],
+  "readiness": {
+    "type": "rcon",
+    "timeoutSeconds": 600
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "rconCommand",
+        "command": "shutdown"
+      }
+    ],
+    "timeoutSeconds": 60
+  },
+  "backup": {
+    "include": [
+      "Mordhau/Saved/Config/**"
+    ],
+    "exclude": [
+      "Mordhau/Saved/Config/CrashReportClient/**"
+    ]
+  },
+  "commands": {
+    "broadcast": "say {{message}}",
+    "players": {
+      "kick": "kick {{player}} Kicked by an admin",
+      "unban": "unban {{player}}",
+      "adminAdd": "addadmin {{player}}",
+      "adminRemove": "removeadmin {{player}}"
+    }
+  }
+}

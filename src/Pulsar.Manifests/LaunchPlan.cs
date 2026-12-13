@@ -469,6 +469,7 @@ public static partial class LaunchPlanRenderer
 
         var reserved = ReservedArgumentNames(runtime.ArgumentList);
         var commands = IsCommandLine(runtime, reserved);
+        var unrealIni = manifest.ConfigFileList.Any(f => f.Format == ConfigFileFormat.UnrealIni);
         var arguments = new List<string>();
         void Add(IReadOnlyList<ArgumentTemplate> templates)
         {
@@ -520,7 +521,7 @@ public static partial class LaunchPlanRenderer
                 throw new LaunchPlanException("Extra arguments are single lines of 1 to 512 characters.");
             }
 
-            CheckExtraArgument(extra, runtime, reserved, commands);
+            CheckExtraArgument(extra, runtime, reserved, commands, unrealIni);
             arguments.Add(extra);
         }
 
@@ -792,10 +793,14 @@ public static partial class LaunchPlanRenderer
 
     /// <summary>
     /// An extra argument may not set what the manifest sets, nor a sensitive setting (it would be kept in clear in the
-    /// server's settings). On RCON consoles (Source), Pulsar's RCON is off limits too, and ';' would start another command.
+    /// server's settings). On command lines (Source) ';' would start another command. Pulsar's RCON is off limits on every
+    /// console with RCON (1.1.9): a switch, a bare <c>NAME=value</c> word (Unreal's <c>RCONPORT=</c>) or a URL option naming
+    /// it would move or reopen the game's console (another port squatted, a password the user chose); and for a game whose
+    /// settings Pulsar patches in Unreal ini files, Unreal's own overrides of those files (<c>-ini:</c>, <c>-iniFile=</c>).
     /// </summary>
-    private static void CheckExtraArgument(string extra, RuntimeDefinition runtime, HashSet<string> reserved, bool commands)
+    private static void CheckExtraArgument(string extra, RuntimeDefinition runtime, HashSet<string> reserved, bool commands, bool unrealIni)
     {
+        var rcon = commands || runtime.Console.Rcon is not null;
         if (commands && extra.Contains(';', StringComparison.Ordinal))
         {
             throw new LaunchPlanException($"The extra argument '{extra}' has a ';', which starts another command.");
@@ -809,12 +814,22 @@ public static partial class LaunchPlanRenderer
         {
             if (word is not ['-' or '+' or '/', ..])
             {
+                if (rcon && word.Split('=', '?')[0].Contains("rcon", StringComparison.OrdinalIgnoreCase) && word.Contains('='))
+                {
+                    throw new LaunchPlanException($"The extra argument '{ArgumentName(word)}' is set by Pulsar or by the game's settings.");
+                }
+
                 continue;
             }
 
             var name = ArgumentName(word);
             var setting = SwitchName(word);
-            if (switches.Contains(setting) || IsSensitive(setting, runtime, commands))
+            if (unrealIni && (setting.Equals("ini", StringComparison.OrdinalIgnoreCase) || setting.StartsWith("inifile", StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new LaunchPlanException($"The extra argument '{name}' would override the game's settings files, which Pulsar patches.");
+            }
+
+            if (switches.Contains(setting) || IsSensitive(setting, runtime, rcon))
             {
                 throw new LaunchPlanException($"The extra argument '{name}' is set by Pulsar or by the game's settings.");
             }
@@ -823,7 +838,7 @@ public static partial class LaunchPlanRenderer
         // The URL options in a word ("?Port=7778", "Map?ServerAdminPassword=x") are settings like any other.
         foreach (var key in extra.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries).SelectMany(UrlOptionKeys))
         {
-            if (reserved.Contains($"?{key}") || IsSensitive(key, runtime, commands))
+            if (reserved.Contains($"?{key}") || IsSensitive(key, runtime, rcon))
             {
                 throw new LaunchPlanException($"The extra argument option '?{key}' is set by Pulsar or by the game's settings.");
             }

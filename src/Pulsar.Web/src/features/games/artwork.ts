@@ -38,6 +38,7 @@ const steamApps: Readonly<Record<string, number>> = {
   insurgency: 222880,
   nmrih: 224260,
   bms: 362890,
+  mordhau: 629760,
   palworld: 1623730,
   'project-zomboid': 108600,
   pvkii: 17570,

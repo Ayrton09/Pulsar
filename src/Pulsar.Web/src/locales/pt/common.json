@@ -10473,6 +10473,92 @@
           "description": "Atribua-a para ativar o SourceTV."
         }
       }
+    },
+    "mordhau": {
+      "description": "Servidor dedicado de Mordhau, instalado anonimamente com o SteamCMD. O prefixo do mapa escolhe o modo: FFA_ todos contra todos, TDM_ deathmatch por equipes, SKM_ escaramuça, FL_ frontline, INV_ invasão, HRD_ horda, SG_ battle royale.",
+      "ports": {
+        "game": {
+          "label": "Jogo",
+          "description": "Os jogadores se conectam aqui."
+        },
+        "query": {
+          "label": "Query",
+          "description": "A lista de servidores do Steam consulta aqui, só quando o anúncio pelo Steam está ligado no Game.ini (o jogo se lista pelo PlayFab)."
+        },
+        "beacon": {
+          "label": "Beacon"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Só o Pulsar usa, nesta máquina: comandos de console. O jogo escuta em todos os endereços, então mantenha-o fechado no firewall."
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "Nome do servidor",
+          "description": "Deixe vazio para manter o nome dos arquivos do jogo (padrão do jogo: Server)."
+        },
+        "map": {
+          "label": "Mapa inicial",
+          "description": "Depois o servidor segue a lista MapRotation do Game.ini. O prefixo escolhe o modo."
+        },
+        "maxPlayers": {
+          "label": "Vagas",
+          "description": "O padrão do jogo é 16."
+        },
+        "password": {
+          "label": "Senha de acesso",
+          "description": "Os jogadores precisam dela para entrar. Deixe vazia para um servidor público."
+        },
+        "adminPassword": {
+          "label": "Senha de administrador",
+          "description": "Quem a digita no jogo vira admin até sair. O jogo a guarda no Game.ini. Deixe vazia para nenhuma."
+        },
+        "respawnTime": {
+          "label": "Tempo de renascimento (s)",
+          "description": "O padrão do jogo é 5."
+        },
+        "teamDamage": {
+          "label": "Dano aos aliados",
+          "description": "Parte do dano que atinge os aliados: 0 nenhum, 1 todo (padrão do jogo: 0,25)."
+        },
+        "teamKillKick": {
+          "label": "Expulsar após matar aliados",
+          "description": "Mortes de aliados que expulsam um jogador. 0: nunca. O padrão do jogo é 5."
+        },
+        "thirdPersonDisabled": {
+          "label": "Só primeira pessoa",
+          "options": {
+            "True": "Ligado",
+            "False": "Desligado"
+          },
+          "description": "Os jogadores não podem usar a câmera em terceira pessoa (padrão do jogo: desligado)."
+        },
+        "clientModsDisabled": {
+          "label": "Bloquear mods do cliente",
+          "options": {
+            "True": "Ligado",
+            "False": "Desligado"
+          },
+          "description": "Os jogadores não podem entrar com mods próprios (padrão do jogo: desligado)."
+        },
+        "logChat": {
+          "label": "Registrar o chat",
+          "options": {
+            "True": "Ligado",
+            "False": "Desligado"
+          },
+          "description": "O chat vai para o log do servidor (padrão do jogo: desligado)."
+        },
+        "logKills": {
+          "label": "Registrar as mortes",
+          "options": {
+            "True": "Ligado",
+            "False": "Desligado"
+          },
+          "description": "O feed de mortes vai para o log do servidor (padrão do jogo: desligado)."
+        }
+      }
     }
   },
   "gameUpdates": {

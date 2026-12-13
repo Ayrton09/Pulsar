@@ -353,7 +353,9 @@ ARK: Survival Ascended) run on a Linux node with Wine, when the node has it: `--
 - **Remove**: `sudo /opt/pulsar/install-pulsar-agent.sh --uninstall` unenrolls the machine (its service, game servers,
   their users, the node key and the agent's settings) and removes the programs; the servers' folders, backups and logs
   are kept. Delete the node in the panel too.
-- **Firewall**: the agent opens no ports on Linux: allow the game servers' ports in ufw or firewalld yourself.
+- **Firewall**: the agent opens no ports on Linux: allow the game servers' ports in ufw or firewalld yourself. Keep
+  ports a game marks internal (RCON, TCP) closed: only the agent uses them, on the machine itself, and some games
+  listen for them on every address.
 - The exit codes are `install-pulsar.sh`'s, and each run writes a log, without the code, in `/var/log/pulsar/setup`.
 
 ### Moving a panel from Windows to Linux
@@ -1208,7 +1210,9 @@ was given): delete the folder once read.
    port the node has no allocation for is added to it. The node downloads the game with SteamCMD; the progress shows on
    the server's page.
 3. **Nodes → your node → Allocations** (optional): the ports game servers may use, for example `0.0.0.0`, ports
-   `27015-27030`. Users who create servers without managing the node choose among these.
+   `27015-27030`. Users who create servers without managing the node choose among these. Ports a game marks internal
+   (RCON, TCP) are only used by the agent on the node itself: keep them closed to the network, as some games listen
+   for them on every address.
 4. Open the game's ports to players: in Windows Firewall on the node (or let the agent manage rules for its servers:
    add `"Pulsar": { "ManageFirewall": true }` to `C:\Program Files\Pulsar\Agent\appsettings.Production.json` and
    restart the PulsarAgent service), and in your router if players come from the internet. The agent's rules apply to

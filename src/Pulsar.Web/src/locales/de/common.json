@@ -10473,6 +10473,92 @@
           "description": "Weisen Sie ihn zu, um SourceTV zu aktivieren."
         }
       }
+    },
+    "mordhau": {
+      "description": "Dedizierter Mordhau-Server, anonym mit SteamCMD installiert. Das Präfix der Karte wählt den Modus: FFA_ jeder gegen jeden, TDM_ Team-Deathmatch, SKM_ Gefecht, FL_ Frontline, INV_ Invasion, HRD_ Horde, SG_ Battle Royale.",
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Hier verbinden sich die Spieler."
+        },
+        "query": {
+          "label": "Query",
+          "description": "Die Steam-Serverliste fragt hier, nur wenn Steam-Werbung in Game.ini eingeschaltet ist (das Spiel listet sich über PlayFab)."
+        },
+        "beacon": {
+          "label": "Beacon"
+        },
+        "rcon": {
+          "label": "RCON",
+          "description": "Nur Pulsar nutzt ihn, auf diesem Rechner: Konsolenbefehle. Das Spiel lauscht auf allen Adressen, halte ihn also in der Firewall geschlossen."
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "Servername",
+          "description": "Leer lassen, um den Namen aus den Dateien des Spiels zu behalten (Standard des Spiels: Server)."
+        },
+        "map": {
+          "label": "Startkarte",
+          "description": "Danach folgt der Server der MapRotation-Liste in Game.ini. Ihr Präfix wählt den Modus."
+        },
+        "maxPlayers": {
+          "label": "Slots",
+          "description": "Standard des Spiels: 16."
+        },
+        "password": {
+          "label": "Beitrittspasswort",
+          "description": "Spieler brauchen es zum Beitreten. Leer lassen für einen öffentlichen Server."
+        },
+        "adminPassword": {
+          "label": "Admin-Passwort",
+          "description": "Spieler, die es im Spiel eingeben, werden Admins, bis sie gehen. Das Spiel speichert es in seiner Game.ini. Leer lassen für keines."
+        },
+        "respawnTime": {
+          "label": "Respawn-Zeit (s)",
+          "description": "Standard des Spiels: 5."
+        },
+        "teamDamage": {
+          "label": "Teamschaden",
+          "description": "Anteil des Schadens, der Teamkameraden trifft: 0 keiner, 1 voller (Standard des Spiels: 0,25)."
+        },
+        "teamKillKick": {
+          "label": "Kick nach Teamkills",
+          "description": "Teamkills, nach denen ein Spieler gekickt wird. 0: nie. Standard des Spiels: 5."
+        },
+        "thirdPersonDisabled": {
+          "label": "Nur Ego-Perspektive",
+          "options": {
+            "True": "An",
+            "False": "Aus"
+          },
+          "description": "Spieler können die Third-Person-Kamera nicht benutzen (Standard des Spiels: aus)."
+        },
+        "clientModsDisabled": {
+          "label": "Client-Mods sperren",
+          "options": {
+            "True": "An",
+            "False": "Aus"
+          },
+          "description": "Spieler können nicht mit eigenen Mods beitreten (Standard des Spiels: aus)."
+        },
+        "logChat": {
+          "label": "Chat protokollieren",
+          "options": {
+            "True": "An",
+            "False": "Aus"
+          },
+          "description": "Der Chat landet im Serverprotokoll (Standard des Spiels: aus)."
+        },
+        "logKills": {
+          "label": "Kills protokollieren",
+          "options": {
+            "True": "An",
+            "False": "Aus"
+          },
+          "description": "Der Kill-Feed landet im Serverprotokoll (Standard des Spiels: aus)."
+        }
+      }
     }
   },
   "gameUpdates": {
