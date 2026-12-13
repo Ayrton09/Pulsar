@@ -937,6 +937,15 @@ public static partial class LaunchPlanRenderer
                 : $"An argument value of this game cannot have a ';' or a '\"': it would start another console command: '{value}'.");
         }
 
+        // In a word of URL options ("Map?MaxPlayers=10", "SessionName={{name}}?Port=7777"), a '?' or '&' of the value would add
+        // options, its own or ones the template sets (1.1.9): the game reads the word, not where Pulsar put the value.
+        if (value.AsSpan().IndexOfAny('?', '&') >= 0 && (argument.AsSpan(0, start).Contains('?') || argument.AsSpan(end).Contains('?')))
+        {
+            throw new LaunchPlanException(secret
+                ? "An argument value placed among '?' options cannot have a '?' or a '&': it would add options."
+                : $"An argument value placed among '?' options cannot have a '?' or a '&': it would add options: '{value}'.");
+        }
+
         // Up to the first character after the value: a word the value's last space starts in the template's text counts.
         for (var i = start + 1; i <= end && i < argument.Length - 1; i++)
         {

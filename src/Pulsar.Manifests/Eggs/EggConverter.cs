@@ -246,18 +246,20 @@ public static partial class EggConverter
             }
 
             previousWord = word;
-            // A variable of free-form extra arguments ("{{ADDITIONAL_ARGS}}") is what Pulsar's extra arguments are for.
+            // A variable of free-form extra arguments ("{{ADDITIONAL_ARGS}}") is what Pulsar's extra arguments are for, unless
+            // the egg kept it from its users: Pulsar's extra arguments are anyone's with server.startup.edit, so it is left out.
             if (ExtraArgumentsWord().Match(word) is { Success: true } extra && variableOf.TryGetValue(extra.Groups[1].Value, out var extraVariable))
             {
-                extraArguments = true;
                 var key = extraVariable.Key;
                 if (manifestVariables.OfType<JsonObject>().FirstOrDefault(v => Text(v["key"]) == key) is { } folded)
                 {
                     manifestVariables.Remove(folded);
-                    notes.Add(new EggNote(folded["userEditable"]?.GetValue<bool>() == false ? EggNotes.ExtraArgumentsLocked : EggNotes.ExtraArguments, key));
+                    var locked = folded["userEditable"]?.GetValue<bool>() == false;
+                    extraArguments |= !locked;
+                    notes.Add(new EggNote(locked ? EggNotes.ExtraArgumentsLocked : EggNotes.ExtraArguments, key));
                 }
 
-                continue;
+                continue; // a second mention of the same variable: decided at the first
             }
 
             if (Placeholders(word, portOf, variableOf, notes, inFile: false) is not { } argument)
@@ -405,9 +407,12 @@ public static partial class EggConverter
         var definition = new JsonObject { ["key"] = key, ["label"] = label };
         var description = Text(egg["description"]);
         var secret = IsSecret(env, label, description);
-        if (egg["user_viewable"] is JsonValue viewable && viewable.TryGetValue<bool>(out var visible) && !visible && !secret)
+        if (egg["user_viewable"] is JsonValue viewable && viewable.TryGetValue<bool>(out var visible) && !visible && !secret
+            && !(rules.Numeric || rules.Boolean || rules.In is { Count: > 0 }))
         {
-            notes.Add(new EggNote(EggNotes.HiddenVariable, key)); // hidden in the egg; in Pulsar the template shows it
+            // Hidden from users in the egg: whatever it holds (a credential named oddly included) stays write-only in Pulsar.
+            secret = true;
+            notes.Add(new EggNote(EggNotes.HiddenVariable, key));
         }
         if (rules.In is { Count: > 0 and <= 64 } options && options.All(o => OptionValue().IsMatch(o)))
         {

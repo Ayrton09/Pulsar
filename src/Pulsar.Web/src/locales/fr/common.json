@@ -1801,9 +1801,9 @@
         "shell_syntax": "Syntaxe shell :",
         "java": "Les serveurs Java ne sont pas encore convertis.",
         "unknown_placeholder": "Variable inconnue :",
-        "extra_arguments_locked": "L'egg ne laissait pas les utilisateurs changer ses arguments libres ; dans Pulsar, quiconque peut modifier le démarrage peut changer les arguments supplémentaires :",
+        "extra_arguments_locked": "L'egg empêchait les utilisateurs de changer ses arguments libres ; Pulsar les omet (ses arguments supplémentaires sont modifiables par quiconque peut éditer le démarrage) :",
         "literal_credential": "La ligne de commande de l'egg écrit un mot de passe ou un jeton en clair ; déplacez-le dans une variable secrète :",
-        "hidden_variable": "Caché aux utilisateurs dans l'egg ; dans Pulsar, le modèle l'affiche :"
+        "hidden_variable": "Cachée aux utilisateurs dans l'egg, elle devient secrète sans la valeur de l'egg ; renseignez-la à la création d'un serveur :"
       }
     }
   },

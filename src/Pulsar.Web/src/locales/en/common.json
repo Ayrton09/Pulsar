@@ -1801,9 +1801,9 @@
         "shell_syntax": "Shell syntax:",
         "java": "Java servers are not converted yet.",
         "unknown_placeholder": "Unknown placeholder:",
-        "extra_arguments_locked": "The egg did not let users change its free-form arguments; in Pulsar anyone who may edit the startup can change extra arguments:",
+        "extra_arguments_locked": "The egg kept its free-form arguments from users; Pulsar leaves them out (its extra arguments are anyone's who may edit the startup):",
         "literal_credential": "The egg's command line writes a password or token as plain text; move it to a secret variable:",
-        "hidden_variable": "Hidden from users in the egg; in Pulsar the template shows it:"
+        "hidden_variable": "Hidden from users in the egg, so it is a secret without the egg's value; set it when creating a server:"
       }
     }
   },

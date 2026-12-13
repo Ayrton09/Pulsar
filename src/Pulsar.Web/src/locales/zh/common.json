@@ -1801,9 +1801,9 @@
         "shell_syntax": "Shell 语法：",
         "java": "暂不转换 Java 服务器。",
         "unknown_placeholder": "未知占位符：",
-        "extra_arguments_locked": "egg 不允许用户修改其自由参数；在 Pulsar 中，能编辑启动设置的人都可以修改额外参数：",
+        "extra_arguments_locked": "egg 不允许用户修改其自由参数，因此 Pulsar 将其省略（额外参数任何能编辑启动设置的人都能修改）：",
         "literal_credential": "egg 的命令行以明文写着密码或令牌；请改用机密变量：",
-        "hidden_variable": "在 egg 中对用户隐藏；在 Pulsar 中模板会显示它："
+        "hidden_variable": "在 egg 中对用户隐藏，因此成为不带 egg 值的机密；创建服务器时请填写："
       }
     }
   },

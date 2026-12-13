@@ -1801,9 +1801,9 @@
         "shell_syntax": "Sintaxe de shell:",
         "java": "Servidores Java ainda não são convertidos.",
         "unknown_placeholder": "Marcador desconhecido:",
-        "extra_arguments_locked": "O egg não deixava os usuários mudarem seus argumentos livres; no Pulsar quem pode editar a inicialização pode mudar os argumentos extras:",
+        "extra_arguments_locked": "O egg não deixava os usuários mudarem seus argumentos livres; o Pulsar os deixa de fora (os argumentos extras podem ser mudados por quem edita a inicialização):",
         "literal_credential": "A linha de comando do egg escreve uma senha ou token em texto puro; mova para uma variável secreta:",
-        "hidden_variable": "Oculta dos usuários no egg; no Pulsar o modelo a mostra:"
+        "hidden_variable": "Oculta dos usuários no egg, então vira secreta sem o valor do egg; defina-a ao criar um servidor:"
       }
     }
   },

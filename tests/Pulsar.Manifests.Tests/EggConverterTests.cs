@@ -279,6 +279,8 @@ public sealed class EggConverterTests
         Assert.Equal("hello", manifest.VariableList.Single(v => v.Key == "motd").Default?.GetString());
         Assert.True(manifest.VariableList.Single(v => v.Key == "seed").Max <= 9_007_199_254_740_991m);
         Assert.Contains(conversion.Notes, n => n.Code == EggNotes.ExtraArgumentsLocked);
+        Assert.False(manifest.Runtime["linux-x64"].AllowExtraArguments); // locked in the egg: not handed to whoever edits the startup
+        Assert.DoesNotContain(manifest.VariableList, v => v.Key == "extraArgs");
     }
 
     [Fact]
@@ -289,5 +291,33 @@ public sealed class EggConverterTests
         var (manifest, _) = Convert(egg.ToJsonString());
 
         Assert.Equal("Goodgame[31m", manifest.Name);
+    }
+
+    [Fact]
+    public void AVariableTheEggHidFromUsersStaysWriteOnly()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Value", "env_variable": "INTERNAL_VALUE", "default_value": "s3cret-hidden", "user_viewable": false, "user_editable": false, "rules": "required|string" }]""";
+        var (manifest, conversion) = Convert(Egg("./server {{INTERNAL_VALUE}}", variables));
+
+        Assert.True(manifest.VariableList.Single().Secret);
+        Assert.Null(manifest.VariableList.Single().Default);
+        Assert.DoesNotContain("s3cret-hidden", conversion.Manifest, StringComparison.Ordinal);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.HiddenVariable, Subject: "internalValue" });
+    }
+
+    [Fact]
+    public void AValuePlacedAmongUnrealOptionsCannotAddOptions()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Name", "env_variable": "SRV_NAME", "default_value": "x", "rules": "required|string" }]""";
+        var (manifest, _) = Convert(Egg("./server SessionName={{SRV_NAME}}?MaxPlayers=10", variables));
+        ServerBinding Binding(string name) => new("abcd1234", new Dictionary<string, string?>(StringComparer.Ordinal) { ["srvName"] = name },
+            manifest.PortList.ToDictionary(p => p.Name, p => new PortAssignment(PortAssignment.AnyAddress, p.Default)), Directory: "/srv/x");
+
+        Assert.Null(LaunchPlanRenderer.Check(manifest, "linux-x64", Binding("My server")));
+        // Even if an administrator widened the draft's pattern, the renderer keeps '?' and '&' out of such a word.
+        var widened = manifest with { Variables = [manifest.VariableList.Single() with { Pattern = "^.+$" }] };
+        Assert.NotNull(LaunchPlanRenderer.Check(widened, "linux-x64", Binding("x?MaxPlayers=99")));
+        Assert.NotNull(LaunchPlanRenderer.Check(widened, "linux-x64", Binding("x&Password=y")));
+        Assert.Null(LaunchPlanRenderer.Check(widened, "linux-x64", Binding("x=y")));
     }
 }

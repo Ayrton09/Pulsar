@@ -1801,9 +1801,9 @@
         "shell_syntax": "シェル構文:",
         "java": "Java サーバーはまだ変換できません。",
         "unknown_placeholder": "不明なプレースホルダー:",
-        "extra_arguments_locked": "egg ではユーザーが自由引数を変更できませんでした。Pulsar では起動設定を編集できる人は誰でも追加引数を変更できます:",
+        "extra_arguments_locked": "egg ではユーザーが自由引数を変更できなかったため、Pulsar では省きました (追加引数は起動設定を編集できる人なら誰でも変更できるため):",
         "literal_credential": "egg のコマンドラインにパスワードやトークンが平文で書かれています。シークレット変数に移してください:",
-        "hidden_variable": "egg ではユーザーに非表示でした。Pulsar ではテンプレートに表示されます:"
+        "hidden_variable": "egg ではユーザーに非表示だったため、egg の値なしのシークレットにしました。サーバー作成時に設定してください:"
       }
     }
   },

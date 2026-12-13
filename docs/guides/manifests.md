@@ -31,10 +31,12 @@ runs: Pulsar has no shell, so
 - an egg of a Windows game run in Wine (`WINDOWS_INSTALL=1`) becomes a Windows draft;
 - its variables keep their rules as types (numbers with their range, `in:` lists and booleans as choices, strings with
   their length and a generic pattern of letters, digits, spaces and common punctuation, without quotes, `;`, `$`, `?`,
-  `=` or `&`), variables named or labelled like passwords, tokens or keys become secrets without a default (check the
-  others: credentials are found by name only), and the
+  `=` or `&`), variables named or labelled like passwords, tokens or keys, and strings the egg hid from its users,
+  become secrets without a default (check the others: a credential the egg shows under an ordinary name is not
+  recognised), and the
   SteamCMD helpers (`SRCDS_APPID`, `STEAM_USER`, `AUTO_UPDATE`...) are dropped; a variable named like a port becomes a
-  port, and one of free-form arguments (`ADDITIONAL_ARGS`) becomes Pulsar's extra arguments;
+  port, and one of free-form arguments (`ADDITIONAL_ARGS`) becomes Pulsar's extra arguments, unless the egg kept it from
+  its users (then it is left out);
 - its settings files are patched where the egg patches them (`properties`, `ini` by section, `json` by path, top-level
   `yaml`, and `file` lines of `Key=value` or `Key value`); memory and other placeholders Pulsar has no equivalent for are
   left out;

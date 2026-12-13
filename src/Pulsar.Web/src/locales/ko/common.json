@@ -1801,9 +1801,9 @@
         "shell_syntax": "셸 구문:",
         "java": "Java 서버는 아직 변환하지 않습니다.",
         "unknown_placeholder": "알 수 없는 자리표시자:",
-        "extra_arguments_locked": "egg에서는 사용자가 자유 인수를 바꿀 수 없었지만, Pulsar에서는 시작 설정을 편집할 수 있는 사람이면 누구나 추가 인수를 바꿀 수 있습니다:",
+        "extra_arguments_locked": "egg에서는 사용자가 자유 인수를 바꿀 수 없었으므로 Pulsar는 이를 뺐습니다(추가 인수는 시작 설정을 편집할 수 있는 누구나 바꿀 수 있기 때문):",
         "literal_credential": "egg의 명령줄에 비밀번호나 토큰이 평문으로 들어 있습니다. 비밀 변수로 옮기세요:",
-        "hidden_variable": "egg에서는 사용자에게 숨겨져 있었지만, Pulsar에서는 템플릿에 표시됩니다:"
+        "hidden_variable": "egg에서 사용자에게 숨겨져 있었으므로 egg 값 없이 비밀 값이 됩니다. 서버를 만들 때 설정하세요:"
       }
     }
   },
