@@ -10559,6 +10559,48 @@
           "description": "O feed de mortes vai para o log do servidor (padrão do jogo: desligado)."
         }
       }
+    },
+    "holdfast": {
+      "description": "Servidor dedicado de Holdfast: Nations At War, instalado anonimamente com o SteamCMD. Os ajustes e a rotação de mapas ficam em serverconfig_pulsar.txt (uma cópia do serverconfig_default.txt do jogo feita na primeira instalação, para que as atualizações a mantenham). O jogo não tem console remoto: os admins entram pelo jogo com a senha de administrador.",
+      "ports": {
+        "game": {
+          "label": "Jogo",
+          "description": "Os jogadores se conectam aqui."
+        },
+        "query": {
+          "label": "Consulta do Steam",
+          "description": "A lista de servidores do Steam consulta aqui."
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "Nome do servidor",
+          "description": "Deixe vazio para manter o nome dos arquivos do jogo (padrão do jogo: My Server)."
+        },
+        "adminPassword": {
+          "label": "Senha de administrador",
+          "description": "Os admins entram com ela no console do jogo (rc login). Obrigatória, com pelo menos 16 caracteres: os arquivos do jogo trazem uma conhecida e o jogo não bloqueia ninguém após tentativas erradas."
+        },
+        "password": {
+          "label": "Senha de acesso",
+          "description": "Os jogadores precisam dela para entrar. Deixe vazia para um servidor público."
+        },
+        "region": {
+          "label": "Região",
+          "options": {
+            "europe": "Europa",
+            "usa": "EUA",
+            "australia": "Austrália",
+            "japan": "Japão",
+            "china": "China"
+          },
+          "description": "Mostrada na lista de servidores (arquivos do jogo: Europa)."
+        },
+        "welcome": {
+          "label": "Mensagem de boas-vindas",
+          "description": "Mostrada aos jogadores ao entrar."
+        }
+      }
     }
   },
   "gameUpdates": {

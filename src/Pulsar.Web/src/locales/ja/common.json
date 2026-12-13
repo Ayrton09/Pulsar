@@ -10559,6 +10559,48 @@
           "description": "キルフィードをサーバーログに残します (ゲームの既定: オフ)。"
         }
       }
+    },
+    "holdfast": {
+      "description": "Holdfast: Nations At War の専用サーバー。SteamCMD で匿名インストールします。設定とマップローテーションは serverconfig_pulsar.txt にあります (初回インストール時にゲームの serverconfig_default.txt をコピーしたもので、更新しても残ります)。ゲームにリモートコンソールはありません: 管理者はゲーム内から管理者パスワードでログインします。",
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに接続します。"
+        },
+        "query": {
+          "label": "Steam クエリ",
+          "description": "Steam のサーバーリストがここに問い合わせます。"
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "サーバー名",
+          "description": "空のままにするとゲームのファイルにある名前を使います (ゲームの既定: My Server)。"
+        },
+        "adminPassword": {
+          "label": "管理者パスワード",
+          "description": "管理者はゲームのコンソールでこれを使ってログインします (rc login)。必須、16 文字以上: ゲームのファイルには既知のものが入っていて、ゲームは失敗が続いてもロックしません。"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "参加に必要です。公開サーバーにするには空のままにします。"
+        },
+        "region": {
+          "label": "地域",
+          "options": {
+            "europe": "ヨーロッパ",
+            "usa": "アメリカ",
+            "australia": "オーストラリア",
+            "japan": "日本",
+            "china": "中国"
+          },
+          "description": "サーバーリストに表示されます (ゲームのファイル: ヨーロッパ)。"
+        },
+        "welcome": {
+          "label": "ウェルカムメッセージ",
+          "description": "参加したプレイヤーに表示されます。"
+        }
+      }
     }
   },
   "gameUpdates": {

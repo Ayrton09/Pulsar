@@ -10559,6 +10559,48 @@
           "description": "Las muertes van al registro del servidor (lo del juego: desactivado)."
         }
       }
+    },
+    "holdfast": {
+      "description": "Servidor dedicado de Holdfast: Nations At War, instalado de forma anónima con SteamCMD. Sus ajustes y la rotación de mapas están en serverconfig_pulsar.txt (una copia del serverconfig_default.txt del juego hecha en la primera instalación, así las actualizaciones la conservan). El juego no tiene consola remota: los admins entran desde el juego con la contraseña de administrador.",
+      "ports": {
+        "game": {
+          "label": "Juego",
+          "description": "Los jugadores se conectan acá."
+        },
+        "query": {
+          "label": "Consulta de Steam",
+          "description": "La lista de servidores de Steam consulta acá."
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "Nombre del servidor",
+          "description": "Dejalo vacío para usar el nombre que tengan los archivos del juego (el del juego: My Server)."
+        },
+        "adminPassword": {
+          "label": "Contraseña de administrador",
+          "description": "Los admins entran con ella desde la consola del juego (rc login). Obligatoria, de al menos 16 caracteres: los archivos del juego traen una conocida y el juego no bloquea a nadie tras intentos fallidos."
+        },
+        "password": {
+          "label": "Contraseña de acceso",
+          "description": "Los jugadores la necesitan para unirse. Dejala vacía para un servidor público."
+        },
+        "region": {
+          "label": "Región",
+          "options": {
+            "europe": "Europa",
+            "usa": "EE. UU.",
+            "australia": "Australia",
+            "japan": "Japón",
+            "china": "China"
+          },
+          "description": "Se muestra en la lista de servidores (lo de los archivos del juego: Europa)."
+        },
+        "welcome": {
+          "label": "Mensaje de bienvenida",
+          "description": "Se les muestra a los jugadores al entrar."
+        }
+      }
     }
   },
   "gameUpdates": {

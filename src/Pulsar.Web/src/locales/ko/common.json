@@ -10559,6 +10559,48 @@
           "description": "처치 피드를 서버 로그에 남깁니다(게임 기본값: 꺼짐)."
         }
       }
+    },
+    "holdfast": {
+      "description": "Holdfast: Nations At War 전용 서버로, SteamCMD로 익명 설치합니다. 설정과 맵 순환은 serverconfig_pulsar.txt에 있습니다(첫 설치 때 게임의 serverconfig_default.txt를 복사한 것이라 업데이트해도 유지됩니다). 게임에는 원격 콘솔이 없어서 관리자는 게임 안에서 관리자 비밀번호로 로그인합니다.",
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어가 여기로 접속합니다."
+        },
+        "query": {
+          "label": "Steam 쿼리",
+          "description": "Steam 서버 목록이 여기로 조회합니다."
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "서버 이름",
+          "description": "비워 두면 게임 파일에 있는 이름을 그대로 씁니다(게임 기본값: My Server)."
+        },
+        "adminPassword": {
+          "label": "관리자 비밀번호",
+          "description": "관리자는 게임 콘솔에서 이것으로 로그인합니다(rc login). 필수, 16자 이상: 게임 파일에는 알려진 비밀번호가 들어 있고, 게임은 틀린 시도가 이어져도 잠그지 않습니다."
+        },
+        "password": {
+          "label": "접속 비밀번호",
+          "description": "참가하려면 필요합니다. 공개 서버로 하려면 비워 두세요."
+        },
+        "region": {
+          "label": "지역",
+          "options": {
+            "europe": "유럽",
+            "usa": "미국",
+            "australia": "오스트레일리아",
+            "japan": "일본",
+            "china": "중국"
+          },
+          "description": "서버 목록에 표시됩니다(게임 파일: 유럽)."
+        },
+        "welcome": {
+          "label": "환영 메시지",
+          "description": "플레이어가 들어오면 표시됩니다."
+        }
+      }
     }
   },
   "gameUpdates": {

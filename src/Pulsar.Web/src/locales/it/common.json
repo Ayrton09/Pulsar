@@ -10559,6 +10559,48 @@
           "description": "Il feed delle uccisioni finisce nel log del server (valore del gioco: disattivo)."
         }
       }
+    },
+    "holdfast": {
+      "description": "Server dedicato di Holdfast: Nations At War, installato in modo anonimo con SteamCMD. Impostazioni e rotazione delle mappe sono in serverconfig_pulsar.txt (una copia del serverconfig_default.txt del gioco fatta alla prima installazione, così gli aggiornamenti la mantengono). Il gioco non ha una console remota: gli admin accedono dal gioco con la password admin.",
+      "ports": {
+        "game": {
+          "label": "Gioco",
+          "description": "I giocatori si connettono qui."
+        },
+        "query": {
+          "label": "Query di Steam",
+          "description": "La lista server di Steam interroga qui."
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "Nome del server",
+          "description": "Lascialo vuoto per tenere il nome dei file del gioco (valore del gioco: My Server)."
+        },
+        "adminPassword": {
+          "label": "Password admin",
+          "description": "Gli admin accedono con essa dalla console del gioco (rc login). Obbligatoria, almeno 16 caratteri: i file del gioco ne hanno una nota e il gioco non blocca nessuno dopo tentativi sbagliati."
+        },
+        "password": {
+          "label": "Password di accesso",
+          "description": "I giocatori ne hanno bisogno per entrare. Lasciala vuota per un server pubblico."
+        },
+        "region": {
+          "label": "Regione",
+          "options": {
+            "europe": "Europa",
+            "usa": "USA",
+            "australia": "Australia",
+            "japan": "Giappone",
+            "china": "Cina"
+          },
+          "description": "Mostrata nella lista dei server (file del gioco: Europa)."
+        },
+        "welcome": {
+          "label": "Messaggio di benvenuto",
+          "description": "Mostrato ai giocatori quando entrano."
+        }
+      }
     }
   },
   "gameUpdates": {

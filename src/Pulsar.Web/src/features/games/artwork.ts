@@ -39,6 +39,7 @@ const steamApps: Readonly<Record<string, number>> = {
   nmrih: 224260,
   bms: 362890,
   mordhau: 629760,
+  holdfast: 589290,
   palworld: 1623730,
   'project-zomboid': 108600,
   pvkii: 17570,

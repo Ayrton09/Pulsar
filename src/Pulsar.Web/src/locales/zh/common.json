@@ -10559,6 +10559,48 @@
           "description": "击杀信息写入服务器日志（游戏默认：关闭）。"
         }
       }
+    },
+    "holdfast": {
+      "description": "Holdfast: Nations At War 专用服务器，通过 SteamCMD 匿名安装。设置和地图轮换在 serverconfig_pulsar.txt 中（首次安装时从游戏的 serverconfig_default.txt 复制而来，更新时会保留）。游戏没有远程控制台：管理员在游戏内用管理员密码登录。",
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家从这里连接。"
+        },
+        "query": {
+          "label": "Steam 查询",
+          "description": "Steam 服务器列表会查询这里。"
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "服务器名称",
+          "description": "留空则保留游戏文件中的名称（游戏默认：My Server）。"
+        },
+        "adminPassword": {
+          "label": "管理员密码",
+          "description": "管理员在游戏控制台中用它登录（rc login）。必填，至少 16 个字符：游戏文件自带一个公开已知的密码，且游戏不会在多次输错后锁定。"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家加入时需要输入。留空则为公开服务器。"
+        },
+        "region": {
+          "label": "地区",
+          "options": {
+            "europe": "欧洲",
+            "usa": "美国",
+            "australia": "澳大利亚",
+            "japan": "日本",
+            "china": "中国"
+          },
+          "description": "显示在服务器列表中（游戏文件：欧洲）。"
+        },
+        "welcome": {
+          "label": "欢迎消息",
+          "description": "玩家加入时显示。"
+        }
+      }
     }
   },
   "gameUpdates": {

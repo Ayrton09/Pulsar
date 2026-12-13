@@ -1,0 +1,273 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "holdfast",
+  "version": "1.0.0",
+  "name": "Holdfast: Nations At War",
+  "description": "Holdfast: Nations At War dedicated server, installed anonymously with SteamCMD. Its settings and map rotation are in serverconfig_pulsar.txt (a copy of the game's serverconfig_default.txt made at the first install, so updates keep it). The game has no remote console: admins log in from the game with the admin password.",
+  "authors": [
+    "Pulsar"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 15,
+    "minMemoryMb": 4096
+  },
+  "variables": [
+    {
+      "key": "name",
+      "label": "Server name",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[^#\\r\\n]{1,64}$",
+      "description": "Leave it empty to keep the name set in the game's files (the game's own: My Server)."
+    },
+    {
+      "key": "adminPassword",
+      "label": "Admin password",
+      "type": "string",
+      "secret": true,
+      "required": true,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9_-]{16,32}$",
+      "description": "Admins log in with it from the game's console (rc login). Required, at least 16 characters: the game's files ship with a known one, and the game does not lock anyone out after wrong tries."
+    },
+    {
+      "key": "password",
+      "label": "Join password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 32,
+      "pattern": "^[A-Za-z0-9_-]{1,32}$",
+      "description": "Players need it to join. Leave empty for a public server."
+    },
+    {
+      "key": "region",
+      "label": "Region",
+      "type": "enum",
+      "options": [
+        {
+          "value": "europe",
+          "label": "Europe"
+        },
+        {
+          "value": "usa",
+          "label": "USA"
+        },
+        {
+          "value": "australia",
+          "label": "Australia"
+        },
+        {
+          "value": "japan",
+          "label": "Japan"
+        },
+        {
+          "value": "china",
+          "label": "China"
+        }
+      ],
+      "description": "Shown in the server browser (the game's files: Europe)."
+    },
+    {
+      "key": "welcome",
+      "label": "Welcome message",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^[^#\\r\\n]{1,200}$",
+      "description": "Shown to players when they join."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "udp"
+      ],
+      "default": 20100,
+      "description": "Players connect here."
+    },
+    {
+      "name": "query",
+      "label": "Steam query",
+      "protocols": [
+        "udp"
+      ],
+      "default": 27000,
+      "description": "The Steam server list asks here."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 1424230
+      },
+      {
+        "type": "copyFileIfMissing",
+        "from": "serverconfig_default.txt",
+        "to": "serverconfig_pulsar.txt"
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "steamcmd",
+        "appId": 1424230
+      }
+    ]
+  },
+  "runtime": {
+    "windows-x64": {
+      "executable": "Holdfast NaW.exe",
+      "arguments": [
+        "-startserver",
+        "--serverheadless",
+        "-batchmode",
+        "-nographics",
+        "-serverConfigFilePath",
+        "serverconfig_pulsar.txt",
+        "-logFile",
+        "logs_output/outputlog_pulsar.txt",
+        "-logArchivesDirectory",
+        "logs_archive/",
+        "-playersLogFilePath",
+        "logs_playerlogin/playerlogin_pulsar.txt",
+        "-adminCommandsLogFilePath",
+        "logs_adminactions/adminactions_pulsar.txt",
+        "-chatLogFilePath",
+        "logs_chat/chatlog_pulsar.txt",
+        "-scoreboardLogFilePath",
+        "logs_score/scorelog_pulsar.txt",
+        "-vacLogFilePath",
+        "logs_vac/vaclog_pulsar.txt",
+        "-bannedPlayersFilePath",
+        "bannedplayers.txt",
+        "-mutedChatPlayersFilePath",
+        "muteplayerschat.txt",
+        "-mutedVoipPlayersFilePath",
+        "muteplayersvoip.txt",
+        "-micSpammersPlayersFilePath",
+        "micspammers.txt"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8",
+        "logFile": "logs_output/outputlog_pulsar.txt",
+        "sensitiveCommandPrefixes": [
+          "authToken"
+        ]
+      }
+    },
+    "linux-x64": {
+      "executable": "Holdfast NaW",
+      "arguments": [
+        "-startserver",
+        "--serverheadless",
+        "-batchmode",
+        "-nographics",
+        "-serverConfigFilePath",
+        "serverconfig_pulsar.txt",
+        "-logFile",
+        "logs_output/outputlog_pulsar.txt",
+        "-logArchivesDirectory",
+        "logs_archive/",
+        "-playersLogFilePath",
+        "logs_playerlogin/playerlogin_pulsar.txt",
+        "-adminCommandsLogFilePath",
+        "logs_adminactions/adminactions_pulsar.txt",
+        "-chatLogFilePath",
+        "logs_chat/chatlog_pulsar.txt",
+        "-scoreboardLogFilePath",
+        "logs_score/scorelog_pulsar.txt",
+        "-vacLogFilePath",
+        "logs_vac/vaclog_pulsar.txt",
+        "-bannedPlayersFilePath",
+        "bannedplayers.txt",
+        "-mutedChatPlayersFilePath",
+        "muteplayerschat.txt",
+        "-mutedVoipPlayersFilePath",
+        "muteplayersvoip.txt",
+        "-micSpammersPlayersFilePath",
+        "micspammers.txt"
+      ],
+      "allowExtraArguments": true,
+      "libraryPath": [
+        "."
+      ],
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8",
+        "logFile": "logs_output/outputlog_pulsar.txt",
+        "sensitiveCommandPrefixes": [
+          "authToken"
+        ]
+      },
+      "stop": {
+        "steps": [
+          {
+            "type": "ctrlC"
+          }
+        ],
+        "timeoutSeconds": 60
+      }
+    }
+  },
+  "configFiles": [
+    {
+      "path": "serverconfig_pulsar.txt",
+      "format": "space",
+      "mode": "patch",
+      "set": {
+        "server_name": "{{var.name}}",
+        "server_admin_password": "{{var.adminPassword}}",
+        "server_password": "{{var.password}}",
+        "server_region": "{{var.region}}",
+        "server_welcome_message": "{{var.welcome}}",
+        "server_port": "{{port.game}}",
+        "steam_query_port": "{{port.query}}"
+      },
+      "keepIfEmpty": [
+        "server_name",
+        "server_region",
+        "server_welcome_message"
+      ]
+    }
+  ],
+  "query": {
+    "protocol": "a2s",
+    "port": "query"
+  },
+  "readiness": {
+    "type": "logPattern",
+    "pattern": "Loading Round ID:",
+    "timeoutSeconds": 300
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "closeWindow"
+      }
+    ],
+    "timeoutSeconds": 60
+  },
+  "backup": {
+    "include": [
+      "serverconfig_pulsar.txt",
+      "bannedplayers.txt",
+      "muteplayerschat.txt",
+      "muteplayersvoip.txt",
+      "micspammers.txt",
+      "bannedmachines.txt",
+      "bannednames.txt",
+      "serverAdmins.txt",
+      "serverVIPs.txt"
+    ]
+  }
+}

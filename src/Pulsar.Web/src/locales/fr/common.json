@@ -10559,6 +10559,48 @@
           "description": "Le fil des éliminations va dans le journal du serveur (valeur du jeu : désactivé)."
         }
       }
+    },
+    "holdfast": {
+      "description": "Serveur dédié de Holdfast: Nations At War, installé anonymement avec SteamCMD. Ses réglages et sa rotation de cartes sont dans serverconfig_pulsar.txt (une copie du serverconfig_default.txt du jeu faite à la première installation, pour que les mises à jour la gardent). Le jeu n'a pas de console distante : les admins se connectent depuis le jeu avec le mot de passe admin.",
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici."
+        },
+        "query": {
+          "label": "Requête Steam",
+          "description": "La liste des serveurs Steam interroge ici."
+        }
+      },
+      "variables": {
+        "name": {
+          "label": "Nom du serveur",
+          "description": "Laissez vide pour garder le nom des fichiers du jeu (valeur du jeu : My Server)."
+        },
+        "adminPassword": {
+          "label": "Mot de passe admin",
+          "description": "Les admins se connectent avec dans la console du jeu (rc login). Obligatoire, 16 caractères au moins : les fichiers du jeu en contiennent un connu, et le jeu ne bloque personne après des essais ratés."
+        },
+        "password": {
+          "label": "Mot de passe d'accès",
+          "description": "Les joueurs en ont besoin pour rejoindre. Laissez vide pour un serveur public."
+        },
+        "region": {
+          "label": "Région",
+          "options": {
+            "europe": "Europe",
+            "usa": "États-Unis",
+            "australia": "Australie",
+            "japan": "Japon",
+            "china": "Chine"
+          },
+          "description": "Affichée dans la liste des serveurs (fichiers du jeu : Europe)."
+        },
+        "welcome": {
+          "label": "Message de bienvenue",
+          "description": "Affiché aux joueurs à leur arrivée."
+        }
+      }
     }
   },
   "gameUpdates": {
