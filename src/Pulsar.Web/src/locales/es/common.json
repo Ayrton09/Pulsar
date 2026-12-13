@@ -1775,7 +1775,37 @@
     "imported": "Plantilla importada.",
     "versionValue": "plantilla {{version}}",
     "createServer": "Crear servidor",
-    "createServerFor": "Crear servidor de {{name}} {{version}}"
+    "createServerFor": "Crear servidor de {{name}} {{version}}",
+    "egg": {
+      "convert": "Convertir desde un egg",
+      "converted": "Convertido desde el egg. Revisá el borrador y después comprobalo.",
+      "errors": {
+        "not_an_egg": "Esto no es un egg de Pterodactyl o Pelican.",
+        "no_steam_app": "Este egg no instala con SteamCMD: Pulsar no ejecuta scripts de instalación.",
+        "unsupported_startup": "Su comando de arranque necesita una shell o un programa que Pulsar no ejecuta."
+      },
+      "notes": {
+        "script_not_run": "No se ejecuta el script de instalación del egg; el borrador instala su app de Steam con SteamCMD.",
+        "windows_build": "Corre la versión de Windows, así que se ofrece en nodos Windows.",
+        "game_port_default": "El egg no tiene un valor por defecto para el puerto del juego; el borrador usa uno, cambialo si hace falta.",
+        "port_protocols": "El egg no dice si es UDP o TCP, así que sus puertos abren los dos; acotalos si lo sabés.",
+        "variable_dropped": "Usa una variable que Pulsar maneja a su manera:",
+        "pattern_default": "El texto libre acepta letras, dígitos, espacios y puntuación común; ajustá el patrón si hace falta:",
+        "regex_rule_ignored": "No se copia la regla de expresión regular del egg; revisá el patrón de:",
+        "default_dropped": "Se dejó afuera el valor por defecto del egg (un secreto, o un valor que la variable convertida rechaza):",
+        "file_skipped": "Se dejó afuera este archivo de configuración (su formato o ruta no se admite):",
+        "entry_skipped": "Se dejó afuera este ajuste (usa algo que Pulsar no tiene):",
+        "no_readiness": "El egg no tiene una línea de listo; el servidor cuenta como iniciado cuando arranca su proceso.",
+        "stop_command": "Se apaga con este comando de consola; comprobá que guarde la partida:",
+        "extra_arguments": "La variable de argumentos libres pasó a los argumentos extra de Pulsar:",
+        "shell_syntax": "Sintaxis de shell:",
+        "java": "Los servidores Java todavía no se convierten.",
+        "unknown_placeholder": "Marcador desconocido:",
+        "extra_arguments_locked": "El egg no dejaba a los usuarios cambiar sus argumentos libres; en Pulsar puede cambiar los argumentos extra quien pueda editar el arranque:",
+        "literal_credential": "El comando de arranque del egg escribe una contraseña o token en texto plano; pasalo a una variable secreta:",
+        "hidden_variable": "Oculta para los usuarios en el egg; en Pulsar la plantilla la muestra:"
+      }
+    }
   },
   "live": {
     "reconnecting": "Actualizaciones en vivo en pausa, reconectando…"

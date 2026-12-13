@@ -1775,7 +1775,37 @@
     "imported": "Template imported.",
     "versionValue": "template {{version}}",
     "createServer": "Create server",
-    "createServerFor": "Create server for {{name}} {{version}}"
+    "createServerFor": "Create server for {{name}} {{version}}",
+    "egg": {
+      "convert": "Convert from an egg",
+      "converted": "Converted from the egg. Review the draft, then check it.",
+      "errors": {
+        "not_an_egg": "This is not a Pterodactyl or Pelican egg.",
+        "no_steam_app": "This egg does not install with SteamCMD: Pulsar does not run install scripts.",
+        "unsupported_startup": "Its startup command needs a shell or a program Pulsar does not run."
+      },
+      "notes": {
+        "script_not_run": "The egg's install script is not run; the draft installs its Steam app with SteamCMD.",
+        "windows_build": "It runs the Windows build, so it is offered on Windows nodes.",
+        "game_port_default": "The egg has no default for the game port; the draft uses one, change it if needed.",
+        "port_protocols": "The egg does not say UDP or TCP, so its ports open both; narrow them if you know.",
+        "variable_dropped": "Uses a variable Pulsar sets in its own way:",
+        "pattern_default": "Free text accepts letters, digits, spaces and common punctuation; adjust the pattern if needed:",
+        "regex_rule_ignored": "The egg's regular expression rule is not copied; review the pattern of:",
+        "default_dropped": "The egg's default was left out (a secret, or a value the converted variable refuses):",
+        "file_skipped": "This settings file was left out (its parser or path is not supported):",
+        "entry_skipped": "This setting was left out (it uses something Pulsar has no equivalent for):",
+        "no_readiness": "The egg has no ready line; the server counts as running once its process is up.",
+        "stop_command": "It stops with this console command; check it saves the game:",
+        "extra_arguments": "The free-form arguments variable became Pulsar's extra arguments:",
+        "shell_syntax": "Shell syntax:",
+        "java": "Java servers are not converted yet.",
+        "unknown_placeholder": "Unknown placeholder:",
+        "extra_arguments_locked": "The egg did not let users change its free-form arguments; in Pulsar anyone who may edit the startup can change extra arguments:",
+        "literal_credential": "The egg's command line writes a password or token as plain text; move it to a secret variable:",
+        "hidden_variable": "Hidden from users in the egg; in Pulsar the template shows it:"
+      }
+    }
   },
   "live": {
     "reconnecting": "Live updates paused, reconnecting…"

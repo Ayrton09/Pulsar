@@ -1775,7 +1775,37 @@
     "imported": "Vorlage importiert.",
     "versionValue": "Vorlage {{version}}",
     "createServer": "Server erstellen",
-    "createServerFor": "Server für {{name}} {{version}} erstellen"
+    "createServerFor": "Server für {{name}} {{version}} erstellen",
+    "egg": {
+      "convert": "Aus einem Egg umwandeln",
+      "converted": "Aus dem Egg umgewandelt. Prüfe den Entwurf und lass ihn dann prüfen.",
+      "errors": {
+        "not_an_egg": "Das ist kein Pterodactyl- oder Pelican-Egg.",
+        "no_steam_app": "Dieses Egg installiert nicht mit SteamCMD: Pulsar führt keine Installationsskripte aus.",
+        "unsupported_startup": "Sein Startbefehl braucht eine Shell oder ein Programm, das Pulsar nicht ausführt."
+      },
+      "notes": {
+        "script_not_run": "Das Installationsskript des Eggs wird nicht ausgeführt; der Entwurf installiert seine Steam-App mit SteamCMD.",
+        "windows_build": "Es startet die Windows-Version und wird daher auf Windows-Nodes angeboten.",
+        "game_port_default": "Das Egg hat keinen Standard für den Spielport; der Entwurf nimmt einen, ändere ihn bei Bedarf.",
+        "port_protocols": "Das Egg sagt nicht UDP oder TCP, daher öffnen seine Ports beides; schränke sie ein, wenn du es weißt.",
+        "variable_dropped": "Nutzt eine Variable, die Pulsar auf eigene Weise setzt:",
+        "pattern_default": "Freitext erlaubt Buchstaben, Ziffern, Leerzeichen und übliche Satzzeichen; passe das Muster bei Bedarf an:",
+        "regex_rule_ignored": "Die Regex-Regel des Eggs wird nicht übernommen; prüfe das Muster von:",
+        "default_dropped": "Der Standard des Eggs wurde weggelassen (ein Geheimnis oder ein Wert, den die umgewandelte Variable ablehnt):",
+        "file_skipped": "Diese Einstellungsdatei wurde weggelassen (Format oder Pfad wird nicht unterstützt):",
+        "entry_skipped": "Diese Einstellung wurde weggelassen (sie nutzt etwas, das Pulsar nicht hat):",
+        "no_readiness": "Das Egg hat keine Bereit-Zeile; der Server gilt als laufend, sobald sein Prozess läuft.",
+        "stop_command": "Es stoppt mit diesem Konsolenbefehl; prüfe, dass er speichert:",
+        "extra_arguments": "Die Variable für freie Argumente wurde zu Pulsars zusätzlichen Argumenten:",
+        "shell_syntax": "Shell-Syntax:",
+        "java": "Java-Server werden noch nicht umgewandelt.",
+        "unknown_placeholder": "Unbekannter Platzhalter:",
+        "extra_arguments_locked": "Das Egg ließ Nutzer seine freien Argumente nicht ändern; in Pulsar kann jeder, der den Start bearbeiten darf, zusätzliche Argumente ändern:",
+        "literal_credential": "Die Befehlszeile des Eggs enthält ein Passwort oder Token im Klartext; verschiebe es in eine geheime Variable:",
+        "hidden_variable": "Im Egg vor Nutzern verborgen; in Pulsar zeigt die Vorlage es:"
+      }
+    }
   },
   "live": {
     "reconnecting": "Live-Aktualisierungen pausiert, Verbindung wird wiederhergestellt…"

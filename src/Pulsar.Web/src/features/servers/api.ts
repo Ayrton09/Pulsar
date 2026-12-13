@@ -255,6 +255,13 @@ export function useTemplatePreview() {
   });
 }
 
+/** An egg (Pterodactyl, Pelican) as a draft manifest; nothing is stored, the draft then goes through the preview. */
+export function useConvertEgg() {
+  return useMutation({
+    mutationFn: (content: string) => unwrap(api.POST('/api/v1/templates/convert-egg', { body: { content } })),
+  });
+}
+
 export function useImportTemplate() {
   const queryClient = useQueryClient();
   return useMutation({

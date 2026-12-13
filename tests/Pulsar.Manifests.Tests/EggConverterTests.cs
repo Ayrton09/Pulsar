@@ -1,0 +1,293 @@
+using System.Text.Json.Nodes;
+using Pulsar.Manifests.Eggs;
+
+namespace Pulsar.Manifests.Tests;
+
+/// <summary>
+/// A Pterodactyl or Pelican egg becomes a draft manifest (Pulsar 1.1.9): its command line as words, its variables typed,
+/// its SteamCMD app as the install; nothing of it runs, and what Pulsar cannot express is noted, never guessed.
+/// </summary>
+public sealed class EggConverterTests
+{
+    private static string Egg(string startup, string variables = "[]", string? files = null, string stop = "quit", string done = "Server started",
+        string? script = null, string version = "PTDL_v2") =>
+        $$"""
+        {
+          "meta": { "version": "{{version}}" },
+          "name": "Example Game",
+          "author": "someone@example.com",
+          "description": "An example\nserver.",
+          "startup": {{JsonValue.Create(startup).ToJsonString()}},
+          "config": {
+            "files": {{JsonValue.Create(files ?? "{}").ToJsonString()}},
+            "startup": {{JsonValue.Create($$"""{"done": "{{done}}"}""").ToJsonString()}},
+            "logs": "{}",
+            "stop": "{{stop}}"
+          },
+          "scripts": { "installation": { "script": {{JsonValue.Create(script ?? "#!/bin/bash\necho hi").ToJsonString()}} } },
+          "variables": {{variables}}
+        }
+        """;
+
+    private const string AppId = """{ "name": "App", "env_variable": "SRCDS_APPID", "default_value": "232250", "user_viewable": false, "user_editable": false, "rules": "required|numeric" }""";
+
+    private static (GameManifest Manifest, EggConversion Conversion) Convert(string egg)
+    {
+        var conversion = EggConverter.Convert(egg);
+        Assert.True(conversion.IsSuccess, conversion.Error);
+        var parsed = ManifestParser.Parse(System.Text.Encoding.UTF8.GetBytes(conversion.Manifest!));
+        Assert.True(parsed.IsValid, string.Join("; ", parsed.Errors));
+        return (parsed.Manifest!, conversion);
+    }
+
+    [Fact]
+    public void ASteamCmdEggBecomesAValidDraftWithItsVariablesTypedAndItsPortsNamed()
+    {
+        var variables = $$"""
+        [
+          {{AppId}},
+          { "name": "Server Name", "env_variable": "SERVER_NAME", "default_value": "My Server", "user_viewable": true, "user_editable": true, "rules": "required|string|max:40" },
+          { "name": "Max Players", "env_variable": "MAX_PLAYERS", "default_value": "24", "user_viewable": true, "user_editable": true, "rules": "required|numeric|between:1,64" },
+          { "name": "Difficulty", "env_variable": "DIFFICULTY", "default_value": "normal", "user_viewable": true, "user_editable": true, "rules": "required|string|in:easy,normal,hard" },
+          { "name": "Public", "env_variable": "PUBLIC", "default_value": "1", "user_viewable": true, "user_editable": true, "rules": "required|boolean" },
+          { "name": "Query Port", "env_variable": "QUERY_PORT", "default_value": "27016", "user_viewable": true, "user_editable": false, "rules": "required|numeric" },
+          { "name": "Admin Password", "env_variable": "ADMIN_PASSWORD", "default_value": "changeme", "user_viewable": true, "user_editable": true, "rules": "required|string" }
+        ]
+        """;
+        var (manifest, conversion) = Convert(Egg("./server_x64 -port {{SERVER_PORT}} -query ${QUERY_PORT} -name \"{{SERVER_NAME}}\" -max {{MAX_PLAYERS}} -diff {{DIFFICULTY}} -public {{PUBLIC}} -admin {{ADMIN_PASSWORD}}", variables));
+
+        Assert.Equal(["linux-x64"], manifest.Platforms);
+        Assert.Equal("example-game-egg", manifest.Key);
+        Assert.Equal(232250, Assert.IsType<SteamCmdStep>(Assert.Single(manifest.Install!.Steps)).AppId);
+        Assert.Equal(["game", "query"], manifest.PortList.Select(p => p.Name));
+        Assert.Equal(27016, manifest.PortList[1].Default);
+
+        var runtime = manifest.Runtime["linux-x64"];
+        Assert.Equal("server_x64", runtime.Executable);
+        Assert.Equal(ManifestConsoleMode.Pty, runtime.Console.Mode); // eggs run on a terminal: srcds reads its console only from one
+        var words = runtime.ArgumentList.OfType<ArgumentText>().Select(a => a.Text).ToList();
+        Assert.Equal(["-port", "{{port.game}}", "-query", "{{port.query}}", "-name", "{{var.serverName}}", "-max", "{{var.maxPlayers}}",
+            "-diff", "{{var.difficulty}}", "-public", "{{var.public}}", "-admin", "{{var.adminPassword}}"], words);
+
+        var byKey = manifest.VariableList.ToDictionary(v => v.Key);
+        Assert.Equal(VariableType.String, byKey["serverName"].Type);
+        Assert.Equal(40, byKey["serverName"].MaxLength);
+        Assert.Equal(VariableType.Integer, byKey["maxPlayers"].Type);
+        Assert.Equal((1m, 64m), (byKey["maxPlayers"].Min, byKey["maxPlayers"].Max));
+        Assert.Equal(["easy", "normal", "hard"], byKey["difficulty"].Options!.Select(o => o.Value));
+        Assert.Equal(["1", "0"], byKey["public"].Options!.Select(o => o.Value));
+        Assert.True(byKey["adminPassword"].Secret);
+        Assert.Null(byKey["adminPassword"].Default); // a secret has no default: every server sets its own
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.DefaultDropped, Subject: "adminPassword" });
+        Assert.Contains(conversion.Notes, n => n.Code == EggNotes.ScriptNotRun);
+
+        Assert.Equal("Server started", Assert.IsType<LogPatternReadiness>(manifest.Readiness).Pattern);
+        Assert.Equal("quit", Assert.IsType<ConsoleCommandStop>(Assert.Single(manifest.Stop.Steps)).Command);
+        Assert.Equal("An example server.", manifest.Description);
+        Assert.DoesNotContain("example.com", conversion.Manifest, StringComparison.Ordinal); // the egg author's email is not copied
+    }
+
+    [Theory]
+    [InlineData("./server; rm -rf /")]
+    [InlineData("./server && ./other")]
+    [InlineData("./server | sed s/x/y/")]
+    [InlineData("./server $(cat secret)")]
+    [InlineData("./server `id`")]
+    [InlineData("./server > out.log")]
+    [InlineData("bash -c ./server")]
+    [InlineData("/usr/bin/server")]
+    [InlineData("../server")]
+    [InlineData("java -jar server.jar")]
+    [InlineData("./server -mem {{SERVER_MEMORY}}")]
+    public void AStartupThatNeedsAShellIsNotConverted(string startup)
+    {
+        var conversion = EggConverter.Convert(Egg(startup, $"[{AppId}]"));
+
+        Assert.False(conversion.IsSuccess);
+        Assert.Equal(EggNotes.UnsupportedStartup, conversion.Error);
+    }
+
+    [Fact]
+    public void AnEggWithoutASteamAppIsNotConverted()
+    {
+        var conversion = EggConverter.Convert(Egg("./server", "[]", script: "curl -o x https://example.com/x && ./x"));
+
+        Assert.Equal(EggNotes.NoSteamApp, conversion.Error);
+    }
+
+    [Fact]
+    public void TheSteamAppIsReadFromAScriptThatNamesItButTheScriptNeverRuns()
+    {
+        var (manifest, _) = Convert(Egg("./server", "[]", script: "./steamcmd.sh +login anonymous +app_update 896660 validate +quit"));
+
+        Assert.Equal(896660, Assert.IsType<SteamCmdStep>(Assert.Single(manifest.Install!.Steps)).AppId);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("""{"meta":{"version":"other"},"startup":"./x"}""")]
+    [InlineData("not json")]
+    [InlineData("[]")]
+    public void SomethingElseIsNotAnEgg(string json) =>
+        Assert.Equal(EggNotes.NotAnEgg, EggConverter.Convert(json).Error);
+
+    [Fact]
+    public void AWindowsEggRunInWineBecomesAWindowsDraft()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Windows", "env_variable": "WINDOWS_INSTALL", "default_value": "1", "rules": "required|boolean" }]""";
+        var (manifest, conversion) = Convert(Egg("xvfb-run --auto-servernum wine Game/Binaries/Win64/GameServer.exe -log -Port={{SERVER_PORT}}", variables, stop: "^C"));
+
+        Assert.Equal(["windows-x64"], manifest.Platforms);
+        Assert.Equal("Game/Binaries/Win64/GameServer.exe", manifest.Runtime["windows-x64"].Executable);
+        Assert.IsType<CtrlCStop>(Assert.Single(manifest.Stop.Steps));
+        Assert.Contains(conversion.Notes, n => n.Code == EggNotes.WindowsBuild);
+        Assert.DoesNotContain(manifest.VariableList, v => v.Key == "windowsInstall");
+    }
+
+    [Fact]
+    public void SettingsFilesArePatchedOnlyWhereTheEggPatchesThem()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Name", "env_variable": "SERVER_NAME", "default_value": "x", "rules": "required|string" }]""";
+        var files = """
+        {
+          "server.properties": { "parser": "properties", "find": { "server-port": "{{server.build.default.port}}", "motd": "{{server.build.env.SERVER_NAME}}" } },
+          "Saved/Game.ini": { "parser": "ini", "find": { "ServerSettings.ServerName": "{{env.SERVER_NAME}}" } },
+          "config.json": { "parser": "json", "find": { "network.port": "{{server.build.default.port}}" } },
+          "Game.cfg": { "parser": "file", "find": { "ServerName": "ServerName={{server.build.env.SERVER_NAME}}" } },
+          "memory.cfg": { "parser": "properties", "find": { "ram": "{{server.build.memory}}" } },
+          "../outside.cfg": { "parser": "properties", "find": { "a": "b" } },
+          "notes.xml": { "parser": "xml", "find": { "a": "b" } }
+        }
+        """;
+        var (manifest, conversion) = Convert(Egg("./server", variables, files));
+
+        var byPath = manifest.ConfigFileList.ToDictionary(f => f.Path);
+        Assert.Equal(["server.properties", "Saved/Game.ini", "config.json", "Game.cfg"], byPath.Keys);
+        Assert.Equal("{{port.game}}", byPath["server.properties"].Set["server-port"]);
+        Assert.Equal(("ServerSettings", "{{var.serverName}}"), (byPath["Saved/Game.ini"].Section, byPath["Saved/Game.ini"].Set["ServerName"]));
+        Assert.Equal("{{port.game}}", byPath["config.json"].Set["/network/port"]);
+        Assert.Equal((ConfigFileFormat.KeyValue, "{{var.serverName}}"), (byPath["Game.cfg"].Format, byPath["Game.cfg"].Set["ServerName"]));
+        Assert.All(byPath.Values, f => Assert.Equal(ConfigFileMode.Patch, f.Mode));
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.UnknownPlaceholder, Subject: "server.build.memory" });
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.FileSkipped, Subject: "../outside.cfg" });
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.FileSkipped, Subject: "notes.xml" });
+    }
+
+    [Fact]
+    public void AFreeFormArgumentsVariableBecomesPulsarsExtraArguments()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Additional", "env_variable": "ADDITIONAL_ARGS", "default_value": "", "rules": "nullable|string" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -port {{SERVER_PORT}} {{ADDITIONAL_ARGS}}", variables));
+
+        Assert.True(manifest.Runtime["linux-x64"].AllowExtraArguments);
+        Assert.Empty(manifest.VariableList);
+        Assert.Contains(conversion.Notes, n => n.Code == EggNotes.ExtraArguments);
+    }
+
+    [Fact]
+    public void APelicanEggWithRuleArraysAndListOfReadyLinesConvertsToo()
+    {
+        var egg = JsonNode.Parse(Egg("./server -players {{MAX_PLAYERS}}", $$"""[{{AppId}}, { "name": "Max", "env_variable": "MAX_PLAYERS", "default_value": "8", "rules": ["required", "integer", "max:32"] }]""", version: "PLCN_v1"))!.AsObject();
+        egg["config"]!["startup"] = new JsonObject { ["done"] = new JsonArray("Ready to play", "Other") };
+        egg["config"]!["files"] = new JsonObject();
+
+        var (manifest, _) = Convert(egg.ToJsonString());
+
+        Assert.Equal((0m, 32m), (manifest.VariableList[0].Min, manifest.VariableList[0].Max));
+        Assert.Equal("Ready to play", Assert.IsType<LogPatternReadiness>(manifest.Readiness).Pattern);
+    }
+
+    [Fact]
+    public void ADefaultTheConvertedVariableWouldRefuseIsDroppedAndNoted()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Map", "env_variable": "MAP", "default_value": "/Game/Maps/A \"quoted\" map", "rules": "required|string" }]""";
+        var (manifest, conversion) = Convert(Egg("./server {{MAP}}", variables));
+
+        Assert.Null(manifest.VariableList[0].Default);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.DefaultDropped, Subject: "map" });
+    }
+
+    [Fact]
+    public void AHostilePlaceholderIsHandledInLinearTime()
+    {
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        var conversion = EggConverter.Convert(Egg("./srv \"{{" + new string(' ', 200_000) + "\"", $"[{AppId}]"));
+
+        Assert.False(conversion.IsSuccess);
+        Assert.True(watch.Elapsed < TimeSpan.FromSeconds(5), $"took {watch.Elapsed}");
+    }
+
+    [Fact]
+    public void FreeTextCannotAddOptionsToAnUnrealStyleWord()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Name", "env_variable": "SRV_NAME", "default_value": "x", "rules": "required|string" }]""";
+        var (manifest, _) = Convert(Egg("./server SessionName={{SRV_NAME}}?MaxPlayers=10", variables));
+        var name = manifest.VariableList.Single();
+
+        foreach (var c in "?=&\"\\;$")
+        {
+            Assert.DoesNotContain(c, name.Pattern!.Split(']')[0]);
+        }
+    }
+
+    [Theory]
+    [InlineData("ADMIN_PW", "Admin")]
+    [InlineData("SRV_PWD", "Server")]
+    [InlineData("RCON", "Remote console")]
+    [InlineData("STEAM_GSLT", "Token")]
+    [InlineData("APIKEY", "Key")]
+    [InlineData("WEBHOOK_URL", "Discord")]
+    [InlineData("SECRET_THING", "Thing")]
+    [InlineData("SERVER_VALUE", "Server password")]
+    public void CredentialsBecomeSecretsWithoutTheEggsDefault(string env, string label)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "{{label}}", "env_variable": "{{env}}", "default_value": "known1234", "rules": "required|string" }]""";
+        var (manifest, _) = Convert(Egg("./server", variables));
+
+        Assert.True(manifest.VariableList.Single().Secret);
+        Assert.Null(manifest.VariableList.Single().Default);
+    }
+
+    [Fact]
+    public void APasswordWrittenInTheCommandLineIsNoted()
+    {
+        var conversion = EggConverter.Convert(Egg("./server +rcon_password hunter2", $"[{AppId}]"));
+
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.LiteralCredential, Subject: "+rcon_password" });
+    }
+
+    [Theory]
+    [InlineData("""{"meta":"x","startup":"./s"}""")]
+    [InlineData("""{"meta":[],"startup":"./s"}""")]
+    [InlineData("""{"meta":{"version":"PTDL_v2"},"startup":"./s","scripts":"x","variables":[]}""")]
+    [InlineData("""{"meta":{"version":"PTDL_v2"},"meta":{"version":"PTDL_v2"},"startup":"./s"}""")]
+    [InlineData("""{"meta":{"version":"PTDL_v2"},"startup":"./s","config":[],"variables":[{"env_variable":"SRCDS_APPID","default_value":"1"}]}""")]
+    public void ADocumentShapedLikeNoEggIsRefusedNotAFailure(string json) =>
+        Assert.False(EggConverter.Convert(json).IsSuccess);
+
+    [Fact]
+    public void LongStringsAndHugeNumbersStillConvert()
+    {
+        var variables = $$"""
+        [{{AppId}},
+         { "name": "Motd", "env_variable": "MOTD", "default_value": "hello", "rules": "nullable|string|max:4096" },
+         { "name": "Seed", "env_variable": "SEED", "default_value": "5", "rules": "required|numeric|max:99999999999999999999" },
+         { "name": "Args", "env_variable": "EXTRA_ARGS", "default_value": "", "user_editable": false, "rules": "nullable|string" }]
+        """;
+        var (manifest, conversion) = Convert(Egg("./server {{MOTD}} {{SEED}} {{EXTRA_ARGS}} {{EXTRA_ARGS}}", variables));
+
+        Assert.Equal("hello", manifest.VariableList.Single(v => v.Key == "motd").Default?.GetString());
+        Assert.True(manifest.VariableList.Single(v => v.Key == "seed").Max <= 9_007_199_254_740_991m);
+        Assert.Contains(conversion.Notes, n => n.Code == EggNotes.ExtraArgumentsLocked);
+    }
+
+    [Fact]
+    public void ControlAndDirectionCharactersOfTheEggAreNotCopied()
+    {
+        var egg = JsonNode.Parse(Egg("./server", $"[{AppId}]"))!.AsObject();
+        egg["name"] = "Good\u202Egame\u200B\u001B[31m";
+        var (manifest, _) = Convert(egg.ToJsonString());
+
+        Assert.Equal("Goodgame[31m", manifest.Name);
+    }
+}

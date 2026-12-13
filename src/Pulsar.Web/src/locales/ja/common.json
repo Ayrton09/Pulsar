@@ -1775,7 +1775,37 @@
     "imported": "テンプレートをインポートしました。",
     "versionValue": "テンプレート{{version}}",
     "createServer": "サーバーを作成",
-    "createServerFor": "{{name}} {{version}}のサーバーを作成"
+    "createServerFor": "{{name}} {{version}}のサーバーを作成",
+    "egg": {
+      "convert": "egg から変換",
+      "converted": "egg から変換しました。下書きを確認してからチェックしてください。",
+      "errors": {
+        "not_an_egg": "これは Pterodactyl や Pelican の egg ではありません。",
+        "no_steam_app": "この egg は SteamCMD でインストールしません: Pulsar はインストールスクリプトを実行しません。",
+        "unsupported_startup": "起動コマンドにシェルか、Pulsar が実行しないプログラムが必要です。"
+      },
+      "notes": {
+        "script_not_run": "egg のインストールスクリプトは実行しません。下書きは SteamCMD で Steam アプリをインストールします。",
+        "windows_build": "Windows 版を起動するため、Windows ノードで提供されます。",
+        "game_port_default": "egg にゲームポートの既定値がないため、下書きで値を入れています。必要なら変更してください。",
+        "port_protocols": "egg に UDP か TCP かの指定がないため、両方を開きます。わかる場合は絞ってください。",
+        "variable_dropped": "Pulsar が独自に扱う変数を使っています:",
+        "pattern_default": "自由入力は英数字・空白・一般的な記号を受け付けます。必要ならパターンを調整してください:",
+        "regex_rule_ignored": "egg の正規表現ルールはコピーしません。次のパターンを確認してください:",
+        "default_dropped": "egg の既定値を省きました (シークレット、または変換後の変数が受け付けない値):",
+        "file_skipped": "この設定ファイルを省きました (形式またはパスに未対応):",
+        "entry_skipped": "この設定を省きました (Pulsar にないものを使っています):",
+        "no_readiness": "egg に準備完了の行がないため、プロセスが起動した時点で起動済みとみなします。",
+        "stop_command": "このコンソールコマンドで停止します。保存されるか確認してください:",
+        "extra_arguments": "自由引数の変数は Pulsar の追加引数になりました:",
+        "shell_syntax": "シェル構文:",
+        "java": "Java サーバーはまだ変換できません。",
+        "unknown_placeholder": "不明なプレースホルダー:",
+        "extra_arguments_locked": "egg ではユーザーが自由引数を変更できませんでした。Pulsar では起動設定を編集できる人は誰でも追加引数を変更できます:",
+        "literal_credential": "egg のコマンドラインにパスワードやトークンが平文で書かれています。シークレット変数に移してください:",
+        "hidden_variable": "egg ではユーザーに非表示でした。Pulsar ではテンプレートに表示されます:"
+      }
+    }
   },
   "live": {
     "reconnecting": "ライブ更新を一時停止しました。再接続中…"

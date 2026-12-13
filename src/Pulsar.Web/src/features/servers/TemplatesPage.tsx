@@ -8,7 +8,7 @@ import { Field } from '../../components/ui/Form';
 import { errorMessage } from '../../lib/errors';
 import { can, canAnywhere, Permission } from '../../lib/permissions';
 import { useCurrentUser } from '../auth/api';
-import { useImportTemplate, useTemplatePreview, useTemplates } from './api';
+import { useConvertEgg, useImportTemplate, useTemplatePreview, useTemplates } from './api';
 import { CreateServerDialog } from './CreateServerDialog';
 import { GameCard, GameRow } from './GameCard';
 import { newestOfEachGame } from './templateVersions';
@@ -122,6 +122,8 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
   const [content, setContent] = useState('');
   const preview = useTemplatePreview();
   const importTemplate = useImportTemplate();
+  const convertEgg = useConvertEgg();
+  const conversion = convertEgg.data;
   const result = preview.data;
   const details = result?.details;
 
@@ -144,11 +146,16 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
               onChange={(e) => {
                 setContent(e.target.value);
                 preview.reset();
+                convertEgg.reset();
               }}
               className="w-full rounded-md border border-border bg-bg px-3 py-2 font-mono text-xs"
             />
           )}
         </Field>
+        {convertEgg.isError && <Alert>{errorMessage(t, convertEgg.error)}</Alert>}
+        {conversion && (conversion.error || conversion.notes.length > 0) && (
+          <EggNotesBox error={conversion.error ?? null} notes={conversion.notes} />
+        )}
         {preview.isError && <Alert>{errorMessage(t, preview.error)}</Alert>}
         {importTemplate.isError && <Alert>{errorMessage(t, importTemplate.error)}</Alert>}
         {result && !result.valid && (
@@ -251,6 +258,25 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
           <Button variant="secondary" onClick={onClose}>
             {importTemplate.isSuccess ? t('actions.close') : t('actions.cancel')}
           </Button>
+          {!details && !importTemplate.isSuccess && (
+            <Button
+              variant="secondary"
+              busy={convertEgg.isPending}
+              disabled={content.trim() === ''}
+              onClick={() =>
+                convertEgg.mutate(content, {
+                  onSuccess: (converted) => {
+                    if (converted.content) {
+                      setContent(converted.content);
+                      preview.reset();
+                    }
+                  },
+                })
+              }
+            >
+              {t('templates.egg.convert')}
+            </Button>
+          )}
           {!details || result.alreadyImported || importTemplate.isSuccess ? (
             <Button
               busy={preview.isPending}
@@ -267,5 +293,38 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
         </div>
       </div>
     </Dialog>
+  );
+}
+
+/** What an egg's conversion left out or changed: the administrator reviews the draft with it before checking it. */
+function EggNotesBox({ error, notes }: { error: string | null; notes: { code: string; subject?: string | null }[] }) {
+  const { t } = useTranslation();
+  const list = notes.length > 0 && (
+    <ul className="mt-2 list-disc pl-5 text-xs">
+      {notes.map((note, index) => (
+        <li key={`${note.code}:${note.subject ?? ''}:${index}`}>
+          {t(`templates.egg.notes.${note.code}`)}
+          {note.subject && (
+            <>
+              {' '}
+              <code className="break-all">{note.subject}</code>
+            </>
+          )}
+        </li>
+      ))}
+    </ul>
+  );
+  return error ? (
+    <Alert>
+      <p className="font-medium">{t(`templates.egg.errors.${error}`)}</p>
+      {list}
+    </Alert>
+  ) : (
+    <div role="status">
+      <Card className="p-4 text-sm">
+        <p className="font-medium">{t('templates.egg.converted')}</p>
+        {list}
+      </Card>
+    </div>
   );
 }

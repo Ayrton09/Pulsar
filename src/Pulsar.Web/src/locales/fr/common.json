@@ -1775,7 +1775,37 @@
     "imported": "Modèle importé.",
     "versionValue": "modèle {{version}}",
     "createServer": "Créer un serveur",
-    "createServerFor": "Créer un serveur pour {{name}} {{version}}"
+    "createServerFor": "Créer un serveur pour {{name}} {{version}}",
+    "egg": {
+      "convert": "Convertir depuis un egg",
+      "converted": "Converti depuis l'egg. Relisez le brouillon, puis vérifiez-le.",
+      "errors": {
+        "not_an_egg": "Ce n'est pas un egg Pterodactyl ou Pelican.",
+        "no_steam_app": "Cet egg n'installe pas avec SteamCMD : Pulsar n'exécute pas de scripts d'installation.",
+        "unsupported_startup": "Sa commande de démarrage demande un shell ou un programme que Pulsar n'exécute pas."
+      },
+      "notes": {
+        "script_not_run": "Le script d'installation de l'egg n'est pas exécuté ; le brouillon installe son app Steam avec SteamCMD.",
+        "windows_build": "Il lance la version Windows, il est donc proposé sur les nœuds Windows.",
+        "game_port_default": "L'egg n'a pas de valeur par défaut pour le port du jeu ; le brouillon en utilise une, changez-la si besoin.",
+        "port_protocols": "L'egg ne dit pas UDP ou TCP, ses ports ouvrent donc les deux ; restreignez-les si vous savez.",
+        "variable_dropped": "Utilise une variable que Pulsar gère à sa façon :",
+        "pattern_default": "Le texte libre accepte lettres, chiffres, espaces et ponctuation courante ; ajustez le motif si besoin :",
+        "regex_rule_ignored": "La règle d'expression régulière de l'egg n'est pas copiée ; vérifiez le motif de :",
+        "default_dropped": "La valeur par défaut de l'egg a été omise (un secret, ou une valeur que la variable convertie refuse) :",
+        "file_skipped": "Ce fichier de réglages a été omis (son format ou son chemin n'est pas pris en charge) :",
+        "entry_skipped": "Ce réglage a été omis (il utilise quelque chose que Pulsar n'a pas) :",
+        "no_readiness": "L'egg n'a pas de ligne « prêt » ; le serveur compte comme démarré dès que son processus tourne.",
+        "stop_command": "Il s'arrête avec cette commande de console ; vérifiez qu'elle sauvegarde :",
+        "extra_arguments": "La variable d'arguments libres est devenue les arguments supplémentaires de Pulsar :",
+        "shell_syntax": "Syntaxe shell :",
+        "java": "Les serveurs Java ne sont pas encore convertis.",
+        "unknown_placeholder": "Variable inconnue :",
+        "extra_arguments_locked": "L'egg ne laissait pas les utilisateurs changer ses arguments libres ; dans Pulsar, quiconque peut modifier le démarrage peut changer les arguments supplémentaires :",
+        "literal_credential": "La ligne de commande de l'egg écrit un mot de passe ou un jeton en clair ; déplacez-le dans une variable secrète :",
+        "hidden_variable": "Caché aux utilisateurs dans l'egg ; dans Pulsar, le modèle l'affiche :"
+      }
+    }
   },
   "live": {
     "reconnecting": "Mises à jour en direct en pause, reconnexion…"

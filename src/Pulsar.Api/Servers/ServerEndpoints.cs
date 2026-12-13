@@ -14,6 +14,7 @@ using Pulsar.Domain.Access;
 using Pulsar.Domain.Common;
 using Pulsar.Domain.Servers;
 using Pulsar.Manifests;
+using Pulsar.Manifests.Eggs;
 
 namespace Pulsar.Api.Servers;
 
@@ -103,6 +104,15 @@ public sealed record ConsoleCommandRequest([property: Required, StringLength(Pul
 
 /// <param name="Player">The player's name as the game has it (or its id, for a game whose commands take one).</param>
 public sealed record PlayerActionRequest(PlayerAction Action, [property: Required, StringLength(GameCommands.MaxPlayerLength, MinimumLength = 1)] string Player);
+
+/// <summary>A draft manifest made from an egg (or the reason none was), and what the administrator should review.</summary>
+public sealed record EggConversionView(string? Content, string? Error, IReadOnlyList<EggNoteView> Notes)
+{
+    public static EggConversionView From(EggConversion conversion) =>
+        new(conversion.Manifest, conversion.Error, [.. conversion.Notes.Select(n => new EggNoteView(n.Code, n.Subject))]);
+}
+
+public sealed record EggNoteView(string Code, string? Subject);
 
 public sealed record TemplateContentRequest([property: Required, StringLength(Pulsar.Manifests.ManifestParser.MaximumSize)] string Content);
 
@@ -247,6 +257,11 @@ public static class ServerEndpoints
             .RequirePermission(Permissions.Template.Manage)
             .RequireRateLimiting(WorkshopEndpoints.LookupRateLimitPolicy);
         templates.MapPost("/", ImportTemplateAsync).RequirePermission(Permissions.Template.Manage).RequireRateLimiting(WorkshopEndpoints.LookupRateLimitPolicy);
+
+        // An egg (Pterodactyl, Pelican) turned into a draft manifest: nothing is stored or run; the draft goes through the preview.
+        templates.MapPost("/convert-egg", (TemplateContentRequest request) => TypedResults.Ok(EggConversionView.From(EggConverter.Convert(request.Content))))
+            .RequirePermission(Permissions.Template.Manage)
+            .RequireRateLimiting(WorkshopEndpoints.LookupRateLimitPolicy);
         return api;
     }
 

@@ -1775,7 +1775,37 @@
     "imported": "Modelo importado.",
     "versionValue": "modelo {{version}}",
     "createServer": "Criar servidor",
-    "createServerFor": "Criar servidor para {{name}} {{version}}"
+    "createServerFor": "Criar servidor para {{name}} {{version}}",
+    "egg": {
+      "convert": "Converter de um egg",
+      "converted": "Convertido do egg. Revise o rascunho e depois verifique-o.",
+      "errors": {
+        "not_an_egg": "Isto não é um egg do Pterodactyl ou do Pelican.",
+        "no_steam_app": "Este egg não instala com o SteamCMD: o Pulsar não executa scripts de instalação.",
+        "unsupported_startup": "O comando de início precisa de um shell ou de um programa que o Pulsar não executa."
+      },
+      "notes": {
+        "script_not_run": "O script de instalação do egg não é executado; o rascunho instala o app Steam com o SteamCMD.",
+        "windows_build": "Ele roda a versão para Windows, então é oferecido em nós Windows.",
+        "game_port_default": "O egg não tem padrão para a porta do jogo; o rascunho usa uma, mude se precisar.",
+        "port_protocols": "O egg não diz UDP ou TCP, então as portas abrem os dois; restrinja se souber.",
+        "variable_dropped": "Usa uma variável que o Pulsar trata do seu jeito:",
+        "pattern_default": "Texto livre aceita letras, dígitos, espaços e pontuação comum; ajuste o padrão se precisar:",
+        "regex_rule_ignored": "A regra de expressão regular do egg não é copiada; revise o padrão de:",
+        "default_dropped": "O padrão do egg foi deixado de fora (um segredo, ou um valor que a variável convertida recusa):",
+        "file_skipped": "Este arquivo de configuração foi deixado de fora (formato ou caminho não suportado):",
+        "entry_skipped": "Esta configuração foi deixada de fora (usa algo que o Pulsar não tem):",
+        "no_readiness": "O egg não tem linha de pronto; o servidor conta como iniciado quando o processo sobe.",
+        "stop_command": "Para com este comando de console; confira se ele salva:",
+        "extra_arguments": "A variável de argumentos livres virou os argumentos extras do Pulsar:",
+        "shell_syntax": "Sintaxe de shell:",
+        "java": "Servidores Java ainda não são convertidos.",
+        "unknown_placeholder": "Marcador desconhecido:",
+        "extra_arguments_locked": "O egg não deixava os usuários mudarem seus argumentos livres; no Pulsar quem pode editar a inicialização pode mudar os argumentos extras:",
+        "literal_credential": "A linha de comando do egg escreve uma senha ou token em texto puro; mova para uma variável secreta:",
+        "hidden_variable": "Oculta dos usuários no egg; no Pulsar o modelo a mostra:"
+      }
+    }
   },
   "live": {
     "reconnecting": "Atualizações ao vivo pausadas, reconectando…"

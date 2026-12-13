@@ -17,6 +17,34 @@ on every node. Only users with `template.manage` can import manifests, and the p
 importing it. The format is deliberately closed: there are no scripts and no shell, only typed steps (SteamCMD, file
 operations), argument lists and typed settings with patterns.
 
+## From a Pterodactyl or Pelican egg
+
+**Games → Import a template → Convert from an egg** (Pulsar 1.1.9) turns an egg (PTDL_v1/v2, PLCN_v1/v2) pasted in the
+manifest box into a draft manifest, which then goes through the same check and preview as any other. Nothing of the egg
+runs: Pulsar has no shell, so
+
+- its install script is not run; the draft installs the Steam app the egg names (its `SRCDS_APPID`, or a
+  `+app_update <id>` in the script) with SteamCMD, and an egg that installs any other way is not converted;
+- its startup line becomes the argument list when it is plain words (`${NAME}` and `$NAME` read as `{{NAME}}`, the
+  container's `/home/container/` as the server's folder); a line with pipes, `;`, `&&`, redirections, `$( )`, a shell or
+  Java is not converted;
+- an egg of a Windows game run in Wine (`WINDOWS_INSTALL=1`) becomes a Windows draft;
+- its variables keep their rules as types (numbers with their range, `in:` lists and booleans as choices, strings with
+  their length and a generic pattern of letters, digits, spaces and common punctuation, without quotes, `;`, `$`, `?`,
+  `=` or `&`), variables named or labelled like passwords, tokens or keys become secrets without a default (check the
+  others: credentials are found by name only), and the
+  SteamCMD helpers (`SRCDS_APPID`, `STEAM_USER`, `AUTO_UPDATE`...) are dropped; a variable named like a port becomes a
+  port, and one of free-form arguments (`ADDITIONAL_ARGS`) becomes Pulsar's extra arguments;
+- its settings files are patched where the egg patches them (`properties`, `ini` by section, `json` by path, top-level
+  `yaml`, and `file` lines of `Key=value` or `Key value`); memory and other placeholders Pulsar has no equivalent for are
+  left out;
+- it runs on a terminal (`pty` console), as Pterodactyl and Pelican run every server: games such as srcds read their
+  console only from one;
+- its stop (`^C` or a console command) and its ready line carry over.
+
+The panel lists what it left out or changed. The egg does not say which ports are UDP or TCP nor the game port's
+default, so review those, the patterns and the stop before checking the draft, and run it for real as below.
+
 ## Start from a working one
 
 Every manifest under `games/` was run against a real server; each new game's `README.md` says what was checked. Copy

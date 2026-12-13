@@ -1775,7 +1775,37 @@
     "imported": "Modello importato.",
     "versionValue": "modello {{version}}",
     "createServer": "Crea server",
-    "createServerFor": "Crea un server per {{name}} {{version}}"
+    "createServerFor": "Crea un server per {{name}} {{version}}",
+    "egg": {
+      "convert": "Converti da un egg",
+      "converted": "Convertito dall'egg. Rivedi la bozza, poi verificala.",
+      "errors": {
+        "not_an_egg": "Questo non è un egg di Pterodactyl o Pelican.",
+        "no_steam_app": "Questo egg non installa con SteamCMD: Pulsar non esegue script di installazione.",
+        "unsupported_startup": "Il suo comando di avvio richiede una shell o un programma che Pulsar non esegue."
+      },
+      "notes": {
+        "script_not_run": "Lo script di installazione dell'egg non viene eseguito; la bozza installa la sua app Steam con SteamCMD.",
+        "windows_build": "Avvia la versione Windows, quindi è offerto sui nodi Windows.",
+        "game_port_default": "L'egg non ha un valore predefinito per la porta di gioco; la bozza ne usa uno, cambialo se serve.",
+        "port_protocols": "L'egg non dice UDP o TCP, quindi le sue porte aprono entrambi; restringile se lo sai.",
+        "variable_dropped": "Usa una variabile che Pulsar gestisce a modo suo:",
+        "pattern_default": "Il testo libero accetta lettere, cifre, spazi e punteggiatura comune; modifica il modello se serve:",
+        "regex_rule_ignored": "La regola regex dell'egg non viene copiata; controlla il modello di:",
+        "default_dropped": "Il valore predefinito dell'egg è stato omesso (un segreto, o un valore che la variabile convertita rifiuta):",
+        "file_skipped": "Questo file di impostazioni è stato omesso (formato o percorso non supportato):",
+        "entry_skipped": "Questa impostazione è stata omessa (usa qualcosa che Pulsar non ha):",
+        "no_readiness": "L'egg non ha una riga di pronto; il server conta come avviato appena il processo parte.",
+        "stop_command": "Si ferma con questo comando di console; controlla che salvi:",
+        "extra_arguments": "La variabile degli argomenti liberi è diventata gli argomenti extra di Pulsar:",
+        "shell_syntax": "Sintassi shell:",
+        "java": "I server Java non vengono ancora convertiti.",
+        "unknown_placeholder": "Segnaposto sconosciuto:",
+        "extra_arguments_locked": "L'egg non lasciava agli utenti cambiare i suoi argomenti liberi; in Pulsar chi può modificare l'avvio può cambiare gli argomenti extra:",
+        "literal_credential": "La riga di comando dell'egg scrive una password o un token in chiaro; spostalo in una variabile segreta:",
+        "hidden_variable": "Nascosta agli utenti nell'egg; in Pulsar il modello la mostra:"
+      }
+    }
   },
   "live": {
     "reconnecting": "Aggiornamenti in tempo reale in pausa, riconnessione in corso…"

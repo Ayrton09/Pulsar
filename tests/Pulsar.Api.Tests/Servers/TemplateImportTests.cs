@@ -124,6 +124,37 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
 
         Assert.Equal(HttpStatusCode.Forbidden, preview.StatusCode);
         Assert.Equal(HttpStatusCode.Forbidden, import.StatusCode);
+        using var convert = await creator.PostAsync("/api/v1/templates/convert-egg", new TemplateContentRequest(Egg));
+        Assert.Equal(HttpStatusCode.Forbidden, convert.StatusCode);
+    }
+
+    private const string Egg = """
+        {
+          "meta": { "version": "PTDL_v2" }, "name": "Egg Game", "startup": "./server -port {{SERVER_PORT}}",
+          "config": { "files": "{}", "startup": "{\"done\": \"Ready\"}", "stop": "^C" },
+          "variables": [ { "name": "App", "env_variable": "SRCDS_APPID", "default_value": "232250", "rules": "required|numeric" } ]
+        }
+        """;
+
+    [DatabaseFact]
+    public async Task AnEggIsConvertedToADraftThatThePreviewThenChecksAndNothingIsStored()
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+
+        using var response = await admin.PostAsync("/api/v1/templates/convert-egg", new TemplateContentRequest(Egg));
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var conversion = (await response.Content.ReadFromJsonAsync<EggConversionView>(AccessScenario.Json, Ct))!;
+        Assert.Null(conversion.Error);
+        Assert.Contains(conversion.Notes, n => n.Code == "script_not_run");
+
+        var preview = await PreviewAsync(admin, conversion.Content!);
+        Assert.True(preview.Valid);
+        Assert.Equal([232250], preview.Details!.Capabilities.SteamAppIds);
+        using var scope = factory.Services.CreateScope();
+        Assert.False(await scope.ServiceProvider.GetRequiredService<IPulsarDbContext>().GameTemplates.AnyAsync(t => t.Key == "egg-game-egg", Ct));
+
+        using var refused = await admin.PostAsync("/api/v1/templates/convert-egg", new TemplateContentRequest("{\"not\": \"an egg\"}"));
+        Assert.Equal("not_an_egg", (await refused.Content.ReadFromJsonAsync<EggConversionView>(AccessScenario.Json, Ct))!.Error);
     }
 
     [DatabaseFact]

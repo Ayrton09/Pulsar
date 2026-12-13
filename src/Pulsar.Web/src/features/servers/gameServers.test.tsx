@@ -1356,6 +1356,54 @@ describe('game templates', () => {
     expect(imported).toHaveBeenCalledOnce();
   });
 
+  it('turns an egg into a draft manifest, shows what to review, and leaves the check to the preview', async () => {
+    const draft = '{"key": "example-egg"}';
+    let converted: unknown;
+    fakeApi({
+      'GET /api/v1/auth/session': session(operator),
+      'GET /api/v1/templates': () => json([template]),
+      'POST /api/v1/templates/convert-egg': async (request) => {
+        converted = await request.json();
+        return json({ content: draft, error: null, notes: [{ code: 'pattern_default', subject: 'serverName' }] });
+      },
+    });
+    renderAt('/templates');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Import a template' }));
+    await user.click(screen.getByLabelText('Manifest (JSON)'));
+    await user.paste('{"meta": {"version": "PTDL_v2"}}');
+    await user.click(screen.getByRole('button', { name: 'Convert from an egg' }));
+
+    expect(await screen.findByText('Converted from the egg. Review the draft, then check it.')).toBeInTheDocument();
+    expect(screen.getByText('serverName')).toBeInTheDocument();
+    expect(screen.getByLabelText('Manifest (JSON)')).toHaveValue(draft);
+    expect(converted).toEqual({ content: '{"meta": {"version": "PTDL_v2"}}' });
+    expect(screen.queryByRole('button', { name: 'Import' })).not.toBeInTheDocument();
+  });
+
+  it('says why an egg could not be converted and keeps what was pasted', async () => {
+    fakeApi({
+      'GET /api/v1/auth/session': session(operator),
+      'GET /api/v1/templates': () => json([template]),
+      'POST /api/v1/templates/convert-egg': () =>
+        json({ content: null, error: 'unsupported_startup', notes: [{ code: 'java', subject: null }] }),
+    });
+    renderAt('/templates');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Import a template' }));
+    await user.click(screen.getByLabelText('Manifest (JSON)'));
+    await user.paste('{"egg": true}');
+    await user.click(screen.getByRole('button', { name: 'Convert from an egg' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Its startup command needs a shell or a program Pulsar does not run.',
+    );
+    expect(screen.getByRole('alert')).toHaveTextContent('Java servers are not converted yet.');
+    expect(screen.getByLabelText('Manifest (JSON)')).toHaveValue('{"egg": true}');
+  });
+
   it("starts creating a server with the game chosen from its card, and shows the game's artwork", async () => {
     fakeApi({
       'GET /api/v1/auth/session': session(operator),

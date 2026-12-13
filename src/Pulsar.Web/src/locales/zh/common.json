@@ -1775,7 +1775,37 @@
     "imported": "模板已导入。",
     "versionValue": "模板 {{version}}",
     "createServer": "创建服务器",
-    "createServerFor": "为 {{name}} {{version}} 创建服务器"
+    "createServerFor": "为 {{name}} {{version}} 创建服务器",
+    "egg": {
+      "convert": "从 egg 转换",
+      "converted": "已从 egg 转换。请先检查草稿，再进行校验。",
+      "errors": {
+        "not_an_egg": "这不是 Pterodactyl 或 Pelican 的 egg。",
+        "no_steam_app": "此 egg 不通过 SteamCMD 安装：Pulsar 不运行安装脚本。",
+        "unsupported_startup": "其启动命令需要 shell 或 Pulsar 不运行的程序。"
+      },
+      "notes": {
+        "script_not_run": "不会运行 egg 的安装脚本；草稿用 SteamCMD 安装其 Steam 应用。",
+        "windows_build": "它运行 Windows 版本，因此在 Windows 节点上提供。",
+        "game_port_default": "egg 没有游戏端口的默认值；草稿填了一个，需要时请修改。",
+        "port_protocols": "egg 没有说明 UDP 还是 TCP，因此端口两者都开；如果清楚请缩小。",
+        "variable_dropped": "使用了 Pulsar 自行处理的变量：",
+        "pattern_default": "自由文本接受字母、数字、空格和常见标点；需要时请调整模式：",
+        "regex_rule_ignored": "egg 的正则规则没有复制；请检查以下变量的模式：",
+        "default_dropped": "已省略 egg 的默认值（机密，或转换后的变量不接受的值）：",
+        "file_skipped": "已省略此设置文件（其格式或路径不受支持）：",
+        "entry_skipped": "已省略此设置（使用了 Pulsar 没有的东西）：",
+        "no_readiness": "egg 没有就绪行；进程启动后即视为已运行。",
+        "stop_command": "它用此控制台命令停止；请确认会保存：",
+        "extra_arguments": "自由参数变量已变为 Pulsar 的额外参数：",
+        "shell_syntax": "Shell 语法：",
+        "java": "暂不转换 Java 服务器。",
+        "unknown_placeholder": "未知占位符：",
+        "extra_arguments_locked": "egg 不允许用户修改其自由参数；在 Pulsar 中，能编辑启动设置的人都可以修改额外参数：",
+        "literal_credential": "egg 的命令行以明文写着密码或令牌；请改用机密变量：",
+        "hidden_variable": "在 egg 中对用户隐藏；在 Pulsar 中模板会显示它："
+      }
+    }
   },
   "live": {
     "reconnecting": "实时更新已暂停，正在重新连接…"
