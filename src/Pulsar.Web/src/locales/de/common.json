@@ -10631,6 +10631,185 @@
           "description": "Wird Spielern beim Beitreten angezeigt."
         }
       }
+    },
+    "mindustry": {
+      "description": "Dedizierter Mindustry-Server, die offizielle server-release.jar aus den GitHub-Releases des Spiels (mit GitHubs Prüfsumme geprüft), ausgeführt mit der Java-21-Laufzeit, die Pulsar im Ordner des Servers installiert. Die Welt wird gespeichert, wenn der Server stoppt, und beim nächsten Start wieder geladen; Karte und Modus gelten für eine neue Welt.",
+      "variables": {
+        "name": {
+          "label": "Servername",
+          "description": "Wird in der Serverliste angezeigt. Nur ASCII-Zeichen, ohne Kommas."
+        },
+        "description": {
+          "label": "Beschreibung",
+          "description": "Wird unter dem Namen in der Serverliste angezeigt; off für keine. Nur ASCII-Zeichen, ohne Kommas."
+        },
+        "motd": {
+          "label": "Nachricht des Tages",
+          "description": "Wird jedem Spieler beim Beitreten angezeigt; off für keine. Nur ASCII-Zeichen, ohne Kommas."
+        },
+        "map": {
+          "label": "Karte",
+          "options": {
+            "Ancient_Caldera": "Ancient Caldera",
+            "Archipelago": "Archipelago",
+            "Debris_Field": "Debris Field",
+            "Domain": "Domain",
+            "Fork": "Fork",
+            "Fortress": "Fortress",
+            "Glacier": "Glacier",
+            "Islands": "Islands",
+            "Labyrinth": "Labyrinth",
+            "Maze": "Maze",
+            "Molten_Lake": "Molten Lake",
+            "Mud_Flats": "Mud Flats",
+            "Passage": "Passage",
+            "Shattered": "Shattered",
+            "Tendrils": "Tendrils",
+            "Triad": "Triad",
+            "Veins": "Veins",
+            "Wasteland": "Wasteland"
+          },
+          "description": "Die Karte einer neuen Welt. Eine gespeicherte Welt behält ihre eigene: Lösche config/saves/pulsar.msav, um eine neue zu beginnen."
+        },
+        "mode": {
+          "label": "Modus",
+          "options": {
+            "survival": "Überleben",
+            "attack": "Angriff",
+            "pvp": "PvP",
+            "sandbox": "Sandbox"
+          },
+          "description": "Der Modus einer neuen Welt."
+        },
+        "playerLimit": {
+          "label": "Spielerlimit"
+        },
+        "whitelist": {
+          "label": "Whitelist",
+          "options": {
+            "true": "Ein",
+            "false": "Aus"
+          },
+          "description": "Ein: Nur mit whitelist add <ID> hinzugefügte Spieler können beitreten (Spielstandard: aus)."
+        },
+        "votekick": {
+          "label": "Abstimmung zum Rauswurf",
+          "options": {
+            "true": "Ein",
+            "false": "Aus"
+          },
+          "description": "Spieler können abstimmen, um jemanden rauszuwerfen (Spielstandard: ein)."
+        },
+        "autoPause": {
+          "label": "Pause ohne Spieler",
+          "options": {
+            "true": "Ein",
+            "false": "Aus"
+          },
+          "description": "Das Spiel wartet, solange niemand spielt (Spielstandard: aus)."
+        },
+        "autosaveMinutes": {
+          "label": "Automatisches Speichern",
+          "options": {
+            "2": "Alle 2 Minuten",
+            "5": "Alle 5 Minuten",
+            "10": "Alle 10 Minuten",
+            "15": "Alle 15 Minuten",
+            "30": "Alle 30 Minuten"
+          },
+          "description": "Wie oft das Spiel von selbst speichert, zusätzlich zum Speichern bei jedem Stopp."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Spieler verbinden sich hier, über TCP und UDP."
+        }
+      }
+    },
+    "openttd": {
+      "description": "Dedizierter OpenTTD-Server und seine OpenGFX-Grafiken, von der Website des Spiels (cdn.openttd.org) geladen und mit den Prüfsummen geprüft, die das Spiel veröffentlicht. Vorerst nur Linux: Der Windows-Server des Spiels öffnet eine eigene Konsole, die der Agent nicht lesen kann. Das Spiel wird gespeichert, wenn der Server stoppt, und beim nächsten Start wieder geladen; Landschaft, Kartengröße und Startjahr gelten für ein neues Spiel.",
+      "variables": {
+        "name": {
+          "label": "Servername",
+          "description": "Wird in der Serverliste angezeigt. Leer bleibt der aus private.cfg."
+        },
+        "password": {
+          "label": "Passwort zum Beitreten",
+          "description": "Spieler brauchen es zum Beitreten. Leer bleibt das aus secrets.cfg (standardmäßig keins)."
+        },
+        "visibility": {
+          "label": "Sichtbarkeit",
+          "options": {
+            "local": "Nur lokales Netzwerk",
+            "public": "Öffentliche Serverliste",
+            "invite-only": "Nur mit Einladungscode"
+          },
+          "description": "Wo Spieler den Server finden (Spielstandard: nur lokales Netzwerk)."
+        },
+        "maxClients": {
+          "label": "Spieler",
+          "description": "Die meisten gleichzeitig verbundenen Spieler (Spielstandard: 25)."
+        },
+        "maxCompanies": {
+          "label": "Firmen",
+          "description": "Die meisten Firmen im Spiel (Spielstandard: 15)."
+        },
+        "pauseOnJoin": {
+          "label": "Pause beim Beitreten",
+          "options": {
+            "true": "Ein",
+            "false": "Aus"
+          },
+          "description": "Das Spiel wartet, während jemand die Karte lädt (Spielstandard: ein)."
+        },
+        "landscape": {
+          "label": "Landschaft",
+          "options": {
+            "temperate": "Gemäßigt",
+            "arctic": "Subarktisch",
+            "tropic": "Subtropisch",
+            "toyland": "Spielzeugland"
+          },
+          "description": "Das Klima eines neuen Spiels (Spielstandard: gemäßigt)."
+        },
+        "mapX": {
+          "label": "Kartenbreite",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "Die Breite der Karte eines neuen Spiels, in Feldern (Spielstandard: 256)."
+        },
+        "mapY": {
+          "label": "Kartenhöhe",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "Die Höhe der Karte eines neuen Spiels, in Feldern (Spielstandard: 256)."
+        },
+        "startingYear": {
+          "label": "Startjahr",
+          "description": "Das Jahr, in dem ein neues Spiel beginnt (Spielstandard: 1950)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Spiel",
+          "description": "Spieler verbinden sich hier, über TCP und UDP."
+        }
+      }
     }
   },
   "gameUpdates": {

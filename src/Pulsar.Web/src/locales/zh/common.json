@@ -10631,6 +10631,185 @@
           "description": "玩家加入时显示。"
         }
       }
+    },
+    "mindustry": {
+      "description": "Mindustry 专用服务器：来自游戏 GitHub 发布页的官方 server-release.jar（按 GitHub 的校验和验证），使用 Pulsar 安装在服务器文件夹中的 Java 21 运行时运行。服务器停止时保存世界，下次启动时重新载入；地图和模式只用于新世界。",
+      "variables": {
+        "name": {
+          "label": "服务器名称",
+          "description": "显示在服务器列表中。仅限 ASCII 字符，不能有逗号。"
+        },
+        "description": {
+          "label": "描述",
+          "description": "显示在服务器列表的名称下方；填 off 表示无。仅限 ASCII 字符，不能有逗号。"
+        },
+        "motd": {
+          "label": "每日消息",
+          "description": "向每位加入的玩家显示；填 off 表示无。仅限 ASCII 字符，不能有逗号。"
+        },
+        "map": {
+          "label": "地图",
+          "options": {
+            "Ancient_Caldera": "Ancient Caldera",
+            "Archipelago": "Archipelago",
+            "Debris_Field": "Debris Field",
+            "Domain": "Domain",
+            "Fork": "Fork",
+            "Fortress": "Fortress",
+            "Glacier": "Glacier",
+            "Islands": "Islands",
+            "Labyrinth": "Labyrinth",
+            "Maze": "Maze",
+            "Molten_Lake": "Molten Lake",
+            "Mud_Flats": "Mud Flats",
+            "Passage": "Passage",
+            "Shattered": "Shattered",
+            "Tendrils": "Tendrils",
+            "Triad": "Triad",
+            "Veins": "Veins",
+            "Wasteland": "Wasteland"
+          },
+          "description": "新世界的地图。已保存的世界保留自己的地图：删除 config/saves/pulsar.msav 即可开始新世界。"
+        },
+        "mode": {
+          "label": "模式",
+          "options": {
+            "survival": "生存",
+            "attack": "进攻",
+            "pvp": "PvP",
+            "sandbox": "沙盒"
+          },
+          "description": "新世界的模式。"
+        },
+        "playerLimit": {
+          "label": "玩家上限"
+        },
+        "whitelist": {
+          "label": "白名单",
+          "options": {
+            "true": "开启",
+            "false": "关闭"
+          },
+          "description": "开启后，只有用 whitelist add <ID> 添加的玩家可以加入（游戏默认：关闭）。"
+        },
+        "votekick": {
+          "label": "投票踢人",
+          "options": {
+            "true": "开启",
+            "false": "关闭"
+          },
+          "description": "玩家可以投票踢出某人（游戏默认：开启）。"
+        },
+        "autoPause": {
+          "label": "无人时暂停",
+          "options": {
+            "true": "开启",
+            "false": "关闭"
+          },
+          "description": "无人游玩时游戏会等待（游戏默认：关闭）。"
+        },
+        "autosaveMinutes": {
+          "label": "自动保存",
+          "options": {
+            "2": "每 2 分钟",
+            "5": "每 5 分钟",
+            "10": "每 10 分钟",
+            "15": "每 15 分钟",
+            "30": "每 30 分钟"
+          },
+          "description": "除每次停止时的保存外，游戏自行保存的间隔。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家通过 TCP 和 UDP 连接到这里。"
+        }
+      }
+    },
+    "openttd": {
+      "description": "OpenTTD 专用服务器及其 OpenGFX 图形，从游戏官网（cdn.openttd.org）下载，并按游戏公布的校验和验证。目前仅限 Linux：游戏的 Windows 服务器会打开代理无法读取的独立控制台。服务器停止时保存游戏，下次启动时重新载入；地形、地图大小和起始年份只用于新游戏。",
+      "variables": {
+        "name": {
+          "label": "服务器名称",
+          "description": "显示在服务器列表中。留空则保留 private.cfg 中的值。"
+        },
+        "password": {
+          "label": "加入密码",
+          "description": "玩家加入时需要。留空则保留 secrets.cfg 中的值（默认无）。"
+        },
+        "visibility": {
+          "label": "可见范围",
+          "options": {
+            "local": "仅本地网络",
+            "public": "公开服务器列表",
+            "invite-only": "仅邀请码"
+          },
+          "description": "玩家在哪里找到服务器（游戏默认：仅本地网络）。"
+        },
+        "maxClients": {
+          "label": "玩家数",
+          "description": "同时连接的玩家上限（游戏默认：25）。"
+        },
+        "maxCompanies": {
+          "label": "公司数",
+          "description": "游戏中的公司上限（游戏默认：15）。"
+        },
+        "pauseOnJoin": {
+          "label": "玩家加入时暂停",
+          "options": {
+            "true": "开启",
+            "false": "关闭"
+          },
+          "description": "有人下载地图时游戏会等待（游戏默认：开启）。"
+        },
+        "landscape": {
+          "label": "地形",
+          "options": {
+            "temperate": "温带",
+            "arctic": "亚寒带",
+            "tropic": "亚热带",
+            "toyland": "玩具之国"
+          },
+          "description": "新游戏的气候（游戏默认：温带）。"
+        },
+        "mapX": {
+          "label": "地图宽度",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "新游戏地图的宽度，单位为格（游戏默认：256）。"
+        },
+        "mapY": {
+          "label": "地图高度",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "新游戏地图的高度，单位为格（游戏默认：256）。"
+        },
+        "startingYear": {
+          "label": "起始年份",
+          "description": "新游戏开始的年份（游戏默认：1950）。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "游戏",
+          "description": "玩家通过 TCP 和 UDP 连接到这里。"
+        }
+      }
     }
   },
   "gameUpdates": {

@@ -1,0 +1,376 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "mindustry",
+  "version": "1.0.0",
+  "name": "Mindustry",
+  "description": "Mindustry dedicated server, the official server-release.jar from the game's GitHub releases (checked against GitHub's checksum), run on the Java 21 runtime Pulsar installs in the server's folder. The world is saved when the server stops and loaded again at its next start; the map and mode apply to a new world.",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "windows-x64",
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 1,
+    "minMemoryMb": 1024
+  },
+  "variables": [
+    {
+      "key": "name",
+      "label": "Server name",
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[\\x20\\x21\\x23-\\x2b\\x2d-\\x5b\\x5d-\\x7e]{1,40}$",
+      "description": "Shown in the server list. Plain ASCII characters, no commas.",
+      "default": "Mindustry Server",
+      "required": true
+    },
+    {
+      "key": "description",
+      "label": "Description",
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[\\x20\\x21\\x23-\\x2b\\x2d-\\x5b\\x5d-\\x7e]{1,100}$",
+      "description": "Shown under the name in the server list; off for none. Plain ASCII characters, no commas.",
+      "default": "off",
+      "required": true
+    },
+    {
+      "key": "motd",
+      "label": "Message of the day",
+      "type": "string",
+      "maxLength": 100,
+      "pattern": "^[\\x20\\x21\\x23-\\x2b\\x2d-\\x5b\\x5d-\\x7e]{1,100}$",
+      "description": "Shown to each player who joins; off for none. Plain ASCII characters, no commas.",
+      "default": "off",
+      "required": true
+    },
+    {
+      "key": "map",
+      "label": "Map",
+      "type": "enum",
+      "default": "Ancient_Caldera",
+      "options": [
+        {
+          "value": "Ancient_Caldera",
+          "label": "Ancient Caldera"
+        },
+        {
+          "value": "Archipelago",
+          "label": "Archipelago"
+        },
+        {
+          "value": "Debris_Field",
+          "label": "Debris Field"
+        },
+        {
+          "value": "Domain",
+          "label": "Domain"
+        },
+        {
+          "value": "Fork",
+          "label": "Fork"
+        },
+        {
+          "value": "Fortress",
+          "label": "Fortress"
+        },
+        {
+          "value": "Glacier",
+          "label": "Glacier"
+        },
+        {
+          "value": "Islands",
+          "label": "Islands"
+        },
+        {
+          "value": "Labyrinth",
+          "label": "Labyrinth"
+        },
+        {
+          "value": "Maze",
+          "label": "Maze"
+        },
+        {
+          "value": "Molten_Lake",
+          "label": "Molten Lake"
+        },
+        {
+          "value": "Mud_Flats",
+          "label": "Mud Flats"
+        },
+        {
+          "value": "Passage",
+          "label": "Passage"
+        },
+        {
+          "value": "Shattered",
+          "label": "Shattered"
+        },
+        {
+          "value": "Tendrils",
+          "label": "Tendrils"
+        },
+        {
+          "value": "Triad",
+          "label": "Triad"
+        },
+        {
+          "value": "Veins",
+          "label": "Veins"
+        },
+        {
+          "value": "Wasteland",
+          "label": "Wasteland"
+        }
+      ],
+      "description": "The map of a new world. A saved world keeps its own: delete config/saves/pulsar.msav to start a new one."
+    },
+    {
+      "key": "mode",
+      "label": "Mode",
+      "type": "enum",
+      "default": "survival",
+      "options": [
+        {
+          "value": "survival",
+          "label": "Survival"
+        },
+        {
+          "value": "attack",
+          "label": "Attack"
+        },
+        {
+          "value": "pvp",
+          "label": "PvP"
+        },
+        {
+          "value": "sandbox",
+          "label": "Sandbox"
+        }
+      ],
+      "description": "The mode of a new world."
+    },
+    {
+      "key": "playerLimit",
+      "label": "Player limit",
+      "type": "integer",
+      "default": 30,
+      "min": 1,
+      "max": 200
+    },
+    {
+      "key": "whitelist",
+      "label": "Whitelist",
+      "type": "enum",
+      "default": "false",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "On, only players added with whitelist add <ID> can join (the game's own: off)."
+    },
+    {
+      "key": "votekick",
+      "label": "Vote kick",
+      "type": "enum",
+      "default": "true",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "Players can vote to kick someone (the game's own: on)."
+    },
+    {
+      "key": "autoPause",
+      "label": "Pause when empty",
+      "type": "enum",
+      "default": "false",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "The game waits while nobody plays (the game's own: off)."
+    },
+    {
+      "key": "autosaveMinutes",
+      "label": "Autosave",
+      "type": "enum",
+      "default": "5",
+      "options": [
+        {
+          "value": "2",
+          "label": "Every 2 minutes",
+          "map": {
+            "seconds": "120"
+          }
+        },
+        {
+          "value": "5",
+          "label": "Every 5 minutes",
+          "map": {
+            "seconds": "300"
+          }
+        },
+        {
+          "value": "10",
+          "label": "Every 10 minutes",
+          "map": {
+            "seconds": "600"
+          }
+        },
+        {
+          "value": "15",
+          "label": "Every 15 minutes",
+          "map": {
+            "seconds": "900"
+          }
+        },
+        {
+          "value": "30",
+          "label": "Every 30 minutes",
+          "map": {
+            "seconds": "1800"
+          }
+        }
+      ],
+      "description": "How often the game saves on its own, besides the save at every stop."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "tcp",
+        "udp"
+      ],
+      "default": 6567,
+      "description": "Players connect here, over TCP and UDP."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "javaRuntime",
+        "major": 21
+      },
+      {
+        "type": "githubRelease",
+        "repo": "Anuken/Mindustry",
+        "asset": "^server-release\\.jar$",
+        "linuxAsset": "^server-release\\.jar$",
+        "saveAs": "server-release.jar"
+      }
+    ]
+  },
+  "update": {
+    "steps": [
+      {
+        "type": "javaRuntime",
+        "major": 21
+      },
+      {
+        "type": "githubRelease",
+        "repo": "Anuken/Mindustry",
+        "asset": "^server-release\\.jar$",
+        "linuxAsset": "^server-release\\.jar$",
+        "saveAs": "server-release.jar"
+      }
+    ]
+  },
+  "runtime": {
+    "windows-x64": {
+      "executable": "java/bin/java.exe",
+      "arguments": [
+        "-jar",
+        "server-release.jar",
+        "config name {{var.name}},config desc {{var.description}},config motd {{var.motd}},config port {{port.game}},config whitelist {{var.whitelist}},config enableVotekick {{var.votekick}},config autoPause {{var.autoPause}},config autosave true,config autosaveSpacing {{var.autosaveMinutes.seconds}},playerlimit {{var.playerLimit}},load pulsar,host {{var.map}} {{var.mode}}"
+      ],
+      "allowExtraArguments": false,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8"
+      }
+    },
+    "linux-x64": {
+      "executable": "java/bin/java",
+      "arguments": [
+        "-jar",
+        "server-release.jar",
+        "config name {{var.name}},config desc {{var.description}},config motd {{var.motd}},config port {{port.game}},config whitelist {{var.whitelist}},config enableVotekick {{var.votekick}},config autoPause {{var.autoPause}},config autosave true,config autosaveSpacing {{var.autosaveMinutes.seconds}},playerlimit {{var.playerLimit}},load pulsar,host {{var.map}} {{var.mode}}"
+      ],
+      "allowExtraArguments": false,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8"
+      }
+    }
+  },
+  "readiness": {
+    "type": "logPattern",
+    "pattern": "Opened a server on port",
+    "timeoutSeconds": 300
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "consoleCommand",
+        "command": "save pulsar"
+      },
+      {
+        "type": "wait",
+        "seconds": 3
+      },
+      {
+        "type": "consoleCommand",
+        "command": "exit"
+      }
+    ],
+    "timeoutSeconds": 60
+  },
+  "backup": {
+    "include": [
+      "config/saves/**",
+      "config/maps/**",
+      "config/mods/**",
+      "config/settings.bin"
+    ],
+    "save": {
+      "commands": [
+        "save pulsar"
+      ],
+      "confirmation": "^\\[[^\\]]*\\] \\[I\\] Saved to config/saves/pulsar\\.msav\\.\\r?$",
+      "timeoutSeconds": 60
+    }
+  },
+  "commands": {
+    "broadcast": "say {{message}}",
+    "players": {
+      "kick": "kick {{player}}",
+      "ban": "ban name {{player}}",
+      "adminAdd": "admin add {{player}}",
+      "adminRemove": "admin remove {{player}}"
+    }
+  }
+}

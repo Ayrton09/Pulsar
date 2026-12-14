@@ -10631,6 +10631,185 @@
           "description": "Affiché aux joueurs à leur arrivée."
         }
       }
+    },
+    "mindustry": {
+      "description": "Serveur dédié de Mindustry, le server-release.jar officiel des versions du jeu sur GitHub (vérifié avec la somme de contrôle de GitHub), exécuté avec le runtime Java 21 que Pulsar installe dans le dossier du serveur. Le monde est sauvegardé à l'arrêt du serveur et rechargé au démarrage suivant ; la carte et le mode s'appliquent à un nouveau monde.",
+      "variables": {
+        "name": {
+          "label": "Nom du serveur",
+          "description": "Affiché dans la liste des serveurs. Caractères ASCII uniquement, sans virgules."
+        },
+        "description": {
+          "label": "Description",
+          "description": "Affichée sous le nom dans la liste des serveurs ; off pour aucune. Caractères ASCII uniquement, sans virgules."
+        },
+        "motd": {
+          "label": "Message du jour",
+          "description": "Affiché à chaque joueur qui rejoint ; off pour aucun. Caractères ASCII uniquement, sans virgules."
+        },
+        "map": {
+          "label": "Carte",
+          "options": {
+            "Ancient_Caldera": "Ancient Caldera",
+            "Archipelago": "Archipelago",
+            "Debris_Field": "Debris Field",
+            "Domain": "Domain",
+            "Fork": "Fork",
+            "Fortress": "Fortress",
+            "Glacier": "Glacier",
+            "Islands": "Islands",
+            "Labyrinth": "Labyrinth",
+            "Maze": "Maze",
+            "Molten_Lake": "Molten Lake",
+            "Mud_Flats": "Mud Flats",
+            "Passage": "Passage",
+            "Shattered": "Shattered",
+            "Tendrils": "Tendrils",
+            "Triad": "Triad",
+            "Veins": "Veins",
+            "Wasteland": "Wasteland"
+          },
+          "description": "La carte d'un nouveau monde. Un monde sauvegardé garde la sienne : supprimez config/saves/pulsar.msav pour en commencer un nouveau."
+        },
+        "mode": {
+          "label": "Mode",
+          "options": {
+            "survival": "Survie",
+            "attack": "Attaque",
+            "pvp": "JcJ",
+            "sandbox": "Bac à sable"
+          },
+          "description": "Le mode d'un nouveau monde."
+        },
+        "playerLimit": {
+          "label": "Limite de joueurs"
+        },
+        "whitelist": {
+          "label": "Liste blanche",
+          "options": {
+            "true": "Activée",
+            "false": "Désactivée"
+          },
+          "description": "Activée, seuls les joueurs ajoutés avec whitelist add <ID> peuvent rejoindre (celle du jeu : désactivée)."
+        },
+        "votekick": {
+          "label": "Vote d'expulsion",
+          "options": {
+            "true": "Activé",
+            "false": "Désactivé"
+          },
+          "description": "Les joueurs peuvent voter pour expulser quelqu'un (celui du jeu : activé)."
+        },
+        "autoPause": {
+          "label": "Pause quand vide",
+          "options": {
+            "true": "Activée",
+            "false": "Désactivée"
+          },
+          "description": "Le jeu attend tant que personne ne joue (celle du jeu : désactivée)."
+        },
+        "autosaveMinutes": {
+          "label": "Sauvegarde automatique",
+          "options": {
+            "2": "Toutes les 2 minutes",
+            "5": "Toutes les 5 minutes",
+            "10": "Toutes les 10 minutes",
+            "15": "Toutes les 15 minutes",
+            "30": "Toutes les 30 minutes"
+          },
+          "description": "La fréquence à laquelle le jeu sauvegarde de lui-même, en plus de la sauvegarde à chaque arrêt."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici, en TCP et UDP."
+        }
+      }
+    },
+    "openttd": {
+      "description": "Serveur dédié d'OpenTTD et ses graphismes OpenGFX, téléchargés depuis le site du jeu (cdn.openttd.org) et vérifiés avec les sommes de contrôle que le jeu publie. Linux uniquement pour l'instant : le serveur Windows du jeu ouvre sa propre console, que l'agent ne peut pas lire. La partie est sauvegardée à l'arrêt du serveur et rechargée au démarrage suivant ; le climat, la taille de la carte et l'année de départ s'appliquent à une nouvelle partie.",
+      "variables": {
+        "name": {
+          "label": "Nom du serveur",
+          "description": "Affiché dans la liste des serveurs. Vide, celui de private.cfg est gardé."
+        },
+        "password": {
+          "label": "Mot de passe pour rejoindre",
+          "description": "Les joueurs en ont besoin pour rejoindre. Vide, celui de secrets.cfg est gardé (aucun par défaut)."
+        },
+        "visibility": {
+          "label": "Visibilité",
+          "options": {
+            "local": "Réseau local uniquement",
+            "public": "Liste publique des serveurs",
+            "invite-only": "Code d'invitation uniquement"
+          },
+          "description": "Où les joueurs trouvent le serveur (celle du jeu : réseau local uniquement)."
+        },
+        "maxClients": {
+          "label": "Joueurs",
+          "description": "Le nombre maximal de joueurs connectés en même temps (celui du jeu : 25)."
+        },
+        "maxCompanies": {
+          "label": "Compagnies",
+          "description": "Le nombre maximal de compagnies dans la partie (celui du jeu : 15)."
+        },
+        "pauseOnJoin": {
+          "label": "Pause pendant l'arrivée d'un joueur",
+          "options": {
+            "true": "Activée",
+            "false": "Désactivée"
+          },
+          "description": "Le jeu attend pendant que quelqu'un télécharge la carte (celle du jeu : activée)."
+        },
+        "landscape": {
+          "label": "Climat",
+          "options": {
+            "temperate": "Tempéré",
+            "arctic": "Subarctique",
+            "tropic": "Subtropical",
+            "toyland": "Pays des jouets"
+          },
+          "description": "Le climat d'une nouvelle partie (celui du jeu : tempéré)."
+        },
+        "mapX": {
+          "label": "Largeur de la carte",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "La largeur de la carte d'une nouvelle partie, en cases (celle du jeu : 256)."
+        },
+        "mapY": {
+          "label": "Hauteur de la carte",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "La hauteur de la carte d'une nouvelle partie, en cases (celle du jeu : 256)."
+        },
+        "startingYear": {
+          "label": "Année de départ",
+          "description": "L'année où commence une nouvelle partie (celle du jeu : 1950)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Jeu",
+          "description": "Les joueurs se connectent ici, en TCP et UDP."
+        }
+      }
     }
   },
   "gameUpdates": {

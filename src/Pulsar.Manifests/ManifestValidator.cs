@@ -716,7 +716,8 @@ public static partial class ManifestValidator
     }
 
     /// <summary>A release of a GitHub repository whose asset the agent downloads and unpacks (an addon's, or an install step's).</summary>
-    private static void ValidateGitHubRelease(string path, GitHubReleaseSource github, Action<string, string> error)
+    /// <param name="file">The asset is written as one file (<see cref="GitHubReleaseStep.SaveAs"/>): any name, not only an archive's.</param>
+    private static void ValidateGitHubRelease(string path, GitHubReleaseSource github, Action<string, string> error, bool file = false)
     {
         if (!GitHubRepoPattern().IsMatch(github.Repo))
         {
@@ -734,7 +735,7 @@ public static partial class ManifestValidator
             {
                 error($"{path}.{name}", "A regular expression (non-backtracking, at most 200 characters) for the asset's file name.");
             }
-            else if (ManifestFeatures.AddonFormat(github with { Asset = asset }) is null)
+            else if (!file && ManifestFeatures.AddonFormat(github with { Asset = asset }) is null)
             {
                 // What the agent unpacks is known from the manifest: a .tar.gz goes only to agents that read one.
                 error($"{path}.{name}", @"Must end with the archive's extension, which the agent unpacks: '\.zip$', '\.tar\.gz$' or '\.tgz$'.");
@@ -1184,10 +1185,31 @@ public static partial class ManifestValidator
 
                     break;
                 case GitHubReleaseStep step:
-                    ValidateGitHubRelease(path, step.Source, context.Error);
+                    ValidateGitHubRelease(path, step.Source, context.Error, file: step.SaveAs is not null);
                     if (step.Target.Length > 0)
                     {
                         ValidateRelativePath($"{path}.target", step.Target, context.Error);
+                    }
+
+                    if (step.SaveAs is { } saveAs)
+                    {
+                        var file = step.Target.Length == 0 ? saveAs : $"{step.Target}/{saveAs}";
+                        if (saveAs.Length is 0 or > 260 || !IsValidRelativePath(file) || file.Split('/').Any(s => s.StartsWith('.')) || PulsarFolderError(file) is not null)
+                        {
+                            context.Error($"{path}.saveAs", "A file of the server (inside 'target'), none of its folders starting with '.'.");
+                        }
+
+                        if (step.Keep is not null || step.Updater is not null)
+                        {
+                            context.Error($"{path}.saveAs", "A release written as one file has no 'keep' or 'updater'.");
+                        }
+                    }
+
+                    // The runtime step's folder is its own: its updates replace what is there.
+                    var written = step.SaveAs is not { } named ? step.Target : step.Target.Length == 0 ? named : $"{step.Target}/{named}";
+                    if (definition.Steps.Any(s => s is JavaRuntimeStep or MinecraftServerStep) && IsUnder(written, JavaRuntimeStep.Folder))
+                    {
+                        context.Error($"{path}.target", $"'{JavaRuntimeStep.Folder}' holds the Java runtime.");
                     }
 
                     // The runtime's folder is the runtime step's own: its updates replace what is there.
@@ -1205,6 +1227,27 @@ public static partial class ManifestValidator
                     if (step.Updater is { } updater)
                     {
                         ValidateUpdater($"{path}.updater", section, step, updater, context.Error);
+                    }
+
+                    break;
+                case DownloadStep step:
+                    ValidateDownload(path, step, definition, manifest, context.Error);
+                    break;
+                case JavaRuntimeStep step:
+                    if (step.Major is < JavaRuntimeStep.MinMajor or > JavaRuntimeStep.MaxMajor)
+                    {
+                        context.Error($"{path}.major", $"A Java major version, from {JavaRuntimeStep.MinMajor} to {JavaRuntimeStep.MaxMajor}: 21.");
+                    }
+
+                    if (definition.Steps.OfType<JavaRuntimeStep>().Count() > 1)
+                    {
+                        context.Error(path, "One 'javaRuntime' step.");
+                    }
+
+                    // Minecraft's step installs the runtime its version asks for in the same folder.
+                    if (definition.Steps.Any(s => s is MinecraftServerStep))
+                    {
+                        context.Error(path, "Minecraft's step installs its own Java runtime: not with a 'javaRuntime' step.");
                     }
 
                     break;
@@ -1307,6 +1350,130 @@ public static partial class ManifestValidator
     }
 
     /// <summary>Whether <paramref name="path"/> is <paramref name="folder"/> or inside it ("" is the server's folder, above it).</summary>
+    /// <summary>
+    /// A <see cref="DownloadStep"/>: a unique key; an HTTPS address on a public host name and a SHA-256 per platform; a file
+    /// name the agent unpacks (zip, .tar.gz, and .tar.xz on Linux only) unless it is written as <c>saveAs</c>; a target and
+    /// folders as a release's.
+    /// </summary>
+    private static void ValidateDownload(string path, DownloadStep step, InstallDefinition definition, GameManifest manifest, Action<string, string> error)
+    {
+        if (!KeyPattern().IsMatch(step.Key))
+        {
+            error($"{path}.key", "A name: lowercase letters, digits and '-', 2 to 64 characters.");
+        }
+        else if (definition.Steps.OfType<DownloadStep>().Count(s => s.Key == step.Key) > 1)
+        {
+            error($"{path}.key", "One 'download' step per key.");
+        }
+
+        if ((step.LinuxUrl is null) != (step.LinuxSha256 is null) || (step.LinuxWithin is not null && step.LinuxUrl is null))
+        {
+            error($"{path}.linuxUrl", "A Linux file has its own 'linuxUrl' and 'linuxSha256'.");
+        }
+
+        foreach (var (name, url, sha256, linux) in (IEnumerable<(string, string?, string?, bool)>)
+                 [("url", step.Url, step.Sha256, false), ("linuxUrl", step.LinuxUrl, step.LinuxSha256, true)])
+        {
+            if (url is null)
+            {
+                continue;
+            }
+
+            if (!IsDownloadUrl(url))
+            {
+                error($"{path}.{name}", "An https address on a public host name, without an address literal, a port, a user name, a query or a fragment.");
+                continue;
+            }
+
+            var file = DownloadStep.FileName(url);
+            var archive = file.EndsWith(".zip", StringComparison.OrdinalIgnoreCase) || file.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase)
+                || file.EndsWith(".tgz", StringComparison.OrdinalIgnoreCase)
+                || ((linux || manifest.Platforms.All(p => p == LinuxX64)) && file.EndsWith(".tar.xz", StringComparison.OrdinalIgnoreCase));
+            if (step.SaveAs is null && !archive)
+            {
+                error($"{path}.{name}", "Without 'saveAs', the file is an archive the agent unpacks: a .zip, a .tar.gz (or .tgz), or a .tar.xz for Linux.");
+            }
+
+            if (sha256 is not { Length: 64 } || !sha256.All(Uri.IsHexDigit))
+            {
+                error($"{path}.{(linux ? "linuxSha256" : "sha256")}", "The file's SHA-256, 64 hexadecimal digits.");
+            }
+        }
+
+        if (!manifest.Platforms.Contains(LinuxX64) && step.LinuxUrl is not null)
+        {
+            error($"{path}.linuxUrl", "Only a manifest that runs on linux-x64 names a Linux file.");
+        }
+
+        // A .tar.xz goes through the node's xz, which only Linux nodes have: the Windows file is another one.
+        if (step.SaveAs is null && DownloadStep.FileName(step.Url).EndsWith(".tar.xz", StringComparison.OrdinalIgnoreCase)
+            && manifest.Platforms.Any(p => p != LinuxX64))
+        {
+            error($"{path}.url", "A .tar.xz is unpacked on Linux only: name it as 'linuxUrl', and the Windows file as 'url'.");
+        }
+
+        if (step.Target.Length > 0)
+        {
+            ValidateRelativePath($"{path}.target", step.Target, error);
+        }
+
+        foreach (var (name, folder) in (IEnumerable<(string, string?)>)[("within", step.Within), ("linuxWithin", step.LinuxWithin)])
+        {
+            if (folder is not null && (!IsValidRelativePath(folder) || folder.Split('/').Any(s => s.StartsWith('.')) || step.SaveAs is not null))
+            {
+                error($"{path}.{name}", "A folder of the archive (openttd-15.3-windows-win64), unpacked as its root; not with 'saveAs'.");
+            }
+        }
+
+        var written = step.SaveAs is not { } named ? step.Target : step.Target.Length == 0 ? named : $"{step.Target}/{named}";
+        if (step.SaveAs is { } saveAs && (saveAs.Length is 0 or > 260 || !IsValidRelativePath(written) || written.Split('/').Any(s => s.StartsWith('.'))
+            || PulsarFolderError(written) is not null))
+        {
+            error($"{path}.saveAs", "A file of the server (inside 'target'), none of its folders starting with '.'.");
+        }
+
+        if ((definition.Steps.Any(s => s is DotnetRuntimeStep) && IsUnder(written, DotnetRuntimeStep.Folder))
+            || (definition.Steps.Any(s => s is JavaRuntimeStep or MinecraftServerStep) && IsUnder(written, JavaRuntimeStep.Folder)))
+        {
+            error($"{path}.target", "A runtime step's folder is its own.");
+        }
+    }
+
+    /// <summary>
+    /// An address a <see cref="DownloadStep"/> may name: https, a host name with a dot that is not an address literal nor a
+    /// local name, the default port, no user name, query or fragment, a path ending in a file name.
+    /// </summary>
+    public static bool IsDownloadUrl(string url)
+    {
+        if (url.Length > DownloadStep.MaxUrlLength || !Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps
+            || uri.HostNameType != UriHostNameType.Dns || !uri.IsDefaultPort || uri.UserInfo.Length > 0 || uri.Query.Length > 0
+            || uri.Fragment.Length > 0 || url.Contains('\\', StringComparison.Ordinal) || url.Any(char.IsControl) || url.Contains(' ', StringComparison.Ordinal))
+        {
+            return false;
+        }
+
+        string host;
+        try
+        {
+            host = uri.IdnHost;
+        }
+        catch (UriFormatException)
+        {
+            return false; // a name that has no ASCII form
+        }
+
+        // ASCII (or punycode) only, so the name shown is the one asked; no trailing dot, and no all-digit last label
+        // (127.0.0.1. is an address read as a name).
+        var file = uri.Segments[^1];
+        var labels = host.Split('.');
+        return uri.Host.Equals(host, StringComparison.OrdinalIgnoreCase) && !host.EndsWith('.') && !labels[^1].All(char.IsAsciiDigit)
+            && host.Contains('.', StringComparison.Ordinal) && !host.EndsWith(".local", StringComparison.OrdinalIgnoreCase)
+            && !host.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase) && !host.EndsWith(".internal", StringComparison.OrdinalIgnoreCase)
+            && !host.EndsWith(".lan", StringComparison.OrdinalIgnoreCase) && !host.EndsWith(".home.arpa", StringComparison.OrdinalIgnoreCase)
+            && file.Length is > 0 and <= 200 && !file.EndsWith('/') && file is not "." and not ".."
+            && file.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_' or '+');
+    }
+
     private static bool IsUnder(string path, string folder) =>
         path.Equals(folder, StringComparison.OrdinalIgnoreCase) || path.StartsWith(folder + "/", StringComparison.OrdinalIgnoreCase);
 

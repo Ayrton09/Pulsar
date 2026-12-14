@@ -996,6 +996,15 @@ public static class AgentCapabilities
     /// <summary>Not a command: the agent installs Factorio's headless server from the game's own site (Pulsar 1.1.9).</summary>
     public const string Factorio = "install.factorio";
 
+    /// <summary>Not a command: the agent installs a Java runtime from Adoptium for a manifest's own step (Pulsar 1.1.9).</summary>
+    public const string JavaRuntime = "install.java_runtime";
+
+    /// <summary>Not a command: the agent writes a GitHub release's asset as one file, not unpacked (Pulsar 1.1.9).</summary>
+    public const string GitHubReleaseFile = "install.github_release_file";
+
+    /// <summary>Not a command: the agent installs a file from a fixed address checked against a pinned SHA-256 (a <c>download</c> step, Pulsar 1.1.9).</summary>
+    public const string Download = "install.download";
+
     /// <summary>Not a command: the agent speaks Satisfactory's HTTPS API as a remote console (Pulsar 1.1.9).</summary>
     public const string SatisfactoryApi = "rcon.satisfactory";
 

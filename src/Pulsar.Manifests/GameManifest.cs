@@ -383,6 +383,8 @@ public sealed record InstallDefinition(IReadOnlyList<InstallStep> Steps);
 [JsonDerivedType(typeof(DotnetRuntimeStep), "dotnetRuntime")]
 [JsonDerivedType(typeof(VintageStoryServerStep), "vintageStoryServer")]
 [JsonDerivedType(typeof(FactorioServerStep), "factorioServer")]
+[JsonDerivedType(typeof(JavaRuntimeStep), "javaRuntime")]
+[JsonDerivedType(typeof(DownloadStep), "download")]
 public abstract record InstallStep;
 
 /// <summary>
@@ -566,8 +568,13 @@ public sealed record FactorioServerStep(string? VersionVar = null, string? Space
 /// The asset a Linux node takes instead (TShock's <c>linux-x64</c> build): a step of a manifest that runs on Linux must
 /// name one, since the Windows asset's programs do not run there.
 /// </param>
+/// <param name="SaveAs">
+/// A file the asset is written as, not unpacked (Pulsar 1.1.9): a server published as one program or one <c>.jar</c>
+/// (Mindustry's <c>server-release.jar</c>), checked against GitHub's SHA-256 like an archive. Its path is inside
+/// <paramref name="Target"/>; an update replaces it. Not with <paramref name="Keep"/> or <paramref name="Updater"/>.
+/// </param>
 public sealed record GitHubReleaseStep(string Repo, string Asset, string? Tag = null, bool Prerelease = false, string Target = "",
-    IReadOnlyList<string>? Keep = null, ReleaseUpdater? Updater = null, string? LinuxAsset = null) : InstallStep
+    IReadOnlyList<string>? Keep = null, ReleaseUpdater? Updater = null, string? LinuxAsset = null, string? SaveAs = null) : InstallStep
 {
     /// <summary>At most this many <see cref="Keep"/> paths.</summary>
     public const int MaxKeep = 16;
@@ -609,6 +616,54 @@ public sealed record DotnetRuntimeStep(string Channel) : InstallStep
 {
     /// <summary>The server's folder the runtime goes in.</summary>
     public const string Folder = "dotnet";
+}
+
+/// <summary>
+/// Installs the Eclipse Temurin Java runtime (a JRE) of <see cref="Major"/> in the server's <see cref="Folder"/> folder
+/// (Pulsar 1.1.9): the latest release of that major version from Adoptium's API, checked against the SHA-256 the API
+/// lists. The game runs it as <c>java/bin/java</c> (Windows' <c>java/bin/java.exe</c>). An update brings it to that major
+/// version's latest release; nothing is downloaded when that one is installed. Minecraft's own step installs its runtime
+/// itself, so a manifest has one or the other.
+/// </summary>
+/// <param name="Major">The Java major version: <c>21</c>.</param>
+public sealed record JavaRuntimeStep(int Major) : InstallStep
+{
+    /// <summary>The server's folder the runtime goes in (the same as Minecraft's step).</summary>
+    public const string Folder = "java";
+
+    /// <summary>The oldest and newest major versions a manifest can name.</summary>
+    public const int MinMajor = 8, MaxMajor = 99;
+}
+
+/// <summary>
+/// Downloads one file from a fixed HTTPS address and checks it against the SHA-256 the manifest pins (Pulsar 1.1.9): a game
+/// server, or a file it needs, published on its author's own site with a checksum (OpenTTD and its graphics). A zip, a
+/// <c>.tar.gz</c> or (Linux) a <c>.tar.xz</c> is unpacked into <see cref="Target"/> with the archive rules of releases;
+/// anything else is written as <see cref="SaveAs"/>. What it installed is recorded in <see cref="RecordDirectory"/> under
+/// <see cref="Key"/>: the same file is never downloaded twice, and a new pinned file (a manifest's newer version) replaces
+/// the previous one's files. Only the address's own host is asked, redirects included. An update check cannot ask
+/// anything: the version is the manifest's.
+/// </summary>
+/// <param name="Key">The step's name, unique in the manifest: its record's.</param>
+/// <param name="Url">An <c>https</c> address on a public host name (no address literal, port or user name).</param>
+/// <param name="Sha256">The file's SHA-256, 64 hexadecimal digits.</param>
+/// <param name="Within">A folder of the archive unpacked as its root (the versioned top folder most archives have).</param>
+/// <param name="LinuxUrl">The file a Linux node takes instead, with <paramref name="LinuxSha256"/> and <paramref name="LinuxWithin"/>.</param>
+public sealed record DownloadStep(string Key, string Url, string Sha256, string Target = "", string? SaveAs = null, string? Within = null,
+    string? LinuxUrl = null, string? LinuxSha256 = null, string? LinuxWithin = null) : InstallStep
+{
+    /// <summary>Where the agent records what each such step installed.</summary>
+    public const string RecordDirectory = ".pulsar/downloads";
+
+    /// <summary>The longest address.</summary>
+    public const int MaxUrlLength = 2048;
+
+    /// <summary>The step as a node of <paramref name="platform"/> downloads it.</summary>
+    public (string Url, string Sha256, string? Within) For(string platform) =>
+        platform == ManifestValidator.LinuxX64 && LinuxUrl is not null ? (LinuxUrl, LinuxSha256!, LinuxWithin) : (Url, Sha256, Within);
+
+    /// <summary>The file's name: the address's last path segment.</summary>
+    public static string FileName(string url) => Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Segments[^1] : "";
 }
 
 /// <summary>How the game runs on one platform (<c>windows-x64</c>).</summary>

@@ -134,6 +134,8 @@ Korean and Simplified Chinese**: each user picks theirs in My account (until the
 | Vintage Story | the game's own site, with its .NET runtime | console | | yes |
 | Factorio | the game's own site (Linux only: the game has no Windows server) | console | Space Age | only |
 | Satisfactory | SteamCMD | the game's API | | yes |
+| Mindustry | GitHub release, with its Java runtime | console | | yes |
+| OpenTTD | the game's own site (Linux only for now) | console | | only |
 | Barotrauma | SteamCMD | console | | yes |
 | Core Keeper | SteamCMD | log | | with a virtual display |
 | Avorion | SteamCMD | console + RCON | | yes |

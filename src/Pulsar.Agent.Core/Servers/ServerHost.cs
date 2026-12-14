@@ -225,6 +225,9 @@ public sealed partial class ServerHost(
             yield return AgentCapabilities.ListVariables;
             yield return AgentCapabilities.VintageStory;
             yield return AgentCapabilities.Factorio;
+            yield return AgentCapabilities.JavaRuntime;
+            yield return AgentCapabilities.GitHubReleaseFile;
+            yield return AgentCapabilities.Download;
             yield return AgentCapabilities.SatisfactoryApi;
             yield return AgentCapabilities.XmlAttributes;
             yield return AgentCapabilities.YamlSections;
@@ -2239,7 +2242,7 @@ public sealed partial class ServerHost(
                     BackupException backup => backup.Code,
                     _ => "operation.failed",
                 };
-                result = new OperationCompleted(operationId, serverId, OperationOutcome.Failed, code, ex.Message);
+                result = new OperationCompleted(operationId, serverId, OperationOutcome.Failed, code, Shortened(ex.Message));
             }
             finally
             {
@@ -2318,10 +2321,40 @@ public sealed partial class ServerHost(
         }
     }
 
+    /// <summary>The longest failure message sent to the panel: a game's or an archive's text can be any length.</summary>
+    public const int MaxResultMessage = 2048;
+
+    /// <summary>
+    /// <paramref name="message"/> without control characters (line breaks become spaces), cut to <see cref="MaxResultMessage"/>:
+    /// an archive's entry names come into it, and a result too large for the panel's hub would be refused at every reconnect.
+    /// </summary>
+    public static string? Shortened(string? message)
+    {
+        if (message is null)
+        {
+            return null;
+        }
+
+        var clean = new StringBuilder(Math.Min(message.Length, MaxResultMessage + 1));
+        foreach (var c in message)
+        {
+            if (clean.Length > MaxResultMessage)
+            {
+                break;
+            }
+
+            clean.Append(char.IsControl(c) ? ' ' : c);
+        }
+
+        return clean.Length > MaxResultMessage ? clean.ToString(0, MaxResultMessage - 1) + "…" : clean.ToString();
+    }
+
     private async Task DeliverPendingResultsAsync(CancellationToken cancellationToken)
     {
-        foreach (var result in store.PendingResults().Concat(_unsavedResults.Values).DistinctBy(r => r.OperationId))
+        // A result stored before results were cut (or by an older agent) is cut now, so it can still be delivered.
+        foreach (var stored in store.PendingResults().Concat(_unsavedResults.Values).DistinctBy(r => r.OperationId))
         {
+            var result = stored.Message is { Length: > MaxResultMessage } ? stored with { Message = Shortened(stored.Message) } : stored;
             if (!await panel.DeliverAsync(nameof(IAgentHub.OperationCompleted), result, cancellationToken))
             {
                 return;

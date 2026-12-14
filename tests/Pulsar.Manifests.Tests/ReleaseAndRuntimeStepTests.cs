@@ -105,6 +105,147 @@ public sealed class ReleaseAndRuntimeStepTests
     }
 
     [Fact]
+    public void MindustryRunsItsJarOnTheJavaRuntimeItsStepInstalls()
+    {
+        var manifest = TestManifests.Load("mindustry");
+        var release = manifest.Install!.Steps.OfType<GitHubReleaseStep>().Single();
+
+        Assert.Equal(21, manifest.Install.Steps.OfType<JavaRuntimeStep>().Single().Major);
+        Assert.Equal("server-release.jar", release.SaveAs);
+        Assert.True(ManifestFeatures.UsesJavaRuntime(manifest));
+        Assert.True(ManifestFeatures.UsesGitHubReleaseFile(manifest));
+        Assert.False(ManifestFeatures.UsesJavaRuntime(TestManifests.Load("terraria")));
+        Assert.False(ManifestFeatures.UsesGitHubReleaseFile(TestManifests.Load("terraria")));
+        Assert.Equal("java/bin/java.exe", manifest.Runtime[ManifestValidator.WindowsX64].Executable);
+        Assert.False(manifest.Runtime[ManifestValidator.WindowsX64].AllowExtraArguments); // they would be run as the game's commands
+    }
+
+    [Theory]
+    [InlineData(7)]
+    [InlineData(100)]
+    public void AJavaRuntimeIsAMajorVersion(int major)
+    {
+        var errors = TestManifests.Errors(TestManifests.Change("mindustry", m => m["install"]!["steps"]![0]!["major"] = major));
+
+        Assert.Contains(errors, e => e.Path == "install.steps[0].major");
+    }
+
+    [Fact]
+    public void OneJavaRuntimeStepAndNeverWithMinecraftsOwn()
+    {
+        var two = TestManifests.Errors(TestManifests.Change("mindustry",
+            m => m["install"]!["steps"]!.AsArray().Add(JsonNode.Parse("""{ "type": "javaRuntime", "major": 17 }"""))));
+        var minecraft = TestManifests.Errors(TestManifests.Change("minecraft",
+            m => m["install"]!["steps"]!.AsArray().Add(JsonNode.Parse("""{ "type": "javaRuntime", "major": 21 }"""))));
+
+        Assert.Contains(two, e => e.Path == "install.steps[0]");
+        Assert.Contains(minecraft, e => e.Message.Contains("Minecraft", StringComparison.Ordinal));
+    }
+
+    [Theory]
+    [InlineData("../server.jar")]
+    [InlineData(".pulsar/server.jar")]
+    [InlineData("java/bin/java")]
+    [InlineData("")]
+    public void AReleaseWrittenAsOneFileStaysInTheServersFolder(string saveAs)
+    {
+        var errors = TestManifests.Errors(TestManifests.Change("mindustry", m => m["install"]!["steps"]![1]!["saveAs"] = saveAs));
+
+        Assert.Contains(errors, e => e.Path.StartsWith("install.steps[1]", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void OnlyAReleaseWrittenAsOneFileNeedsNoArchive()
+    {
+        var unpacked = TestManifests.Errors(TestManifests.Change("mindustry", m => m["install"]!["steps"]![1]!.AsObject().Remove("saveAs")));
+        var kept = TestManifests.Errors(TestManifests.Change("mindustry", m => m["install"]!["steps"]![1]!["keep"] = new JsonArray("server-release.jar")));
+
+        Assert.Contains(unpacked, e => e.Path == "install.steps[1].asset");
+        Assert.Contains(kept, e => e.Path == "install.steps[1].saveAs");
+    }
+
+    [Fact]
+    public void OpenTtdDownloadsItsServerAndGraphicsFromTheGamesSite()
+    {
+        var manifest = TestManifests.Load("openttd");
+        var downloads = manifest.Install!.Steps.OfType<DownloadStep>().ToList();
+
+        Assert.Equal(["openttd", "opengfx"], downloads.Select(d => d.Key));
+        Assert.True(ManifestFeatures.UsesDownload(manifest));
+        Assert.False(ManifestFeatures.UsesDownload(TestManifests.Load("terraria")));
+        Assert.Equal("openttd-15.3-linux-generic-amd64", downloads[0].Within);
+        Assert.Equal("baseset", downloads[1].Target);
+    }
+
+    [Theory]
+    [InlineData("http://cdn.openttd.org/x.tar.xz")]
+    [InlineData("https://192.168.1.5/x.tar.xz")]
+    [InlineData("https://[::1]/x.tar.xz")]
+    [InlineData("https://localhost/x.tar.xz")]
+    [InlineData("https://nas.local/x.tar.xz")]
+    [InlineData("https://box.home.arpa/x.tar.xz")]
+    [InlineData("https://cdn.openttd.org:8443/x.tar.xz")]
+    [InlineData("https://user:pw@cdn.openttd.org/x.tar.xz")]
+    [InlineData("https://cdn.openttd.org/x.tar.xz?token=1")]
+    [InlineData("https://cdn.openttd.org/x.tar.xz#a")]
+    [InlineData("https://cdn.openttd.org/")]
+    [InlineData("https://cdn.openttd.org/x.rar")]
+    [InlineData("ftp://cdn.openttd.org/x.tar.xz")]
+    [InlineData("https://127.0.0.1./x.tar.xz")]
+    [InlineData("https://cdn.openttd.org./x.tar.xz")]
+    [InlineData("https://cdn.0penttd.123/x.tar.xz")]
+    [InlineData("https://cdn.οpenttd.org/x.tar.xz")]
+    [InlineData("https://cdn\uFF0Fopenttd.org/x.tar.xz")]
+    public void ADownloadIsAnHttpsArchiveOnAPublicHost(string url)
+    {
+        var errors = TestManifests.Errors(TestManifests.Change("openttd", m => m["install"]!["steps"]![0]!["url"] = url));
+
+        Assert.Contains(errors, e => e.Path == "install.steps[0].url");
+    }
+
+    [Theory]
+    [InlineData("sha256", "abc")]
+    [InlineData("key", "Open TTD")]
+    [InlineData("within", "../x")]
+    [InlineData("target", ".pulsar")]
+    public void ADownloadsOtherFieldsAreChecked(string field, string value)
+    {
+        var errors = TestManifests.Errors(TestManifests.Change("openttd", m => m["install"]!["steps"]![0]![field] = value));
+
+        Assert.Contains(errors, e => e.Path == $"install.steps[0].{field}");
+    }
+
+    [Fact]
+    public void AKeyIsOneDownloadsAndATarXzIsLinuxsOnly()
+    {
+        var twice = TestManifests.Errors(TestManifests.Change("openttd", m => m["install"]!["steps"]![1]!["key"] = "openttd"));
+        var windows = TestManifests.Errors(TestManifests.Change("openttd", m => m["platforms"] = new JsonArray("windows-x64", "linux-x64")));
+        var saved = TestManifests.Errors(TestManifests.Change("openttd", m =>
+        {
+            m["install"]!["steps"]![1]!["saveAs"] = "PULSAR~1/x.zip";
+            m["install"]!["steps"]![1]!.AsObject().Remove("target");
+        }));
+
+        Assert.Contains(twice, e => e.Path == "install.steps[1].key");
+        Assert.Contains(windows, e => e.Path == "install.steps[0].url");
+        Assert.Contains(saved, e => e.Path == "install.steps[1].saveAs");
+    }
+
+    [Fact]
+    public void MindustrysTextSettingsArePlainAsciiWithoutCommas()
+    {
+        // A Windows program that narrows its command line to the ANSI code page turns a fullwidth comma into ',' (best fit).
+        var name = TestManifests.Load("mindustry").VariableList.Single(v => v.Key == "name");
+        var pattern = new System.Text.RegularExpressions.Regex(name.Pattern!);
+
+        Assert.Matches(pattern, "Mi Server #1 (Pulsar)");
+        Assert.DoesNotMatch(pattern, "a,config desc x");
+        Assert.DoesNotMatch(pattern, "a\uFF0Cconfig desc x");
+        Assert.DoesNotMatch(pattern, "a\"b");
+        Assert.DoesNotMatch(pattern, "ñandú");
+    }
+
+    [Fact]
     public void SpaceEngineersFollowsTheNewestLogItsPatternMatches()
     {
         var manifest = TestManifests.Load("space-engineers");

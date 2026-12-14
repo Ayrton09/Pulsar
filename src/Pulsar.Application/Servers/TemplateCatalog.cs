@@ -286,6 +286,9 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
                     DotnetRuntimeStep dotnet => $".NET runtime {dotnet.Channel} (Microsoft)",
                     VintageStoryServerStep => "Vintage Story (vintagestory.at)",
                     FactorioServerStep => "Factorio (factorio.com)",
+                    JavaRuntimeStep java => $"Java {java.Major} runtime (Eclipse Temurin, Adoptium)",
+                    DownloadStep download => string.Join(", ", new[] { download.Url, download.LinuxUrl }.OfType<string>()
+                        .Select(u => Uri.TryCreate(u, UriKind.Absolute, out var uri) ? uri.IdnHost : u).Distinct(StringComparer.OrdinalIgnoreCase)),
                     _ => null,
                 }).OfType<string>().Distinct()],
                 Commands: [.. Commands(manifest, runtimes.Select(r => r.Runtime)).Distinct()],

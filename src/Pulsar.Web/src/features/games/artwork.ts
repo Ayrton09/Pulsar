@@ -27,6 +27,8 @@ const steamApps: Readonly<Record<string, number>> = {
   l4d2: 550,
   necesse: 1169040,
   factorio: 427520,
+  mindustry: 1127400,
+  openttd: 1536610,
   satisfactory: 526870,
   barotrauma: 602960,
   'core-keeper': 1621690,

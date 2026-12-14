@@ -10631,6 +10631,185 @@
           "description": "Mostrato ai giocatori quando entrano."
         }
       }
+    },
+    "mindustry": {
+      "description": "Server dedicato di Mindustry, il server-release.jar ufficiale dalle release del gioco su GitHub (verificato con il checksum di GitHub), eseguito con il runtime Java 21 che Pulsar installa nella cartella del server. Il mondo viene salvato quando il server si ferma e ricaricato all'avvio successivo; mappa e modalità valgono per un mondo nuovo.",
+      "variables": {
+        "name": {
+          "label": "Nome del server",
+          "description": "Mostrato nell'elenco dei server. Solo caratteri ASCII, senza virgole."
+        },
+        "description": {
+          "label": "Descrizione",
+          "description": "Mostrata sotto il nome nell'elenco dei server; off per nessuna. Solo caratteri ASCII, senza virgole."
+        },
+        "motd": {
+          "label": "Messaggio del giorno",
+          "description": "Mostrato a ogni giocatore che entra; off per nessuno. Solo caratteri ASCII, senza virgole."
+        },
+        "map": {
+          "label": "Mappa",
+          "options": {
+            "Ancient_Caldera": "Ancient Caldera",
+            "Archipelago": "Archipelago",
+            "Debris_Field": "Debris Field",
+            "Domain": "Domain",
+            "Fork": "Fork",
+            "Fortress": "Fortress",
+            "Glacier": "Glacier",
+            "Islands": "Islands",
+            "Labyrinth": "Labyrinth",
+            "Maze": "Maze",
+            "Molten_Lake": "Molten Lake",
+            "Mud_Flats": "Mud Flats",
+            "Passage": "Passage",
+            "Shattered": "Shattered",
+            "Tendrils": "Tendrils",
+            "Triad": "Triad",
+            "Veins": "Veins",
+            "Wasteland": "Wasteland"
+          },
+          "description": "La mappa di un mondo nuovo. Un mondo salvato mantiene la sua: elimina config/saves/pulsar.msav per iniziarne uno nuovo."
+        },
+        "mode": {
+          "label": "Modalità",
+          "options": {
+            "survival": "Sopravvivenza",
+            "attack": "Attacco",
+            "pvp": "PvP",
+            "sandbox": "Sandbox"
+          },
+          "description": "La modalità di un mondo nuovo."
+        },
+        "playerLimit": {
+          "label": "Limite di giocatori"
+        },
+        "whitelist": {
+          "label": "Whitelist",
+          "options": {
+            "true": "Attiva",
+            "false": "Disattivata"
+          },
+          "description": "Attiva, entrano solo i giocatori aggiunti con whitelist add <ID> (quella del gioco: disattivata)."
+        },
+        "votekick": {
+          "label": "Voto per espellere",
+          "options": {
+            "true": "Attivo",
+            "false": "Disattivato"
+          },
+          "description": "I giocatori possono votare per espellere qualcuno (quello del gioco: attivo)."
+        },
+        "autoPause": {
+          "label": "Pausa senza giocatori",
+          "options": {
+            "true": "Attiva",
+            "false": "Disattivata"
+          },
+          "description": "Il gioco aspetta finché nessuno gioca (quella del gioco: disattivata)."
+        },
+        "autosaveMinutes": {
+          "label": "Salvataggio automatico",
+          "options": {
+            "2": "Ogni 2 minuti",
+            "5": "Ogni 5 minuti",
+            "10": "Ogni 10 minuti",
+            "15": "Ogni 15 minuti",
+            "30": "Ogni 30 minuti"
+          },
+          "description": "Ogni quanto il gioco salva da solo, oltre al salvataggio a ogni arresto."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Gioco",
+          "description": "I giocatori si connettono qui, via TCP e UDP."
+        }
+      }
+    },
+    "openttd": {
+      "description": "Server dedicato di OpenTTD e la sua grafica OpenGFX, scaricati dal sito del gioco (cdn.openttd.org) e verificati con i checksum che il gioco pubblica. Per ora solo Linux: il server Windows del gioco apre una console propria che l'agente non può leggere. La partita viene salvata quando il server si ferma e ricaricata all'avvio successivo; paesaggio, dimensioni della mappa e anno di inizio valgono per una partita nuova.",
+      "variables": {
+        "name": {
+          "label": "Nome del server",
+          "description": "Mostrato nell'elenco dei server. Vuoto, resta quello di private.cfg."
+        },
+        "password": {
+          "label": "Password per entrare",
+          "description": "I giocatori ne hanno bisogno per entrare. Vuota, resta quella di secrets.cfg (nessuna per impostazione predefinita)."
+        },
+        "visibility": {
+          "label": "Visibilità",
+          "options": {
+            "local": "Solo rete locale",
+            "public": "Elenco pubblico dei server",
+            "invite-only": "Solo con codice di invito"
+          },
+          "description": "Dove i giocatori trovano il server (quella del gioco: solo rete locale)."
+        },
+        "maxClients": {
+          "label": "Giocatori",
+          "description": "Il massimo di giocatori connessi insieme (quello del gioco: 25)."
+        },
+        "maxCompanies": {
+          "label": "Compagnie",
+          "description": "Il massimo di compagnie nella partita (quello del gioco: 15)."
+        },
+        "pauseOnJoin": {
+          "label": "Pausa mentre entra un giocatore",
+          "options": {
+            "true": "Attiva",
+            "false": "Disattivata"
+          },
+          "description": "Il gioco aspetta mentre qualcuno scarica la mappa (quella del gioco: attiva)."
+        },
+        "landscape": {
+          "label": "Paesaggio",
+          "options": {
+            "temperate": "Temperato",
+            "arctic": "Subartico",
+            "tropic": "Subtropicale",
+            "toyland": "Paese dei giocattoli"
+          },
+          "description": "Il clima di una partita nuova (quello del gioco: temperato)."
+        },
+        "mapX": {
+          "label": "Larghezza della mappa",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "La larghezza della mappa di una partita nuova, in caselle (quella del gioco: 256)."
+        },
+        "mapY": {
+          "label": "Altezza della mappa",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "L'altezza della mappa di una partita nuova, in caselle (quella del gioco: 256)."
+        },
+        "startingYear": {
+          "label": "Anno di inizio",
+          "description": "L'anno in cui inizia una partita nuova (quello del gioco: 1950)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "Gioco",
+          "description": "I giocatori si connettono qui, via TCP e UDP."
+        }
+      }
     }
   },
   "gameUpdates": {

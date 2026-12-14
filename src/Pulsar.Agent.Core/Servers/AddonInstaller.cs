@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
 using System.Text;
@@ -70,9 +71,12 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
     /// Files of the release written only while they are missing (a <see cref="GitHubReleaseStep"/>'s <c>keep</c>): once they
     /// exist, a new release neither replaces nor removes them.
     /// </param>
+    /// <param name="saveAs">
+    /// A file of the target the asset is written as, not unpacked (a <see cref="GitHubReleaseStep"/>'s <c>saveAs</c>, Pulsar 1.1.9).
+    /// </param>
     /// <exception cref="GameProcessException">With an <c>addon.*</c> code.</exception>
     public async Task<AddonRecord> InstallAsync(string serverDirectory, AddonDefinition addon, bool force, Func<string, double?, Task> progress,
-        CancellationToken cancellationToken, IReadOnlyCollection<string>? keep = null)
+        CancellationToken cancellationToken, IReadOnlyCollection<string>? keep = null, string? saveAs = null)
     {
         ArgumentNullException.ThrowIfNull(addon);
         ArgumentNullException.ThrowIfNull(progress);
@@ -103,6 +107,14 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
 
             await using var download = await client.DownloadAsync(VerifiedDownloader.Https(url, "addon"), HashAlgorithmName.SHA256, sha256,
                 percent => progress(InstallStages.Downloading, percent), cancellationToken);
+            if (saveAs is not null)
+            {
+                await progress(InstallStages.Installing, null);
+                var written = WriteFile(serverDirectory, addon, release, name, sha256, download, previous, saveAs);
+                Write(serverDirectory, written);
+                return written;
+            }
+
             if (!IsTarGz(name))
             {
                 await FileArchives.CheckDirectoryAsync(download, cancellationToken);
@@ -122,6 +134,128 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
         {
             throw Failed("addon.download_failed", $"{addon.Name} could not be installed: {ex.Message}", ex);
         }
+    }
+
+    /// <summary>
+    /// Installs a <see cref="DownloadStep"/>'s file (Pulsar 1.1.9): from its address's own host only, checked against the
+    /// pinned SHA-256, unpacked with the archive rules of releases (a .tar.xz through the node's xz) or written as
+    /// <c>saveAs</c>; nothing is downloaded when that file is the one installed. The record is the step's, in this
+    /// installer's record folder (<see cref="DownloadStep.RecordDirectory"/>).
+    /// </summary>
+    /// <param name="decompressXz">Decompresses a .tar.xz into a tar (the node's xz; tests give another).</param>
+    /// <returns>The file's name, recorded as the installed "release".</returns>
+    /// <exception cref="GameProcessException">With a <c>download.*</c> code.</exception>
+    public async Task<AddonRecord> InstallDownloadAsync(string serverDirectory, DownloadStep step, Func<string, double?, Task> progress,
+        CancellationToken cancellationToken, Func<Stream, Stream, CancellationToken, Task>? decompressXz = null)
+    {
+        ArgumentNullException.ThrowIfNull(step);
+        ArgumentNullException.ThrowIfNull(progress);
+        var (url, sha256, within) = step.For(platform);
+        var uri = ManifestValidator.IsDownloadUrl(url) ? new Uri(url) : throw Failed("download.bad_address", $"'{url}' is not an address Pulsar downloads from.");
+        var name = DownloadStep.FileName(url);
+        var addon = new AddonDefinition(step.Key, name, "", url, new GitHubReleaseSource("download/" + step.Key, "x"), Target: step.Target);
+        var previous = Read(serverDirectory, step.Key);
+        if (previous is { } same && same.Asset == name && same.Sha256.Equals(sha256, StringComparison.OrdinalIgnoreCase))
+        {
+            return same;
+        }
+
+        using var http = new HttpClient(handler, disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
+        http.DefaultRequestHeaders.UserAgent.Add(new ProductInfoHeaderValue("Pulsar-Agent", "1"));
+        var client = new VerifiedDownloader(http, new HashSet<string>(StringComparer.OrdinalIgnoreCase) { uri.IdnHost }, "download", "downloads");
+        try
+        {
+            await progress(InstallStages.Preparing, null);
+            // A public name that resolves into the node's own network is not asked (the name is checked before, the answer here).
+            if (ResolveHost is { } resolve && (await resolve(uri.IdnHost, cancellationToken)).FirstOrDefault(IsLocalAddress) is { } local)
+            {
+                throw Failed("download.bad_address", $"{uri.IdnHost} resolves to {local}, an address of a local network: Pulsar does not download from it.");
+            }
+
+            await using var download = await client.DownloadAsync(uri, HashAlgorithmName.SHA256, sha256,
+                percent => progress(InstallStages.Downloading, percent), cancellationToken);
+            await progress(InstallStages.Installing, null);
+            AddonRecord record;
+            if (step.SaveAs is { } saveAs)
+            {
+                record = WriteFile(serverDirectory, addon, name, name, sha256, download, previous, saveAs);
+            }
+            else if (name.EndsWith(".tar.xz", StringComparison.OrdinalIgnoreCase))
+            {
+                await using var tar = new FileStream(Path.GetTempFileName(), FileMode.Create, FileAccess.ReadWrite, FileShare.None, 81920,
+                    FileOptions.DeleteOnClose | FileOptions.Asynchronous);
+                await using (var bounded = new BoundedWriteStream(tar, MaximumExtracted + MaximumTarOverhead,
+                                 () => Failed("download.bad_archive", $"{name} is larger than Pulsar unpacks.")))
+                {
+                    await (decompressXz ?? ((archive, output, token) => XzDecompressor.DecompressAsync(archive, output, "download", name, name, token)))(
+                        download, bounded, cancellationToken);
+                }
+
+                using var archive = ServerArchive.Within(ServerArchive.OpenTar(tar, name, MaximumExtracted + MaximumTarOverhead, MaximumEntries,
+                    message => Failed("download.bad_archive", message), siblingLinks: true), within);
+                record = Unpack(serverDirectory, addon, name, name, sha256, archive, previous);
+            }
+            else
+            {
+                if (!IsTarGz(name))
+                {
+                    await FileArchives.CheckDirectoryAsync(download, cancellationToken);
+                }
+
+                using var archive = ServerArchive.Within(ServerArchive.Open(download, name, within: null, MaximumExtracted + MaximumTarOverhead,
+                    MaximumEntries, message => Failed("download.bad_archive", message), tarInZip: platform == ManifestValidator.LinuxX64, siblingLinks: true), within);
+                record = Unpack(serverDirectory, addon, name, name, sha256, archive, previous);
+            }
+
+            Write(serverDirectory, record);
+            return record;
+        }
+        catch (FileManagerException ex)
+        {
+            throw Failed("download.bad_archive", $"{name} is not an archive Pulsar unpacks: {ex.Message}", ex);
+        }
+        catch (GameProcessException ex) when (ex.Code.StartsWith("addon.", StringComparison.Ordinal))
+        {
+            throw Failed("download." + ex.Code["addon.".Length..], ex.Message, ex);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or InvalidDataException
+                                       || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            throw Failed("download.download_failed", $"{name} could not be installed: {ex.Message}", ex);
+        }
+    }
+
+    /// <summary>
+    /// Resolves a <see cref="DownloadStep"/>'s host before it is asked (the system's resolver; tests give none, their
+    /// handler answering instead).
+    /// </summary>
+    public Func<string, CancellationToken, Task<IPAddress[]>>? ResolveHost { get; init; } = (host, token) => Dns.GetHostAddressesAsync(host, token);
+
+    /// <summary>
+    /// An address of the machine itself or of a local network (loopback, private, shared, link-local, unique-local,
+    /// unspecified, and IPv4 addresses inside IPv6).
+    /// </summary>
+    public static bool IsLocalAddress(IPAddress address)
+    {
+        ArgumentNullException.ThrowIfNull(address);
+        if (address.IsIPv4MappedToIPv6)
+        {
+            address = address.MapToIPv4();
+        }
+
+        if (IPAddress.IsLoopback(address) || address.Equals(IPAddress.Any) || address.Equals(IPAddress.IPv6Any))
+        {
+            return true;
+        }
+
+        if (address.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork)
+        {
+            var b = address.GetAddressBytes();
+            return b[0] is 0 or 10 or 127 || (b[0] == 172 && b[1] is >= 16 and <= 31) || (b[0] == 192 && b[1] == 168)
+                || (b[0] == 169 && b[1] == 254) || (b[0] == 100 && b[1] is >= 64 and <= 127) || b[0] >= 224;
+        }
+
+        return address.IsIPv6LinkLocal || address.IsIPv6SiteLocal || address.IsIPv6UniqueLocal || address.IsIPv6Multicast;
     }
 
     /// <summary>Where a new release waits, in Pulsar's folder of the server, while the game's own updater installs it.</summary>
@@ -419,8 +553,14 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
     private AddonRecord Unpack(string serverDirectory, AddonDefinition addon, string release, string asset, string sha256, Stream download,
         AddonRecord? previous, string? within = null, IReadOnlyCollection<string>? keep = null)
     {
-        var kept = new HashSet<string>(keep ?? [], StringComparer.OrdinalIgnoreCase);
         using var archive = Open(download, asset, within);
+        return Unpack(serverDirectory, addon, release, asset, sha256, archive, previous, keep);
+    }
+
+    private AddonRecord Unpack(string serverDirectory, AddonDefinition addon, string release, string asset, string sha256, ServerArchive archive,
+        AddonRecord? previous, IReadOnlyCollection<string>? keep = null)
+    {
+        var kept = new HashSet<string>(keep ?? [], StringComparer.OrdinalIgnoreCase);
         var entries = new List<string>();
         var programs = new HashSet<int>();
         long total = 0;
@@ -430,7 +570,7 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
             var path = addon.Target.Length == 0 ? name : $"{addon.Target}/{name}";
             if (!IsAddonPath(path) || (kept.Count > 0 && HasShortNameSegment(path)))
             {
-                throw Failed("addon.bad_archive", $"{asset} has an entry Pulsar does not unpack: '{entryName}'.");
+                throw Failed("addon.bad_archive", $"{asset} has an entry Pulsar does not unpack: '{ServerArchive.Short(entryName)}'.");
             }
 
             total += length;
@@ -513,6 +653,42 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
         // removed by a short name, which could be a kept file's).
         var current = entries.ToHashSet(StringComparer.OrdinalIgnoreCase);
         foreach (var old in ownedBefore.Where(p => !current.Contains(p) && !kept.Contains(p) && (kept.Count == 0 || !HasShortNameSegment(p))))
+        {
+            Delete(serverDirectory, old);
+        }
+
+        return new AddonRecord(addon.Key, release, asset, sha256.ToLowerInvariant(), added, replacing);
+    }
+
+    /// <summary>
+    /// The asset written as <paramref name="saveAs"/> in the target (<see cref="InstallAsync"/>): the release's one file.
+    /// A file the previous release wrote elsewhere is removed; one the game had there before is the game's (replaced).
+    /// </summary>
+    private AddonRecord WriteFile(string serverDirectory, AddonDefinition addon, string release, string asset, string sha256, Stream download,
+        AddonRecord? previous, string saveAs)
+    {
+        var path = addon.Target.Length == 0 ? saveAs : $"{addon.Target}/{saveAs}";
+        if (!IsAddonPath(path))
+        {
+            throw Failed("addon.bad_archive", $"{asset} cannot be written as '{saveAs}'.");
+        }
+
+        var ownedBefore = new HashSet<string>(previous?.Added ?? [], StringComparer.OrdinalIgnoreCase);
+        bool existed;
+        using (var existing = files.OpenRead(serverDirectory, path))
+        {
+            existed = existing is not null;
+        }
+
+        var replaced = (previous?.Replaced ?? []).Contains(path, StringComparer.OrdinalIgnoreCase) || (existed && !ownedBefore.Contains(path));
+        IReadOnlyList<string> added = replaced ? [] : [path];
+        IReadOnlyList<string> replacing = replaced ? [path] : [];
+
+        // Recorded first, without the asset, as Unpack does: a write that fails midway leaves a record a retry trusts.
+        Write(serverDirectory, new AddonRecord(addon.Key, previous?.Release ?? "", "", "", [.. ownedBefore.Union(added, StringComparer.OrdinalIgnoreCase)
+            .Except(replacing, StringComparer.OrdinalIgnoreCase)], replacing));
+        files.Write(serverDirectory, path, download);
+        foreach (var old in ownedBefore.Where(p => !p.Equals(path, StringComparison.OrdinalIgnoreCase)))
         {
             Delete(serverDirectory, old);
         }

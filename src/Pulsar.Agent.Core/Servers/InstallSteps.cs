@@ -30,6 +30,10 @@ public sealed class InstallOptions
     /// </summary>
     public ICodeSignatures? CodeSignatures { get; init; }
 
+    /// <summary>Resolves a <c>download</c> step's host before it is asked (the system's resolver; tests give their own).</summary>
+    public Func<string, CancellationToken, Task<System.Net.IPAddress[]>> ResolveHost { get; init; } =
+        (host, token) => System.Net.Dns.GetHostAddressesAsync(host, token);
+
     /// <summary>A Linux node whose machine has Wine (its program found when the agent started): it runs games with it (<see cref="RuntimeDefinition.Wine"/>).</summary>
     public bool Wine { get; init; }
 
@@ -109,7 +113,7 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
             }
 
             var record = await Releases.InstallAsync(serverDirectory, AsAddon(release), force: false, progress, cancellationToken,
-                keep: release.KeepList);
+                keep: release.KeepList, saveAs: release.SaveAs);
             return record.Release;
         }
 
@@ -125,6 +129,31 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
                 .InstallAsync(serverDirectory, factorio.VersionVar is { } key ? variables.GetValueOrDefault(key) : null,
                     factorio.SpaceAgeVar is { } spaceAge && bool.TryParse(variables.GetValueOrDefault(spaceAge), out var on) && on,
                     progress, cancellationToken);
+        }
+
+        if (step is DownloadStep download)
+        {
+            var record = await new AddonInstaller(files, options.HttpHandler, DownloadStep.RecordDirectory, options.Platform) { ResolveHost = options.ResolveHost }
+                .InstallDownloadAsync(serverDirectory, download, progress, cancellationToken);
+            return record.Release;
+        }
+
+        if (step is JavaRuntimeStep java)
+        {
+            using var http = new HttpClient(options.HttpHandler, disposeHandler: false) { Timeout = Timeout.InfiniteTimeSpan };
+            await progress(Steam.InstallStages.Preparing, null);
+            try
+            {
+                await new JavaRuntimeInstaller(files, options.Platform).InstallAsync(JavaRuntimeInstaller.Downloader(http, TimeSpan.FromMinutes(1)),
+                    serverDirectory, java.Major, percent => progress(Steam.InstallStages.Downloading, percent), cancellationToken);
+            }
+            catch (Exception ex) when (ex is HttpRequestException or IOException or System.Text.Json.JsonException or InvalidDataException
+                                           || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+            {
+                throw new GameProcessException("java.download_failed", $"The Java {java.Major} runtime could not be installed: {ex.Message}", ex);
+            }
+
+            return null;
         }
 
         if (step is DotnetRuntimeStep dotnet)
@@ -144,7 +173,7 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
     /// </summary>
     public static bool IsCheckable(InstallStep step) =>
         step is SteamCmdStep or MinecraftServerStep or MinecraftBedrockStep or GitHubReleaseStep or DotnetRuntimeStep or VintageStoryServerStep
-            or FactorioServerStep;
+            or FactorioServerStep or JavaRuntimeStep;
 
     /// <summary>Installs <see cref="GitHubReleaseStep"/>s as addons are installed, recorded apart from the addons.</summary>
     private AddonInstaller Releases => new(files, options.HttpHandler, GitHubReleaseStep.RecordDirectory, options.Platform);
@@ -178,6 +207,7 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
                 .CheckAsync(serverDirectory, vintageStory.VersionVar is { } key ? variables.GetValueOrDefault(key) : null, cancellationToken),
             FactorioServerStep factorio => await new FactorioInstaller(files, options.HttpHandler, run: null)
                 .CheckAsync(serverDirectory, factorio.VersionVar is { } key ? variables.GetValueOrDefault(key) : null, cancellationToken),
+            JavaRuntimeStep java => await CheckJavaAsync(serverDirectory, java.Major, cancellationToken),
             _ => null,
         };
     }
@@ -206,6 +236,10 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
                 ? $"Getting {release.Repo}'s release {tag} from GitHub, unless it is already installed"
                 : $"Getting {release.Repo}'s latest release from GitHub, unless it is already installed",
             DotnetRuntimeStep dotnet => $"Getting the latest .NET {dotnet.Channel} runtime from Microsoft, unless it is already installed",
+            JavaRuntimeStep java => $"Getting the latest Java {java.Major} runtime from Adoptium, unless it is already installed",
+            DownloadStep download => download.LinuxUrl is { } linux
+                ? $"Getting {DownloadStep.FileName(download.Url)} from {new Uri(download.Url).IdnHost} (on Linux, {DownloadStep.FileName(linux)} from {new Uri(linux).IdnHost}), unless it is already installed"
+                : $"Getting {DownloadStep.FileName(download.Url)} from {new Uri(download.Url).IdnHost}, unless it is already installed",
             VintageStoryServerStep vintageStory => vintageStory.VersionVar is { } key && variables.GetValueOrDefault(key) is { Length: > 0 } version
                 && version != VintageStoryServerStep.Latest
                     ? $"Getting the Vintage Story {version} server from vintagestory.at, unless it is already installed"
@@ -220,6 +254,21 @@ public sealed class InstallSteps(InstallOptions options, IServerFiles files, IGa
             TestGameServerStep => "Copying Pulsar's test game server",
             _ => step.GetType().Name,
         };
+    }
+
+    private async Task<GameBuild> CheckJavaAsync(string serverDirectory, int major, CancellationToken cancellationToken)
+    {
+        using var http = new HttpClient(options.HttpHandler, disposeHandler: false) { Timeout = TimeSpan.FromMinutes(1) };
+        try
+        {
+            return await new JavaRuntimeInstaller(files, options.Platform).CheckAsync(JavaRuntimeInstaller.Downloader(http, TimeSpan.FromMinutes(1)),
+                serverDirectory, major, cancellationToken);
+        }
+        catch (Exception ex) when (ex is HttpRequestException or IOException or System.Text.Json.JsonException
+                                       || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        {
+            throw new GameProcessException("java.download_failed", $"Adoptium's Java {major} releases could not be read: {ex.Message}", ex);
+        }
     }
 
     /// <summary>What a Minecraft step installs, from the server's variables.</summary>

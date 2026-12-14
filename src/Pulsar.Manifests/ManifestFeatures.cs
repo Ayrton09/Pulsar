@@ -121,6 +121,27 @@ public static class ManifestFeatures
         return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<VintageStoryServerStep>().Any();
     }
 
+    /// <summary>A Java runtime from Adoptium in the server's folder (<see cref="JavaRuntimeStep"/>, Pulsar 1.1.9).</summary>
+    public static bool UsesJavaRuntime(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<JavaRuntimeStep>().Any();
+    }
+
+    /// <summary>A GitHub release's asset written as one file (<see cref="GitHubReleaseStep.SaveAs"/>, Pulsar 1.1.9).</summary>
+    public static bool UsesGitHubReleaseFile(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<GitHubReleaseStep>().Any(s => s.SaveAs is not null);
+    }
+
+    /// <summary>A file from a fixed address with a pinned SHA-256 (<see cref="DownloadStep"/>, Pulsar 1.1.9).</summary>
+    public static bool UsesDownload(GameManifest manifest)
+    {
+        ArgumentNullException.ThrowIfNull(manifest);
+        return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<DownloadStep>().Any();
+    }
+
     /// <summary>Factorio's headless server from the game's own site (Pulsar 1.1.9).</summary>
     public static bool UsesFactorio(GameManifest manifest)
     {

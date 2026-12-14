@@ -23,8 +23,24 @@ internal abstract class ServerArchive : IDisposable
     /// same rules as a .tar.gz's.
     /// </summary>
     /// <param name="tar">The tar (a file: it is read twice), left open.</param>
-    public static ServerArchive OpenTar(Stream tar, string name, long maximumRead, int maximumEntries, Func<string, Exception> refused) =>
-        new TarServerArchive(open: null, tar, name, maximumRead, maximumEntries, refused);
+    /// <param name="siblingLinks">
+    /// A symbolic link to a file of its own folder (a Linux build's <c>lib/libpcre.so.1 → libpcre.so.1.2.10</c>) is written
+    /// as a copy of that file instead of being refused (Pulsar 1.1.9, a <c>download</c> step's archive). No link is ever
+    /// written; one to anything else (another folder, a link, a missing file) still fails the archive.
+    /// </param>
+    public static ServerArchive OpenTar(Stream tar, string name, long maximumRead, int maximumEntries, Func<string, Exception> refused,
+        bool siblingLinks = false) =>
+        new TarServerArchive(open: null, tar, name, maximumRead, maximumEntries, refused, siblingLinks: siblingLinks);
+
+    /// <summary>
+    /// Only the files of <paramref name="within"/>, named from it (Pulsar 1.1.9: a <c>download</c> step's tar, whose
+    /// versioned top folder is left out); the archive itself when it is null or empty. Other files are not written.
+    /// </summary>
+    public static ServerArchive Within(ServerArchive archive, string? within) =>
+        string.IsNullOrEmpty(within) ? archive : new WithinServerArchive(archive, within);
+
+    /// <summary>An archive's name in a message: a tar's names have no length limit.</summary>
+    internal static string Short(string text) => text.Length <= 120 ? text : text[..119] + "…";
 
     public static bool IsTarGz(string name) =>
         name.EndsWith(".tar.gz", StringComparison.OrdinalIgnoreCase) || name.EndsWith(".tgz", StringComparison.OrdinalIgnoreCase);
@@ -40,13 +56,14 @@ internal abstract class ServerArchive : IDisposable
     /// any other link is refused, as without it.
     /// </param>
     /// <param name="tarInZip">A zip whose only file is a .tar at its root is that tar (Linux nodes); otherwise a zip as any other.</param>
+    /// <param name="siblingLinks">A .tar.gz's links to files of their own folders are written as copies (<see cref="OpenTar"/>).</param>
     public static ServerArchive Open(Stream download, string name, string? within, long maximumRead, int maximumEntries, Func<string, Exception> refused,
-        Func<string, bool>? leftOut = null, bool tarInZip = false)
+        Func<string, bool>? leftOut = null, bool tarInZip = false, bool siblingLinks = false)
     {
         if (IsTarGz(name))
         {
             return new TarServerArchive(() => new GZipStream(download, CompressionMode.Decompress, leaveOpen: true), download, name, maximumRead,
-                maximumEntries, refused, leftOut);
+                maximumEntries, refused, leftOut, siblingLinks: siblingLinks);
         }
 
         var zip = new ZipServerArchive(download, within);
@@ -57,6 +74,49 @@ internal abstract class ServerArchive : IDisposable
 
         return new TarServerArchive(() => BoundedEntryStream.Open(tar), download, name, maximumRead, maximumEntries, refused, leftOut, zip);
     }
+}
+
+/// <summary>The files of one folder of another archive, named from it (<see cref="ServerArchive.Within"/>).</summary>
+internal sealed class WithinServerArchive(ServerArchive inner, string within) : ServerArchive
+{
+    private readonly string _prefix = within.TrimEnd('/') + "/";
+    private List<(string Name, long Length, bool Program)>? _files;
+    private Dictionary<int, int>? _indices;
+
+    public override IReadOnlyList<(string Name, long Length, bool Program)> Files()
+    {
+        if (_files is null)
+        {
+            _files = [];
+            _indices = [];
+            var all = inner.Files();
+            for (var index = 0; index < all.Count; index++)
+            {
+                var name = all[index].Name.Replace('\\', '/');
+                if (name.Length > _prefix.Length && name.StartsWith(_prefix, StringComparison.Ordinal))
+                {
+                    _indices[index] = _files.Count;
+                    _files.Add((name[_prefix.Length..], all[index].Length, all[index].Program));
+                }
+            }
+        }
+
+        return _files;
+    }
+
+    public override void Extract(Action<int, Stream> write)
+    {
+        _ = Files();
+        inner.Extract((index, content) =>
+        {
+            if (_indices!.TryGetValue(index, out var own))
+            {
+                write(own, content);
+            }
+        });
+    }
+
+    public override void Dispose() => inner.Dispose();
 }
 
 /// <param name="within">Only the files of this folder of the zip, named from it; all of them when null or empty.</param>
@@ -122,25 +182,89 @@ internal sealed class ZipServerArchive(Stream download, string? within = null) :
 /// <param name="open">Opens the tar's bytes from their start (the gzip's decompression, or the zip's entry); null when the download is the tar.</param>
 /// <param name="leftOut">The symbolic links (by their names in the tar) that are skipped instead of refused.</param>
 /// <param name="zip">The zip the tar is in, disposed with it.</param>
+/// <param name="siblingLinks">Links to files of their own folders are listed after the files, as copies of them (<see cref="ServerArchive.OpenTar"/>).</param>
 internal sealed class TarServerArchive(Func<Stream>? open, Stream download, string name, long maximumRead, int maximumEntries,
-    Func<string, Exception> refused, Func<string, bool>? leftOut = null, ServerArchive? zip = null) : ServerArchive
+    Func<string, Exception> refused, Func<string, bool>? leftOut = null, ServerArchive? zip = null, bool siblingLinks = false) : ServerArchive
 {
+    /// <summary>The most links to one file: each further one is one more reading of the tar.</summary>
+    private const int MaxLinksPerFile = 8;
+
+    /// <summary>The links written as copies, by their place after the files: each one's name and its file's.</summary>
+    private List<(string Link, string Target)>? _links;
+
     public override IReadOnlyList<(string Name, long Length, bool Program)> Files()
     {
         var files = new List<(string Name, long Length, bool Program)>();
-        Read(entry => files.Add((Name(entry), entry.Length, (entry.Mode & UnixFileMode.UserExecute) != 0)));
+        var links = new List<(string Link, string Target)>();
+        Read(entry => files.Add((Name(entry), entry.Length, (entry.Mode & UnixFileMode.UserExecute) != 0)), (link, target) => links.Add((link, target)));
+        _links = [];
+        var regular = new Dictionary<string, (string Name, long Length, bool Program)>(StringComparer.Ordinal);
+        foreach (var file in files)
+        {
+            regular[file.Name] = file; // a later entry of one name wins, as a tar's does
+        }
+
+        foreach (var (link, target) in links)
+        {
+            var slash = link.LastIndexOf('/');
+            var sibling = slash < 0 ? target : link[..(slash + 1)] + target;
+            // Only a plain name of a file beside it: never another folder, a link, or something the archive does not have.
+            // A backslash would make the folder another one once names are read with '/' (Unpack, Within).
+            if (target.Length == 0 || link.Contains('\\', StringComparison.Ordinal) || target.IndexOfAny(['/', '\\', ':']) >= 0 || target is "." or ".."
+                || !regular.TryGetValue(sibling, out var file))
+            {
+                throw refused($"{name} has a link Pulsar does not unpack: '{Short(link)}' -> '{Short(target)}'.");
+            }
+
+            if (_links.Count(l => l.Target == sibling) >= MaxLinksPerFile)
+            {
+                throw refused($"{name} has more than {MaxLinksPerFile} links to '{Short(sibling)}'.");
+            }
+
+            files.Add((link, file.Length, file.Program));
+            _links.Add((link, sibling));
+        }
+
         return files;
     }
 
     public override void Extract(Action<int, Stream> write)
     {
         var index = 0;
-        Read(entry => write(index++, entry.DataStream ?? Stream.Null));
+        Read(entry => write(index++, entry.DataStream ?? Stream.Null), (_, _) => { });
+        if (_links is not { Count: > 0 } links)
+        {
+            return;
+        }
+
+        // More readings write each linked file again under its links' names (their places follow the files'): the k-th
+        // reading writes the k-th link of every file, streamed, never held in memory.
+        var first = index;
+        var byTarget = links.Select((l, i) => (l.Target, Index: first + i)).GroupBy(l => l.Target, StringComparer.Ordinal)
+            .ToDictionary(g => g.Key, g => g.Select(l => l.Index).ToList(), StringComparer.Ordinal);
+        var readings = byTarget.Values.Max(p => p.Count);
+        for (var reading = 0; reading < readings; reading++)
+        {
+            var current = reading;
+            var last = new Dictionary<string, int>(StringComparer.Ordinal);
+            Read(entry => last[Name(entry)] = last.GetValueOrDefault(Name(entry)) + 1, (_, _) => { });
+            var seen = new Dictionary<string, int>(StringComparer.Ordinal);
+            Read(entry =>
+            {
+                var entryName = Name(entry);
+                seen[entryName] = seen.GetValueOrDefault(entryName) + 1;
+                // The last entry of a name is the file (as Files took it), and only its links' copy for this reading.
+                if (seen[entryName] == last[entryName] && byTarget.TryGetValue(entryName, out var places) && current < places.Count)
+                {
+                    write(places[current], entry.DataStream ?? Stream.Null);
+                }
+            }, (_, _) => { });
+        }
     }
 
     public override void Dispose() => zip?.Dispose();
 
-    private void Read(Action<TarEntry> file)
+    private void Read(Action<TarEntry> file, Action<string, string>? link = null)
     {
         download.Seek(0, SeekOrigin.Begin);
         using var opened = open?.Invoke();
@@ -163,8 +287,11 @@ internal sealed class TarServerArchive(Func<Stream>? open, Stream download, stri
                     break;
                 case TarEntryType.SymbolicLink when leftOut?.Invoke(Name(entry)) == true:
                     break; // not written: nothing it points at is reached
+                case TarEntryType.SymbolicLink when siblingLinks && link is not null:
+                    link(Name(entry), entry.LinkName);
+                    break; // checked once every file is known (Files), written as a copy of its file
                 default:
-                    throw refused($"{name} has an entry Pulsar does not unpack: '{entry.Name}' ({entry.EntryType}).");
+                    throw refused($"{name} has an entry Pulsar does not unpack: '{Short(entry.Name)}' ({entry.EntryType}).");
             }
         }
     }

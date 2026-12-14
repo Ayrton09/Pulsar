@@ -1,0 +1,351 @@
+{
+  "$schema": "../../schemas/manifest.v1.schema.json",
+  "schemaVersion": 1,
+  "key": "openttd",
+  "version": "1.0.0",
+  "name": "OpenTTD",
+  "description": "OpenTTD dedicated server and its OpenGFX graphics, downloaded from the game's own site (cdn.openttd.org) and checked against the checksums the game publishes. Linux only for now: the game's Windows server opens a console of its own that the agent cannot read. The game is saved when the server stops and loaded again at its next start; the landscape, map size and starting year apply to a new game.",
+  "authors": [
+    "Pulsar contributors"
+  ],
+  "platforms": [
+    "linux-x64"
+  ],
+  "requirements": {
+    "minDiskGb": 1,
+    "minMemoryMb": 512
+  },
+  "variables": [
+    {
+      "key": "name",
+      "label": "Server name",
+      "type": "string",
+      "maxLength": 64,
+      "pattern": "^[^\"\\\\\\u0000-\\u001f]{1,64}$",
+      "description": "Shown in the server list. Leave it empty to keep the one in private.cfg."
+    },
+    {
+      "key": "password",
+      "label": "Join password",
+      "type": "string",
+      "secret": true,
+      "maxLength": 64,
+      "pattern": "^[^\"\\\\\\u0000-\\u001f]{1,64}$",
+      "description": "Players need it to join. Leave it empty to keep the one in secrets.cfg (none by default)."
+    },
+    {
+      "key": "visibility",
+      "label": "Visibility",
+      "type": "enum",
+      "options": [
+        {
+          "value": "local",
+          "label": "Local network only"
+        },
+        {
+          "value": "public",
+          "label": "Public server list"
+        },
+        {
+          "value": "invite-only",
+          "label": "Invite code only"
+        }
+      ],
+      "description": "Where players find the server (the game's own: local network only)."
+    },
+    {
+      "key": "maxClients",
+      "label": "Players",
+      "type": "integer",
+      "min": 2,
+      "max": 255,
+      "description": "The most players connected at once (the game's own: 25)."
+    },
+    {
+      "key": "maxCompanies",
+      "label": "Companies",
+      "type": "integer",
+      "min": 1,
+      "max": 15,
+      "description": "The most companies in the game (the game's own: 15)."
+    },
+    {
+      "key": "pauseOnJoin",
+      "label": "Pause while a player joins",
+      "type": "enum",
+      "options": [
+        {
+          "value": "true",
+          "label": "On"
+        },
+        {
+          "value": "false",
+          "label": "Off"
+        }
+      ],
+      "description": "The game waits while someone downloads the map (the game's own: on)."
+    },
+    {
+      "key": "landscape",
+      "label": "Landscape",
+      "type": "enum",
+      "options": [
+        {
+          "value": "temperate",
+          "label": "Temperate"
+        },
+        {
+          "value": "arctic",
+          "label": "Sub-arctic"
+        },
+        {
+          "value": "tropic",
+          "label": "Sub-tropical"
+        },
+        {
+          "value": "toyland",
+          "label": "Toyland"
+        }
+      ],
+      "description": "The climate of a new game (the game's own: temperate)."
+    },
+    {
+      "key": "mapX",
+      "label": "Map width",
+      "type": "enum",
+      "options": [
+        {
+          "value": "6",
+          "label": "64"
+        },
+        {
+          "value": "7",
+          "label": "128"
+        },
+        {
+          "value": "8",
+          "label": "256"
+        },
+        {
+          "value": "9",
+          "label": "512"
+        },
+        {
+          "value": "10",
+          "label": "1024"
+        },
+        {
+          "value": "11",
+          "label": "2048"
+        },
+        {
+          "value": "12",
+          "label": "4096"
+        }
+      ],
+      "description": "The width of a new game's map, in tiles (the game's own: 256)."
+    },
+    {
+      "key": "mapY",
+      "label": "Map height",
+      "type": "enum",
+      "options": [
+        {
+          "value": "6",
+          "label": "64"
+        },
+        {
+          "value": "7",
+          "label": "128"
+        },
+        {
+          "value": "8",
+          "label": "256"
+        },
+        {
+          "value": "9",
+          "label": "512"
+        },
+        {
+          "value": "10",
+          "label": "1024"
+        },
+        {
+          "value": "11",
+          "label": "2048"
+        },
+        {
+          "value": "12",
+          "label": "4096"
+        }
+      ],
+      "description": "The height of a new game's map, in tiles (the game's own: 256)."
+    },
+    {
+      "key": "startingYear",
+      "label": "Starting year",
+      "type": "integer",
+      "min": 1,
+      "max": 5000000,
+      "description": "The year a new game starts in (the game's own: 1950)."
+    }
+  ],
+  "ports": [
+    {
+      "name": "game",
+      "label": "Game",
+      "protocols": [
+        "tcp",
+        "udp"
+      ],
+      "default": 3979,
+      "description": "Players connect here, over TCP and UDP."
+    }
+  ],
+  "install": {
+    "steps": [
+      {
+        "type": "download",
+        "key": "openttd",
+        "url": "https://cdn.openttd.org/openttd-releases/15.3/openttd-15.3-linux-generic-amd64.tar.xz",
+        "sha256": "f49eb25d61b00f8f4d332fee02b530ad75552d1efb8f2bb01e7ca5e6540fe059",
+        "within": "openttd-15.3-linux-generic-amd64"
+      },
+      {
+        "type": "download",
+        "key": "opengfx",
+        "url": "https://cdn.openttd.org/opengfx-releases/8.0/opengfx-8.0-all.zip",
+        "sha256": "43a0c1dabf39cb865394f3a6cc36d4da5c10ecfaaf55652043104806810903be",
+        "target": "baseset"
+      }
+    ]
+  },
+  "runtime": {
+    "linux-x64": {
+      "executable": "openttd",
+      "arguments": [
+        "-D",
+        "{{port.game.ip}}:{{port.game}}",
+        "-c",
+        "openttd.cfg"
+      ],
+      "allowExtraArguments": true,
+      "console": {
+        "mode": "pipes",
+        "encoding": "utf-8"
+      }
+    }
+  },
+  "configFiles": [
+    {
+      "path": "private.cfg",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "network",
+      "set": {
+        "server_name": "{{var.name}}"
+      },
+      "keepIfEmpty": [
+        "server_name"
+      ]
+    },
+    {
+      "path": "secrets.cfg",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "network",
+      "set": {
+        "server_password": "{{var.password}}"
+      },
+      "keepIfEmpty": [
+        "server_password"
+      ]
+    },
+    {
+      "path": "openttd.cfg",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "network",
+      "set": {
+        "server_game_type": "{{var.visibility}}",
+        "max_clients": "{{var.maxClients}}",
+        "max_companies": "{{var.maxCompanies}}",
+        "pause_on_join": "{{var.pauseOnJoin}}"
+      },
+      "keepIfEmpty": [
+        "server_game_type",
+        "max_clients",
+        "max_companies",
+        "pause_on_join"
+      ]
+    },
+    {
+      "path": "openttd.cfg",
+      "format": "unreal-ini",
+      "mode": "patch",
+      "section": "game_creation",
+      "set": {
+        "landscape": "{{var.landscape}}",
+        "map_x": "{{var.mapX}}",
+        "map_y": "{{var.mapY}}",
+        "starting_year": "{{var.startingYear}}"
+      },
+      "keepIfEmpty": [
+        "landscape",
+        "map_x",
+        "map_y",
+        "starting_year"
+      ]
+    }
+  ],
+  "readiness": {
+    "type": "logPattern",
+    "pattern": "Map generated, starting game",
+    "timeoutSeconds": 300
+  },
+  "ready": {
+    "commands": [
+      "load pulsar.sav"
+    ]
+  },
+  "stop": {
+    "steps": [
+      {
+        "type": "consoleCommand",
+        "command": "save pulsar"
+      },
+      {
+        "type": "wait",
+        "seconds": 3
+      },
+      {
+        "type": "consoleCommand",
+        "command": "quit"
+      }
+    ],
+    "timeoutSeconds": 60
+  },
+  "backup": {
+    "include": [
+      "save/**",
+      "openttd.cfg",
+      "private.cfg",
+      "secrets.cfg"
+    ],
+    "save": {
+      "commands": [
+        "save pulsar"
+      ],
+      "confirmation": "^Map successfully saved to 'pulsar\\.sav'\\.\\r?$",
+      "timeoutSeconds": 60
+    }
+  },
+  "commands": {
+    "broadcast": "say \"{{message}}\"",
+    "players": {
+      "kick": "kick \"{{player}}\"",
+      "ban": "ban \"{{player}}\"",
+      "spaces": true
+    }
+  }
+}

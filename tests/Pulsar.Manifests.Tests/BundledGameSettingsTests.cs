@@ -30,6 +30,11 @@ public sealed class BundledGameSettingsTests
     [MemberData(nameof(Games))]
     public void AnOptionLeftUnsetChangesNoLineAndOneThatIsSetReachesTheGame(string game)
     {
+        if (OneCommandLine(game))
+        {
+            return;
+        }
+
         var manifest = TestManifests.Load(game);
         var required = manifest.VariableList.Where(v => v.Required && v.Default is null)
             .ToDictionary(v => v.Key, v => (string?)Sample(v), StringComparer.Ordinal);
@@ -73,6 +78,12 @@ public sealed class BundledGameSettingsTests
             return;
         }
 
+        if (OneCommandLine(game))
+        {
+            Assert.True(name.Required); // sent at every start, so the panel always has one
+            return;
+        }
+
         Assert.Null(name.Default);
         var required = manifest.VariableList.Where(v => v.Required && v.Default is null)
             .ToDictionary(v => v.Key, v => (string?)Sample(v), StringComparer.Ordinal);
@@ -100,10 +111,16 @@ public sealed class BundledGameSettingsTests
         else
         {
             // Arma Reforger's file must have a name; AO 2027's name came with template 1.0.6, Icarus' with 1.2.0, ARK:
-            // Survival Evolved's, Vintage Story's, Factorio's, Barotrauma's, Avorion's, Eco's, Empyrion's and Myth of Empires', Day of Defeat: Source's, Insurgency's and No More Room in Hell's with their first: Pulsar never wrote one before.
-            Assert.Contains(game, (string[])["arma-reforger", "ao2027", "icarus", "ark-se", "vintage-story", "factorio", "barotrauma", "avorion", "eco", "empyrion", "myth-of-empires", "dods", "insurgency", "nmrih", "bms", "mordhau", "holdfast"]);
+            // Survival Evolved's, Vintage Story's, Factorio's, Barotrauma's, Avorion's, Eco's, Empyrion's and Myth of Empires', Day of Defeat: Source's, Insurgency's and No More Room in Hell's, Black Mesa's, Mordhau's, Holdfast's and OpenTTD's with their first: Pulsar never wrote one before.
+            Assert.Contains(game, (string[])["arma-reforger", "ao2027", "icarus", "ark-se", "vintage-story", "factorio", "barotrauma", "avorion", "eco", "empyrion", "myth-of-empires", "dods", "insurgency", "nmrih", "bms", "mordhau", "holdfast", "openttd"]);
         }
     }
+
+    /// <summary>
+    /// Mindustry takes its settings only as startup commands, all in one argument (the game splits it at commas and keeps
+    /// the space after one): no command can be left out, so every value, its name's included, is sent at every start.
+    /// </summary>
+    private static bool OneCommandLine(string game) => game == "mindustry";
 
     /// <summary>The plan's files written over <paramref name="files"/> (by path), as a start writes them.</summary>
     private static Dictionary<string, string> Write(LaunchPlan plan, Dictionary<string, string> files)

@@ -289,7 +289,7 @@
     "InstallStep": {
       "type": "object",
       "required": ["type"],
-      "properties": { "type": { "enum": ["steamcmd", "ensureDirectory", "writeFileIfMissing", "testGameServer", "minecraftServer", "minecraftBedrock", "copyFileIfMissing", "githubRelease", "dotnetRuntime", "vintageStoryServer", "factorioServer"] } },
+      "properties": { "type": { "enum": ["steamcmd", "ensureDirectory", "writeFileIfMissing", "testGameServer", "minecraftServer", "minecraftBedrock", "copyFileIfMissing", "githubRelease", "dotnetRuntime", "vintageStoryServer", "factorioServer", "javaRuntime", "download"] } },
       "oneOf": [
         { "$ref": "#/$defs/SteamCmdStep" },
         { "$ref": "#/$defs/EnsureDirectoryStep" },
@@ -301,7 +301,9 @@
         { "$ref": "#/$defs/GitHubReleaseStep" },
         { "$ref": "#/$defs/DotnetRuntimeStep" },
         { "$ref": "#/$defs/VintageStoryServerStep" },
-        { "$ref": "#/$defs/FactorioServerStep" }
+        { "$ref": "#/$defs/FactorioServerStep" },
+        { "$ref": "#/$defs/JavaRuntimeStep" },
+        { "$ref": "#/$defs/DownloadStep" }
       ]
     },
     "SteamCmdStep": {
@@ -411,14 +413,15 @@
       "properties": {
         "type": { "const": "githubRelease" },
         "repo": { "type": "string", "pattern": "^(?!\\.\\.?/)[A-Za-z0-9_.-]{1,100}/(?!\\.\\.?$)[A-Za-z0-9_.-]{1,100}$" },
-        "asset": { "type": "string", "maxLength": 200, "description": "Regular expression for the asset's file name, ending with its archive's extension (zip, tar.gz or tgz, then $)." },
+        "asset": { "type": "string", "maxLength": 200, "description": "Regular expression for the asset's file name, ending with its archive's extension (zip, tar.gz or tgz, then $); any name with 'saveAs'." },
         "tag": { "type": "string", "pattern": "^(?!\\.\\.?$)[A-Za-z0-9_.-]{1,64}$", "description": "A fixed release; the latest one without it." },
         "prerelease": { "type": "boolean", "default": false, "description": "Take the newest release even when it is marked as a pre-release." },
         "linuxAsset": { "type": "string", "maxLength": 200, "description": "The asset a Linux node downloads instead, the same kind of regular expression (a zip holding only a .tar is unpacked as that tar). Required when the manifest runs on linux-x64." },
         "target": { "type": "string", "maxLength": 260, "default": "", "description": "The folder of the server it is unpacked into; the server's own folder by default. Not the dotnet folder of a dotnetRuntime step." },
         "keep": { "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": { "type": "string", "maxLength": 260 },
           "description": "Files of the release (paths of the server's folder, inside the target) written only while they are missing: an update never replaces or removes them once they exist (settings the release ships a default of)." },
-        "updater": { "$ref": "#/$defs/ReleaseUpdater" }
+        "updater": { "$ref": "#/$defs/ReleaseUpdater" },
+        "saveAs": { "type": "string", "minLength": 1, "maxLength": 260, "description": "Pulsar 1.1.9: the asset is written as this file of the target, not unpacked (a server published as one .jar or program). Not with 'keep' or 'updater'." }
       }
     },
     "ReleaseUpdater": {
@@ -440,6 +443,34 @@
       "properties": {
         "type": { "const": "dotnetRuntime" },
         "channel": { "type": "string", "pattern": "^([5-9]|[1-9][0-9])\\.0$", "description": "The runtime's major version, as Microsoft names its channels: '9.0'." }
+      }
+    },
+    "JavaRuntimeStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "major"],
+      "description": "Pulsar 1.1.9: the Eclipse Temurin Java runtime (a JRE) of a major version in the server's java folder: its latest release from Adoptium's API, checked against the SHA-256 Adoptium lists. The game runs java/bin/java (java/bin/java.exe on Windows); an update brings it to that version's latest release. One step, not with Minecraft's step (which installs its own).",
+      "properties": {
+        "type": { "const": "javaRuntime" },
+        "major": { "type": "integer", "minimum": 8, "maximum": 99, "description": "The Java major version: 21." }
+      }
+    },
+    "DownloadStep": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "key", "url", "sha256"],
+      "description": "Pulsar 1.1.9: one file from a fixed https address, checked against the SHA-256 the manifest pins, from that address's own host only. A zip, .tar.gz or (Linux) .tar.xz is unpacked into 'target' with the archive rules of releases; anything else is written as 'saveAs'. Recorded under 'key': the same file is never downloaded twice, and a new pinned file replaces the previous one's files. Its version is the manifest's: an update check cannot ask anything.",
+      "properties": {
+        "type": { "const": "download" },
+        "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$", "description": "The step's name, unique in the manifest." },
+        "url": { "type": "string", "maxLength": 2048, "pattern": "^https://", "description": "An https address on a public host name: no address literal, port, user name, query or fragment." },
+        "sha256": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" },
+        "target": { "type": "string", "maxLength": 260, "default": "", "description": "The folder of the server it goes into; the server's own folder by default." },
+        "saveAs": { "type": "string", "minLength": 1, "maxLength": 260, "description": "The file it is written as, not unpacked." },
+        "within": { "type": "string", "maxLength": 260, "description": "A folder of the archive unpacked as its root (its versioned top folder)." },
+        "linuxUrl": { "type": "string", "maxLength": 2048, "pattern": "^https://", "description": "The file a Linux node takes instead (a .tar.xz is unpacked on Linux only)." },
+        "linuxSha256": { "type": "string", "pattern": "^[0-9A-Fa-f]{64}$" },
+        "linuxWithin": { "type": "string", "maxLength": 260 }
       }
     },
     "WindowsRuntimeDefinition": {

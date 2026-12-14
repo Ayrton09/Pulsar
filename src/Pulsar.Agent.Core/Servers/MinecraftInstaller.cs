@@ -40,13 +40,10 @@ public sealed partial class MinecraftInstaller(IServerFiles files, HttpMessageHa
 
     public const string ServerJar = "server.jar";
 
-    public const string JavaDirectory = "java";
+    public const string JavaDirectory = JavaRuntimeInstaller.Directory;
 
     /// <summary>The Java program of the runtime, in <see cref="JavaDirectory"/>, on <paramref name="platform"/>.</summary>
-    public static string JavaProgram(string platform) => platform == ManifestValidator.LinuxX64 ? "bin/java" : "bin/java.exe";
-
-    /// <summary>The runtime's release and the files it installed, so an update replaces exactly those.</summary>
-    private const string JavaMarker = JavaDirectory + "/pulsar-java.txt";
+    public static string JavaProgram(string platform) => JavaRuntimeInstaller.Program(platform);
 
     /// <summary>The version of <see cref="ServerJar"/> and its SHA-1, as installed (Pulsar 1.0.9): what an update check names.</summary>
     public const string VersionMarker = ".pulsar/minecraft-version.txt";
@@ -54,10 +51,6 @@ public sealed partial class MinecraftInstaller(IServerFiles files, HttpMessageHa
     // A server.jar is tens of megabytes: a larger file is not Mojang's, and is not hashed.
     private const long MaximumJarSize = 1024L * 1024 * 1024;
 
-    private const long MaximumExtracted = 2L * 1024 * 1024 * 1024;
-    private const long MaximumTarOverhead = 64L * 1024 * 1024;
-    private const int MaximumEntries = 20_000;
-    private const int MaximumMarkerSize = 1024 * 1024; // a runtime lists about 300 files of a few dozen characters
 
     // GitHub serves Adoptium's binaries: github.com redirects to its asset hosts. Then each server type's publisher.
     private static readonly HashSet<string> s_hosts = new(StringComparer.OrdinalIgnoreCase)
@@ -291,125 +284,8 @@ public sealed partial class MinecraftInstaller(IServerFiles files, HttpMessageHa
     private static bool IsRecorded(string text) => text.Length is > 0 and <= 40 && text.All(c => char.IsAsciiLetterOrDigit(c) || c is '.' or '-' or '_' or '+');
 
     private async Task InstallJavaAsync(VerifiedDownloader client, string serverDirectory, int major, Func<double, Task> progress,
-        CancellationToken cancellationToken)
-    {
-        var linux = platform == ManifestValidator.LinuxX64;
-        var assets = await GetJsonAsync<AdoptiumAsset[]>(client,
-            new Uri($"https://api.adoptium.net/v3/assets/latest/{major}/hotspot?architecture=x64&image_type=jre&os={(linux ? "linux" : "windows")}&vendor=eclipse"),
-            sha1: null, cancellationToken);
-        var (release, package) = assets.Select(a => (a.ReleaseName, a.Binary?.Package))
-            .FirstOrDefault(a => a is { ReleaseName: not null, Package: { Link: not null, Checksum: not null } }
-                && a.Package.Link.EndsWith(linux ? ".tar.gz" : ".zip", StringComparison.OrdinalIgnoreCase));
-        if (release is null || package is null)
-        {
-            throw Failed("minecraft.no_java", $"Adoptium has no Java {major} runtime for {(linux ? "Linux" : "Windows")} x64.");
-        }
-
-        var program = JavaProgram(platform);
-        var installed = ReadMarker(serverDirectory);
-        if (installed?.Release == release && files.OpenRead(serverDirectory, $"{JavaDirectory}/{program}") is { } existing)
-        {
-            existing.Dispose();
-            return; // already there: an update of the same Minecraft version downloads only server.jar
-        }
-
-        await using var download = await DownloadAsync(client, Https(package.Link!), HashAlgorithmName.SHA256, package.Checksum!, progress,
-            cancellationToken);
-        using var archive = ServerArchive.Open(download, package.Link!, within: null, MaximumExtracted + MaximumTarOverhead, MaximumEntries + 2_000,
-            message => Failed("minecraft.bad_archive", $"The Java runtime archive is not one Pulsar unpacks: {message}"), LicenseLink);
-        var entries = Entries(archive, program);
-
-        await progress(100);
-        foreach (var old in (installed?.Files ?? []).Append("pulsar-java.txt"))
-        {
-            try
-            {
-                files.Delete(serverDirectory, $"{JavaDirectory}/{old}");
-            }
-            catch (DirectoryNotFoundException)
-            {
-                // already gone with its folder
-            }
-        }
-        archive.Extract((index, content) =>
-        {
-            var (relative, executable) = entries[index];
-            files.Write(serverDirectory, $"{JavaDirectory}/{relative}", content);
-            if (executable && linux)
-            {
-                files.SetExecutable(serverDirectory, $"{JavaDirectory}/{relative}");
-            }
-        });
-
-        var marker = new StringBuilder().Append(release).Append('\n');
-        foreach (var (relative, _) in entries)
-        {
-            marker.Append(relative).Append('\n');
-        }
-
-        using var markerContent = new MemoryStream(Encoding.UTF8.GetBytes(marker.ToString()));
-        files.Write(serverDirectory, JavaMarker, markerContent);
-    }
-
-    /// <summary>
-    /// The archive's files without its top folder (<c>jdk-25.0.4.1+1-jre/bin/java.exe</c> → <c>bin/java.exe</c>), and
-    /// whether each is a program; it must hold <paramref name="program"/>.
-    /// </summary>
-    private static List<(string Relative, bool Program)> Entries(ServerArchive archive, string program)
-    {
-        var entries = new List<(string, bool)>();
-        long total = 0;
-        foreach (var (entryName, length, executable) in archive.Files())
-        {
-            var name = entryName.Replace('\\', '/');
-            var slash = name.IndexOf('/', StringComparison.Ordinal);
-            var relative = slash < 0 ? null : name[(slash + 1)..];
-            if (relative is null || !ManifestValidator.IsValidRelativePath($"{JavaDirectory}/{relative}") || relative == "pulsar-java.txt")
-            {
-                throw Failed("minecraft.bad_archive", $"The Java runtime archive has an unexpected entry '{entryName}'.");
-            }
-
-            total += length;
-            if (total > MaximumExtracted || entries.Count >= MaximumEntries)
-            {
-                throw Failed("minecraft.bad_archive", "The Java runtime archive is larger than expected.");
-            }
-
-            entries.Add((relative, executable));
-        }
-
-        return entries.Any(e => e.Item1 == program)
-            ? entries
-            : throw Failed("minecraft.bad_archive", $"The Java runtime archive does not contain {program}.");
-    }
-
-    private (string Release, IReadOnlyList<string> Files)? ReadMarker(string serverDirectory)
-    {
-        using var stream = files.OpenRead(serverDirectory, JavaMarker);
-        // The server's account can write it: one larger than a runtime's list of files is not read, and counts as none.
-        if (stream is null || stream.Length > MaximumMarkerSize)
-        {
-            return null;
-        }
-
-        using var bounded = BoundedFileContents.Read(stream, MaximumMarkerSize);
-        if (bounded is null)
-        {
-            return null;
-        }
-
-        using var reader = new StreamReader(bounded, Encoding.UTF8);
-        var lines = reader.ReadToEnd().Split('\n', StringSplitOptions.RemoveEmptyEntries);
-        return lines.Length == 0
-            ? null
-            : (lines[0], [.. lines.Skip(1).Where(l => ManifestValidator.IsValidRelativePath($"{JavaDirectory}/{l}"))]);
-    }
-
-    /// <summary>
-    /// A link Adoptium's Linux runtimes have between their license texts (<c>jdk-25.0.5.1+2-jre/legal/java.sql/LICENSE</c>
-    /// → <c>../java.base/LICENSE</c>): left out, not written. Any other link fails the archive.
-    /// </summary>
-    private static bool LicenseLink(string name) => name.Split('/') is [_, "legal", _, _];
+        CancellationToken cancellationToken) =>
+        await new JavaRuntimeInstaller(files, platform, "minecraft").InstallAsync(client, serverDirectory, major, progress, cancellationToken);
 
     private static Task<T> GetJsonAsync<T>(VerifiedDownloader client, Uri uri, string? sha1, CancellationToken cancellationToken) =>
         client.GetJsonAsync<T>(uri, sha1, cancellationToken);
@@ -435,10 +311,4 @@ public sealed partial class MinecraftInstaller(IServerFiles files, HttpMessageHa
     private sealed record Download(string? Url, string? Sha1, long? Size);
 
     private sealed record JavaVersionInfo(int MajorVersion);
-
-    private sealed record AdoptiumAsset([property: JsonPropertyName("release_name")] string? ReleaseName, AdoptiumBinary? Binary);
-
-    private sealed record AdoptiumBinary(AdoptiumPackage? Package);
-
-    private sealed record AdoptiumPackage(string? Link, string? Checksum, long? Size);
 }

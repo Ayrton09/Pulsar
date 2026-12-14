@@ -399,6 +399,34 @@ public sealed class AddonInstallerTests : IDisposable
     }
 
     [Fact]
+    public async Task AReleaseWrittenAsOneFileIsNotUnpackedAndAnUpdateReplacesIt()
+    {
+        // Mindustry's server-release.jar (Pulsar 1.1.9): any asset name, written as the step's file.
+        var step = new GitHubReleaseStep("OxideMod/Oxide.Rust", @"^Oxide\.Rust\.zip$", SaveAs: "server-release.jar");
+        var steps = new InstallSteps(new InstallOptions { HttpHandler = _http }, new DirectServerFiles());
+        var jar = Path.Combine(_root, "server-release.jar");
+        Release("v160.8", "the jar"u8.ToArray());
+
+        Assert.Equal("v160.8", await steps.RunAsync(step, _root, new Dictionary<string, string?>(), (_, _) => Task.CompletedTask, TestContext.Current.CancellationToken));
+        Assert.Equal("the jar", File.ReadAllText(jar));
+        Assert.True(File.Exists(Path.Combine(_root, ".pulsar", "releases", "oxidemod_oxide.rust.json")));
+
+        _http.Requested.Clear();
+        await steps.RunAsync(step, _root, new Dictionary<string, string?>(), (_, _) => Task.CompletedTask, TestContext.Current.CancellationToken);
+        Assert.DoesNotContain(Download, _http.Requested); // the same asset is not downloaded again
+
+        Release("v161", "the new jar"u8.ToArray());
+        await steps.RunAsync(step, _root, new Dictionary<string, string?>(), (_, _) => Task.CompletedTask, TestContext.Current.CancellationToken);
+        Assert.Equal("the new jar", File.ReadAllText(jar));
+
+        // A file whose checksum differs is not written.
+        Release("v162", "tampered"u8.ToArray(), digest: "sha256:" + new string('0', 64));
+        await Assert.ThrowsAsync<GameProcessException>(() =>
+            steps.RunAsync(step, _root, new Dictionary<string, string?>(), (_, _) => Task.CompletedTask, TestContext.Current.CancellationToken));
+        Assert.Equal("the new jar", File.ReadAllText(jar));
+    }
+
+    [Fact]
     public async Task AReleaseStepsKeptFilesAreWrittenOnceAndNeverReplacedOrRemoved()
     {
         // AO2027's layout: one folder, with the settings the release ships a default of (Pulsar 1.0.35).

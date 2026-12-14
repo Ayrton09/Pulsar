@@ -10631,6 +10631,185 @@
           "description": "参加したプレイヤーに表示されます。"
         }
       }
+    },
+    "mindustry": {
+      "description": "Mindustry の専用サーバー。ゲームの GitHub リリースにある公式の server-release.jar（GitHub のチェックサムで検証）を、Pulsar がサーバーのフォルダーにインストールする Java 21 ランタイムで実行します。ワールドはサーバーの停止時に保存され、次の起動時に再び読み込まれます。マップとモードは新しいワールドに適用されます。",
+      "variables": {
+        "name": {
+          "label": "サーバー名",
+          "description": "サーバー一覧に表示されます。ASCII 文字のみで、カンマは使えません。"
+        },
+        "description": {
+          "label": "説明",
+          "description": "サーバー一覧で名前の下に表示されます。なしにするには off。ASCII 文字のみで、カンマは使えません。"
+        },
+        "motd": {
+          "label": "今日のメッセージ",
+          "description": "参加するプレイヤーごとに表示されます。なしにするには off。ASCII 文字のみで、カンマは使えません。"
+        },
+        "map": {
+          "label": "マップ",
+          "options": {
+            "Ancient_Caldera": "Ancient Caldera",
+            "Archipelago": "Archipelago",
+            "Debris_Field": "Debris Field",
+            "Domain": "Domain",
+            "Fork": "Fork",
+            "Fortress": "Fortress",
+            "Glacier": "Glacier",
+            "Islands": "Islands",
+            "Labyrinth": "Labyrinth",
+            "Maze": "Maze",
+            "Molten_Lake": "Molten Lake",
+            "Mud_Flats": "Mud Flats",
+            "Passage": "Passage",
+            "Shattered": "Shattered",
+            "Tendrils": "Tendrils",
+            "Triad": "Triad",
+            "Veins": "Veins",
+            "Wasteland": "Wasteland"
+          },
+          "description": "新しいワールドのマップ。保存済みのワールドは自身のマップを保ちます。新しく始めるには config/saves/pulsar.msav を削除してください。"
+        },
+        "mode": {
+          "label": "モード",
+          "options": {
+            "survival": "サバイバル",
+            "attack": "アタック",
+            "pvp": "PvP",
+            "sandbox": "サンドボックス"
+          },
+          "description": "新しいワールドのモード。"
+        },
+        "playerLimit": {
+          "label": "プレイヤー上限"
+        },
+        "whitelist": {
+          "label": "ホワイトリスト",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          },
+          "description": "オンにすると、whitelist add <ID> で追加したプレイヤーだけが参加できます（ゲームの既定: オフ）。"
+        },
+        "votekick": {
+          "label": "投票キック",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          },
+          "description": "プレイヤーが投票で誰かをキックできます（ゲームの既定: オン）。"
+        },
+        "autoPause": {
+          "label": "無人時に一時停止",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          },
+          "description": "誰も遊んでいない間はゲームが待機します（ゲームの既定: オフ）。"
+        },
+        "autosaveMinutes": {
+          "label": "自動保存",
+          "options": {
+            "2": "2 分ごと",
+            "5": "5 分ごと",
+            "10": "10 分ごと",
+            "15": "15 分ごと",
+            "30": "30 分ごと"
+          },
+          "description": "停止のたびの保存に加えて、ゲームが自動で保存する間隔。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに TCP と UDP で接続します。"
+        }
+      }
+    },
+    "openttd": {
+      "description": "OpenTTD の専用サーバーと OpenGFX グラフィック。ゲームの公式サイト（cdn.openttd.org）からダウンロードし、ゲームが公開しているチェックサムで検証します。今のところ Linux のみ：ゲームの Windows サーバーはエージェントが読めない独自のコンソールを開くためです。ゲームはサーバーの停止時に保存され、次の起動時に再び読み込まれます。地形、マップの大きさ、開始年は新しいゲームに適用されます。",
+      "variables": {
+        "name": {
+          "label": "サーバー名",
+          "description": "サーバー一覧に表示されます。空にすると private.cfg の値のままです。"
+        },
+        "password": {
+          "label": "参加パスワード",
+          "description": "プレイヤーが参加するのに必要です。空にすると secrets.cfg の値のままです（既定ではなし）。"
+        },
+        "visibility": {
+          "label": "公開範囲",
+          "options": {
+            "local": "ローカルネットワークのみ",
+            "public": "公開サーバー一覧",
+            "invite-only": "招待コードのみ"
+          },
+          "description": "プレイヤーがサーバーを見つける場所（ゲームの既定: ローカルネットワークのみ）。"
+        },
+        "maxClients": {
+          "label": "プレイヤー数",
+          "description": "同時に接続できるプレイヤーの最大数（ゲームの既定: 25）。"
+        },
+        "maxCompanies": {
+          "label": "会社数",
+          "description": "ゲーム内の会社の最大数（ゲームの既定: 15）。"
+        },
+        "pauseOnJoin": {
+          "label": "参加中は一時停止",
+          "options": {
+            "true": "オン",
+            "false": "オフ"
+          },
+          "description": "誰かがマップをダウンロードしている間ゲームが待機します（ゲームの既定: オン）。"
+        },
+        "landscape": {
+          "label": "地形",
+          "options": {
+            "temperate": "温帯",
+            "arctic": "亜寒帯",
+            "tropic": "亜熱帯",
+            "toyland": "トイランド"
+          },
+          "description": "新しいゲームの気候（ゲームの既定: 温帯）。"
+        },
+        "mapX": {
+          "label": "マップの幅",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "新しいゲームのマップの幅（タイル数、ゲームの既定: 256）。"
+        },
+        "mapY": {
+          "label": "マップの高さ",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "新しいゲームのマップの高さ（タイル数、ゲームの既定: 256）。"
+        },
+        "startingYear": {
+          "label": "開始年",
+          "description": "新しいゲームが始まる年（ゲームの既定: 1950）。"
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "ゲーム",
+          "description": "プレイヤーはここに TCP と UDP で接続します。"
+        }
+      }
     }
   },
   "gameUpdates": {

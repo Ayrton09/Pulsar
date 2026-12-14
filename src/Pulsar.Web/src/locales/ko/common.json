@@ -10631,6 +10631,185 @@
           "description": "플레이어가 들어오면 표시됩니다."
         }
       }
+    },
+    "mindustry": {
+      "description": "Mindustry 전용 서버로, 게임의 GitHub 릴리스에 있는 공식 server-release.jar(GitHub 체크섬으로 확인)를 Pulsar가 서버 폴더에 설치하는 Java 21 런타임으로 실행합니다. 월드는 서버가 멈출 때 저장되고 다음 시작 때 다시 불러옵니다. 맵과 모드는 새 월드에 적용됩니다.",
+      "variables": {
+        "name": {
+          "label": "서버 이름",
+          "description": "서버 목록에 표시됩니다. ASCII 문자만 쓸 수 있고 쉼표는 쓸 수 없습니다."
+        },
+        "description": {
+          "label": "설명",
+          "description": "서버 목록에서 이름 아래에 표시됩니다. 없애려면 off. ASCII 문자만 쓸 수 있고 쉼표는 쓸 수 없습니다."
+        },
+        "motd": {
+          "label": "오늘의 메시지",
+          "description": "접속하는 플레이어마다 표시됩니다. 없애려면 off. ASCII 문자만 쓸 수 있고 쉼표는 쓸 수 없습니다."
+        },
+        "map": {
+          "label": "맵",
+          "options": {
+            "Ancient_Caldera": "Ancient Caldera",
+            "Archipelago": "Archipelago",
+            "Debris_Field": "Debris Field",
+            "Domain": "Domain",
+            "Fork": "Fork",
+            "Fortress": "Fortress",
+            "Glacier": "Glacier",
+            "Islands": "Islands",
+            "Labyrinth": "Labyrinth",
+            "Maze": "Maze",
+            "Molten_Lake": "Molten Lake",
+            "Mud_Flats": "Mud Flats",
+            "Passage": "Passage",
+            "Shattered": "Shattered",
+            "Tendrils": "Tendrils",
+            "Triad": "Triad",
+            "Veins": "Veins",
+            "Wasteland": "Wasteland"
+          },
+          "description": "새 월드의 맵입니다. 저장된 월드는 자기 맵을 유지합니다. 새로 시작하려면 config/saves/pulsar.msav를 삭제하세요."
+        },
+        "mode": {
+          "label": "모드",
+          "options": {
+            "survival": "서바이벌",
+            "attack": "공격",
+            "pvp": "PvP",
+            "sandbox": "샌드박스"
+          },
+          "description": "새 월드의 모드입니다."
+        },
+        "playerLimit": {
+          "label": "플레이어 제한"
+        },
+        "whitelist": {
+          "label": "화이트리스트",
+          "options": {
+            "true": "켜짐",
+            "false": "꺼짐"
+          },
+          "description": "켜면 whitelist add <ID>로 추가한 플레이어만 접속할 수 있습니다(게임 기본값: 꺼짐)."
+        },
+        "votekick": {
+          "label": "투표 추방",
+          "options": {
+            "true": "켜짐",
+            "false": "꺼짐"
+          },
+          "description": "플레이어가 투표로 누군가를 추방할 수 있습니다(게임 기본값: 켜짐)."
+        },
+        "autoPause": {
+          "label": "빈 서버 일시정지",
+          "options": {
+            "true": "켜짐",
+            "false": "꺼짐"
+          },
+          "description": "아무도 플레이하지 않는 동안 게임이 기다립니다(게임 기본값: 꺼짐)."
+        },
+        "autosaveMinutes": {
+          "label": "자동 저장",
+          "options": {
+            "2": "2분마다",
+            "5": "5분마다",
+            "10": "10분마다",
+            "15": "15분마다",
+            "30": "30분마다"
+          },
+          "description": "멈출 때마다 하는 저장 외에 게임이 스스로 저장하는 간격입니다."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어가 여기에 TCP와 UDP로 접속합니다."
+        }
+      }
+    },
+    "openttd": {
+      "description": "OpenTTD 전용 서버와 OpenGFX 그래픽으로, 게임 공식 사이트(cdn.openttd.org)에서 내려받고 게임이 공개한 체크섬으로 확인합니다. 지금은 Linux 전용입니다. 게임의 Windows 서버는 에이전트가 읽을 수 없는 자체 콘솔을 엽니다. 게임은 서버가 멈출 때 저장되고 다음 시작 때 다시 불러옵니다. 지형, 맵 크기, 시작 연도는 새 게임에 적용됩니다.",
+      "variables": {
+        "name": {
+          "label": "서버 이름",
+          "description": "서버 목록에 표시됩니다. 비워 두면 private.cfg의 값이 유지됩니다."
+        },
+        "password": {
+          "label": "접속 비밀번호",
+          "description": "플레이어가 접속하려면 필요합니다. 비워 두면 secrets.cfg의 값이 유지됩니다(기본값 없음)."
+        },
+        "visibility": {
+          "label": "공개 범위",
+          "options": {
+            "local": "로컬 네트워크만",
+            "public": "공개 서버 목록",
+            "invite-only": "초대 코드만"
+          },
+          "description": "플레이어가 서버를 찾는 곳입니다(게임 기본값: 로컬 네트워크만)."
+        },
+        "maxClients": {
+          "label": "플레이어",
+          "description": "동시에 접속할 수 있는 최대 플레이어 수입니다(게임 기본값: 25)."
+        },
+        "maxCompanies": {
+          "label": "회사",
+          "description": "게임의 최대 회사 수입니다(게임 기본값: 15)."
+        },
+        "pauseOnJoin": {
+          "label": "접속 중 일시정지",
+          "options": {
+            "true": "켜짐",
+            "false": "꺼짐"
+          },
+          "description": "누군가 맵을 내려받는 동안 게임이 기다립니다(게임 기본값: 켜짐)."
+        },
+        "landscape": {
+          "label": "지형",
+          "options": {
+            "temperate": "온대",
+            "arctic": "아한대",
+            "tropic": "아열대",
+            "toyland": "장난감 나라"
+          },
+          "description": "새 게임의 기후입니다(게임 기본값: 온대)."
+        },
+        "mapX": {
+          "label": "맵 너비",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "새 게임 맵의 너비(타일)입니다(게임 기본값: 256)."
+        },
+        "mapY": {
+          "label": "맵 높이",
+          "options": {
+            "6": "64",
+            "7": "128",
+            "8": "256",
+            "9": "512",
+            "10": "1024",
+            "11": "2048",
+            "12": "4096"
+          },
+          "description": "새 게임 맵의 높이(타일)입니다(게임 기본값: 256)."
+        },
+        "startingYear": {
+          "label": "시작 연도",
+          "description": "새 게임이 시작되는 해입니다(게임 기본값: 1950)."
+        }
+      },
+      "ports": {
+        "game": {
+          "label": "게임",
+          "description": "플레이어가 여기에 TCP와 UDP로 접속합니다."
+        }
+      }
     }
   },
   "gameUpdates": {

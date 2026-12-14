@@ -245,8 +245,14 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
     [InlineData("core-keeper", AgentCapabilities.CloseWindow)]
     [InlineData("empyrion", AgentCapabilities.YamlSections)]
     [InlineData("myth-of-empires", AgentCapabilities.PrivatePaths)]
+    [InlineData("mindustry", AgentCapabilities.JavaRuntime)]
+    [InlineData("mindustry", AgentCapabilities.GitHubReleaseFile)]
+    [InlineData("openttd", AgentCapabilities.Download)]
     public async Task ANewerTemplateGoesOnlyToAgentsThatReadIt(string key, string capability)
     {
+        // One game can need two capabilities (Mindustry): each case has its own nodes.
+        static string Node(string capability) => capability.Replace('.', '-').Replace('_', '-');
+
         using var admin = await factory.CreateAdminClientAsync();
         var template = (await admin.Http.GetFromJsonAsync<List<TemplateView>>(new Uri("/api/v1/templates", UriKind.Relative), AccessScenario.Json, Ct))!
             .Single(t => t.Key == key && t.Source == TemplateSource.Bundled);
@@ -255,8 +261,8 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
 
         foreach (var (name, capabilities, refused) in new[]
         {
-            ($"{key}-old", all.Where(c => c != capability).ToArray(), true),
-            ($"{key}-new", all, false),
+            ($"{key}-{Node(capability)}-old", all.Where(c => c != capability).ToArray(), true),
+            ($"{key}-{Node(capability)}-new", all, false),
         })
         {
             var node = await NodeApi.CreateAsync(admin, name);

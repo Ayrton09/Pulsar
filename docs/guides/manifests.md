@@ -71,6 +71,10 @@ the closest one to `games/<key>/manifest.json` and change it:
   copy of the game's file that updates do not replace, and a telnet console that is its only command channel.
 - `satisfactory` (Pulsar 1.1.9): a game run through its HTTPS API (`"protocol": "satisfactory"`), saved and stopped
   with it, its first game started by a ready command.
+- `openttd` (Pulsar 1.1.9): a server and its graphics from the author's own site (`download`, a `.tar.xz` on Linux),
+  three settings files patched, and the saved game loaded by a ready command after the start.
+- `mindustry` (Pulsar 1.1.9): a Java server published as one `.jar` (`githubRelease` with `saveAs`) on the runtime of
+  a `javaRuntime` step, its settings as the game's startup commands, saved by a console command before it stops.
 - `factorio` (Pulsar 1.1.9): a Linux-only server from its publisher's own site (`factorioServer`), the game's own
   settings file copied at the install and patched after, and the first world made by the install.
 - `necesse` (Pulsar 1.1.9): a Java server with the runtime the game ships, its settings as arguments, a console that
@@ -104,8 +108,12 @@ Then:
    exist; `copyFileIfMissing` makes a game's shipped settings file the server's own; `minecraftServer` installs
    Minecraft: Java Edition, and `minecraftBedrock` Minecraft: Bedrock Edition. A server published as a GitHub
    release's asset (Pulsar 1.0.12 agents) takes `githubRelease` (TShock), and one that runs on a .NET it does not ship
-   takes `dotnetRuntime` with its channel (`"9.0"`): the agent points it at that runtime. There is no step that runs a
-   script or downloads an arbitrary file.
+   takes `dotnetRuntime` with its channel (`"9.0"`): the agent points it at that runtime. A Java server that does not
+   ship its runtime takes `javaRuntime` with its major version (`21`, Pulsar 1.1.9 agents) and runs `java/bin/java`;
+   a release published as one file (a `.jar`) takes `githubRelease` with `saveAs`. A server or a file it needs that its
+   author publishes on their own site with a checksum takes `download` (Pulsar 1.1.9 agents): an `https` address and
+   the file's SHA-256 pinned in the manifest, a new version being a new address and hash. There is no step that runs a
+   script or downloads a file without a checksum.
 3. **Runtime**: the executable (relative to the server's folder, `.exe`), its working directory and its arguments.
    Arguments are a list, one element per argv entry, with placeholders: `{{var.<key>}}` for settings,
    `{{port.<name>}}` and `{{port.<name>.ip}}` for allocated ports, `{{rcon.password}}` for the RCON password the agent
