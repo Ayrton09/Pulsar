@@ -23,7 +23,7 @@ import {
   type NodeAllocation,
   type PortInUse,
 } from './portChoices';
-import { newestOfEachGame, runsOn } from './templateVersions';
+import { newestFor, newestOfEachGame, runsOn } from './templateVersions';
 import { VariableFields } from './VariableFields';
 import { initialValue, useUnreadableNumbers, variableError, type VariableValues } from './variables';
 import { own } from '../../lib/own';
@@ -62,28 +62,39 @@ export function CreateServerDialog({
   const [step, setStep] = useState<Step>('basics');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [nodeId, setNodeId] = useState('');
-  const [templateId, setTemplateId] = useState(initialTemplate ?? '');
+  const [pickedNode, setPickedNode] = useState('');
+  // The game chosen, by its key: null until the user picks (the card's game, if any, meanwhile), '' for none.
+  const [pickedGame, setPickedGame] = useState<string | null>(null);
   const [values, setValues] = useState<VariableValues>({});
   // Null until the user changes one: the suggestion follows the node's allocations meanwhile.
   const [ports, setPorts] = useState<Record<string, string> | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const unreadable = useUnreadableNumbers();
-  const template = useTemplate(templateId || undefined);
-  const allocations = useAllocations(nodeId || undefined);
   const me = useCurrentUser();
-  // A game runs only on the platforms its template names (a Windows game on no Linux node): once a game is chosen only
-  // nodes it runs on are offered, and once a node is chosen only games that run on it.
-  const chosenTemplate = templates.data?.find((option) => option.id === templateId);
-  // The nodes listed include those the user only sees: they may create servers on some of them.
+  // A game runs only on the platforms its template names (a Windows game on no Linux node), and its versions may differ
+  // in them. The user chooses a game, not a version: the server is made from the newest version that runs on its node
+  // (the newest of all while no node is chosen), so what the form shows is always what will be created, in any order.
+  const initialGame = templates.data?.find((option) => option.id === initialTemplate)?.key;
+  const gameKey = pickedGame ?? initialGame ?? '';
+  const gameVersions = (templates.data ?? []).filter((option) => option.key === gameKey);
+  // The nodes listed include those the user only sees: they may create servers on some of them. Once a game is chosen
+  // only nodes some version of it runs on are offered.
   const connected =
     nodes.data?.filter(
       (node) =>
         node.connected &&
-        (!chosenTemplate || runsOn(chosenTemplate, node.platform)) &&
+        (gameVersions.length === 0 || gameVersions.some((version) => runsOn(version, node.platform))) &&
         canOnNode(me, node.id, Permission.ServerCreate),
     ) ?? [];
-  const chosenNode = connected.find((node) => node.id === nodeId);
+  // A node that is gone from the list (it dropped) is not chosen any longer: nothing hidden stays selected.
+  const chosenNode = connected.find((node) => node.id === pickedNode);
+  const nodeId = chosenNode?.id ?? '';
+  const chosenVersion = newestFor(gameVersions, chosenNode?.platform);
+  const newestVersion = newestFor(gameVersions);
+  // Until the templates arrive, the card's own template (its details load meanwhile).
+  const templateId = chosenVersion?.id ?? (pickedGame === null && !templates.data ? (initialTemplate ?? '') : '');
+  const template = useTemplate(templateId || undefined);
+  const allocations = useAllocations(nodeId || undefined);
   // The game's labels in the reader's language (the template's own English for an imported game).
   const gameText = useGameText(template.data?.template.key);
   const details = useMemo(
@@ -112,11 +123,24 @@ export function CreateServerDialog({
   );
   const portValues = ports ?? suggested;
 
-  const chooseTemplate = (id: string) => {
-    setTemplateId(id);
-    setValues({});
-    unreadable.reset();
-    setPorts(null);
+  // The game and the node are chosen together: the version they resolve to may change with either, and what was
+  // typed for another version (its settings, its ports) does not carry over.
+  const choose = (game: string, node: string) => {
+    const platform = nodes.data?.find((option) => option.id === node)?.platform;
+    const next =
+      newestFor(
+        (templates.data ?? []).filter((option) => option.key === game),
+        platform,
+      )?.id ?? '';
+    setPickedGame(game);
+    setPickedNode(node);
+    if (next !== templateId || node !== nodeId) {
+      setPorts(null);
+    }
+    if (next !== templateId) {
+      setValues({});
+      unreadable.reset();
+    }
   };
 
   const valueOf = (variable: TemplateVariable) => own(values, variable.key) ?? initialValue(variable);
@@ -210,15 +234,7 @@ export function CreateServerDialog({
               error={showErrors && basicsErrors.node ? t(basicsErrors.node) : undefined}
             >
               {(ids) => (
-                <Select
-                  {...ids}
-                  value={nodeId}
-                  onChange={(e) => {
-                    setNodeId(e.target.value);
-                    // The ports chosen were for the node that was.
-                    setPorts(null);
-                  }}
-                >
+                <Select {...ids} value={nodeId} onChange={(e) => choose(gameKey, e.target.value)}>
                   <option value="">{t('servers.chooseNode')}</option>
                   {connected.map((node) => (
                     <option key={node.id} value={node.id}>
@@ -233,16 +249,15 @@ export function CreateServerDialog({
               error={showErrors && basicsErrors.template ? t(basicsErrors.template) : undefined}
             >
               {(ids) => (
-                <Select {...ids} value={templateId} onChange={(e) => chooseTemplate(e.target.value)}>
+                <Select {...ids} value={gameKey} onChange={(e) => choose(e.target.value, nodeId)}>
                   <option value="">{t('servers.chooseGame')}</option>
-                  {/* The newest version of each game, by its name alone: a template's version read as the game's. Two
-                      games of one name (imported under another key) say which template they are. */}
-                  {/* Only versions for the node's platform first: an older one that runs there is offered when the newest
-                      does not. */}
+                  {/* One entry per game, by its name alone: a template's version read as the game's. Two games of
+                      one name (imported under another key) say which template they are. Once a node is chosen, only
+                      games with a version for its platform, shown at that version. */}
                   {newestOfEachGame(
                     (templates.data ?? []).filter((option) => !chosenNode || runsOn(option, chosenNode.platform)),
                   ).map((option, _, all) => (
-                    <option key={option.id} value={option.id}>
+                    <option key={option.key} value={option.key}>
                       {all.some((other) => other.id !== option.id && other.name === option.name)
                         ? t('servers.gameWithTemplateVersion', { name: option.name, version: option.version })
                         : option.name}
@@ -251,6 +266,15 @@ export function CreateServerDialog({
                 </Select>
               )}
             </Field>
+            {chosenNode && chosenVersion && newestVersion && chosenVersion.id !== newestVersion.id && (
+              <p role="status" className="text-xs text-muted">
+                {t('servers.versionForNode', {
+                  name: chosenVersion.name,
+                  version: chosenVersion.version,
+                  node: chosenNode.name,
+                })}
+              </p>
+            )}
             {template.isPending && templateId && <Spinner label={t('common.loading')} />}
             {/* Without the game's details there is no next step: say why, and let the user ask again. */}
             {template.isError && (

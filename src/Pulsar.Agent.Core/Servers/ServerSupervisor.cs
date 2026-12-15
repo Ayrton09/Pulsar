@@ -914,6 +914,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         }
 
         var generation = ++_generation;
+        _refusedAt = null; // a refusal counts for the run it was about, never for a new one
         _process = process;
         _plan = plan;
         _snapshot = _snapshot with { StartedAt = process.StartedAt };
@@ -1056,6 +1057,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         var plan = _definition.Plan;
         _console.Hide(plan.Secrets, _clock.GetUtcNow());
         var generation = ++_generation;
+        _refusedAt = null; // a refusal counts for the run it was about, never for a new one
         _process = attach.Process;
         _plan = plan;
         _hosted = attach.Process as IHostedGameProcess;
@@ -1095,6 +1097,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
 
         // Late messages about this process (its readiness, its timers) are ignored from here on.
         _generation++;
+        _refusedAt = null;
         StopWatchers();
         _process = null;
         await hosted.DetachAsync();
@@ -1480,6 +1483,11 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         {
             // The game may close the connection as it quits; the stop timeout kills it if it did not.
             LogStopStepFailed(ServerId, index, ex.Message);
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            // Anything else a protocol client throws is logged, never left unobserved; the stop goes on as above.
+            LogStopStepThrew(ex, ServerId, index);
         }
     }
 
@@ -2242,6 +2250,9 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Server {ServerId} refused to stop, as it could not save first; it keeps running: {Reason}")]
     private partial void LogStopRefused(Guid serverId, string reason);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Server {ServerId}: stop step {Index} failed unexpectedly; the stop goes on")]
+    private partial void LogStopStepThrew(Exception exception, Guid serverId, int index);
 
     [LoggerMessage(Level = LogLevel.Debug, Message = "Server {ServerId}: stop step {Index} failed: {Reason}")]
     private partial void LogStopStepFailed(Guid serverId, int index, string reason);

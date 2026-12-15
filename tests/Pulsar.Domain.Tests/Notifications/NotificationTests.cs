@@ -77,6 +77,39 @@ public sealed class NotificationTests
     }
 
     [Fact]
+    public void AMessageQueuedBefore120IsCheckedAgainstTheServerItsSubjectNames()
+    {
+        var (a, b) = (Guid.NewGuid(), Guid.NewGuid());
+        var channel = NotificationChannel.Create(NotificationKind.Discord, "ops", [NotificationEvent.ServerCrashed, NotificationEvent.NodeOffline], null, "en",
+            true, s_protected, null, s_now).Value!;
+        // As the migration leaves one it could not read, and as one queued before 1.2.0 looks: no server of its own.
+        var crash = NotificationDelivery.Create(channel, NotificationEvent.ServerCrashed, $"server:{a}", Message(), s_now);
+        var qualified = NotificationDelivery.Create(channel, NotificationEvent.ServerCrashed, $"server:{a}:start_failed", Message(), s_now);
+        var unreadable = NotificationDelivery.Create(channel, NotificationEvent.ServerCrashed, "server:not-an-id", Message(), s_now);
+        var node = NotificationDelivery.Create(channel, NotificationEvent.NodeOffline, "node:1:offline", Message(), s_now);
+        // A long task name makes the subject too long: it is kept as its hash, and its server cannot be told.
+        var hashed = NotificationDelivery.Create(channel, NotificationEvent.ServerCrashed, $"server:{a}:{new string('t', 100)}", Message(), s_now);
+        Assert.StartsWith("sha256:", hashed.Subject, StringComparison.Ordinal);
+        Assert.All(new[] { crash, qualified, unreadable, node, hashed }, d => Assert.True(d.StillFor(channel))); // every server
+
+        channel.Change("ops", channel.Events, [b], "en", true, null, null, s_now);
+        Assert.False(crash.StillFor(channel));
+        Assert.False(qualified.StillFor(channel));
+        Assert.Contains("cannot be told", unreadable.NotFor(channel), StringComparison.Ordinal);
+        Assert.Contains("cannot be told", hashed.NotFor(channel), StringComparison.Ordinal);
+        Assert.True(node.StillFor(channel));
+
+        channel.Change("ops", channel.Events, [a], "en", true, null, null, s_now);
+        Assert.True(crash.StillFor(channel));
+        Assert.True(qualified.StillFor(channel));
+        Assert.False(unreadable.StillFor(channel));
+
+        channel.Change("ops", channel.Events, [], "en", true, null, null, s_now);
+        Assert.False(crash.StillFor(channel));
+        Assert.True(node.StillFor(channel));
+    }
+
+    [Fact]
     public void ADeletedServerLeavesAChannelsListAndTheLastLeavesItEmptyNotEvery()
     {
         var (a, b) = (Guid.NewGuid(), Guid.NewGuid());

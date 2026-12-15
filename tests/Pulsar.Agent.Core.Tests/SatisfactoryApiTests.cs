@@ -151,6 +151,33 @@ public sealed class SatisfactoryApiTests : IDisposable
         Assert.Equal(2, _api.Calls.Count(c => c == "Shutdown"));
     }
 
+    [Theory]
+    [InlineData("""{"data":{"serverGameState":{}}}""")]
+    [InlineData("""{"data":{"serverGameState":{"isGameRunning":null}}}""")]
+    [InlineData("""{"data":{"serverGameState":{"isGameRunning":"false"}}}""")]
+    [InlineData("""{"data":{}}""")]
+    [InlineData("{}")]
+    [InlineData("""{"data":{"serverGameState":"x"}}""")]
+    [InlineData("""{"data":{"serverGameState":[]}}""")]
+    [InlineData("""{"data":{"serverGameState":7}}""")]
+    public async Task AnAnswerThatDoesNotSayWhetherAGameRunsIsNeverTakenForNoGame(string body)
+    {
+        await using var session = await LogInAsync("pw");
+        _api.Running = true;
+        _api.StateBody = body;
+
+        var refused = await Assert.ThrowsAsync<RconException>(() => session.ExecuteAsync("shutdown pulsar", Ct));
+        Assert.True(refused.StopRefused);
+        Assert.Contains("did not say whether a game is running", refused.Message, StringComparison.Ordinal);
+        Assert.StartsWith("The server's answer did not say", await session.ExecuteAsync("save pulsar", Ct), StringComparison.Ordinal);
+        Assert.StartsWith("The server's answer did not say", await session.ExecuteAsync("newgame true World", Ct), StringComparison.Ordinal);
+        Assert.StartsWith("The server's answer did not say", await session.ExecuteAsync("status", Ct), StringComparison.Ordinal);
+        Assert.DoesNotContain(_api.Calls, c => c is "SaveGame" or "Shutdown" or "LoadGame" or "CreateNewGame");
+
+        // Told to quit without a save, it still does.
+        Assert.Equal("The server is shutting down.", await session.ExecuteAsync("shutdown", Ct));
+    }
+
     [Fact]
     public async Task ASaveNeedsARunningGameAndAnOptionIsApplied()
     {
@@ -255,6 +282,13 @@ public sealed class SatisfactoryApiTests : IDisposable
 
         public bool FailSave { get; set; }
 
+
+
+        /// <summary>The whole body QueryServerState answers with (200), instead of the usual one.</summary>
+
+
+        public string? StateBody { get; set; }
+
         public bool Huge { get; set; }
 
         public Dictionary<string, string> Options { get; } = [];
@@ -307,6 +341,8 @@ public sealed class SatisfactoryApiTests : IDisposable
 
             switch (function)
             {
+                case "QueryServerState" when StateBody is { } stateBody:
+                    return Json(stateBody);
                 case "QueryServerState":
                     return Json(new JsonObject
                     {

@@ -548,7 +548,7 @@ public sealed class NotificationTests(NotificationApiFactory factory) : IClassFi
             Assert.Equal(sent, factory.Email.Sent.Any(m => m.Message.Title == $"Crash {name}"));
             if (!sent)
             {
-                Assert.Contains("changed after this message was queued", delivery.LastError, StringComparison.Ordinal);
+                Assert.Contains("it was not sent", delivery.LastError, StringComparison.Ordinal);
             }
         }
     }

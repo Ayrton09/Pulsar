@@ -32,6 +32,10 @@ runs: Pulsar has no shell, so
 - its variables keep their rules as types (a `numeric` rule is a number with decimals, an `integer` one a whole number,
   each with the egg's range; a default written as a JSON number or as text is kept, and the panel notes a default the
   variable cannot hold, a range the egg did not give or Pulsar cannot keep (whole numbers up to 2^53 - 1, 6 decimals),
+  a range no whole or 6-decimal value satisfies, such as an `integer` between 0.1 and 0.9, leaves the variable out
+  with a note, so a startup line that uses it is not converted; a digit count (`digits:4`, `digits_between:2,4`)
+  stays text with a pattern of that length (`^[0-9]{4}$`) and its default as written ("0042"), and the panel notes
+  the numeric bounds it does not keep or a count it cannot use;
   `in:` lists and booleans as choices, strings with
   their length and a generic pattern of letters, digits, spaces and common punctuation, without quotes, `;`, `$`, `?`,
   `=` or `&`), variables named or labelled like passwords, tokens or keys, and strings the egg hid from its users,

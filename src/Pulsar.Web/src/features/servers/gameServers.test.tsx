@@ -252,6 +252,137 @@ describe('creating a game server', () => {
     expect(options('Node')).toEqual(['Choose a node…', 'Buenos Aires 1']);
   });
 
+  describe('a game whose versions run on different platforms', () => {
+    const linuxNode = '0192f1a0-0000-7000-8000-0000000000a7';
+    const windowsBox = {
+      id: nodeId,
+      name: 'Buenos Aires 1',
+      connected: true,
+      status: 'active',
+      platform: 'windows-x64',
+    };
+    const ubuntuBox = { id: linuxNode, name: 'Ubuntu 1', connected: true, status: 'active', platform: 'linux-x64' };
+    const version = (id: string, name: string, platforms: string[]): Schemas['TemplateView'] => ({
+      ...template,
+      id,
+      key: 'mygame',
+      name: 'My game',
+      version: name,
+      platforms,
+    });
+    // The newest runs only on Windows, the older one only on Linux.
+    const newest = version('0192f1a0-0000-7000-8000-0000000000f8', '2.0.0', ['windows-x64']);
+    const older = version('0192f1a0-0000-7000-8000-0000000000f9', '1.5.0', ['linux-x64']);
+
+    function setup(nodes: unknown[]) {
+      const sent: { body?: Record<string, unknown> } = {};
+      const loaded: string[] = [];
+      fakeApi({
+        'GET /api/v1/auth/session': session(operator),
+        'GET /api/v1/servers': () => json([]),
+        'GET /api/v1/appearance': () => json({ steamArtwork: true }),
+        'GET /api/v1/nodes': () => json(nodes),
+        'GET /api/v1/templates': () => json([newest, older]),
+        ...Object.fromEntries(
+          [newest, older].map((view) => [
+            `GET /api/v1/templates/${view.id}`,
+            () => {
+              loaded.push(view.version);
+              return json({ ...templateDetails, template: view, variables: [], ports: [] });
+            },
+          ]),
+        ),
+        [`GET /api/v1/nodes/${nodeId}/allocations`]: () => json([]),
+        [`GET /api/v1/nodes/${linuxNode}/allocations`]: () => json([]),
+        'POST /api/v1/servers': async (request) => {
+          sent.body = (await request.json()) as Record<string, unknown>;
+          return json(details({ ...summary, installState: 'installing' }), 201);
+        },
+        [`GET /api/v1/servers/${serverId}`]: () => json(details()),
+      });
+      return { sent, loaded };
+    }
+
+    const options = (label: string) =>
+      within(screen.getByLabelText(label))
+        .getAllByRole('option')
+        .map((option) => option.textContent);
+
+    async function createIt(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(await screen.findByRole('button', { name: 'Next' }));
+      expect(await screen.findByText('This game does not listen on any port.')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Create' }));
+      expect(await screen.findByRole('heading', { name: 'Retakes' })).toBeInTheDocument();
+    }
+
+    it('keeps the game when the node is cleared, and makes the server from the version the node runs', async () => {
+      const { sent } = setup([windowsBox, ubuntuBox]);
+      renderAt('/servers');
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: 'Create server' }));
+      await user.type(screen.getByLabelText('Name'), 'Retakes');
+      await user.selectOptions(screen.getByLabelText('Node'), 'Ubuntu 1');
+      expect(options('Game')).toEqual(['Choose a game…', 'My game']);
+      await user.selectOptions(screen.getByLabelText('Game'), 'My game');
+      expect(
+        await screen.findByText(/My game 1\.5\.0 is the newest version that runs on Ubuntu 1/),
+      ).toBeInTheDocument();
+
+      // What is shown is what is chosen: the game stays, and no node filters the list any more.
+      await user.selectOptions(screen.getByLabelText('Node'), '');
+      expect(screen.getByLabelText('Game')).toHaveValue('mygame');
+      expect(screen.getByLabelText('Game')).toHaveDisplayValue('My game');
+      expect(options('Node')).toEqual(['Choose a node…', 'Buenos Aires 1', 'Ubuntu 1']);
+      expect(screen.queryByText(/is the newest version that runs on/)).not.toBeInTheDocument();
+
+      // The Windows node takes the newest version.
+      await user.selectOptions(screen.getByLabelText('Node'), 'Buenos Aires 1');
+      expect(screen.queryByText(/is the newest version that runs on/)).not.toBeInTheDocument();
+      await createIt(user);
+      expect(sent.body).toMatchObject({ nodeId, templateId: newest.id });
+    });
+
+    it('offers the nodes any version runs on once the game is chosen first, and resolves the version when a node is', async () => {
+      const { sent, loaded } = setup([windowsBox, ubuntuBox]);
+      renderAt('/servers');
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: 'Create server' }));
+      await user.type(screen.getByLabelText('Name'), 'Retakes');
+      await user.selectOptions(screen.getByLabelText('Game'), 'My game');
+      expect(options('Node')).toEqual(['Choose a node…', 'Buenos Aires 1', 'Ubuntu 1']);
+      // No node yet: the newest version overall.
+      await vi.waitFor(() => expect(loaded).toContain('2.0.0'));
+      await user.selectOptions(screen.getByLabelText('Node'), 'Ubuntu 1');
+      expect(
+        await screen.findByText(/My game 1\.5\.0 is the newest version that runs on Ubuntu 1/),
+      ).toBeInTheDocument();
+      await vi.waitFor(() => expect(loaded).toContain('1.5.0'));
+      expect(screen.getByLabelText('Game')).toHaveValue('mygame');
+      await createIt(user);
+      expect(sent.body).toMatchObject({ nodeId: linuxNode, templateId: older.id });
+    });
+
+    it('starts from the global card with the game, not its newest version, when only Linux nodes exist', async () => {
+      const { sent } = setup([ubuntuBox]);
+      renderAt('/templates');
+      const user = userEvent.setup();
+
+      // The card is the newest version, which runs on no node here; the game still has a version that does.
+      await user.click(await screen.findByRole('button', { name: 'Create server for My game 2.0.0' }));
+      expect(await screen.findByLabelText('Game')).toHaveValue('mygame');
+      await user.type(screen.getByLabelText('Name'), 'Retakes');
+      expect(options('Node')).toEqual(['Choose a node…', 'Ubuntu 1']);
+      await user.selectOptions(screen.getByLabelText('Node'), 'Ubuntu 1');
+      expect(
+        await screen.findByText(/My game 1\.5\.0 is the newest version that runs on Ubuntu 1/),
+      ).toBeInTheDocument();
+      await createIt(user);
+      expect(sent.body).toMatchObject({ nodeId: linuxNode, templateId: older.id });
+    });
+  });
+
   it('asks for the ports alone when the game needs nothing else, checking them before sending', async () => {
     let body: unknown;
     fakeApi({
@@ -487,8 +618,9 @@ describe('the list of games', () => {
     const games = within(screen.getByLabelText('Game'));
     // A template's own version would read as the game's; an older one is for the servers made from it.
     expect(await games.findByRole('option', { name: 'Valheim' })).toBeInTheDocument();
-    expect(games.getByRole('option', { name: 'Counter-Strike: Source (template 1.1.0)' })).toHaveValue(newer.id);
-    expect(games.getByRole('option', { name: 'Counter-Strike: Source (template 2.0.0)' })).toHaveValue(namesake.id);
+    // A game is chosen by its key: the version follows the node.
+    expect(games.getByRole('option', { name: 'Counter-Strike: Source (template 1.1.0)' })).toHaveValue('css');
+    expect(games.getByRole('option', { name: 'Counter-Strike: Source (template 2.0.0)' })).toHaveValue('css-community');
     expect(games.queryByRole('option', { name: /1\.0\.0/ })).not.toBeInTheDocument();
   });
 });
@@ -1336,6 +1468,8 @@ describe('game templates', () => {
           alreadyImported: false,
           previousVersion: null,
           changedSections: [],
+          becomesOffered: true,
+          platforms: [{ platform: 'windows-x64', offeredNow: null, becomesOffered: true }],
         }),
       'POST /api/v1/templates': imported,
     });
@@ -1356,7 +1490,7 @@ describe('game templates', () => {
     expect(imported).toHaveBeenCalledOnce();
   });
 
-  it('says which version stays offered to new servers and lists the commands the agent repeats', async () => {
+  it('says per platform which version new servers get and lists the commands the agent repeats', async () => {
     fakeApi({
       'GET /api/v1/auth/session': session(operator),
       'GET /api/v1/templates': () => json([template]),
@@ -1373,9 +1507,15 @@ describe('game templates', () => {
             },
           },
           alreadyImported: false,
-          previousVersion: '2.0.0',
-          changedSections: [],
+          previousVersion: '1.5.0',
+          changedSections: ['runtime'],
           becomesOffered: false,
+          // Windows keeps 2.0.0, Linux nodes get this version instead of 1.5.0: never one answer for both.
+          platforms: [
+            { platform: 'windows-x64', offeredNow: '2.0.0', becomesOffered: false },
+            { platform: 'linux-x64', offeredNow: '1.5.0', becomesOffered: true },
+            { platform: 'other-arch', offeredNow: null, becomesOffered: true },
+          ],
         }),
     });
     renderAt('/templates');
@@ -1387,9 +1527,13 @@ describe('game templates', () => {
     await user.click(screen.getByRole('button', { name: 'Check' }));
 
     expect(
-      await screen.findByText(/New servers keep using version 2\.0\.0, which is higher than this one\./),
+      await screen.findByText('On Windows nodes, new servers keep using version 2.0.0, which is higher than this one.'),
     ).toBeInTheDocument();
-    expect(screen.queryByText(/It replaces version/)).not.toBeInTheDocument();
+    expect(screen.getByText('On Linux nodes, new servers will use this version instead of 1.5.0.')).toBeInTheDocument();
+    expect(screen.getByText('On other-arch nodes, this will be the version new servers use.')).toBeInTheDocument();
+    // The diff is against what this import replaces, and says so.
+    expect(screen.getByText('Compared with version 1.5.0: Changed: runtime.')).toBeInTheDocument();
+    expect(screen.queryByText(/instead of 2\.0\.0/)).not.toBeInTheDocument();
     expect(screen.getByText('save query')).toBeInTheDocument();
     expect(screen.getByText("(repeated every 2 s until the game confirms the backup's save)")).toBeInTheDocument();
     expect(screen.getByText('save hold')).toBeInTheDocument();
@@ -1464,7 +1608,7 @@ describe('game templates', () => {
     await user.click(within(card).getByRole('button', { name: 'Create server for Counter-Strike: Source 1.0.0' }));
 
     const dialog = await screen.findByRole('dialog', { name: 'Create server' });
-    expect(within(dialog).getByLabelText(/^Game/)).toHaveValue(templateId);
+    expect(within(dialog).getByLabelText(/^Game/)).toHaveValue(template.key);
   });
 
   it('offers server creation to whoever may create servers on one node only', async () => {

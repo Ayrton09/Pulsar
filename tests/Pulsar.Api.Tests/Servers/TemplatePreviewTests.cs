@@ -57,7 +57,7 @@ public sealed class TemplatePreviewTests
     [InlineData("2.1.0", new[] { "2.0.0", "1.5.0" }, "2.0.0", true)] // higher
     public void ThePreviewComparesWithTheVersionNewServersGet(string previewed, string[] existing, string offered, bool becomesOffered)
     {
-        var (current, replaces) = TemplateCatalog.OfferedVersion([.. existing.Select(Template)], previewed);
+        var (current, replaces) = TemplateCatalog.OfferedVersion([.. existing.Select(version => Template(version))], previewed);
 
         Assert.Equal(offered, current!.Version);
         Assert.Equal(becomesOffered, replaces);
@@ -72,8 +72,85 @@ public sealed class TemplatePreviewTests
         Assert.True(replaces);
     }
 
-    private static GameTemplate Template(string version) => GameTemplate.Create("game", version, 1, "Game", null, TemplateSource.Imported, "{}",
-        new byte[32], DateTimeOffset.UnixEpoch, null);
+    private const string Windows = "windows-x64";
+    private const string Linux = "linux-x64";
+
+    /// <summary>
+    /// Which version new servers get depends on the node's platform: with 2.0.0 for Windows and 1.5.0 for Linux installed, an import
+    /// for Linux alone is compared with 1.5.0, and it never claims to replace the version Windows nodes keep.
+    /// </summary>
+    [Fact]
+    public void ALinuxOnlyImportIsComparedWithTheVersionLinuxNodesGet()
+    {
+        var installed = new[] { Template("2.0.0", Windows), Template("1.5.0", Linux) };
+
+        var (platforms, reference, everywhere) = TemplateCatalog.PreviewOffers(installed, [Linux], "1.6.0");
+
+        Assert.Equal([new TemplatePlatformOffer(Linux, "1.5.0", true)], platforms);
+        Assert.Equal("1.5.0", reference!.Version);
+        Assert.True(everywhere);
+    }
+
+    [Fact]
+    public void AnImportForBothPlatformsSaysWhatChangesOnEachAndIsNotUniversal()
+    {
+        var installed = new[] { Template("2.0.0", Windows), Template("1.5.0", Linux) };
+
+        var (platforms, reference, everywhere) = TemplateCatalog.PreviewOffers(installed, [Windows, Linux], "1.6.0");
+
+        Assert.Equal([new TemplatePlatformOffer(Windows, "2.0.0", false), new TemplatePlatformOffer(Linux, "1.5.0", true)], platforms);
+        Assert.False(everywhere); // Windows nodes keep 2.0.0
+        Assert.Equal("1.5.0", reference!.Version); // the version it replaces, where it replaces one
+    }
+
+    [Fact]
+    public void AnImportThatReplacesNothingIsComparedWithTheHighestVersionKept()
+    {
+        var installed = new[] { Template("2.0.0", Windows), Template("1.5.0", Linux), Template("2.1.0", Windows, Linux) };
+
+        var (platforms, reference, everywhere) = TemplateCatalog.PreviewOffers(installed, [Windows, Linux], "1.6.0");
+
+        Assert.Equal([new TemplatePlatformOffer(Windows, "2.1.0", false), new TemplatePlatformOffer(Linux, "2.1.0", false)], platforms);
+        Assert.Equal("2.1.0", reference!.Version);
+        Assert.False(everywhere);
+    }
+
+    [Fact]
+    public void AGameWithNoVersionForAPlatformYetOffersTheImportThere()
+    {
+        var installed = new[] { Template("2.0.0", Windows) };
+
+        var (platforms, reference, everywhere) = TemplateCatalog.PreviewOffers(installed, [Windows, Linux], "1.6.0");
+
+        Assert.Equal([new TemplatePlatformOffer(Windows, "2.0.0", false), new TemplatePlatformOffer(Linux, null, true)], platforms);
+        Assert.Null(reference); // it replaces no version, and Windows keeps 2.0.0, which it is not compared with
+        Assert.False(everywhere);
+    }
+
+    [Fact]
+    public void AnImportedVersionAlreadyInstalledIsComparedWithTheOthers()
+    {
+        var installed = new[] { Template("1.5.0", Linux), Template("1.4.0", Linux) };
+
+        var (platforms, reference, everywhere) = TemplateCatalog.PreviewOffers(installed, [Linux], "1.5.0");
+
+        Assert.Equal([new TemplatePlatformOffer(Linux, "1.4.0", true)], platforms);
+        Assert.Equal("1.4.0", reference!.Version);
+        Assert.True(everywhere);
+    }
+
+    [Fact]
+    public void AFirstVersionIsTheOneOfferedOnEveryPlatformItRunsOn()
+    {
+        var (platforms, reference, everywhere) = TemplateCatalog.PreviewOffers([], [Windows, Linux], "1.0.0");
+
+        Assert.Equal([new TemplatePlatformOffer(Windows, null, true), new TemplatePlatformOffer(Linux, null, true)], platforms);
+        Assert.Null(reference);
+        Assert.True(everywhere);
+    }
+
+    private static GameTemplate Template(string version, params string[] platforms) => GameTemplate.Create("game", version, 1, "Game", null,
+        TemplateSource.Imported, "{}", new byte[32], DateTimeOffset.UnixEpoch, platforms.Length == 0 ? null : platforms);
 
     private static string GamePath(string game)
     {

@@ -38,6 +38,15 @@ namespace Pulsar.Infrastructure.Persistence.Migrations
                 SET server_ids = ARRAY(SELECT id FROM unnest(server_ids) AS id WHERE id IN (SELECT s.id FROM servers s))
                 WHERE server_ids IS NOT NULL;
                 """);
+
+            // Messages queued before 1.2.0 name their server only in their subject ("server:{id}[:...]"): it is kept
+            // beside them, so the channel's servers are checked when they are sent (the sender also reads the subject).
+            migrationBuilder.Sql("""
+                UPDATE notification_deliveries
+                SET server_id = substring(subject from 8 for 36)::uuid
+                WHERE server_id IS NULL
+                  AND subject ~ '^server:[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(:|$)';
+                """);
         }
 
         /// <inheritdoc />

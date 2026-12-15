@@ -113,6 +113,10 @@ export function TemplatesPage() {
   );
 }
 
+/** A node platform (`windows-x64`, `linux-x64`) as the operating system's name. */
+const platformName = (platform: string) =>
+  platform.startsWith('windows') ? 'Windows' : platform.startsWith('linux') ? 'Linux' : platform;
+
 /**
  * Importing a manifest is installing software on every node: it is checked first, and the preview shows what it would
  * run and download before anything is stored.
@@ -177,11 +181,26 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
               {details.template.version}
             </p>
             {result.alreadyImported && <p className="text-danger">{t('templates.alreadyImported')}</p>}
+            {/* Which version new servers get depends on the node's platform: said for each one the import runs on. */}
+            {result.platforms.length > 0 && (
+              <ul className="list-disc pl-5">
+                {result.platforms.map((offer) => {
+                  const platform = platformName(offer.platform);
+                  return (
+                    <li key={offer.platform}>
+                      {offer.offeredNow === null
+                        ? t('templates.platformFirst', { platform })
+                        : offer.becomesOffered
+                          ? t('templates.platformReplaces', { platform, version: offer.offeredNow })
+                          : t('templates.platformKeeps', { platform, version: offer.offeredNow })}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
             {result.previousVersion && (
               <p>
-                {t(result.becomesOffered ? 'templates.previousVersion' : 'templates.keepsOffered', {
-                  version: result.previousVersion,
-                })}{' '}
+                {t('templates.comparedWith', { version: result.previousVersion })}{' '}
                 {result.changedSections.length > 0
                   ? t('templates.changed', { sections: result.changedSections.join(', ') })
                   : t('templates.unchanged')}

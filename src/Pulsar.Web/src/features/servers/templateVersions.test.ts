@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareTemplateVersions, newestOfEachGame } from './templateVersions';
+import { compareTemplateVersions, newestFor, newestOfEachGame } from './templateVersions';
 
 describe('template versions', () => {
   it.each([
@@ -25,5 +25,16 @@ describe('template versions', () => {
       { key: 'ark-sa', version: '1.0.1-beta' },
     ];
     expect(newestOfEachGame(templates)).toEqual([templates[1], templates[2]]);
+  });
+
+  it('resolves a game to the newest version that runs on a platform, or the newest of all without one', () => {
+    const windows = { version: '2.0.0', platforms: ['windows-x64'] };
+    const linux = { version: '1.5.0', platforms: ['linux-x64'] };
+    const both = { version: '1.9.0', platforms: ['windows-x64', 'linux-x64'] };
+    expect(newestFor([linux, windows, both])).toBe(windows);
+    expect(newestFor([windows, linux], 'linux-x64')).toBe(linux);
+    expect(newestFor([windows, linux, both], 'linux-x64')).toBe(both);
+    expect(newestFor([windows], 'linux-x64')).toBeUndefined();
+    expect(newestFor([], 'linux-x64')).toBeUndefined();
   });
 });

@@ -29,6 +29,26 @@ export function newestOfEachGame<T extends { key: string; version: string }>(tem
   return templates.filter((template) => newest.get(template.key) === template);
 }
 
+/**
+ * The version of a game a server is made from: the newest by semantic order that runs on `platform` (a node's, or any
+ * version when no node is chosen yet). Undefined when none runs there.
+ */
+export function newestFor<T extends { version: string; platforms: readonly string[] }>(
+  versions: readonly T[],
+  platform?: string,
+): T | undefined {
+  let newest: T | undefined;
+  for (const version of versions) {
+    if (
+      (platform === undefined || runsOn(version, platform)) &&
+      (!newest || compareTemplateVersions(version.version, newest.version) > 0)
+    ) {
+      newest = version;
+    }
+  }
+  return newest;
+}
+
 // Build metadata (+...) does not order.
 function split(version: string): [number[], string | null] {
   const withoutBuild = version.split('+')[0] ?? '';

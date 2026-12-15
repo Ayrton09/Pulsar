@@ -858,6 +858,48 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task ARefusalOfAnEarlierRunNeverCountsAgainstANewOne()
+    {
+        // A run refuses, then stops; the next run's first refusal keeps its save too, though within the window.
+        var supervisor = Supervisor(new RconReadiness(60));
+        await supervisor.StartAsync();
+        await _events.WaitForAsync(RuntimeState.Starting);
+        _rcon.Listening = true;
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        var refuse = true;
+        _rcon.Refuse = command => command == "quit" && Volatile.Read(ref refuse) ? new RconException("Not shut down.") { StopRefused = true } : null;
+        await supervisor.StopAsync();
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Requested);
+
+        Volatile.Write(ref refuse, false);
+        var first = _processes.Last;
+        _rcon.OnCommand = command =>
+        {
+            if (command == "quit")
+            {
+                _processes.Last.Exit(0);
+            }
+        };
+        await supervisor.StopAsync();
+        var stopped = await _events.WaitForAsync(RuntimeState.Offline, StateChangeReason.Requested);
+
+        await supervisor.StartAsync();
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        var ready = await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready, afterIndex: _events.Changes.ToList().IndexOf(stopped));
+        var second = _processes.Last;
+        Assert.NotSame(first, second);
+        Volatile.Write(ref refuse, true);
+        await supervisor.StopAsync();
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Requested, afterIndex: _events.Changes.ToList().IndexOf(ready));
+
+        _clock.Advance(TimeSpan.FromSeconds(35)); // past the stop's 30 s
+        await supervisor.FlushAsync();
+        Assert.Equal(RuntimeState.Running, supervisor.Snapshot.State);
+        Assert.Null(second.TerminatedWith);
+    }
+
+    [Fact]
     public async Task TheAgentsOwnStopIsNeverRefused()
     {
         var supervisor = Supervisor(new RconReadiness(60));

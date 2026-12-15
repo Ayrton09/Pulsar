@@ -57,9 +57,43 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
         Assert.Equal(bundled, nextPreview.PreviousVersion);
         Assert.True(nextPreview.BecomesOffered);
         Assert.Equal(["runtime"], nextPreview.ChangedSections);
+        Assert.Equal([new TemplatePlatformOffer("windows-x64", bundled, true), new TemplatePlatformOffer("linux-x64", bundled, true)], nextPreview.Platforms);
 
         var templates = await admin.Http.GetFromJsonAsync<List<TemplateView>>(new Uri("/api/v1/templates", UriKind.Relative), AccessScenario.Json, Ct);
         Assert.Contains(templates!, t => t.Key == "css-community" && t.Version == bundled);
+    }
+
+    /// <summary>
+    /// Versions of one game can run on different platforms (2.0.0 on Windows, 1.5.0 on Linux): the preview answers per platform,
+    /// as the picker does, and compares an import for Linux with what Linux nodes get.
+    /// </summary>
+    [DatabaseFact]
+    public async Task ThePreviewAnswersPerPlatformWhenVersionsRunOnDifferentOnes()
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+        string OneVersion(string version, string platform) => Manifest(m =>
+        {
+            m["key"] = "css-split";
+            m["version"] = version;
+            m["platforms"] = new JsonArray(platform);
+            m["runtime"]!.AsObject().Remove(platform == "linux-x64" ? "windows-x64" : "linux-x64");
+        });
+        foreach (var (version, platform) in new[] { ("2.0.0", "windows-x64"), ("1.5.0", "linux-x64") })
+        {
+            using var imported = await admin.PostAsync("/api/v1/templates", new TemplateContentRequest(OneVersion(version, platform)));
+            Assert.Equal(HttpStatusCode.Created, imported.StatusCode);
+        }
+
+        var linux = await PreviewAsync(admin, OneVersion("1.6.0", "linux-x64"));
+        Assert.True(linux.Valid, string.Join("; ", linux.Errors.Select(e => e.Message)));
+        Assert.Equal([new TemplatePlatformOffer("linux-x64", "1.5.0", true)], linux.Platforms);
+        Assert.Equal("1.5.0", linux.PreviousVersion);
+        Assert.True(linux.BecomesOffered);
+
+        var windows = await PreviewAsync(admin, OneVersion("1.6.0", "windows-x64"));
+        Assert.Equal([new TemplatePlatformOffer("windows-x64", "2.0.0", false)], windows.Platforms);
+        Assert.Equal("2.0.0", windows.PreviousVersion);
+        Assert.False(windows.BecomesOffered);
     }
 
     [DatabaseFact]

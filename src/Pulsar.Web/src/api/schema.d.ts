@@ -18701,10 +18701,16 @@ export interface components {
             previousVersion: null | string;
             changedSections: string[];
             becomesOffered: boolean;
+            platforms: components["schemas"]["TemplatePlatformOffer"][];
         };
         TemplateOption: {
             value: string;
             label: string;
+        };
+        TemplatePlatformOffer: {
+            platform: string;
+            offeredNow: null | string;
+            becomesOffered: boolean;
         };
         TemplatePort: {
             name: string;

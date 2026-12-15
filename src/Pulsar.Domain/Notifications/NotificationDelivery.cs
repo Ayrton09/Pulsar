@@ -116,11 +116,45 @@ public sealed class NotificationDelivery
     /// was queued, and still wants its event about its server. A message queued for one destination, event or server
     /// never goes to another after the channel was edited; a channel only renamed still gets it.
     /// </summary>
-    public bool StillFor(NotificationChannel channel)
+    public bool StillFor(NotificationChannel channel) => NotFor(channel) is null;
+
+    /// <summary>
+    /// Why <paramref name="channel"/>, as it is now, may not get this message (null when it may; see <see cref="StillFor"/>).
+    /// One queued before 1.2.0 has no server of its own: a server's message ("server:{id}" subjects) is checked against
+    /// the channel's servers with the id its subject names, and one whose server cannot be told goes only to a channel
+    /// for every server. Node and panel messages are not about a server.
+    /// </summary>
+    public string? NotFor(NotificationChannel channel)
     {
         ArgumentNullException.ThrowIfNull(channel);
-        return channel.Id == ChannelId && channel.TargetRevision == ChannelRevision && channel.Wants(Event, ServerId);
+        if (channel.Id != ChannelId || channel.TargetRevision != ChannelRevision)
+        {
+            return "The channel was given another destination after this message was queued: it was not sent.";
+        }
+
+        var server = ServerId ?? SubjectServer(Subject);
+        // Without a server of its own, only a node's or the panel's message is known not to be a server's: anything else
+        // (a server subject that cannot be read, or one too long, kept as its hash) goes only to channels for every server.
+        if (server is null && channel.ServerIds is not null
+            && !Subject.StartsWith("node:", StringComparison.Ordinal) && !Subject.StartsWith("panel:", StringComparison.Ordinal))
+        {
+            return "The channel was limited to some servers, and which server this message (queued before 1.2.0) is about cannot be told: it was not sent.";
+        }
+
+        return channel.Wants(Event, server)
+            ? null
+            : "The channel no longer wants this event, or this server's events, since this message was queued: it was not sent.";
     }
+
+    private const string ServerSubjectPrefix = "server:";
+
+    // "server:{id}" or "server:{id}:{qualifier}", as the panel names a server's subjects.
+    private static Guid? SubjectServer(string subject) =>
+        subject.StartsWith(ServerSubjectPrefix, StringComparison.Ordinal) && subject.Length >= ServerSubjectPrefix.Length + 36
+        && (subject.Length == ServerSubjectPrefix.Length + 36 || subject[ServerSubjectPrefix.Length + 36] == ':')
+        && Guid.TryParseExact(subject.AsSpan(ServerSubjectPrefix.Length, 36), "D", out var id)
+            ? id
+            : null;
 
     /// <summary>A bounded identity used by both duplicate lookup and storage; long subjects keep their full identity.</summary>
     public static string SubjectKey(string subject)

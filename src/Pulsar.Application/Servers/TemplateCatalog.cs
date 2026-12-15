@@ -108,8 +108,18 @@ public sealed record TemplateRepeatedCommand(string Command, int EverySeconds);
 /// <summary>
 /// A manifest about to be imported: its errors, or what it is and how it differs from the version new servers get now.
 /// </summary>
-/// <param name="PreviousVersion">The version new servers are made from today: the highest one by semantic order, not the last imported.</param>
-/// <param name="BecomesOffered">Whether this manifest, once imported, would be that version (it is higher than <paramref name="PreviousVersion"/>).</param>
+/// <remarks>
+/// Which version new servers get is per platform: a server is made from the newest version that runs on its node's platform
+/// (a game may have 2.0.0 for Windows and 1.5.0 for Linux). <paramref name="Platforms"/> says it for each platform the import
+/// runs on; the other fields summarize it.
+/// </remarks>
+/// <param name="PreviousVersion">
+/// The version the diff is against: the highest one this import replaces (on the platforms where it becomes the offered one),
+/// or, when it replaces none of them, the highest one new servers keep getting. Null when there is none to compare with.
+/// </param>
+/// <param name="ChangedSections">The sections that differ from <paramref name="PreviousVersion"/>.</param>
+/// <param name="BecomesOffered">Whether it becomes the version offered on every platform it runs on (one platform alone: see <paramref name="Platforms"/>).</param>
+/// <param name="Platforms">For each platform the manifest runs on, the version new servers get now and whether the import would be it.</param>
 public sealed record TemplateImportPreview(
     bool Valid,
     IReadOnlyList<ManifestError> Errors,
@@ -117,7 +127,14 @@ public sealed record TemplateImportPreview(
     bool AlreadyImported,
     string? PreviousVersion,
     IReadOnlyList<string> ChangedSections,
-    bool BecomesOffered);
+    bool BecomesOffered,
+    IReadOnlyList<TemplatePlatformOffer> Platforms);
+
+/// <summary>What an import changes for the nodes of one platform.</summary>
+/// <param name="Platform">A node platform the manifest runs on (<c>windows-x64</c>, <c>linux-x64</c>).</param>
+/// <param name="OfferedNow">The version new servers on that platform are made from today (the import's own version left out); null when the game has none for it.</param>
+/// <param name="BecomesOffered">Whether the import, once imported, would be that version (it is higher than <paramref name="OfferedNow"/>).</param>
+public sealed record TemplatePlatformOffer(string Platform, string? OfferedNow, bool BecomesOffered);
 
 /// <summary>Game templates (docs/architecture/04): the bundled ones, registered at startup, and imported ones.</summary>
 public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions options, IAuditLog audit, TimeProvider clock,
@@ -142,28 +159,47 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
         var result = ManifestParser.Parse(Encoding.UTF8.GetBytes(content), asWritten: true);
         if (!result.IsValid)
         {
-            return new TemplateImportPreview(false, result.Errors, null, false, null, [], false);
+            return new TemplateImportPreview(false, result.Errors, null, false, null, [], false, []);
         }
 
         var manifest = result.Manifest!;
         var versions = await db.GameTemplates.AsNoTracking().Where(t => t.Key == manifest.Key).ToListAsync(cancellationToken);
         var exists = versions.Any(t => t.Version == manifest.Version);
-        var (previous, becomesOffered) = OfferedVersion(versions, manifest.Version);
+        var (platforms, reference, everywhere) = PreviewOffers(versions, manifest.Platforms, manifest.Version);
         var preview = GameTemplate.Create(manifest.Key, manifest.Version, manifest.SchemaVersion, manifest.Name, manifest.Description,
             TemplateSource.Imported, content, result.Sha256, clock.GetUtcNow(), manifest.Platforms);
-        return new TemplateImportPreview(true, [], Details(preview, manifest), exists, previous?.Version,
-            previous is null ? [] : ChangedSections(previous.Content, content), becomesOffered);
+        return new TemplateImportPreview(true, [], Details(preview, manifest), exists, reference?.Version,
+            reference is null ? [] : ChangedSections(reference.Content, content), everywhere, platforms);
     }
 
     /// <summary>
     /// The version new servers are made from: the highest by semantic order (<see cref="GameTemplate.CompareVersions"/>, what the
     /// template picker offers), whatever the order the versions were imported in; and whether <paramref name="version"/> would
     /// be it once imported. The version itself is left out: when it is already imported it is compared with the others.
+    /// With a <paramref name="platform"/>, only the versions that run on it count (a game's versions can differ in platforms).
     /// </summary>
-    internal static (GameTemplate? Offered, bool BecomesOffered) OfferedVersion(IEnumerable<GameTemplate> versions, string version)
+    internal static (GameTemplate? Offered, bool BecomesOffered) OfferedVersion(IEnumerable<GameTemplate> versions, string version, string? platform = null)
     {
-        var offered = versions.Where(t => t.Version != version).MaxBy(t => t.Version, Comparer<string>.Create(GameTemplate.CompareVersions));
+        var offered = versions.Where(t => t.Version != version && (platform is null || t.RunsOn(platform)))
+            .MaxBy(t => t.Version, Comparer<string>.Create(GameTemplate.CompareVersions));
         return (offered, offered is null || GameTemplate.CompareVersions(version, offered.Version) > 0);
+    }
+
+    /// <summary>
+    /// What importing <paramref name="version"/> changes on each of its <paramref name="platforms"/>, and the version to diff it
+    /// against: the highest of those it replaces (where it becomes the offered one); when it replaces none, the highest of those
+    /// new servers keep getting. Whether it becomes the offered version on every platform is the third value.
+    /// </summary>
+    internal static (IReadOnlyList<TemplatePlatformOffer> Platforms, GameTemplate? Reference, bool BecomesOfferedEverywhere) PreviewOffers(
+        IReadOnlyList<GameTemplate> versions, IReadOnlyList<string> platforms, string version)
+    {
+        var offers = platforms.Select(platform => (Platform: platform, Offer: OfferedVersion(versions, version, platform))).ToList();
+        var becoming = offers.Where(o => o.Offer.BecomesOffered).ToList();
+        var comparer = Comparer<string>.Create(GameTemplate.CompareVersions);
+        var reference = (becoming.Count > 0 ? becoming : offers).Select(o => o.Offer.Offered).OfType<GameTemplate>()
+            .MaxBy(t => t.Version, comparer);
+        return ([.. offers.Select(o => new TemplatePlatformOffer(o.Platform, o.Offer.Offered?.Version, o.Offer.BecomesOffered))], reference,
+            offers.Count > 0 && becoming.Count == offers.Count);
     }
 
     /// <summary>Imports a manifest (<c>template.manage</c>): a new key, or a new version of one; versions never change.</summary>

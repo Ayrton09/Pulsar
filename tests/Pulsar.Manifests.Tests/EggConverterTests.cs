@@ -379,6 +379,127 @@ public sealed class EggConverterTests
     }
 
     /// <summary>
+    /// A digit-count rule (`digits:4`, `digits_between:2,4`) keeps its text form: "0042" is not 42, and the length is a pattern the
+    /// real validator accepts and the values users type are checked against.
+    /// </summary>
+    [Theory]
+    [InlineData("required|digits:4", "\"0042\"", "^[0-9]{4}$", 4, "0042", "42")]
+    [InlineData("required|integer|digits:4", "\"0042\"", "^[0-9]{4}$", 4, "9999", "99999")]
+    [InlineData("required|digits_between:2,4", "\"007\"", "^[0-9]{2,4}$", 4, "12", "1")]
+    [InlineData("required|digits_between:2,4", "\"00007\"", "^[0-9]{2,4}$", 4, "1234", "12345")] // the default is longer than allowed: dropped
+    [InlineData("required|digits:1", "\"0\"", "^[0-9]{1}$", 1, "7", "12")]
+    public void ADigitCountRuleKeepsTheTextAndTheLength(string rules, string defaultJson, string pattern, int maxLength, string accepted, string refused)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": {{defaultJson}}, "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(VariableType.String, rate.Type);
+        Assert.Equal(pattern, rate.Pattern);
+        Assert.Equal(maxLength, rate.MaxLength);
+        Assert.True(rate.Required);
+        Assert.Null(VariableValues.Check(rate, accepted));
+        Assert.NotNull(VariableValues.Check(rate, refused));
+        var defaultFits = defaultJson.Trim('"').Length <= maxLength;
+        Assert.Equal(defaultFits ? defaultJson.Trim('"') : null, rate.Default?.GetString());
+        Assert.Equal(!defaultFits, conversion.Notes.Any(n => n is { Code: EggNotes.DefaultDropped, Subject: "rate" }));
+        Assert.DoesNotContain(conversion.Notes, n => n.Code is EggNotes.NumberRange or EggNotes.PatternDefault);
+    }
+
+    [Fact]
+    public void ADigitCountRuleWithNumericBoundsKeepsTheLengthAndSaysTheBoundsAreNotKept()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "0042", "rules": "required|integer|digits:4|between:10,5000" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        Assert.Equal("^[0-9]{4}$", manifest.VariableList.Single().Pattern);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.DigitsRangeIgnored, Subject: "rate" });
+    }
+
+    [Theory]
+    [InlineData("RCON_PASSWORD", "RCON password", "true")]
+    [InlineData("SERVER_PIN", "Server PIN", "false")]
+    public void ACredentialOfDigitsStaysASecretWithoutTheEggsDefault(string env, string name, string viewable)
+    {
+        // Named as a credential, or hidden from users in the egg: write-only in Pulsar, whatever its rule.
+        var variables = $$"""[{{AppId}}, { "name": "{{name}}", "env_variable": "{{env}}", "default_value": "123456", "user_viewable": {{viewable}}, "rules": "required|digits:6" }]""";
+        var (manifest, _) = Convert(Egg($"./server -p {{{{{env}}}}}", variables));
+
+        var variable = manifest.VariableList.Single();
+        Assert.True(variable.Secret);
+        Assert.Null(variable.Default);
+        Assert.Equal("^[0-9]{6}$", variable.Pattern);
+    }
+
+    [Theory]
+    [InlineData("required|digits:x")]
+    [InlineData("required|digits:0")]
+    [InlineData("required|digits:9999")]
+    [InlineData("required|digits_between:5,2")]
+    [InlineData("required|digits_between:2")]
+    public void ADigitCountRuleWithAnUnusableArgumentFallsBackToAWholeNumberAndSaysSo(string rules)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "42", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        Assert.Equal(VariableType.Integer, manifest.VariableList.Single().Type);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.DigitsRuleIgnored, Subject: "rate" });
+    }
+
+    /// <summary>
+    /// A range no value of the variable's type satisfies (no whole number in 0.1 to 0.9, no 6-decimal number in 0.0000001 to
+    /// 0.0000009, an inverted one) never becomes a range that admits values the egg forbade: the variable is left out, and the
+    /// administrator is told which one and why.
+    /// </summary>
+    [Theory]
+    [InlineData("required|integer|between:0.1,0.9")]
+    [InlineData("required|numeric|between:0.0000001,0.0000009")]
+    [InlineData("required|integer|between:-0.9,-0.1")]
+    [InlineData("required|integer|between:10,1")] // inverted
+    [InlineData("required|integer|min:5|max:4")]
+    [InlineData("required|integer|min:99999999999999999999")] // above what a JSON number holds exactly
+    public void ARangeWithNoRepresentableValueLeavesTheVariableOutWithANote(string rules)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "1", "rules": "{{rules}}" }]""";
+        var conversion = EggConverter.Convert(Egg("./server", variables));
+
+        Assert.True(conversion.IsSuccess, conversion.Error);
+        var parsed = ManifestParser.Parse(System.Text.Encoding.UTF8.GetBytes(conversion.Manifest!));
+        Assert.True(parsed.IsValid, string.Join("; ", parsed.Errors));
+        Assert.Empty(parsed.Manifest!.VariableList);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.EmptyRange, Subject: "rate" });
+    }
+
+    [Fact]
+    public void ARangeWithNoRepresentableValueThatTheStartupUsesFailsWithoutAdmittingForbiddenValues()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "1", "rules": "required|integer|between:0.1,0.9" }]""";
+        var conversion = EggConverter.Convert(Egg("./server -rate {{RATE}}", variables));
+
+        Assert.False(conversion.IsSuccess);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.EmptyRange, Subject: "rate" });
+    }
+
+    /// <summary>Ranges with values stay: one possible value, bounds between whole numbers, negative bounds and a plain interval.</summary>
+    [Theory]
+    [InlineData("required|integer|between:5,5", 5, 5)]
+    [InlineData("required|integer|between:4.5,5.5", 5, 5)]
+    [InlineData("required|integer|between:-5.5,-0.5", -5, -1)]
+    [InlineData("required|integer|between:-3,3", -3, 3)]
+    [InlineData("required|integer|min:5", 5, 1_000_000_000)]
+    [InlineData("required|integer|max:-5", -1_000_000_005, -5)] // no lower bound given: the default one never admits 0
+    [InlineData("required|numeric|between:0.0000005,0.0000015", 0.000001, 0.000001)]
+    public void ARangeWithValuesKeepsExactlyThem(string rules, double min, double max)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "1", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(((decimal)min, (decimal)max), (rate.Min, rate.Max));
+        Assert.DoesNotContain(conversion.Notes, n => n.Code == EggNotes.EmptyRange);
+    }
+
+    /// <summary>
     /// Two ports at the top of the range: the draft moves one to a free port (down, as there is nothing above) and says so,
     /// and the manifest the real validator accepts has distinct ports.
     /// </summary>

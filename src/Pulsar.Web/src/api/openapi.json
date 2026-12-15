@@ -24585,7 +24585,8 @@
           "alreadyImported",
           "previousVersion",
           "changedSections",
-          "becomesOffered"
+          "becomesOffered",
+          "platforms"
         ],
         "type": "object",
         "properties": {
@@ -24625,6 +24626,12 @@
           },
           "becomesOffered": {
             "type": "boolean"
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TemplatePlatformOffer"
+            }
           }
         }
       },
@@ -24640,6 +24647,28 @@
           },
           "label": {
             "type": "string"
+          }
+        }
+      },
+      "TemplatePlatformOffer": {
+        "required": [
+          "platform",
+          "offeredNow",
+          "becomesOffered"
+        ],
+        "type": "object",
+        "properties": {
+          "platform": {
+            "type": "string"
+          },
+          "offeredNow": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "becomesOffered": {
+            "type": "boolean"
           }
         }
       },

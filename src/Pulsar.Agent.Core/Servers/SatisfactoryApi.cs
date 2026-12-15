@@ -225,7 +225,12 @@ internal sealed partial class SatisfactoryApiSession(HttpClient http, TimeSpan a
             return stateError;
         }
 
-        if (Running(state))
+        if (GameRunning(state) is not { } running)
+        {
+            return Unknown;
+        }
+
+        if (running)
         {
             return $"The server is running session {state.Data?["serverGameState"]?["activeSessionName"]}: no new game.";
         }
@@ -274,9 +279,12 @@ internal sealed partial class SatisfactoryApiSession(HttpClient http, TimeSpan a
         // Without a game the server never answers a save.
         var state = await AuthorizedAsync("QueryServerState", [], cancellationToken);
         return Fail(state)
-            ?? (Running(state)
-                ? Done(await AuthorizedAsync("SaveGame", new JsonObject { ["SaveName"] = name }, cancellationToken), $"Game saved as {name}.")
-                : "No game is running: nothing to save.");
+            ?? (GameRunning(state) switch
+            {
+                true => Done(await AuthorizedAsync("SaveGame", new JsonObject { ["SaveName"] = name }, cancellationToken), $"Game saved as {name}."),
+                false => "No game is running: nothing to save.",
+                null => Unknown,
+            });
     }
 
     /// <summary>
@@ -310,7 +318,12 @@ internal sealed partial class SatisfactoryApiSession(HttpClient http, TimeSpan a
                 throw new RconException($"Not shut down: whether a game is running could not be asked ({refused})") { StopRefused = true };
             }
 
-            if (Running(state))
+            if (GameRunning(state) is not { } running)
+            {
+                throw new RconException($"Not shut down: {Unknown}") { StopRefused = true };
+            }
+
+            if (running)
             {
                 Answer result;
                 try
@@ -341,7 +354,21 @@ internal sealed partial class SatisfactoryApiSession(HttpClient http, TimeSpan a
     /// <summary>An API token in the game's answer, hidden.</summary>
     private static string Masked(string answer) => TokenLine().Replace(answer, "$1********");
 
-    private static bool Running(Answer state) => state.Data?["serverGameState"]?["isGameRunning"]?.GetValueKind() == JsonValueKind.True;
+    /// <summary>
+    /// Whether a game runs, as the game said it: true or false only when its answer says so; null for an answer without it
+    /// (or of another shape), which never counts as "no game" (that would skip a save, or load over a running game).
+    /// </summary>
+    private static bool? GameRunning(Answer state) =>
+        state.Data?["serverGameState"] is JsonObject game && game.TryGetPropertyValue("isGameRunning", out var running)
+            ? running?.GetValueKind() switch
+            {
+                JsonValueKind.True => true,
+                JsonValueKind.False => false,
+                _ => null,
+            }
+            : null;
+
+    private const string Unknown = "The server's answer did not say whether a game is running: nothing was done.";
 
     private async Task<string> OptionAsync(string text, CancellationToken cancellationToken)
     {
@@ -454,7 +481,12 @@ internal sealed partial class SatisfactoryApiSession(HttpClient http, TimeSpan a
         }
 
         var state = answer.Data?["serverGameState"];
-        return Running(answer)
+        if (GameRunning(answer) is not { } running)
+        {
+            return Unknown;
+        }
+
+        return running
             ? $"Session {state?["activeSessionName"]}: {state?["numConnectedPlayers"]}/{state?["playerLimit"]} players, tier {state?["techTier"]}"
               + (state?["isGamePaused"]?.GetValueKind() == JsonValueKind.True ? ", paused." : ".")
             : "No game is running: start one with newgame <skip the tutorial: true or false> <session>.";
