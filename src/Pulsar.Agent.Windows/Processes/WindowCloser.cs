@@ -4,7 +4,7 @@ using Windows.Win32.Foundation;
 namespace Pulsar.Agent.Windows.Processes;
 
 /// <summary>
-/// The <c>closeWindow</c> stop (Pulsar 1.1.9): <c>WM_CLOSE</c> posted to every top-level window of the game's processes on
+/// The <c>closeWindow</c> stop (Pulsar 1.2.0): <c>WM_CLOSE</c> posted to every top-level window of the game's processes on
 /// the calling thread's desktop (hidden ones too: a Unity server's window is), as closing them by hand or <c>taskkill</c>
 /// without <c>/F</c> does. Posted, never sent: a game that does not answer never holds the agent.
 /// </summary>

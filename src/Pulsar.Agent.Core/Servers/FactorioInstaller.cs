@@ -15,7 +15,7 @@ namespace Pulsar.Agent.Core.Servers;
 public delegate Task GameRunner(IReadOnlyList<string> arguments, CancellationToken cancellationToken);
 
 /// <summary>
-/// Installs Factorio's headless server (<see cref="FactorioServerStep"/>, Pulsar 1.1.9, Linux only) from the game's own
+/// Installs Factorio's headless server (<see cref="FactorioServerStep"/>, Pulsar 1.2.0, Linux only) from the game's own
 /// site: the latest stable version comes from <see cref="ReleasesUrl"/>, its SHA-256 from <see cref="ChecksumsUrl"/>, and
 /// the .tar.xz from the site's download address, which sends it from <c>dl.factorio.com</c> (every redirect checked). The
 /// node's <c>xz</c> only decompresses the checked archive into a temporary tar, which the agent reads itself: only files

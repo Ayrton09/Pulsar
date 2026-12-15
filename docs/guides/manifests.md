@@ -19,7 +19,7 @@ operations), argument lists and typed settings with patterns.
 
 ## From a Pterodactyl or Pelican egg
 
-**Games → Import a template → Convert from an egg** (Pulsar 1.1.9) turns an egg (PTDL_v1/v2, PLCN_v1/v2) pasted in the
+**Games → Import a template → Convert from an egg** (Pulsar 1.2.0) turns an egg (PTDL_v1/v2, PLCN_v1/v2) pasted in the
 manifest box into a draft manifest, which then goes through the same check and preview as any other. Nothing of the egg
 runs: Pulsar has no shell, so
 
@@ -56,28 +56,28 @@ the closest one to `games/<key>/manifest.json` and change it:
   same, `pvkii` with the 64-bit `srcds_win64.exe`.
 - `cs16` and `hldm` (Pulsar 1.0.15): GoldSrc's HLDS, output from `qconsole.log` and commands over GoldSrc's RCON on UDP.
 - `valheim`: a console game stopped with Ctrl+C, and a port that follows another.
-- `tmodloader` (Pulsar 1.1.9): a GitHub release run with the .NET runtime it asks for, and a console in a pseudo
+- `tmodloader` (Pulsar 1.2.0): a GitHub release run with the .NET runtime it asks for, and a console in a pseudo
   terminal.
-- `vintage-story` (Pulsar 1.1.9): a server from its publisher's own site (`vintageStoryServer`), its whole settings file
+- `vintage-story` (Pulsar 1.2.0): a server from its publisher's own site (`vintageStoryServer`), its whole settings file
   written at the install and patched after, a pseudo terminal on Windows and plain input on Linux.
-- `barotrauma` (Pulsar 1.1.9): settings that are attributes of an XML file (`/serversettings/@ServerName`), and a console
+- `barotrauma` (Pulsar 1.2.0): settings that are attributes of an XML file (`/serversettings/@ServerName`), and a console
   in a pseudo terminal on both systems.
-- `core-keeper` (Pulsar 1.1.9): a game with no console, stopped on Windows by closing its hidden window
+- `core-keeper` (Pulsar 1.2.0): a game with no console, stopped on Windows by closing its hidden window
   (`closeWindow`) and on Linux with Ctrl+C, given a virtual display on Linux (`virtualDisplay`); its settings in a JSON
   file the game completes.
-- `avorion` (Pulsar 1.1.9): a game whose console reads no piped input, run over RCON kept on this machine by its own
+- `avorion` (Pulsar 1.2.0): a game whose console reads no piped input, run over RCON kept on this machine by its own
   settings file, in a folder named by a setting.
-- `empyrion` (Pulsar 1.1.9): settings under the maps of a YAML file (`"format": "colon"` with a `section`), patched in a
+- `empyrion` (Pulsar 1.2.0): settings under the maps of a YAML file (`"format": "colon"` with a `section`), patched in a
   copy of the game's file that updates do not replace, and a telnet console that is its only command channel.
-- `satisfactory` (Pulsar 1.1.9): a game run through its HTTPS API (`"protocol": "satisfactory"`), saved and stopped
+- `satisfactory` (Pulsar 1.2.0): a game run through its HTTPS API (`"protocol": "satisfactory"`), saved and stopped
   with it, its first game started by a ready command.
-- `openttd` (Pulsar 1.1.9): a server and its graphics from the author's own site (`download`, a `.tar.xz` on Linux),
+- `openttd` (Pulsar 1.2.0): a server and its graphics from the author's own site (`download`, a `.tar.xz` on Linux),
   three settings files patched, and the saved game loaded by a ready command after the start.
-- `mindustry` (Pulsar 1.1.9): a Java server published as one `.jar` (`githubRelease` with `saveAs`) on the runtime of
+- `mindustry` (Pulsar 1.2.0): a Java server published as one `.jar` (`githubRelease` with `saveAs`) on the runtime of
   a `javaRuntime` step, its settings as the game's startup commands, saved by a console command before it stops.
-- `factorio` (Pulsar 1.1.9): a Linux-only server from its publisher's own site (`factorioServer`), the game's own
+- `factorio` (Pulsar 1.2.0): a Linux-only server from its publisher's own site (`factorioServer`), the game's own
   settings file copied at the install and patched after, and the first world made by the install.
-- `necesse` (Pulsar 1.1.9): a Java server with the runtime the game ships, its settings as arguments, a console that
+- `necesse` (Pulsar 1.2.0): a Java server with the runtime the game ships, its settings as arguments, a console that
   confirms its save, and a stop that saves.
 - `rust`: Unity, log file and RCON, an optional port with an `else`.
 - `palworld`: console output with commands over RCON, settings in an Unreal Engine ini.
@@ -109,9 +109,9 @@ Then:
    Minecraft: Java Edition, and `minecraftBedrock` Minecraft: Bedrock Edition. A server published as a GitHub
    release's asset (Pulsar 1.0.12 agents) takes `githubRelease` (TShock), and one that runs on a .NET it does not ship
    takes `dotnetRuntime` with its channel (`"9.0"`): the agent points it at that runtime. A Java server that does not
-   ship its runtime takes `javaRuntime` with its major version (`21`, Pulsar 1.1.9 agents) and runs `java/bin/java`;
+   ship its runtime takes `javaRuntime` with its major version (`21`, Pulsar 1.2.0 agents) and runs `java/bin/java`;
    a release published as one file (a `.jar`) takes `githubRelease` with `saveAs`. A server or a file it needs that its
-   author publishes on their own site with a checksum takes `download` (Pulsar 1.1.9 agents): an `https` address and
+   author publishes on their own site with a checksum takes `download` (Pulsar 1.2.0 agents): an `https` address and
    the file's SHA-256 pinned in the manifest, a new version being a new address and hash. There is no step that runs a
    script or downloads a file without a checksum.
 3. **Runtime**: the executable (relative to the server's folder, `.exe`), its working directory and its arguments.
@@ -139,7 +139,7 @@ Then:
    `"protocol": "goldsrc"` (Pulsar 1.0.15) is HLDS's RCON over UDP, on a port that declares UDP, in `logfile+rcon` mode
    with a log file named in full, and `privatePaths` for the other files or folders the game writes RCON commands to
    (its logs): HLDS writes the password there, so Pulsar keeps them from whoever handles the server's files. From
-   Pulsar 1.1.9 `privatePaths` works with any RCON (Satisfactory's logs, Myth of Empires' logs and crash reports).
+   Pulsar 1.2.0 `privatePaths` works with any RCON (Satisfactory's logs, Myth of Empires' logs and crash reports).
    Agents of 1.0.12 mask the values of secret variables in the console, but a game that writes its command line to its
    log file keeps them there: where the game takes them from a configuration file, put them there. A game that writes
    only to its log takes `pipes` with `logFile` (1.0.12), whose file name may hold one `*` for a log named by the game's

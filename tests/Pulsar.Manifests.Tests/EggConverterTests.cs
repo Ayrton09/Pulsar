@@ -4,7 +4,7 @@ using Pulsar.Manifests.Eggs;
 namespace Pulsar.Manifests.Tests;
 
 /// <summary>
-/// A Pterodactyl or Pelican egg becomes a draft manifest (Pulsar 1.1.9): its command line as words, its variables typed,
+/// A Pterodactyl or Pelican egg becomes a draft manifest (Pulsar 1.2.0): its command line as words, its variables typed,
 /// its SteamCMD app as the install; nothing of it runs, and what Pulsar cannot express is noted, never guessed.
 /// </summary>
 public sealed class EggConverterTests

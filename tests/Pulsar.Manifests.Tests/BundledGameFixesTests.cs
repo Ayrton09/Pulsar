@@ -219,7 +219,7 @@ public sealed class BundledGameFixesTests
         Assert.True(ManifestFeatures.UsesAddonKeep(manifest));
     }
 
-    /// <summary>1.1.9: Factorio's save is confirmed by the game's own log line, never by a player writing it in the chat.</summary>
+    /// <summary>1.2.0: Factorio's save is confirmed by the game's own log line, never by a player writing it in the chat.</summary>
     [Fact]
     public void FactoriosSaveIsConfirmedByTheGameNotByAChatLine()
     {
@@ -233,7 +233,7 @@ public sealed class BundledGameFixesTests
     }
 
     /// <summary>
-    /// 1.1.9: Satisfactory's API is claimed with the RCON password by the agent, so the game is not given it; players'
+    /// 1.2.0: Satisfactory's API is claimed with the RCON password by the agent, so the game is not given it; players'
     /// games reach the same API over TCP, so its port must declare TCP.
     /// </summary>
     [Fact]

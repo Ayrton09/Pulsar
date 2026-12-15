@@ -7,10 +7,10 @@ using System.Text.RegularExpressions;
 namespace Pulsar.Domain.Notifications;
 
 /// <summary>
-/// Where a chat or push channel posts (Pulsar 1.1.9): an address, and for some kinds a token and a chat or room. It is
+/// Where a chat or push channel posts (Pulsar 1.2.0): an address, and for some kinds a token and a chat or room. It is
 /// one secret for the database (the token, and often the address itself, lets anyone post or read): the application
 /// stores it encrypted, as <see cref="Serialize"/> writes it. A Discord channel keeps its webhook address alone, as
-/// before 1.1.9.
+/// before 1.2.0.
 /// </summary>
 /// <param name="Url">Slack: the incoming webhook; ntfy: the topic's address; Gotify, Matrix: the server; webhook: the address posted to.</param>
 /// <param name="Token">Telegram: the bot token; Gotify: the application token; Matrix: the access token; ntfy: an optional access token; webhook: an optional signing secret.</param>

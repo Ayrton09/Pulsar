@@ -5,7 +5,7 @@ namespace Pulsar.Agent.Core.Servers;
 
 /// <summary>
 /// Decompresses a checked .tar.xz into a tar with the node's own xz (Linux): .NET has no xz decompressor. Factorio's server
-/// and a <c>download</c> step's archive (Pulsar 1.1.9). The agent then reads the tar itself, with its archive rules.
+/// and a <c>download</c> step's archive (Pulsar 1.2.0). The agent then reads the tar itself, with its archive rules.
 /// </summary>
 public static class XzDecompressor
 {

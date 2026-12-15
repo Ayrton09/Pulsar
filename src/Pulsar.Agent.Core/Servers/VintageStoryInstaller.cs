@@ -12,7 +12,7 @@ using Pulsar.Manifests;
 namespace Pulsar.Agent.Core.Servers;
 
 /// <summary>
-/// Installs Vintage Story's dedicated server (<see cref="VintageStoryServerStep"/>, Pulsar 1.1.9) from the game's own
+/// Installs Vintage Story's dedicated server (<see cref="VintageStoryServerStep"/>, Pulsar 1.2.0) from the game's own
 /// site: the version list at <see cref="VersionsUrl"/> names each version's server archive for Windows (a zip) and Linux
 /// (a .tar.gz) and its MD5, and the archive comes from the game's download host only, checked against that MD5 (over the
 /// same TLS: the only checksum the publisher lists). The archive's files go into the server's folder; its

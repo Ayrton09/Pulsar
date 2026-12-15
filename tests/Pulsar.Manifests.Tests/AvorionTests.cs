@@ -2,7 +2,7 @@ namespace Pulsar.Manifests.Tests;
 
 /// <summary>
 /// Avorion: its console reads no piped input, so Pulsar talks to it over RCON, which it keeps on this machine; its own
-/// hourly backups stay in the server's folder (Pulsar 1.1.9).
+/// hourly backups stay in the server's folder (Pulsar 1.2.0).
 /// </summary>
 public sealed class AvorionTests
 {

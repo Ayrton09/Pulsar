@@ -2,7 +2,7 @@ namespace Pulsar.Manifests.Tests;
 
 /// <summary>
 /// Myth of Empires: its remote console speaks Source RCON on this machine, and the game writes that console's password to
-/// its log, so the logs are private (Pulsar 1.1.9).
+/// its log, so the logs are private (Pulsar 1.2.0).
 /// </summary>
 public sealed class MythOfEmpiresTests
 {

@@ -6,7 +6,7 @@ using Pulsar.Agent.Core.Servers;
 namespace Pulsar.Agent.Core.Tests;
 
 /// <summary>
-/// The agent's console over Satisfactory's HTTPS API (Pulsar 1.1.9) against a fake of the game's API, as a real server
+/// The agent's console over Satisfactory's HTTPS API (Pulsar 1.2.0) against a fake of the game's API, as a real server
 /// answered on 2026-12-11: errors come with HTTP 200 and an <c>errorCode</c>, and a call that does not need an answer
 /// gets 204.
 /// </summary>

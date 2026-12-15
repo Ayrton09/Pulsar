@@ -1,7 +1,7 @@
 namespace Pulsar.Manifests.Tests;
 
 /// <summary>
-/// A 'colon' file with a section is a YAML file whose keys sit under one top-level map (Pulsar 1.1.9: Empyrion's
+/// A 'colon' file with a section is a YAML file whose keys sit under one top-level map (Pulsar 1.2.0: Empyrion's
 /// dedicated.yaml): only that map's lines change, with the indentation they had.
 /// </summary>
 public sealed class YamlSectionConfigTests

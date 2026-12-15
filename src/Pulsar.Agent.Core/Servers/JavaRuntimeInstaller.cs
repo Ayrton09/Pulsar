@@ -10,7 +10,7 @@ namespace Pulsar.Agent.Core.Servers;
 
 /// <summary>
 /// The Eclipse Temurin runtime (a JRE) of a Java major version, in the server's <c>java/</c> folder: Minecraft's step
-/// installs the one its version asks for, a <see cref="JavaRuntimeStep"/> (Pulsar 1.1.9) the one its manifest names.
+/// installs the one its version asks for, a <see cref="JavaRuntimeStep"/> (Pulsar 1.2.0) the one its manifest names.
 /// The latest release of that major version from Adoptium's API, over HTTPS from Adoptium's and GitHub's own hosts only
 /// (redirects included), checked against the SHA-256 the API lists over that same TLS. A marker records the release and
 /// its files, so an update replaces exactly those and the same release is never downloaded twice.

@@ -2,7 +2,7 @@ namespace Pulsar.Manifests.Tests;
 
 /// <summary>
 /// Eco: online with a server token, offline without one; its RCON kept on this machine and UPnP off, since the game would
-/// otherwise open the router's ports by itself (Pulsar 1.1.9).
+/// otherwise open the router's ports by itself (Pulsar 1.2.0).
 /// </summary>
 public sealed class EcoTests
 {

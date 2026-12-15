@@ -4,7 +4,7 @@ namespace Pulsar.Manifests.Tests;
 
 /// <summary>
 /// Core Keeper: a Unity server with no console, stopped on Windows by closing its hidden window (<c>closeWindow</c>), and on
-/// Linux given a virtual display (<c>virtualDisplay</c>), without which it makes no world (Pulsar 1.1.9).
+/// Linux given a virtual display (<c>virtualDisplay</c>), without which it makes no world (Pulsar 1.2.0).
 /// </summary>
 public sealed class CoreKeeperTests
 {

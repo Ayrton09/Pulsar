@@ -46,7 +46,7 @@ public static class EggNotes
 }
 
 /// <summary>
-/// Turns a Pterodactyl or Pelican egg (PTDL_v1/v2, PLCN_v1/v2) into a draft Pulsar manifest (Pulsar 1.1.9). Nothing of the
+/// Turns a Pterodactyl or Pelican egg (PTDL_v1/v2, PLCN_v1/v2) into a draft Pulsar manifest (Pulsar 1.2.0). Nothing of the
 /// egg runs: its install script is read only for the SteamCMD app it downloads, its rules' regular expressions are never
 /// compiled, and the draft is a manifest like any other, which the template preview validates before it can be imported.
 /// What cannot be expressed (scripts, shell syntax, memory placeholders, unsupported parsers) is left out and noted.

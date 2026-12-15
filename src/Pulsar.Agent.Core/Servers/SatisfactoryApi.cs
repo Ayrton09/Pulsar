@@ -11,7 +11,7 @@ using Pulsar.Manifests;
 namespace Pulsar.Agent.Core.Servers;
 
 /// <summary>
-/// Satisfactory's HTTPS API as the agent's remote console (<see cref="RconProtocol.Satisfactory"/>, Pulsar 1.1.9):
+/// Satisfactory's HTTPS API as the agent's remote console (<see cref="RconProtocol.Satisfactory"/>, Pulsar 1.2.0):
 /// <c>POST https://&lt;game&gt;:&lt;port&gt;/api/v1</c> with <c>{ "function", "data" }</c>, on the game's own port over TCP,
 /// with the certificate the server makes for itself (not checked: every connection's other end must be the server's own
 /// game, as for every RCON, before anything is sent: docs/architecture/08, T18). The session logs in as administrator

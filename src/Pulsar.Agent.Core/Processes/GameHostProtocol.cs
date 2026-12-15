@@ -104,7 +104,7 @@ public sealed record HostInput(int Id, string Text) : HostRequest(Id)
 
 public sealed record HostInterrupt(int Id) : HostRequest(Id);
 
-/// <summary>Closes the game's windows (<see cref="IGameProcess.CloseWindowsAsync"/>, Pulsar 1.1.9).</summary>
+/// <summary>Closes the game's windows (<see cref="IGameProcess.CloseWindowsAsync"/>, Pulsar 1.2.0).</summary>
 public sealed record HostCloseWindows(int Id) : HostRequest(Id);
 
 public sealed record HostTerminate(int Id, int ExitCode) : HostRequest(Id);

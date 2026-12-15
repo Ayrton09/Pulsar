@@ -2,7 +2,7 @@ namespace Pulsar.Manifests.Tests;
 
 /// <summary>
 /// Empyrion: its settings sit under two maps of a YAML file (ServerConfig, GameConfig), patched in place in a copy of the
-/// game's dedicated.yaml, and its only console is telnet, stopped with saveandexit (Pulsar 1.1.9).
+/// game's dedicated.yaml, and its only console is telnet, stopped with saveandexit (Pulsar 1.2.0).
 /// </summary>
 public sealed class EmpyrionTests
 {

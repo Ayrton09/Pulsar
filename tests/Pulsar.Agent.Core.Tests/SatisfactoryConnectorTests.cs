@@ -11,7 +11,7 @@ using Pulsar.Manifests;
 namespace Pulsar.Agent.Core.Tests;
 
 /// <summary>
-/// The connector of Satisfactory's API (Pulsar 1.1.9) against a local TLS server with a certificate it made for itself, as
+/// The connector of Satisfactory's API (Pulsar 1.2.0) against a local TLS server with a certificate it made for itself, as
 /// the game's is: the password goes only to the server's own game (docs/architecture/08, T18), never through a redirect
 /// or a proxy.
 /// </summary>

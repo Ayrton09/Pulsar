@@ -8,7 +8,7 @@ using Pulsar.Agent.Core.Processes;
 namespace Pulsar.Agent.Linux;
 
 /// <summary>
-/// A virtual display (Xvfb) for one start of a game that needs one (<c>runtime.linux-x64.virtualDisplay</c>, Pulsar 1.1.9:
+/// A virtual display (Xvfb) for one start of a game that needs one (<c>runtime.linux-x64.virtualDisplay</c>, Pulsar 1.2.0:
 /// Core Keeper makes its worlds on the GPU). Started through <c>game-exec</c> as the server's user, in the game's cgroup,
 /// before the game. It listens only on its socket in <c>/tmp/.X11-unix</c> (no TCP, no abstract socket) and lets in only
 /// clients with its cookie (<c>-auth</c>: 16 random bytes for each start, in a file only the server's user reads). X's

@@ -325,7 +325,7 @@ public sealed class GoldSrcRconTests
         Assert.Equal(["qconsole.log", "cstrike/logs"], ServerHost.PrivateFiles(Bundled("cs16")));
         Assert.Equal(["qconsole.log", "valve/logs"], ServerHost.PrivateFiles(Bundled("hldm")));
         Assert.Empty(ServerHost.PrivateFiles(Bundled("css"))); // Source RCON: the log holds no password
-        Assert.Equal(["MOE/Saved/Logs", "MOE/Saved/Crashes"], ServerHost.PrivateFiles(Bundled("myth-of-empires"))); // its logs do (1.1.9)
+        Assert.Equal(["MOE/Saved/Logs", "MOE/Saved/Crashes"], ServerHost.PrivateFiles(Bundled("myth-of-empires"))); // its logs do (1.2.0)
     }
 
     [Fact]

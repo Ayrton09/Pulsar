@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace Pulsar.Manifests.Tests;
 
 /// <summary>
-/// Attributes of an XML configuration file (Pulsar 1.1.9), as Barotrauma keeps its settings: every one an attribute of
+/// Attributes of an XML configuration file (Pulsar 1.2.0), as Barotrauma keeps its settings: every one an attribute of
 /// the root element of its <c>serversettings.xml</c>.
 /// </summary>
 public sealed class XmlAttributeTests

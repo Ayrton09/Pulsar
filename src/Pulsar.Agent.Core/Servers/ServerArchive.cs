@@ -19,13 +19,13 @@ internal abstract class ServerArchive : IDisposable
     public abstract void Dispose();
 
     /// <summary>
-    /// A plain tar the agent decompressed itself (Pulsar 1.1.9: Factorio's .tar.xz, through the node's xz), read with the
+    /// A plain tar the agent decompressed itself (Pulsar 1.2.0: Factorio's .tar.xz, through the node's xz), read with the
     /// same rules as a .tar.gz's.
     /// </summary>
     /// <param name="tar">The tar (a file: it is read twice), left open.</param>
     /// <param name="siblingLinks">
     /// A symbolic link to a file of its own folder (a Linux build's <c>lib/libpcre.so.1 → libpcre.so.1.2.10</c>) is written
-    /// as a copy of that file instead of being refused (Pulsar 1.1.9, a <c>download</c> step's archive). No link is ever
+    /// as a copy of that file instead of being refused (Pulsar 1.2.0, a <c>download</c> step's archive). No link is ever
     /// written; one to anything else (another folder, a link, a missing file) still fails the archive.
     /// </param>
     public static ServerArchive OpenTar(Stream tar, string name, long maximumRead, int maximumEntries, Func<string, Exception> refused,
@@ -33,7 +33,7 @@ internal abstract class ServerArchive : IDisposable
         new TarServerArchive(open: null, tar, name, maximumRead, maximumEntries, refused, siblingLinks: siblingLinks);
 
     /// <summary>
-    /// Only the files of <paramref name="within"/>, named from it (Pulsar 1.1.9: a <c>download</c> step's tar, whose
+    /// Only the files of <paramref name="within"/>, named from it (Pulsar 1.2.0: a <c>download</c> step's tar, whose
     /// versioned top folder is left out); the archive itself when it is null or empty. Other files are not written.
     /// </summary>
     public static ServerArchive Within(ServerArchive archive, string? within) =>

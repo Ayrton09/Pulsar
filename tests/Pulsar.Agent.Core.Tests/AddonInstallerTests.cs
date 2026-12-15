@@ -401,7 +401,7 @@ public sealed class AddonInstallerTests : IDisposable
     [Fact]
     public async Task AReleaseWrittenAsOneFileIsNotUnpackedAndAnUpdateReplacesIt()
     {
-        // Mindustry's server-release.jar (Pulsar 1.1.9): any asset name, written as the step's file.
+        // Mindustry's server-release.jar (Pulsar 1.2.0): any asset name, written as the step's file.
         var step = new GitHubReleaseStep("OxideMod/Oxide.Rust", @"^Oxide\.Rust\.zip$", SaveAs: "server-release.jar");
         var steps = new InstallSteps(new InstallOptions { HttpHandler = _http }, new DirectServerFiles());
         var jar = Path.Combine(_root, "server-release.jar");

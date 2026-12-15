@@ -11,7 +11,7 @@ using Pulsar.Manifests;
 namespace Pulsar.Agent.Core.Tests;
 
 /// <summary>
-/// Factorio's headless server (Pulsar 1.1.9) against a fake of the game's site: its latest versions, its list of
+/// Factorio's headless server (Pulsar 1.2.0) against a fake of the game's site: its latest versions, its list of
 /// checksums and its download address, which redirects to its download host. The archives are plain tars the tests
 /// "decompress" by copying, except the one that uses the node's real xz.
 /// </summary>

@@ -2068,7 +2068,7 @@ public static partial class ManifestValidator
             context.Error("configFiles", "At most 16 files.");
         }
 
-        // An ini file's sections can be declared one by one (Pulsar 1.0.12), and a YAML file's top-level maps (1.1.9): they
+        // An ini file's sections can be declared one by one (Pulsar 1.0.12), and a YAML file's top-level maps (1.2.0): they
         // are patched in turn, each on what the one before wrote. Any other file is declared once.
         foreach (var same in files.GroupBy(f => f.Path.ToUpperInvariant()).Where(g => g.Count() > 1))
         {
@@ -2679,7 +2679,7 @@ public static partial class ManifestValidator
     [GeneratedRegex(@"^(/[A-Za-z_][A-Za-z0-9_.-]{0,63}){2,8}\z", RegexOptions.CultureInvariant)]
     private static partial Regex XmlPathPattern();
 
-    /// <summary>An attribute of an XML element (Pulsar 1.1.9): the element's path from the root (the root and up to 6 names below it), then <c>/@name</c>.</summary>
+    /// <summary>An attribute of an XML element (Pulsar 1.2.0): the element's path from the root (the root and up to 6 names below it), then <c>/@name</c>.</summary>
     [GeneratedRegex(@"^(/[A-Za-z_][A-Za-z0-9_.-]{0,63}){1,7}/@[A-Za-z_][A-Za-z0-9_.-]{0,63}\z", RegexOptions.CultureInvariant)]
     public static partial Regex XmlAttributePattern();
 

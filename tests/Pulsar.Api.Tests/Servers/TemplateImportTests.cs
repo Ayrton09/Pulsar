@@ -210,7 +210,7 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
                 AgentCapabilities.ManifestCommands }, true),
             ("bedrock-no-rules", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats,
                 AgentCapabilities.MinecraftBedrock, AgentCapabilities.ManifestCommands, AgentCapabilities.PlayerCommands }, true), // 1.1.1: game rules
-            // 1.1.9: its backups ask save query until the files are ready; an older agent would wait for an answer never given.
+            // 1.2.0: its backups ask save query until the files are ready; an older agent would wait for an answer never given.
             ("bedrock-no-poll", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats,
                 AgentCapabilities.MinecraftBedrock, AgentCapabilities.ManifestCommands, AgentCapabilities.PlayerCommands, AgentCapabilities.ReadyCommands }, true),
             ("bedrock-new", new[] { AgentCapabilities.ProvisionServer, AgentCapabilities.GameSettings, AgentCapabilities.MoreConfigFormats,
@@ -232,7 +232,7 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
     }
 
     /// <summary>
-    /// 1.1.9: Space Engineers' administrators are a variable that lists plain values, Vintage Story and Factorio come from
+    /// 1.2.0: Space Engineers' administrators are a variable that lists plain values, Vintage Story and Factorio come from
     /// the games' own sites, Satisfactory is run through its API, Barotrauma's settings are XML attributes and Core Keeper
     /// is stopped by closing its window: older agents refuse them.
     /// </summary>

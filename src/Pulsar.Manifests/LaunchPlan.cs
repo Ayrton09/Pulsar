@@ -88,7 +88,7 @@ public sealed record BoundPort(string Name, string IpAddress, int Port, IReadOnl
 
 /// <param name="Address">Loopback when the game listens on every interface.</param>
 /// <param name="Former">
-/// The server's earlier RCON passwords, newest first (Pulsar 1.1.9, Satisfactory's API only): a game that keeps its admin
+/// The server's earlier RCON passwords, newest first (Pulsar 1.2.0, Satisfactory's API only): a game that keeps its admin
 /// password itself is logged into with one of them and given <paramref name="Password"/> instead.
 /// </param>
 public sealed record RconEndpoint(RconProtocol Protocol, string Address, int Port, string Password, IReadOnlyList<string>? Former = null)
@@ -794,7 +794,7 @@ public static partial class LaunchPlanRenderer
     /// <summary>
     /// An extra argument may not set what the manifest sets, nor a sensitive setting (it would be kept in clear in the
     /// server's settings). On command lines (Source) ';' would start another command. Pulsar's RCON is off limits on every
-    /// console with RCON (1.1.9): a switch, a bare <c>NAME=value</c> word (Unreal's <c>RCONPORT=</c>) or a URL option naming
+    /// console with RCON (1.2.0): a switch, a bare <c>NAME=value</c> word (Unreal's <c>RCONPORT=</c>) or a URL option naming
     /// it would move or reopen the game's console (another port squatted, a password the user chose); and for a game whose
     /// settings Pulsar patches in Unreal ini files, Unreal's own overrides of those files (<c>-ini:</c>, <c>-iniFile=</c>).
     /// </summary>
@@ -938,7 +938,7 @@ public static partial class LaunchPlanRenderer
         }
 
         // In a word of URL options ("Map?MaxPlayers=10", "SessionName={{name}}?Port=7777"), a '?' or '&' of the value would add
-        // options, its own or ones the template sets (1.1.9): the game reads the word, not where Pulsar put the value.
+        // options, its own or ones the template sets (1.2.0): the game reads the word, not where Pulsar put the value.
         if (value.AsSpan().IndexOfAny('?', '&') >= 0 && (argument.AsSpan(0, start).Contains('?') || argument.AsSpan(end).Contains('?')))
         {
             throw new LaunchPlanException(secret

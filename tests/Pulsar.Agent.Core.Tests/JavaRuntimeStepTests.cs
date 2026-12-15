@@ -8,7 +8,7 @@ using Pulsar.Manifests;
 
 namespace Pulsar.Agent.Core.Tests;
 
-/// <summary>The <see cref="JavaRuntimeStep"/> (Pulsar 1.1.9): Adoptium's runtime of a major version, for a Java game that does not ship one.</summary>
+/// <summary>The <see cref="JavaRuntimeStep"/> (Pulsar 1.2.0): Adoptium's runtime of a major version, for a Java game that does not ship one.</summary>
 public sealed class JavaRuntimeStepTests : IDisposable
 {
     private const string Assets = "https://api.adoptium.net/v3/assets/latest/21/hotspot?architecture=x64&image_type=jre&os=windows&vendor=eclipse";

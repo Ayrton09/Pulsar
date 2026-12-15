@@ -2,7 +2,7 @@ namespace Pulsar.Manifests.Tests;
 
 /// <summary>
 /// Mordhau: its RCON, set in its Game.ini, listens on every address, so nothing a user may add to its command line moves
-/// it or overrides that file (Pulsar 1.1.9).
+/// it or overrides that file (Pulsar 1.2.0).
 /// </summary>
 public sealed class MordhauTests
 {

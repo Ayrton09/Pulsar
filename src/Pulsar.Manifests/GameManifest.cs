@@ -283,7 +283,7 @@ public sealed record VariableDefinition(
 }
 
 /// <summary>
-/// A variable that lists plain values a configuration file's <c>lists</c> write one per item (Pulsar 1.1.9: Space
+/// A variable that lists plain values a configuration file's <c>lists</c> write one per item (Pulsar 1.2.0: Space
 /// Engineers' administrators, as SteamID64s), separated by <see cref="Separator"/>.
 /// </summary>
 public sealed record ValueList(string Separator = ",");
@@ -499,7 +499,7 @@ public sealed record MinecraftBedrockStep(string? VersionVar = null) : InstallSt
 }
 
 /// <summary>
-/// Installs Vintage Story's dedicated server from the game's own site (Pulsar 1.1.9): the chosen stable version's
+/// Installs Vintage Story's dedicated server from the game's own site (Pulsar 1.2.0): the chosen stable version's
 /// server archive for the node's platform, checked against the MD5 the game's version list gives, unpacked into the
 /// server directory. The game's <see cref="DataFolder"/> (settings, worlds, mods) is never written, and an update
 /// removes the previous version's files the new one no longer has.
@@ -514,7 +514,7 @@ public sealed record VintageStoryServerStep(string? VersionVar = null) : Install
 }
 
 /// <summary>
-/// Installs Factorio's headless server from the game's own site (Pulsar 1.1.9, Linux only: the game publishes no Windows
+/// Installs Factorio's headless server from the game's own site (Pulsar 1.2.0, Linux only: the game publishes no Windows
 /// server): the chosen version's .tar.xz, checked against the SHA-256 the site lists, decompressed with the node's xz and
 /// unpacked into the server directory without its top folder. The game's own files (its <c>saves</c>, <c>mods</c>,
 /// <c>config</c>, settings and lists) are never written by an update, and an update removes the previous version's files
@@ -569,7 +569,7 @@ public sealed record FactorioServerStep(string? VersionVar = null, string? Space
 /// name one, since the Windows asset's programs do not run there.
 /// </param>
 /// <param name="SaveAs">
-/// A file the asset is written as, not unpacked (Pulsar 1.1.9): a server published as one program or one <c>.jar</c>
+/// A file the asset is written as, not unpacked (Pulsar 1.2.0): a server published as one program or one <c>.jar</c>
 /// (Mindustry's <c>server-release.jar</c>), checked against GitHub's SHA-256 like an archive. Its path is inside
 /// <paramref name="Target"/>; an update replaces it. Not with <paramref name="Keep"/> or <paramref name="Updater"/>.
 /// </param>
@@ -620,7 +620,7 @@ public sealed record DotnetRuntimeStep(string Channel) : InstallStep
 
 /// <summary>
 /// Installs the Eclipse Temurin Java runtime (a JRE) of <see cref="Major"/> in the server's <see cref="Folder"/> folder
-/// (Pulsar 1.1.9): the latest release of that major version from Adoptium's API, checked against the SHA-256 the API
+/// (Pulsar 1.2.0): the latest release of that major version from Adoptium's API, checked against the SHA-256 the API
 /// lists. The game runs it as <c>java/bin/java</c> (Windows' <c>java/bin/java.exe</c>). An update brings it to that major
 /// version's latest release; nothing is downloaded when that one is installed. Minecraft's own step installs its runtime
 /// itself, so a manifest has one or the other.
@@ -636,7 +636,7 @@ public sealed record JavaRuntimeStep(int Major) : InstallStep
 }
 
 /// <summary>
-/// Downloads one file from a fixed HTTPS address and checks it against the SHA-256 the manifest pins (Pulsar 1.1.9): a game
+/// Downloads one file from a fixed HTTPS address and checks it against the SHA-256 the manifest pins (Pulsar 1.2.0): a game
 /// server, or a file it needs, published on its author's own site with a checksum (OpenTTD and its graphics). A zip, a
 /// <c>.tar.gz</c> or (Linux) a <c>.tar.xz</c> is unpacked into <see cref="Target"/> with the archive rules of releases;
 /// anything else is written as <see cref="SaveAs"/>. What it installed is recorded in <see cref="RecordDirectory"/> under
@@ -688,7 +688,7 @@ public sealed record DownloadStep(string Key, string Url, string Sha256, string 
 /// display (Wine's null graphics driver). Only a node with Wine installed takes it (<c>manifest.wine</c>).
 /// </param>
 /// <param name="VirtualDisplay">
-/// Linux only (Pulsar 1.1.9): the game needs a display even when it shows nothing (Core Keeper's Unity server makes its
+/// Linux only (Pulsar 1.2.0): the game needs a display even when it shows nothing (Core Keeper's Unity server makes its
 /// worlds on the GPU, and makes none without one). The agent starts a virtual one (Xvfb) as the server's user for each
 /// start, reachable only from the server's own <c>/tmp</c>, and sets <c>DISPLAY</c>; it ends with the game. Only a
 /// node with Xvfb installed takes it (<c>manifest.virtual_display</c>).
@@ -721,7 +721,7 @@ public sealed record ArgumentText(string Text) : ArgumentTemplate;
 /// </summary>
 /// <param name="AnswerCursorQueries">
 /// A <c>pty</c> game asks its terminal where the cursor is (<c>ESC [ 6 n</c>) before it reads a line, and reads garbage
-/// without an answer (Barotrauma's .NET console on Linux, Pulsar 1.1.9): the agent answers as a terminal would. Off for
+/// without an answer (Barotrauma's .NET console on Linux, Pulsar 1.2.0): the agent answers as a terminal would. Off for
 /// every other game, whose output then never makes the agent write to its input.
 /// </param>
 /// <param name="Else">What goes instead when the condition does not hold (Rust: turn a feature off when its port is not assigned).</param>
@@ -753,7 +753,7 @@ public enum ManifestConsoleEncoding
 /// <param name="PrivatePaths">
 /// With GoldSrc's RCON (Pulsar 1.0.15): other files or folders the game writes its RCON commands to, password included
 /// (HLDS's <c>logs</c> folder once logging is on). Like the console's log, they and what is in them are Pulsar's to keep.
-/// Any RCON protocol from 1.1.9: Satisfactory logs its command line with the password, Myth of Empires its remote
+/// Any RCON protocol from 1.2.0: Satisfactory logs its command line with the password, Myth of Empires its remote
 /// console's password.
 /// </param>
 /// <param name="OtherLogFiles">
@@ -795,7 +795,7 @@ public enum RconProtocol
     GoldSrc,
 
     /// <summary>
-    /// Satisfactory's HTTPS API (Pulsar 1.1.9) on the game's port over TCP: the agent logs in as administrator with the
+    /// Satisfactory's HTTPS API (Pulsar 1.2.0) on the game's port over TCP: the agent logs in as administrator with the
     /// RCON password and claims a server nobody has claimed with it, so the game is not given the password.
     /// </summary>
     [JsonStringEnumMemberName("satisfactory")]
@@ -890,7 +890,7 @@ public sealed record CtrlCStop : StopStep;
 
 /// <summary>
 /// Asks the game's windows to close (<c>WM_CLOSE</c>, what closing them by hand, or <c>taskkill</c> without <c>/F</c>,
-/// sends), on Windows only (Pulsar 1.1.9): a game with no console, which Ctrl+C never reaches, but which saves and quits
+/// sends), on Windows only (Pulsar 1.2.0): a game with no console, which Ctrl+C never reaches, but which saves and quits
 /// when its window is closed (Core Keeper's Unity server, whose window is hidden).
 /// </summary>
 public sealed record CloseWindowStop : StopStep;

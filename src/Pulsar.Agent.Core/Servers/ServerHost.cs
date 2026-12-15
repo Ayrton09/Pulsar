@@ -2401,7 +2401,7 @@ public sealed partial class ServerHost(
         [.. manifest.Runtime.Values.Where(r => r.Console.Rcon?.Protocol == RconProtocol.GoldSrc && r.Console.LogFile is not null)
             .SelectMany(r => (r.Console.PrivatePaths ?? []).Prepend(r.Console.LogFile!))
             // Satisfactory's server logs its command line, which claims it with the password (-AutoClaimServer); Myth of
-            // Empires' logs its remote console's password (1.1.9).
+            // Empires' logs its remote console's password (1.2.0).
             .Concat(manifest.Runtime.Values.Where(r => r.Console.Rcon is { Protocol: not RconProtocol.GoldSrc }).SelectMany(r => r.Console.PrivatePaths ?? []))
             .Select(p => p.Replace('\\', '/'))
             .Distinct(StringComparer.OrdinalIgnoreCase)];
@@ -2589,7 +2589,7 @@ public sealed partial class ServerHost(
 
     /// <summary>
     /// The earlier RCON passwords to keep, newest first: only for a game that keeps its admin password itself (Satisfactory's
-    /// API, Pulsar 1.1.9), whose agent logs in with one of them to give it the new one; none for any other game.
+    /// API, Pulsar 1.2.0), whose agent logs in with one of them to give it the new one; none for any other game.
     /// </summary>
     internal static IReadOnlyList<string>? Formers(GameManifest manifest, string? previous, IReadOnlyList<string>? kept, string? current)
     {

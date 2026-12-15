@@ -138,7 +138,7 @@ public interface IGameProcess : IAsyncDisposable
     ValueTask SendInterruptAsync(CancellationToken cancellationToken);
 
     /// <summary>
-    /// Asks the game's windows to close (<c>WM_CLOSE</c>, the <c>closeWindow</c> stop step, Pulsar 1.1.9): Windows only, where
+    /// Asks the game's windows to close (<c>WM_CLOSE</c>, the <c>closeWindow</c> stop step, Pulsar 1.2.0): Windows only, where
     /// a game with no console (Core Keeper's) saves and quits when its window is closed.
     /// </summary>
     /// <exception cref="NotSupportedException">A process with no windows Pulsar can close (any other platform's).</exception>

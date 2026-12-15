@@ -228,7 +228,7 @@
     "ValueList": {
       "type": "object",
       "additionalProperties": false,
-      "description": "Pulsar 1.1.9: the variable lists plain values (Space Engineers' administrators, as SteamID64s), which a configuration file's lists write one per item. Needs a pattern.",
+      "description": "Pulsar 1.2.0: the variable lists plain values (Space Engineers' administrators, as SteamID64s), which a configuration file's lists write one per item. Needs a pattern.",
       "properties": {
         "separator": { "enum": [",", ";"], "default": "," }
       }
@@ -376,7 +376,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["type"],
-      "description": "Vintage Story's dedicated server from the game's own site (Pulsar 1.1.9): the stable version's archive for the node's platform, checked against the MD5 its version list gives; the data folder is never written.",
+      "description": "Vintage Story's dedicated server from the game's own site (Pulsar 1.2.0): the stable version's archive for the node's platform, checked against the MD5 its version list gives; the data folder is never written.",
       "properties": {
         "type": { "const": "vintageStoryServer" },
         "versionVar": { "type": "string", "description": "A variable holding the version ('1.22.7', or 'latest' for the latest stable one)." }
@@ -386,7 +386,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["type"],
-      "description": "Factorio's headless server from the game's own site (Pulsar 1.1.9, Linux only): the version's .tar.xz, checked against the SHA-256 the site lists; writes mods/mod-list.json with the Space Age mods as chosen and makes saves/world.zip while there is no save.",
+      "description": "Factorio's headless server from the game's own site (Pulsar 1.2.0, Linux only): the version's .tar.xz, checked against the SHA-256 the site lists; writes mods/mod-list.json with the Space Age mods as chosen and makes saves/world.zip while there is no save.",
       "properties": {
         "type": { "const": "factorioServer" },
         "versionVar": { "type": "string", "description": "A variable holding the version ('2.1.25', or 'latest' for the latest stable one)." },
@@ -421,7 +421,7 @@
         "keep": { "type": "array", "minItems": 1, "maxItems": 16, "uniqueItems": true, "items": { "type": "string", "maxLength": 260 },
           "description": "Files of the release (paths of the server's folder, inside the target) written only while they are missing: an update never replaces or removes them once they exist (settings the release ships a default of)." },
         "updater": { "$ref": "#/$defs/ReleaseUpdater" },
-        "saveAs": { "type": "string", "minLength": 1, "maxLength": 260, "description": "Pulsar 1.1.9: the asset is written as this file of the target, not unpacked (a server published as one .jar or program). Not with 'keep' or 'updater'." }
+        "saveAs": { "type": "string", "minLength": 1, "maxLength": 260, "description": "Pulsar 1.2.0: the asset is written as this file of the target, not unpacked (a server published as one .jar or program). Not with 'keep' or 'updater'." }
       }
     },
     "ReleaseUpdater": {
@@ -449,7 +449,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "major"],
-      "description": "Pulsar 1.1.9: the Eclipse Temurin Java runtime (a JRE) of a major version in the server's java folder: its latest release from Adoptium's API, checked against the SHA-256 Adoptium lists. The game runs java/bin/java (java/bin/java.exe on Windows); an update brings it to that version's latest release. One step, not with Minecraft's step (which installs its own).",
+      "description": "Pulsar 1.2.0: the Eclipse Temurin Java runtime (a JRE) of a major version in the server's java folder: its latest release from Adoptium's API, checked against the SHA-256 Adoptium lists. The game runs java/bin/java (java/bin/java.exe on Windows); an update brings it to that version's latest release. One step, not with Minecraft's step (which installs its own).",
       "properties": {
         "type": { "const": "javaRuntime" },
         "major": { "type": "integer", "minimum": 8, "maximum": 99, "description": "The Java major version: 21." }
@@ -459,7 +459,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": ["type", "key", "url", "sha256"],
-      "description": "Pulsar 1.1.9: one file from a fixed https address, checked against the SHA-256 the manifest pins, from that address's own host only. A zip, .tar.gz or (Linux) .tar.xz is unpacked into 'target' with the archive rules of releases; anything else is written as 'saveAs'. Recorded under 'key': the same file is never downloaded twice, and a new pinned file replaces the previous one's files. Its version is the manifest's: an update check cannot ask anything.",
+      "description": "Pulsar 1.2.0: one file from a fixed https address, checked against the SHA-256 the manifest pins, from that address's own host only. A zip, .tar.gz or (Linux) .tar.xz is unpacked into 'target' with the archive rules of releases; anything else is written as 'saveAs'. Recorded under 'key': the same file is never downloaded twice, and a new pinned file replaces the previous one's files. Its version is the manifest's: an update check cannot ask anything.",
       "properties": {
         "type": { "const": "download" },
         "key": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$", "description": "The step's name, unique in the manifest." },
@@ -521,7 +521,7 @@
         "console": { "$ref": "#/$defs/ConsoleDefinition" },
         "stop": { "$ref": "#/$defs/StopDefinition", "description": "How the game stops on this platform, in place of the manifest's 'stop' (Unturned on Linux: Ctrl+C)." },
         "wine": { "type": "boolean", "description": "Linux only: the executable is the game's Windows program, run with Wine in a prefix of the server's own (.pulsar/wine) and without a display; the node installs the Windows files. Only nodes with Wine take it." },
-        "virtualDisplay": { "type": "boolean", "description": "Linux only, not with 'wine' (Pulsar 1.1.9): the game needs a display though it shows nothing (Core Keeper makes its worlds on the GPU). The agent starts a virtual one (Xvfb) as the server's user for each start, reachable only from the server's own /tmp, and sets DISPLAY. Only nodes with Xvfb take it." }
+        "virtualDisplay": { "type": "boolean", "description": "Linux only, not with 'wine' (Pulsar 1.2.0): the game needs a display though it shows nothing (Core Keeper makes its worlds on the GPU). The agent starts a virtual one (Xvfb) as the server's user for each start, reachable only from the server's own /tmp, and sets DISPLAY. Only nodes with Xvfb take it." }
       }
     },
     "ArgumentTemplate": {
@@ -560,9 +560,9 @@
         "rcon": { "$ref": "#/$defs/RconDefinition" },
         "privatePaths": {
           "type": "array", "maxItems": 8, "items": { "type": "string", "minLength": 1, "maxLength": 260 },
-          "description": "With GoldSrc's RCON (Pulsar 1.0.15), Satisfactory's API or, from 1.1.9, any RCON: files or folders the game writes the password to (HLDS's logs folder; Satisfactory's logs, which hold its command line; Myth of Empires' logs and crash reports). Pulsar keeps them, what is in them and the folders that hold them from whoever handles the server's files."
+          "description": "With GoldSrc's RCON (Pulsar 1.0.15), Satisfactory's API or, from 1.2.0, any RCON: files or folders the game writes the password to (HLDS's logs folder; Satisfactory's logs, which hold its command line; Myth of Empires' logs and crash reports). Pulsar keeps them, what is in them and the folders that hold them from whoever handles the server's files."
         },
-        "answerCursorQueries": { "type": "boolean", "default": false, "description": "Pulsar 1.1.9, 'pty' only: the game asks its terminal where the cursor is (ESC [ 6 n) before it reads a line, and the agent answers as a terminal would (Barotrauma's .NET console on Linux). Off, the game's output never makes the agent write to its input." },
+        "answerCursorQueries": { "type": "boolean", "default": false, "description": "Pulsar 1.2.0, 'pty' only: the game asks its terminal where the cursor is (ESC [ 6 n) before it reads a line, and the agent answers as a terminal would (Barotrauma's .NET console on Linux). Off, the game's output never makes the agent write to its input." },
         "otherLogFiles": {
           "type": "array", "minItems": 1, "maxItems": 4, "uniqueItems": true, "items": { "type": "string", "minLength": 1, "maxLength": 260 },
           "description": "Pulsar 1.0.44, beside a logFile named in full (not with GoldSrc's RCON): other places the game may write the same log to, relative paths named in full outside .pulsar. All are deleted before a start, and the console follows the one that appears (CS2 writes console.log to addons/metamod once Metamod's line is in gameinfo.gi)."
@@ -574,7 +574,7 @@
       "additionalProperties": false,
       "required": ["protocol", "port"],
       "properties": {
-        "protocol": { "enum": ["source", "telnet", "goldsrc", "satisfactory"], "description": "source: Source RCON. telnet: a line console with an optional password prompt (7 Days to Die). goldsrc (Pulsar 1.0.15): GoldSrc's RCON over UDP on a port that declares UDP (hlds), in 'logfile+rcon' mode with a log file named in full, which Pulsar keeps from whoever reads the server's files (the game writes the password there). satisfactory (Pulsar 1.1.9): Satisfactory's HTTPS API on a port that declares TCP; the agent claims the server with the RCON password, so the game is not given it." },
+        "protocol": { "enum": ["source", "telnet", "goldsrc", "satisfactory"], "description": "source: Source RCON. telnet: a line console with an optional password prompt (7 Days to Die). goldsrc (Pulsar 1.0.15): GoldSrc's RCON over UDP on a port that declares UDP (hlds), in 'logfile+rcon' mode with a log file named in full, which Pulsar keeps from whoever reads the server's files (the game writes the password there). satisfactory (Pulsar 1.2.0): Satisfactory's HTTPS API on a port that declares TCP; the agent claims the server with the RCON password, so the game is not given it." },
         "port": { "type": "string", "description": "Name of a required port; RCON listens on its TCP side, which only needs to be reachable from the node." },
         "logsCommands": { "type": "boolean", "default": false, "description": "The game writes commands received over RCON to its log file (or, Pulsar 1.0.12, its output), so the console does not add them again; an answer is added only when the log does not show it." }
       }
@@ -683,7 +683,7 @@
         "format": { "enum": ["source-cfg", "properties", "unreal-ini", "key-value", "xml-properties", "colon", "json", "space", "text", "xml", "lua"], "description": "colon: key: value per line, # comments (SCP: Secret Laboratory). space: Key value per line, // comments (Unturned). json: members of a JSON object, each key a JSON Pointer (/gameSettings/enemyDamageFactor); patch mode only. text: the whole file is one value, the one key 'content' (Pulsar 1.0.12); patch mode only. xml: elements' text, each key the element's path from the root (/MyConfigDedicated/ServerName, Pulsar 1.0.12); patch mode only. lua: fields of the Lua table named by 'section' that the file assigns, each key a field or Table.Field (ZombieLore.Speed, Pulsar 1.1.0); patch mode only." },
         "mode": { "enum": ["patch", "managed"], "description": "patch: only the declared keys change; managed: the whole file is written by Pulsar." },
         "set": { "type": "object", "minProperties": 0, "maxProperties": 128, "additionalProperties": { "type": "string" }, "description": "At least one key, unless the file has lists (Pulsar 1.1.0)." },
-        "section": { "type": "string", "pattern": "^[A-Za-z0-9_./:-]{1,128}$", "description": "unreal-ini: the [section] the keys go into, without its brackets. xml-properties: the root element. lua: the table the file assigns (SandboxVars). colon (Pulsar 1.1.9): the YAML file's top-level key the keys go under (ServerConfig), patch mode only." },
+        "section": { "type": "string", "pattern": "^[A-Za-z0-9_./:-]{1,128}$", "description": "unreal-ini: the [section] the keys go into, without its brackets. xml-properties: the root element. lua: the table the file assigns (SandboxVars). colon (Pulsar 1.2.0): the YAML file's top-level key the keys go under (ServerConfig), patch mode only." },
         "struct": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,127}$", "description": "unreal-ini: the keys are members of this Struct=(Key=Value,...) line instead of plain lines." },
         "keepIfEmpty": { "type": "array", "maxItems": 128, "uniqueItems": true, "items": { "type": "string" }, "description": "Keys of set whose line stays as the file has it when their value is empty (an option left unset); an empty value of another key removes its line." },
         "writeIfEmpty": { "type": "array", "maxItems": 128, "uniqueItems": true, "items": { "type": "string" }, "description": "json only: keys of set whose empty value is written as an empty string instead of removing the member." },
@@ -771,7 +771,7 @@
       "properties": { "type": { "const": "ctrlC" } }
     },
     "CloseWindowStop": {
-      "description": "Windows only (Pulsar 1.1.9): asks the game's windows to close (WM_CLOSE, as closing them by hand or taskkill without /F does), for a game with no console that saves and quits when its window closes (Core Keeper).",
+      "description": "Windows only (Pulsar 1.2.0): asks the game's windows to close (WM_CLOSE, as closing them by hand or taskkill without /F does), for a game with no console that saves and quits when its window closes (Core Keeper).",
       "type": "object",
       "additionalProperties": false,
       "required": ["type"],

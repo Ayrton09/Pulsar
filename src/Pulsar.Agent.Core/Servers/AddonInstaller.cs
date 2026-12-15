@@ -72,7 +72,7 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
     /// exist, a new release neither replaces nor removes them.
     /// </param>
     /// <param name="saveAs">
-    /// A file of the target the asset is written as, not unpacked (a <see cref="GitHubReleaseStep"/>'s <c>saveAs</c>, Pulsar 1.1.9).
+    /// A file of the target the asset is written as, not unpacked (a <see cref="GitHubReleaseStep"/>'s <c>saveAs</c>, Pulsar 1.2.0).
     /// </param>
     /// <exception cref="GameProcessException">With an <c>addon.*</c> code.</exception>
     public async Task<AddonRecord> InstallAsync(string serverDirectory, AddonDefinition addon, bool force, Func<string, double?, Task> progress,
@@ -137,7 +137,7 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
     }
 
     /// <summary>
-    /// Installs a <see cref="DownloadStep"/>'s file (Pulsar 1.1.9): from its address's own host only, checked against the
+    /// Installs a <see cref="DownloadStep"/>'s file (Pulsar 1.2.0): from its address's own host only, checked against the
     /// pinned SHA-256, unpacked with the archive rules of releases (a .tar.xz through the node's xz) or written as
     /// <c>saveAs</c>; nothing is downloaded when that file is the one installed. The record is the step's, in this
     /// installer's record folder (<see cref="DownloadStep.RecordDirectory"/>).

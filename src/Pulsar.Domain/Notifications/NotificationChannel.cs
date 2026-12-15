@@ -9,22 +9,22 @@ public enum NotificationKind
     Discord,
     Email,
 
-    /// <summary>A Slack incoming webhook (Pulsar 1.1.9).</summary>
+    /// <summary>A Slack incoming webhook (Pulsar 1.2.0).</summary>
     Slack,
 
-    /// <summary>A Telegram bot posting to a chat (Pulsar 1.1.9).</summary>
+    /// <summary>A Telegram bot posting to a chat (Pulsar 1.2.0).</summary>
     Telegram,
 
-    /// <summary>A topic on ntfy.sh or a public ntfy server (Pulsar 1.1.9).</summary>
+    /// <summary>A topic on ntfy.sh or a public ntfy server (Pulsar 1.2.0).</summary>
     Ntfy,
 
-    /// <summary>A public Gotify server (Pulsar 1.1.9).</summary>
+    /// <summary>A public Gotify server (Pulsar 1.2.0).</summary>
     Gotify,
 
-    /// <summary>A Matrix room, through a bot account's access token (Pulsar 1.1.9).</summary>
+    /// <summary>A Matrix room, through a bot account's access token (Pulsar 1.2.0).</summary>
     Matrix,
 
-    /// <summary>JSON posted to an address of the administrator's choice, optionally signed (Pulsar 1.1.9).</summary>
+    /// <summary>JSON posted to an address of the administrator's choice, optionally signed (Pulsar 1.2.0).</summary>
     Webhook,
 }
 
@@ -124,7 +124,7 @@ public sealed class NotificationChannel
 
     /// <summary>
     /// The channel's target, encrypted: a Discord channel's webhook URL, or another kind's <see cref="NotificationTarget"/>
-    /// as JSON; null for email (the column keeps its name from before 1.1.9).
+    /// as JSON; null for email (the column keeps its name from before 1.2.0).
     /// </summary>
     public byte[]? WebhookUrlProtected { get; private set; }
 

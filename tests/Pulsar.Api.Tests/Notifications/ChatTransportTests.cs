@@ -8,7 +8,7 @@ using Pulsar.Infrastructure.Notifications;
 
 namespace Pulsar.Api.Tests.Notifications;
 
-/// <summary>What each chat and push transport sends, how it reads answers, and that it never connects inside (1.1.9).</summary>
+/// <summary>What each chat and push transport sends, how it reads answers, and that it never connects inside (1.2.0).</summary>
 public sealed class ChatTransportTests
 {
     private static readonly NotificationMessage s_message = new("Server <b>crashed</b>", "It stopped & <!channel> was not told.", NotificationSeverity.Error,

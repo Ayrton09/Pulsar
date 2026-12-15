@@ -114,42 +114,42 @@ public static class ManifestFeatures
         return manifest.Ready is { Commands.Count: > 0 };
     }
 
-    /// <summary>Vintage Story's server from the game's own site (Pulsar 1.1.9).</summary>
+    /// <summary>Vintage Story's server from the game's own site (Pulsar 1.2.0).</summary>
     public static bool UsesVintageStory(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<VintageStoryServerStep>().Any();
     }
 
-    /// <summary>A Java runtime from Adoptium in the server's folder (<see cref="JavaRuntimeStep"/>, Pulsar 1.1.9).</summary>
+    /// <summary>A Java runtime from Adoptium in the server's folder (<see cref="JavaRuntimeStep"/>, Pulsar 1.2.0).</summary>
     public static bool UsesJavaRuntime(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<JavaRuntimeStep>().Any();
     }
 
-    /// <summary>A GitHub release's asset written as one file (<see cref="GitHubReleaseStep.SaveAs"/>, Pulsar 1.1.9).</summary>
+    /// <summary>A GitHub release's asset written as one file (<see cref="GitHubReleaseStep.SaveAs"/>, Pulsar 1.2.0).</summary>
     public static bool UsesGitHubReleaseFile(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<GitHubReleaseStep>().Any(s => s.SaveAs is not null);
     }
 
-    /// <summary>A file from a fixed address with a pinned SHA-256 (<see cref="DownloadStep"/>, Pulsar 1.1.9).</summary>
+    /// <summary>A file from a fixed address with a pinned SHA-256 (<see cref="DownloadStep"/>, Pulsar 1.2.0).</summary>
     public static bool UsesDownload(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<DownloadStep>().Any();
     }
 
-    /// <summary>Factorio's headless server from the game's own site (Pulsar 1.1.9).</summary>
+    /// <summary>Factorio's headless server from the game's own site (Pulsar 1.2.0).</summary>
     public static bool UsesFactorio(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return (manifest.Install?.Steps ?? []).Concat(manifest.Update?.Steps ?? []).OfType<FactorioServerStep>().Any();
     }
 
-    /// <summary>A pty console whose game asks where the cursor is (Pulsar 1.1.9: Barotrauma).</summary>
+    /// <summary>A pty console whose game asks where the cursor is (Pulsar 1.2.0: Barotrauma).</summary>
     public static bool UsesCursorAnswers(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
@@ -158,7 +158,7 @@ public static class ManifestFeatures
 
     /// <summary>
     /// Private paths of a console whose RCON is neither GoldSrc's nor Satisfactory's, which their own capabilities cover
-    /// (Pulsar 1.1.9: Myth of Empires logs its remote console's password).
+    /// (Pulsar 1.2.0: Myth of Empires logs its remote console's password).
     /// </summary>
     public static bool UsesPrivatePaths(GameManifest manifest)
     {
@@ -166,35 +166,35 @@ public static class ManifestFeatures
         return manifest.Runtime.Values.Any(r => r.Console.PrivatePaths is { Count: > 0 } && r.Console.Rcon?.Protocol is not (RconProtocol.GoldSrc or RconProtocol.Satisfactory));
     }
 
-    /// <summary>Keys under a top-level map of a YAML file (Pulsar 1.1.9: Empyrion's <c>dedicated.yaml</c>).</summary>
+    /// <summary>Keys under a top-level map of a YAML file (Pulsar 1.2.0: Empyrion's <c>dedicated.yaml</c>).</summary>
     public static bool UsesYamlSections(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return manifest.ConfigFileList.Any(f => f.Format == ConfigFileFormat.Colon && f.Section is not null);
     }
 
-    /// <summary>Attributes of an XML configuration file (Pulsar 1.1.9: Barotrauma's <c>serversettings.xml</c>).</summary>
+    /// <summary>Attributes of an XML configuration file (Pulsar 1.2.0: Barotrauma's <c>serversettings.xml</c>).</summary>
     public static bool UsesXmlAttributes(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return manifest.ConfigFileList.Any(f => f.Format == ConfigFileFormat.Xml && f.Set.Keys.Any(k => k.Contains("/@", StringComparison.Ordinal)));
     }
 
-    /// <summary>Satisfactory's HTTPS API as the remote console (Pulsar 1.1.9).</summary>
+    /// <summary>Satisfactory's HTTPS API as the remote console (Pulsar 1.2.0).</summary>
     public static bool UsesSatisfactoryApi(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return manifest.Runtime.Values.Any(r => r.Console.Rcon?.Protocol == RconProtocol.Satisfactory);
     }
 
-    /// <summary>A variable that lists plain values (Pulsar 1.1.9: Space Engineers' administrators).</summary>
+    /// <summary>A variable that lists plain values (Pulsar 1.2.0: Space Engineers' administrators).</summary>
     public static bool UsesListVariables(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
         return manifest.VariableList.Any(v => v.List is not null);
     }
 
-    /// <summary>A backup's save that asks the game again until it confirms (Pulsar 1.1.9: Minecraft Bedrock's <c>save query</c>).</summary>
+    /// <summary>A backup's save that asks the game again until it confirms (Pulsar 1.2.0: Minecraft Bedrock's <c>save query</c>).</summary>
     public static bool UsesSavePoll(GameManifest manifest)
     {
         ArgumentNullException.ThrowIfNull(manifest);
@@ -284,7 +284,7 @@ public static class ManifestFeatures
 
     /// <summary>
     /// Whether a node of <paramref name="platform"/> stops the game by closing its windows (<see cref="CloseWindowStop"/>,
-    /// Pulsar 1.1.9): the stop its runtime there uses, its own or the manifest's.
+    /// Pulsar 1.2.0): the stop its runtime there uses, its own or the manifest's.
     /// </summary>
     public static bool UsesCloseWindow(GameManifest manifest, string platform)
     {

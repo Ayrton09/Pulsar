@@ -9,7 +9,7 @@ using Pulsar.Manifests;
 
 namespace Pulsar.Agent.Core.Tests;
 
-/// <summary>The <see cref="DownloadStep"/> (Pulsar 1.1.9): one file from a fixed address, checked against the pinned SHA-256 (OpenTTD).</summary>
+/// <summary>The <see cref="DownloadStep"/> (Pulsar 1.2.0): one file from a fixed address, checked against the pinned SHA-256 (OpenTTD).</summary>
 public sealed class DownloadStepTests : IDisposable
 {
     private const string Url = "https://cdn.example.org/releases/game-1.0-windows.zip";

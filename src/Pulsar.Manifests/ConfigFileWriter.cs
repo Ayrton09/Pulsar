@@ -260,7 +260,7 @@ public static partial class ConfigFileWriter
     }
 
     /// <summary>
-    /// The declared keys of a YAML file's top-level map (Pulsar 1.1.9: Empyrion's <c>dedicated.yaml</c>, keys under
+    /// The declared keys of a YAML file's top-level map (Pulsar 1.2.0: Empyrion's <c>dedicated.yaml</c>, keys under
     /// <c>ServerConfig:</c>): only the lines at the map's own indentation are its keys (deeper ones are values of them), each
     /// replaced with the indentation it had, repeats and empty values removed, missing keys added at the end of the map with
     /// its indentation (a missing map at the end of the file). Comments, other maps and the rest of the file stay.
@@ -398,7 +398,7 @@ public static partial class ConfigFileWriter
     /// <summary>
     /// The declared elements' text (keys are paths from the root, <c>/MyConfigDedicated/ServerName</c>): a missing element
     /// is added at the end of its parent, an empty value removes the element, an element with elements of its own is never
-    /// replaced by text. A key ending in <c>/@name</c> (Pulsar 1.1.9) is that attribute of the element before it
+    /// replaced by text. A key ending in <c>/@name</c> (Pulsar 1.2.0) is that attribute of the element before it
     /// (Barotrauma's <c>/serversettings/@ServerName</c>): replaced in place or added after the others, removed when empty. Read without DTDs or external entities; a missing file starts as the root alone.
     /// </summary>
     private static string XmlElements(RenderedConfigFile file, string? existing, IReadOnlyDictionary<string, IReadOnlyList<string>>? listed = null)
@@ -433,7 +433,7 @@ public static partial class ConfigFileWriter
         foreach (var entry in file.Entries)
         {
             var names = entry.Key.Split('/')[2..];
-            // An attribute (Pulsar 1.1.9): the last name is '@' and the attribute's, of the element the names before it reach.
+            // An attribute (Pulsar 1.2.0): the last name is '@' and the attribute's, of the element the names before it reach.
             var attribute = names.Length > 0 && names[^1].StartsWith('@') ? names[^1][1..] : null;
             if (attribute is not null)
             {

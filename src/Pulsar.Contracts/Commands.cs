@@ -817,14 +817,14 @@ public static class AgentCapabilities
     public const string Wine = "manifest.wine";
 
     /// <summary>
-    /// Not a command: a Linux agent starts a virtual display for a game that needs one (Pulsar 1.1.9,
+    /// Not a command: a Linux agent starts a virtual display for a game that needs one (Pulsar 1.2.0,
     /// <c>runtime.linux-x64.virtualDisplay</c>): Xvfb is installed on its machine. The panel gives a Linux node such a game
     /// only when it announces this.
     /// </summary>
     public const string VirtualDisplay = "manifest.virtual_display";
 
     /// <summary>
-    /// Not a command: a Windows agent stops a game by closing its windows (Pulsar 1.1.9, the <c>closeWindow</c> stop step);
+    /// Not a command: a Windows agent stops a game by closing its windows (Pulsar 1.2.0, the <c>closeWindow</c> stop step);
     /// an older one refuses such a manifest.
     /// </summary>
     public const string CloseWindow = "manifest.close_window";
@@ -979,45 +979,45 @@ public static class AgentCapabilities
     public const string MinecraftFolia = "manifest.minecraft_folia";
 
     /// <summary>
-    /// Not a command: before a backup the agent asks the game again whether it has saved, until it confirms (Pulsar 1.1.9:
+    /// Not a command: before a backup the agent asks the game again whether it has saved, until it confirms (Pulsar 1.2.0:
     /// Minecraft Bedrock's <c>save query</c>); an older one would wait for an answer the game never gives unasked.
     /// </summary>
     public const string SavePoll = "manifest.save_poll";
 
     /// <summary>
-    /// Not a command: the agent writes the values of a variable that lists plain values (Pulsar 1.1.9: Space Engineers'
+    /// Not a command: the agent writes the values of a variable that lists plain values (Pulsar 1.2.0: Space Engineers'
     /// administrators); an older one refuses manifests that have one.
     /// </summary>
     public const string ListVariables = "manifest.list_variables";
 
-    /// <summary>Not a command: the agent installs Vintage Story's server from the game's own site (Pulsar 1.1.9).</summary>
+    /// <summary>Not a command: the agent installs Vintage Story's server from the game's own site (Pulsar 1.2.0).</summary>
     public const string VintageStory = "install.vintage_story";
 
-    /// <summary>Not a command: the agent installs Factorio's headless server from the game's own site (Pulsar 1.1.9).</summary>
+    /// <summary>Not a command: the agent installs Factorio's headless server from the game's own site (Pulsar 1.2.0).</summary>
     public const string Factorio = "install.factorio";
 
-    /// <summary>Not a command: the agent installs a Java runtime from Adoptium for a manifest's own step (Pulsar 1.1.9).</summary>
+    /// <summary>Not a command: the agent installs a Java runtime from Adoptium for a manifest's own step (Pulsar 1.2.0).</summary>
     public const string JavaRuntime = "install.java_runtime";
 
-    /// <summary>Not a command: the agent writes a GitHub release's asset as one file, not unpacked (Pulsar 1.1.9).</summary>
+    /// <summary>Not a command: the agent writes a GitHub release's asset as one file, not unpacked (Pulsar 1.2.0).</summary>
     public const string GitHubReleaseFile = "install.github_release_file";
 
-    /// <summary>Not a command: the agent installs a file from a fixed address checked against a pinned SHA-256 (a <c>download</c> step, Pulsar 1.1.9).</summary>
+    /// <summary>Not a command: the agent installs a file from a fixed address checked against a pinned SHA-256 (a <c>download</c> step, Pulsar 1.2.0).</summary>
     public const string Download = "install.download";
 
-    /// <summary>Not a command: the agent speaks Satisfactory's HTTPS API as a remote console (Pulsar 1.1.9).</summary>
+    /// <summary>Not a command: the agent speaks Satisfactory's HTTPS API as a remote console (Pulsar 1.2.0).</summary>
     public const string SatisfactoryApi = "rcon.satisfactory";
 
-    /// <summary>Not a command: the agent writes attributes of an XML configuration file (Pulsar 1.1.9: Barotrauma's settings).</summary>
+    /// <summary>Not a command: the agent writes attributes of an XML configuration file (Pulsar 1.2.0: Barotrauma's settings).</summary>
     public const string XmlAttributes = "manifest.xml_attributes";
 
-    /// <summary>Not a command: the agent writes keys under a top-level map of a YAML file (Pulsar 1.1.9: Empyrion's dedicated.yaml).</summary>
+    /// <summary>Not a command: the agent writes keys under a top-level map of a YAML file (Pulsar 1.2.0: Empyrion's dedicated.yaml).</summary>
     public const string YamlSections = "manifest.yaml_sections";
 
-    /// <summary>Not a command: the agent keeps a console's private paths from users with any RCON protocol (Pulsar 1.1.9: Myth of Empires' logs).</summary>
+    /// <summary>Not a command: the agent keeps a console's private paths from users with any RCON protocol (Pulsar 1.2.0: Myth of Empires' logs).</summary>
     public const string PrivatePaths = "console.private_paths";
 
-    /// <summary>Not a command: the agent answers a pty game's cursor queries when its manifest asks (Pulsar 1.1.9: Barotrauma).</summary>
+    /// <summary>Not a command: the agent answers a pty game's cursor queries when its manifest asks (Pulsar 1.2.0: Barotrauma).</summary>
     public const string CursorAnswers = "console.cursor_answers";
 
     /// <summary>

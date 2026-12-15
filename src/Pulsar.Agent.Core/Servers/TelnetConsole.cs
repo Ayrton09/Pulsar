@@ -36,7 +36,7 @@ public sealed class RconConnectors(IRconConnector? source = null, IRconConnector
 
 /// <summary>
 /// A line console over telnet, as 7 Days to Die serves it (Phase 12 spike): a banner, a password prompt when the game
-/// has a password, then commands one per line. Empyrion's (1.1.9) words its prompt and answers differently ("Enter
+/// has a password, then commands one per line. Empyrion's (1.2.0) words its prompt and answers differently ("Enter
 /// password:", "Wrong password, please reenter password:", "Logged in successfully") and streams no log. The game also streams its whole log to every telnet client, without
 /// marking where an answer ends: a reader drains the connection all the time (the game must never block writing to
 /// it), and an answer is the lines that arrive after the command, without the log lines (<c>2026-10-05T12:14:43

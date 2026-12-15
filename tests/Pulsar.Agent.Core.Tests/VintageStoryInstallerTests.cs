@@ -12,7 +12,7 @@ namespace Pulsar.Agent.Core.Tests;
 // The game lists only an MD5 for its archives, which the tests compute as its list would.
 #pragma warning disable CA5351
 
-/// <summary>Vintage Story's server (Pulsar 1.1.9) against a fake of the game's version list and download host.</summary>
+/// <summary>Vintage Story's server (Pulsar 1.2.0) against a fake of the game's version list and download host.</summary>
 public sealed class VintageStoryInstallerTests : IDisposable
 {
     private const string Versions = "https://api.vintagestory.at/stable.json";
