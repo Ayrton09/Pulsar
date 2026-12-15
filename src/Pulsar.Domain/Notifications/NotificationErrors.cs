@@ -21,6 +21,10 @@ public static class NotificationErrors
     public static DomainError WebhookInvalid { get; } =
         new("notifications.webhook_invalid", "The webhook is not a Discord webhook address (https://discord.com/api/webhooks/…).");
 
+    public static DomainError TargetInvalid { get; } =
+        new("notifications.target_invalid",
+            "The channel's address, token or chat is missing or not valid for its kind (an https address of a public host on port 443 for ntfy, Gotify, Matrix and webhooks; an ntfy topic without a token needs 16 characters or more).");
+
     public static DomainError RecipientsInvalid { get; } =
         new("notifications.recipients_invalid", $"An email channel needs 1 to {NotificationChannel.MaxRecipients} valid email addresses.");
 

@@ -21116,6 +21116,22 @@
             "items": {
               "type": "string"
             }
+          },
+          "token": {
+            "maxLength": 512,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "chat": {
+            "maxLength": 300,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -21186,6 +21202,12 @@
           "updatedAt": {
             "type": "string",
             "format": "date-time"
+          },
+          "target": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -21286,7 +21308,13 @@
       "NotificationKind": {
         "enum": [
           "discord",
-          "email"
+          "email",
+          "slack",
+          "telegram",
+          "ntfy",
+          "gotify",
+          "matrix",
+          "webhook"
         ]
       },
       "NotificationSettingsRequest": {

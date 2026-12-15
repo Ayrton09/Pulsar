@@ -78,7 +78,7 @@ game only on the nodes where it runs.
   the players first and, if you want, only when nobody plays.
 - Each server can follow another Steam branch of its game, as Steam lists them: an older version or a test build. Changing
   it backs the server up first.
-- Notifications to Discord or email when a server crashes or fails to start, a backup or a scheduled task fails, or a
+- Notifications to Discord, Slack, Telegram, Matrix, ntfy, Gotify, a signed webhook or email when a server crashes or fails to start, a backup or a scheduled task fails, or a
   node goes offline or runs low on disk.
 - A REST API (OpenAPI) with API keys limited to the permissions you choose.
 

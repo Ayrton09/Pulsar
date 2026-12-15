@@ -14,9 +14,9 @@ internal sealed class NotificationChannelConfiguration : IEntityTypeConfiguratio
         builder.ToTable("notification_channels", t =>
         {
             t.HasCheckConstraint("ck_notification_channels_kind", SnakeCaseEnum<NotificationKind>.CheckConstraint("kind"));
-            // A Discord channel has its webhook; an email channel has recipients.
+            // An email channel has recipients; every other kind has its (encrypted) webhook or target.
             t.HasCheckConstraint("ck_notification_channels_target",
-                "(kind = 'discord' AND webhook_url_protected IS NOT NULL) OR (kind = 'email' AND cardinality(recipients) > 0)");
+                "(kind = 'email' AND cardinality(recipients) > 0) OR (kind <> 'email' AND webhook_url_protected IS NOT NULL)");
         });
 
         builder.HasKey(c => c.Id);

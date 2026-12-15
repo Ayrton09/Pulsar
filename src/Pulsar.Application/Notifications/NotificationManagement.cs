@@ -10,7 +10,13 @@ using Pulsar.Domain.Servers;
 
 namespace Pulsar.Application.Notifications;
 
-/// <param name="WebhookUrl">Discord: the webhook address; null on an update keeps the current one.</param>
+/// <param name="WebhookUrl">
+/// Discord, Slack: the webhook address; ntfy: the topic's address; Gotify, Matrix: the server; webhook: the address
+/// posted to. On an update, when this, <paramref name="Token"/> and <paramref name="Chat"/> are all left out the
+/// current target is kept; otherwise they replace it whole.
+/// </param>
+/// <param name="Token">Telegram: the bot token; Gotify: the application token; Matrix: the access token; ntfy: an optional access token; webhook: an optional signing secret.</param>
+/// <param name="Chat">Telegram: the chat id or @channel; Matrix: the room id.</param>
 public sealed record NotificationChannelDefinition(
     string Name,
     NotificationKind Kind,
@@ -19,9 +25,21 @@ public sealed record NotificationChannelDefinition(
     IReadOnlyList<Guid>? ServerIds,
     string Language,
     string? WebhookUrl,
-    IReadOnlyList<string>? Recipients);
+    IReadOnlyList<string>? Recipients,
+    string? Token = null,
+    string? Chat = null)
+{
+    // Secrets: they must never reach a log through ToString.
+    private bool PrintMembers(System.Text.StringBuilder builder)
+    {
+        builder.Append(System.Globalization.CultureInfo.InvariantCulture,
+            $"Name = {Name}, Kind = {Kind}, Enabled = {Enabled}, WebhookUrl = {(WebhookUrl is null ? "null" : "***")}, Token = {(Token is null ? "null" : "***")}, Chat = {Chat ?? "null"}");
+        return true;
+    }
+}
 
 /// <param name="Webhook">Discord: the webhook's id, to tell webhooks apart (its token is never shown again).</param>
+/// <param name="Target">What the panel shows of any other kind's target: a host, or a chat or room (never a token).</param>
 public sealed record NotificationChannelView(
     Guid Id,
     string Name,
@@ -33,7 +51,8 @@ public sealed record NotificationChannelView(
     IReadOnlyList<string> Recipients,
     string? Webhook,
     DateTimeOffset CreatedAt,
-    DateTimeOffset UpdatedAt);
+    DateTimeOffset UpdatedAt,
+    string? Target = null);
 
 public sealed record NotificationChannelList(IReadOnlyList<NotificationChannelView> Channels);
 
@@ -59,7 +78,16 @@ public sealed record NotificationSettingsDefinition(
     string? FromName,
     int? CpuHighPercent = null,
     int? MemoryHighPercent = null,
-    int? ResourceHighMinutes = null);
+    int? ResourceHighMinutes = null)
+{
+    // The SMTP password is a secret: it must never reach a log through ToString.
+    private bool PrintMembers(System.Text.StringBuilder builder)
+    {
+        builder.Append(System.Globalization.CultureInfo.InvariantCulture,
+            $"PanelUrl = {PanelUrl ?? "null"}, SmtpHost = {SmtpHost ?? "null"}, SmtpPort = {SmtpPort}, SmtpUserName = {SmtpUserName ?? "null"}, SmtpPassword = {(SmtpPassword is null ? "null" : "***")}");
+        return true;
+    }
+}
 
 public sealed record NotificationDeliveryView(
     Guid Id,
@@ -149,7 +177,7 @@ public sealed class NotificationManagement(
         }
 
         audit.Record(AuditActions.Notification.ChannelUpdated,
-                metadata: new { channel.Name, enabled = channel.IsEnabled, events = channel.Events, webhookChanged = checkedTarget.Value is not null })
+                metadata: new { channel.Name, enabled = channel.IsEnabled, events = channel.Events, targetChanged = checkedTarget.Value is not null })
             .WithTarget("notification_channel", channel.Id.ToString());
         await db.SaveChangesAsync(cancellationToken);
         return View(channel);
@@ -264,7 +292,7 @@ public sealed class NotificationManagement(
         return View(settings);
     }
 
-    /// <summary>Checks what the domain cannot (servers exist, the webhook address) and encrypts a new webhook address.</summary>
+    /// <summary>Checks what the domain cannot (servers exist, the target) and encrypts a new target.</summary>
     private async Task<Result<byte[]?>> CheckAsync(NotificationChannelDefinition definition, bool creating, CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(definition.Kind))
@@ -281,30 +309,58 @@ public sealed class NotificationManagement(
             }
         }
 
-        if (definition.Kind != NotificationKind.Discord)
+        if (definition.Kind == NotificationKind.Email)
         {
             return NoWebhook;
         }
 
-        if (string.IsNullOrWhiteSpace(definition.WebhookUrl))
+        var given = !string.IsNullOrWhiteSpace(definition.WebhookUrl) || !string.IsNullOrWhiteSpace(definition.Token)
+            || !string.IsNullOrWhiteSpace(definition.Chat);
+        if (!given)
         {
-            return creating ? NotificationErrors.WebhookInvalid : NoWebhook;
+            return creating ? (definition.Kind == NotificationKind.Discord ? NotificationErrors.WebhookInvalid : NotificationErrors.TargetInvalid) : NoWebhook;
         }
 
-        return NotificationChannel.IsDiscordWebhook(definition.WebhookUrl)
-            ? secrets.Protect(definition.WebhookUrl.Trim())
-            : NotificationErrors.WebhookInvalid;
+        if (definition.Kind == NotificationKind.Discord)
+        {
+            return string.IsNullOrWhiteSpace(definition.Token) && string.IsNullOrWhiteSpace(definition.Chat)
+                && NotificationChannel.IsDiscordWebhook(definition.WebhookUrl)
+                ? secrets.Protect(definition.WebhookUrl!.Trim())
+                : NotificationErrors.WebhookInvalid;
+        }
+
+        return NotificationTarget.Checked(definition.Kind, definition.WebhookUrl, definition.Token, definition.Chat) is { } target
+            ? secrets.Protect(target.Serialize())
+            : NotificationErrors.TargetInvalid;
     }
 
-    // No new webhook address: none for an email channel, the current one on an update.
+    // No new target: none for an email channel, the current one on an update.
     private static Result<byte[]?> NoWebhook => (byte[]?)null;
 
     private NotificationChannelView View(NotificationChannel channel) => new(channel.Id.Value, channel.Name, channel.Kind, channel.IsEnabled,
-        channel.Events, channel.ServerIds, channel.Language, channel.Recipients, WebhookId(channel), channel.CreatedAt, channel.UpdatedAt);
+        channel.Events, channel.ServerIds, channel.Language, channel.Recipients, WebhookId(channel), channel.CreatedAt, channel.UpdatedAt,
+        TargetLabel(channel));
+
+    private string? TargetLabel(NotificationChannel channel)
+    {
+        if (!NotificationTarget.UsesTarget(channel.Kind) || channel.WebhookUrlProtected is null)
+        {
+            return null;
+        }
+
+        try
+        {
+            return NotificationTarget.Deserialize(secrets.Unprotect(channel.WebhookUrlProtected))?.Label(channel.Kind);
+        }
+        catch (CryptographicException)
+        {
+            return null; // the key ring that encrypted it is gone: the target must be set again
+        }
+    }
 
     private string? WebhookId(NotificationChannel channel)
     {
-        if (channel.WebhookUrlProtected is null)
+        if (channel.Kind != NotificationKind.Discord || channel.WebhookUrlProtected is null)
         {
             return null;
         }

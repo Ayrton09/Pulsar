@@ -849,7 +849,8 @@
       "smtp_user_invalid": "そのユーザー名は正しくありません。",
       "smtp_credentials_need_tls": "サインインにはSTARTTLSまたはTLSが必要です。暗号化しないとパスワードが平文で送信されます(このマシン上のサーバーを除く)。",
       "from_invalid": "送信者には、有効なメールアドレス1件と、省略可能な短い名前を指定してください。",
-      "email_not_configured": "メールはオフです。先に設定でSMTPサーバーを指定してください。"
+      "email_not_configured": "メールはオフです。先に設定でSMTPサーバーを指定してください。",
+      "target_invalid": "アドレス、トークン、またはチャットがないか、この種類に対して無効です。ntfy、Gotify、Matrix、Webhook はポート 443 の公開 https アドレスのみ (このマシンやそのネットワークは不可) で、トークンなしの ntfy トピックは 16 文字以上が必要です。"
     },
     "backup_storage": {
       "not_found": "そのバックアップストレージは存在しません。",
@@ -2374,7 +2375,13 @@
     "kind": "種類",
     "kinds": {
       "discord": "Discord",
-      "email": "メール"
+      "email": "メール",
+      "slack": "Slack",
+      "telegram": "Telegram",
+      "ntfy": "ntfy",
+      "gotify": "Gotify",
+      "matrix": "Matrix",
+      "webhook": "Webhook (JSON)"
     },
     "events": "イベント",
     "eventNames": {
@@ -2448,7 +2455,35 @@
       "failed": "失敗"
     },
     "attempts": "試行回数",
-    "nextTry": "次回の試行 {{when}}"
+    "nextTry": "次回の試行 {{when}}",
+    "targetUrl": {
+      "slack": "Slack の Webhook URL",
+      "ntfy": "トピックのアドレス",
+      "gotify": "Gotify サーバー",
+      "matrix": "ホームサーバー",
+      "webhook": "アドレス"
+    },
+    "targetToken": {
+      "telegram": "ボットトークン",
+      "ntfy": "アクセストークン (任意)",
+      "gotify": "アプリケーショントークン",
+      "matrix": "アクセストークン",
+      "webhook": "署名シークレット (任意、16 文字以上)"
+    },
+    "targetChat": {
+      "telegram": "チャット ID または @チャンネル",
+      "matrix": "ルーム ID"
+    },
+    "targetHint": {
+      "slack": "Slack で Incoming Webhooks を有効にしたアプリ → Add New Webhook → URL をコピー。",
+      "telegram": "@BotFather でボットを作成してチャットに追加し、チャット ID (グループは -100 で始まる) または @チャンネルを使います。",
+      "ntfy": "ntfy.sh または公開されている独自の ntfy サーバーのトピック。アクセストークンなしの場合は、推測されると読まれるため長いランダムな名前 (16 文字以上) にします。",
+      "gotify": "サーバーのアドレス。トークン用に Gotify でアプリケーションを作成します。",
+      "matrix": "ボットアカウントのアクセストークンとルーム ID (ルーム設定 → 詳細)。エイリアスではありません。",
+      "webhook": "Pulsar はメッセージを JSON で送信します。シークレットがあれば署名します (X-Pulsar-Signature: timestamp.本文の HMAC sha256)。"
+    },
+    "targetKeep": "現在の送信先 ({{target}}) を維持するには空欄のままにします。変更するにはすべて入力します。",
+    "publicOnly": "パネルは公開された HTTPS アドレスにのみ送信し、このマシンやローカルネットワークには送信しません。"
   },
   "storage": {
     "title": "バックアップストレージ",

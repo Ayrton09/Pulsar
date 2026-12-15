@@ -93,9 +93,19 @@ public static class DependencyInjection
         services.AddScoped<INotificationClaims, NotificationClaims>();
         services.AddScoped<INotificationTransport, DiscordTransport>();
         services.AddScoped<INotificationTransport, EmailTransport>();
-        // No redirects (the address was checked) and no request logging (the webhook URL holds its token).
+        services.AddScoped<INotificationTransport, SlackTransport>();
+        services.AddScoped<INotificationTransport, TelegramTransport>();
+        services.AddScoped<INotificationTransport, NtfyTransport>();
+        services.AddScoped<INotificationTransport, GotifyTransport>();
+        services.AddScoped<INotificationTransport, MatrixTransport>();
+        services.AddScoped<INotificationTransport, WebhookTransport>();
+        // No redirects (the address was checked), no proxy, only public addresses (checked when connecting) and no
+        // request logging (webhook URLs and headers hold tokens).
         services.AddHttpClient(DiscordTransport.ClientName, client => client.Timeout = TimeSpan.FromSeconds(15))
-            .ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AllowAutoRedirect = false })
+            .ConfigurePrimaryHttpMessageHandler(NotificationHttp.Handler)
+            .RemoveAllLoggers();
+        services.AddHttpClient(NotificationHttp.ClientName, client => client.Timeout = TimeSpan.FromSeconds(15))
+            .ConfigurePrimaryHttpMessageHandler(NotificationHttp.Handler)
             .RemoveAllLoggers();
         services.AddHostedService<NotificationSenderService>();
         // Steam's public Workshop API: one host, no redirects; nothing secret in the requests.

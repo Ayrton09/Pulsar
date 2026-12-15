@@ -16,6 +16,12 @@ public sealed partial class NotificationDispatcher(IServiceScopeFactory scopes, 
 {
     public const int BatchSize = 20;
 
+    /// <summary>
+    /// The longest one send may take, well inside <see cref="NotificationDelivery.Lease"/>: a slow or stalling receiver
+    /// fails its own delivery (retried later) and never holds the sender, nor the other channels' messages.
+    /// </summary>
+    public static readonly TimeSpan SendDeadline = TimeSpan.FromSeconds(60);
+
     /// <summary>Sends what is due now; true when more was due than one pass takes.</summary>
     public async Task<bool> SendDueAsync(CancellationToken cancellationToken)
     {
@@ -91,7 +97,18 @@ public sealed partial class NotificationDispatcher(IServiceScopeFactory scopes, 
 
             var settings = await db.NotificationSettings.AsNoTracking().SingleOrDefaultAsync(cancellationToken) ?? NotificationSettings.Default(clock.GetUtcNow());
             var transport = services.GetServices<INotificationTransport>().Single(t => t.Kind == channel.Kind);
-            await transport.SendAsync(channel, settings, delivery.Message, cancellationToken);
+            using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+            deadline.CancelAfter(SendDeadline);
+            try
+            {
+                await transport.SendAsync(channel, settings, delivery.Message, deadline.Token);
+            }
+            catch (OperationCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                throw new NotificationSendException($"The message was not sent within {SendDeadline.TotalSeconds:0} seconds.", retryable: true,
+                    innerException: ex);
+            }
+
             delivery.Sent(clock.GetUtcNow());
             LogSent(delivery.Id, channel.Id, delivery.Event);
         }

@@ -849,7 +849,8 @@
       "smtp_user_invalid": "That user name is not valid.",
       "smtp_credentials_need_tls": "Signing in needs STARTTLS or TLS: without encryption the password would travel in clear (except to a server on this machine).",
       "from_invalid": "The sender is one valid email address and an optional short name.",
-      "email_not_configured": "Email is off: set the SMTP server in the settings first."
+      "email_not_configured": "Email is off: set the SMTP server in the settings first.",
+      "target_invalid": "The address, token or chat is missing or not valid for this type: ntfy, Gotify, Matrix and webhooks take a public https address on port 443 (not this machine or its network), and an ntfy topic without a token needs 16 characters or more."
     },
     "backup_storage": {
       "not_found": "That backup storage does not exist.",
@@ -2374,7 +2375,13 @@
     "kind": "Type",
     "kinds": {
       "discord": "Discord",
-      "email": "Email"
+      "email": "Email",
+      "slack": "Slack",
+      "telegram": "Telegram",
+      "ntfy": "ntfy",
+      "gotify": "Gotify",
+      "matrix": "Matrix",
+      "webhook": "Webhook (JSON)"
     },
     "events": "Events",
     "eventNames": {
@@ -2448,7 +2455,35 @@
       "failed": "Failed"
     },
     "attempts": "Attempts",
-    "nextTry": "Next try {{when}}"
+    "nextTry": "Next try {{when}}",
+    "targetUrl": {
+      "slack": "Slack webhook URL",
+      "ntfy": "Topic address",
+      "gotify": "Gotify server",
+      "matrix": "Homeserver",
+      "webhook": "Address"
+    },
+    "targetToken": {
+      "telegram": "Bot token",
+      "ntfy": "Access token (optional)",
+      "gotify": "Application token",
+      "matrix": "Access token",
+      "webhook": "Signing secret (optional, 16+ characters)"
+    },
+    "targetChat": {
+      "telegram": "Chat id or @channel",
+      "matrix": "Room id"
+    },
+    "targetHint": {
+      "slack": "In Slack: an app with Incoming Webhooks → Add New Webhook → copy the URL.",
+      "telegram": "Create a bot with @BotFather, add it to the chat, and use the chat's id (groups start with -100) or @channel.",
+      "ntfy": "A topic on ntfy.sh or your own public ntfy server; without an access token use a long random name (16+ characters), as anyone who guesses it can read it.",
+      "gotify": "The server's address; create an application in Gotify for its token.",
+      "matrix": "A bot account's access token and the room's id (Room settings → Advanced), not its alias.",
+      "webhook": "Pulsar posts the message as JSON; with a secret it signs it (X-Pulsar-Signature: sha256 HMAC of timestamp.body)."
+    },
+    "targetKeep": "Leave these empty to keep the current target ({{target}}); to change it, fill them all.",
+    "publicOnly": "The panel only posts to public HTTPS addresses, never to this machine or its local network."
   },
   "storage": {
     "title": "Backup storage",

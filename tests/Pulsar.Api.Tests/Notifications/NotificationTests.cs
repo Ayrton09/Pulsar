@@ -141,6 +141,84 @@ public sealed class NotificationTests(NotificationApiFactory factory) : IClassFi
     }
 
     [DatabaseFact]
+    public async Task ChatAndPushTargetsAreCheckedEncryptedAndShownWithoutTheirTokens()
+    {
+        var scenario = await AccessScenario.CreateAsync(factory);
+        var admin = scenario.Admin;
+        const string Token = "123456789:AAH4fakeTokenFakeTokenFakeToken_-x";
+
+        var telegram = await CreateAsync(admin, Channel("telegram", NotificationKind.Telegram) with { Token = Token, Chat = "-100123" });
+        Assert.Equal("-100123", telegram.Target);
+        Assert.Null(telegram.Webhook);
+
+        var matrix = await CreateAsync(admin, Channel("matrix", NotificationKind.Matrix) with
+        {
+            WebhookUrl = "https://matrix.example.org",
+            Token = "syt_secret_value",
+            Chat = "!room:example.org",
+        });
+        Assert.Equal("!room:example.org (matrix.example.org)", matrix.Target);
+
+        using (var list = await admin.GetAsync("/api/v1/notifications/channels"))
+        {
+            var body = await list.Content.ReadAsStringAsync(Ct);
+            Assert.DoesNotContain("AAH4fake", body, StringComparison.Ordinal);
+            Assert.DoesNotContain("syt_secret", body, StringComparison.Ordinal);
+        }
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var stored = await scope.ServiceProvider.GetRequiredService<IPulsarDbContext>().NotificationChannels.AsNoTracking()
+                .SingleAsync(c => c.Id == new NotificationChannelId(telegram.Id), Ct);
+            Assert.DoesNotContain("AAH4fake", Encoding.UTF8.GetString(stored.WebhookUrlProtected!), StringComparison.Ordinal);
+            var target = NotificationTarget.Deserialize(scope.ServiceProvider.GetRequiredService<INotificationSecretProtector>().Unprotect(stored.WebhookUrlProtected!));
+            Assert.Equal(new NotificationTarget(null, Token, "-100123"), target);
+        }
+
+        // Left out entirely: kept. Given in part: refused, as a target is replaced whole.
+        using (var renamed = await admin.PutAsync($"/api/v1/notifications/channels/{telegram.Id}", Channel("telegram 2", NotificationKind.Telegram)))
+        {
+            await AccessScenario.EnsureSuccessAsync(renamed);
+            Assert.Equal("-100123", (await renamed.Content.ReadFromJsonAsync<NotificationChannelView>(AccessScenario.Json, Ct))!.Target);
+        }
+
+        using (var partial = await admin.PutAsync($"/api/v1/notifications/channels/{telegram.Id}",
+            Channel("telegram 2", NotificationKind.Telegram) with { Chat = "-100999" }))
+        {
+            await SetupTests.AssertProblemAsync(partial, HttpStatusCode.BadRequest, "notifications.target_invalid");
+        }
+
+        foreach (var (kind, url) in new[]
+        {
+            (NotificationKind.Ntfy, "https://192.168.0.49/alerts"),
+            (NotificationKind.Webhook, "https://router.lan/hook"),
+            (NotificationKind.Webhook, "http://hooks.example.com/hook"),
+            (NotificationKind.Slack, "https://evil.example/services/T0123ABCD/" + "B0123ABCD/abcdefghijklmnopqrstuvwx"),
+        })
+        {
+            using var refused = await admin.PostAsync("/api/v1/notifications/channels", Channel("bad", kind) with { WebhookUrl = url });
+            await SetupTests.AssertProblemAsync(refused, HttpStatusCode.BadRequest, "notifications.target_invalid");
+        }
+
+        using (var noTarget = await admin.PostAsync("/api/v1/notifications/channels", Channel("bad", NotificationKind.Gotify)))
+        {
+            await SetupTests.AssertProblemAsync(noTarget, HttpStatusCode.BadRequest, "notifications.target_invalid");
+        }
+
+        using (var discordWithToken = await admin.PostAsync("/api/v1/notifications/channels",
+            Channel("bad", NotificationKind.Discord) with { WebhookUrl = Webhook, Token = "x" }))
+        {
+            await SetupTests.AssertProblemAsync(discordWithToken, HttpStatusCode.BadRequest, "notifications.webhook_invalid");
+        }
+
+        foreach (var id in new[] { telegram.Id, matrix.Id })
+        {
+            using var deleted = await admin.DeleteAsync($"/api/v1/notifications/channels/{id}");
+            Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
+        }
+    }
+
+    [DatabaseFact]
     public async Task TheSmtpPasswordGoesInButNeverComesOut()
     {
         using var admin = await factory.CreateAdminClientAsync();

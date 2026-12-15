@@ -147,6 +147,38 @@ describe('notifications page', () => {
       language: 'en',
       webhookUrl: null,
       recipients: ['ops@example.com', 'oncall@example.com'],
+      token: null,
+      chat: null,
+    });
+  });
+
+  it('creates a Telegram channel with its token and chat', async () => {
+    let created: Schemas['NotificationChannelRequest'] | undefined;
+    api({
+      'POST /api/v1/notifications/channels': async (request) => {
+        created = (await request.json()) as Schemas['NotificationChannelRequest'];
+        return json({ ...discord, ...created, id: 'tg', kind: 'telegram', webhook: null, target: '-100123' }, 201);
+      },
+    });
+    const user = userEvent.setup();
+    renderAt('/admin/notifications');
+
+    await user.click(await screen.findByRole('button', { name: 'Add channel' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add channel' });
+    await user.type(within(dialog).getByLabelText('Name'), 'Phones');
+    await user.selectOptions(within(dialog).getByLabelText('Type'), 'telegram');
+    expect(within(dialog).queryByLabelText('Discord webhook URL')).not.toBeInTheDocument();
+    await user.type(within(dialog).getByLabelText('Bot token'), ' 123456789:secret ');
+    await user.type(within(dialog).getByLabelText('Chat id or @channel'), '-100123');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(created).toMatchObject({
+      kind: 'telegram',
+      webhookUrl: null,
+      token: '123456789:secret',
+      chat: '-100123',
+      recipients: null,
     });
   });
 

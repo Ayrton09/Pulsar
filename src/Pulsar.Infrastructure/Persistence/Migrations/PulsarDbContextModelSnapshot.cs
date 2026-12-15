@@ -19,7 +19,7 @@ namespace Pulsar.Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.15")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -1580,9 +1580,9 @@ namespace Pulsar.Infrastructure.Persistence.Migrations
 
                     b.ToTable("notification_channels", null, t =>
                         {
-                            t.HasCheckConstraint("ck_notification_channels_kind", "kind IN ('discord', 'email')");
+                            t.HasCheckConstraint("ck_notification_channels_kind", "kind IN ('discord', 'email', 'gotify', 'matrix', 'ntfy', 'slack', 'telegram', 'webhook')");
 
-                            t.HasCheckConstraint("ck_notification_channels_target", "(kind = 'discord' AND webhook_url_protected IS NOT NULL) OR (kind = 'email' AND cardinality(recipients) > 0)");
+                            t.HasCheckConstraint("ck_notification_channels_target", "(kind = 'email' AND cardinality(recipients) > 0) OR (kind <> 'email' AND webhook_url_protected IS NOT NULL)");
                         });
                 });
 

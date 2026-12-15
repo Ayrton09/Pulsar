@@ -849,7 +849,8 @@
       "smtp_user_invalid": "Ese nombre de usuario no es válido.",
       "smtp_credentials_need_tls": "Iniciar sesión necesita STARTTLS o TLS: sin cifrado la contraseña viajaría en claro (salvo a un servidor en esta misma máquina).",
       "from_invalid": "El remitente es una dirección de email válida y un nombre corto opcional.",
-      "email_not_configured": "El email está apagado: primero configurá el servidor SMTP."
+      "email_not_configured": "El email está apagado: primero configurá el servidor SMTP.",
+      "target_invalid": "Falta la dirección, el token o el chat, o no es válido para este tipo: ntfy, Gotify, Matrix y los webhooks aceptan una dirección https pública en el puerto 443 (no esta máquina ni su red), y un tema de ntfy sin token necesita 16 caracteres o más."
     },
     "backup_storage": {
       "not_found": "Ese almacenamiento de backups no existe.",
@@ -2374,7 +2375,13 @@
     "kind": "Tipo",
     "kinds": {
       "discord": "Discord",
-      "email": "Email"
+      "email": "Email",
+      "slack": "Slack",
+      "telegram": "Telegram",
+      "ntfy": "ntfy",
+      "gotify": "Gotify",
+      "matrix": "Matrix",
+      "webhook": "Webhook (JSON)"
     },
     "events": "Eventos",
     "eventNames": {
@@ -2448,7 +2455,35 @@
       "failed": "Falló"
     },
     "attempts": "Intentos",
-    "nextTry": "Próximo intento {{when}}"
+    "nextTry": "Próximo intento {{when}}",
+    "targetUrl": {
+      "slack": "URL del webhook de Slack",
+      "ntfy": "Dirección del tema",
+      "gotify": "Servidor de Gotify",
+      "matrix": "Servidor (homeserver)",
+      "webhook": "Dirección"
+    },
+    "targetToken": {
+      "telegram": "Token del bot",
+      "ntfy": "Token de acceso (opcional)",
+      "gotify": "Token de la aplicación",
+      "matrix": "Token de acceso",
+      "webhook": "Secreto de firma (opcional, 16 caracteres o más)"
+    },
+    "targetChat": {
+      "telegram": "Id del chat o @canal",
+      "matrix": "Id de la sala"
+    },
+    "targetHint": {
+      "slack": "En Slack: una app con Incoming Webhooks → Add New Webhook → copiá la URL.",
+      "telegram": "Creá un bot con @BotFather, sumalo al chat y usá el id del chat (los grupos empiezan con -100) o el @canal.",
+      "ntfy": "Un tema en ntfy.sh o en tu propio servidor ntfy público; sin token de acceso usá un nombre largo al azar (16 caracteres o más), porque cualquiera que lo adivine puede leerlo.",
+      "gotify": "La dirección del servidor; creá una aplicación en Gotify para tener su token.",
+      "matrix": "El token de acceso de una cuenta bot y el id de la sala (Ajustes de la sala → Avanzado), no su alias.",
+      "webhook": "Pulsar manda el mensaje como JSON; con un secreto lo firma (X-Pulsar-Signature: HMAC sha256 de timestamp.cuerpo)."
+    },
+    "targetKeep": "Dejalos vacíos para mantener el destino actual ({{target}}); para cambiarlo, completalos todos.",
+    "publicOnly": "El panel solo envía a direcciones HTTPS públicas, nunca a esta máquina ni a su red local."
   },
   "storage": {
     "title": "Almacenamiento de backups",

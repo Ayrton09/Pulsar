@@ -8,6 +8,24 @@ public enum NotificationKind
     /// <summary>A Discord channel webhook.</summary>
     Discord,
     Email,
+
+    /// <summary>A Slack incoming webhook (Pulsar 1.1.9).</summary>
+    Slack,
+
+    /// <summary>A Telegram bot posting to a chat (Pulsar 1.1.9).</summary>
+    Telegram,
+
+    /// <summary>A topic on ntfy.sh or a public ntfy server (Pulsar 1.1.9).</summary>
+    Ntfy,
+
+    /// <summary>A public Gotify server (Pulsar 1.1.9).</summary>
+    Gotify,
+
+    /// <summary>A Matrix room, through a bot account's access token (Pulsar 1.1.9).</summary>
+    Matrix,
+
+    /// <summary>JSON posted to an address of the administrator's choice, optionally signed (Pulsar 1.1.9).</summary>
+    Webhook,
 }
 
 /// <summary>What a channel can be told about (docs/architecture/02, "Notifications").</summary>
@@ -51,9 +69,10 @@ public enum NotificationEvent
 }
 
 /// <summary>
-/// Where notifications go: a Discord webhook or email addresses, the events it wants, optionally only for some servers,
-/// in one of the panel's languages. A Discord webhook URL is a secret (whoever has it can post to the channel): the
-/// application encrypts it before it reaches the channel.
+/// Where notifications go: a Discord webhook, email addresses or another chat or push service (<see cref="NotificationTarget"/>),
+/// the events it wants, optionally only for some servers, in one of the panel's languages. A Discord webhook URL, and
+/// any other target, is a secret (whoever has it can post to the channel): the application encrypts it before it
+/// reaches the channel.
 /// </summary>
 public sealed class NotificationChannel
 {
@@ -103,7 +122,10 @@ public sealed class NotificationChannel
     /// <summary>One of <see cref="Languages"/> (Portuguese is Brazil's, Chinese is Simplified).</summary>
     public string Language { get; private set; }
 
-    /// <summary>The Discord webhook URL, encrypted (Discord channels only).</summary>
+    /// <summary>
+    /// The channel's target, encrypted: a Discord channel's webhook URL, or another kind's <see cref="NotificationTarget"/>
+    /// as JSON; null for email (the column keeps its name from before 1.1.9).
+    /// </summary>
     public byte[]? WebhookUrlProtected { get; private set; }
 
     /// <summary>Email addresses (email channels only).</summary>
@@ -152,7 +174,7 @@ public sealed class NotificationChannel
     public static Result<NotificationChannel> Create(NotificationKind kind, string name, IEnumerable<NotificationEvent> events,
         IEnumerable<Guid>? serverIds, string language, bool enabled, byte[]? webhookUrlProtected, IEnumerable<string>? recipients, DateTimeOffset now)
     {
-        if (kind == NotificationKind.Discord && webhookUrlProtected is null)
+        if (kind != NotificationKind.Email && webhookUrlProtected is null)
         {
             return NotificationErrors.WebhookInvalid;
         }
@@ -162,7 +184,7 @@ public sealed class NotificationChannel
         return set.IsSuccess ? channel : set.Error!;
     }
 
-    /// <summary>Replaces the channel's settings; a null <paramref name="webhookUrlProtected"/> keeps the current webhook.</summary>
+    /// <summary>Replaces the channel's settings; a null <paramref name="webhookUrlProtected"/> keeps the current target.</summary>
     public Result Change(string name, IEnumerable<NotificationEvent> events, IEnumerable<Guid>? serverIds, string language, bool enabled,
         byte[]? webhookUrlProtected, IEnumerable<string>? recipients, DateTimeOffset now)
     {
@@ -210,7 +232,7 @@ public sealed class NotificationChannel
         Language = language;
         IsEnabled = enabled;
         Recipients = addresses;
-        if (Kind == NotificationKind.Discord && webhookUrlProtected is not null)
+        if (Kind != NotificationKind.Email && webhookUrlProtected is not null)
         {
             WebhookUrlProtected = webhookUrlProtected;
         }

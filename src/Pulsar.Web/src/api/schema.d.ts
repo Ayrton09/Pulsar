@@ -17856,6 +17856,8 @@ export interface components {
             language: string;
             webhookUrl: null | string;
             recipients: null | string[];
+            token?: null | string;
+            chat?: null | string;
         };
         NotificationChannelView: {
             /** Format: uuid */
@@ -17872,6 +17874,7 @@ export interface components {
             createdAt: string;
             /** Format: date-time */
             updatedAt: string;
+            target?: null | string;
         };
         NotificationDeliveryList: {
             deliveries: components["schemas"]["NotificationDeliveryView"][];
@@ -17898,7 +17901,7 @@ export interface components {
         /** @enum {unknown} */
         NotificationEvent: "serverCrashed" | "serverStartFailed" | "backupFailed" | "scheduledTaskFailed" | "nodeOffline" | "nodeDiskLow" | "gameUpdateAvailable" | "gameUpdateFailed" | "publicIpCertificate" | "resourceHigh";
         /** @enum {unknown} */
-        NotificationKind: "discord" | "email";
+        NotificationKind: "discord" | "email" | "slack" | "telegram" | "ntfy" | "gotify" | "matrix" | "webhook";
         NotificationSettingsRequest: {
             panelUrl: null | string;
             /** Format: int32 */

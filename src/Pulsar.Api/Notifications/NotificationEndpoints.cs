@@ -8,7 +8,13 @@ using Pulsar.Domain.Notifications;
 
 namespace Pulsar.Api.Notifications;
 
-/// <param name="WebhookUrl">Discord channels: the webhook address. On an update, leave it out to keep the current one.</param>
+/// <param name="WebhookUrl">
+/// Discord, Slack: the webhook address; ntfy: the topic's address; Gotify, Matrix: the server; webhook: the address
+/// posted to. On an update, leave it, <paramref name="Token"/> and <paramref name="Chat"/> out to keep the current
+/// target; giving any replaces it whole.
+/// </param>
+/// <param name="Token">Telegram: the bot token; Gotify: the application token; Matrix: the access token; ntfy: an optional access token; webhook: an optional signing secret.</param>
+/// <param name="Chat">Telegram: the chat id or @channel; Matrix: the room id.</param>
 /// <param name="Recipients">Email channels: 1 to 10 addresses.</param>
 /// <param name="ServerIds">Server events only for these servers; null for every server.</param>
 public sealed record NotificationChannelRequest(
@@ -19,9 +25,19 @@ public sealed record NotificationChannelRequest(
     IReadOnlyList<Guid>? ServerIds,
     [property: Required, StringLength(8)] string Language,
     [property: StringLength(512)] string? WebhookUrl,
-    IReadOnlyList<string>? Recipients)
+    IReadOnlyList<string>? Recipients,
+    [property: StringLength(512)] string? Token = null,
+    [property: StringLength(300)] string? Chat = null)
 {
-    internal NotificationChannelDefinition ToDefinition() => new(Name, Kind, Enabled, Events, ServerIds, Language, WebhookUrl, Recipients);
+    internal NotificationChannelDefinition ToDefinition() => new(Name, Kind, Enabled, Events, ServerIds, Language, WebhookUrl, Recipients, Token, Chat);
+
+    // Secrets: they must never reach a log through ToString.
+    private bool PrintMembers(System.Text.StringBuilder builder)
+    {
+        builder.Append(System.Globalization.CultureInfo.InvariantCulture,
+            $"Name = {Name}, Kind = {Kind}, Enabled = {Enabled}, WebhookUrl = {(WebhookUrl is null ? "null" : "***")}, Token = {(Token is null ? "null" : "***")}, Chat = {Chat ?? "null"}");
+        return true;
+    }
 }
 
 /// <param name="PanelUrl">How users reach the panel, for links in messages.</param>
@@ -46,6 +62,14 @@ public sealed record NotificationSettingsRequest(
 {
     internal NotificationSettingsDefinition ToDefinition() => new(PanelUrl, DiskLowPercent, NodeOfflineMinutes, SmtpHost, SmtpPort, SmtpSecurity,
         SmtpUserName, SmtpPassword, ClearSmtpPassword, FromAddress, FromName, CpuHighPercent, MemoryHighPercent, ResourceHighMinutes);
+
+    // The SMTP password is a secret: it must never reach a log through ToString.
+    private bool PrintMembers(System.Text.StringBuilder builder)
+    {
+        builder.Append(System.Globalization.CultureInfo.InvariantCulture,
+            $"PanelUrl = {PanelUrl ?? "null"}, SmtpHost = {SmtpHost ?? "null"}, SmtpPort = {SmtpPort}, SmtpUserName = {SmtpUserName ?? "null"}, SmtpPassword = {(SmtpPassword is null ? "null" : "***")}");
+        return true;
+    }
 }
 
 /// <summary>

@@ -849,7 +849,8 @@
       "smtp_user_invalid": "该用户名无效。",
       "smtp_credentials_need_tls": "登录需要 STARTTLS 或 TLS：不加密的话密码将以明文传输（本机上的服务器除外）。",
       "from_invalid": "发件人应为一个有效的电子邮件地址，可附带一个简短的名称。",
-      "email_not_configured": "电子邮件已关闭：请先在设置中配置 SMTP 服务器。"
+      "email_not_configured": "电子邮件已关闭：请先在设置中配置 SMTP 服务器。",
+      "target_invalid": "地址、令牌或聊天缺失，或对该类型无效：ntfy、Gotify、Matrix 和 Webhook 只接受端口 443 上的公开 https 地址（不能是本机或其网络），没有令牌的 ntfy 主题至少需要 16 个字符。"
     },
     "backup_storage": {
       "not_found": "该备份存储不存在。",
@@ -2374,7 +2375,13 @@
     "kind": "类型",
     "kinds": {
       "discord": "Discord",
-      "email": "电子邮件"
+      "email": "电子邮件",
+      "slack": "Slack",
+      "telegram": "Telegram",
+      "ntfy": "ntfy",
+      "gotify": "Gotify",
+      "matrix": "Matrix",
+      "webhook": "Webhook (JSON)"
     },
     "events": "事件",
     "eventNames": {
@@ -2448,7 +2455,35 @@
       "failed": "失败"
     },
     "attempts": "尝试次数",
-    "nextTry": "下次尝试 {{when}}"
+    "nextTry": "下次尝试 {{when}}",
+    "targetUrl": {
+      "slack": "Slack Webhook URL",
+      "ntfy": "主题地址",
+      "gotify": "Gotify 服务器",
+      "matrix": "主服务器",
+      "webhook": "地址"
+    },
+    "targetToken": {
+      "telegram": "机器人令牌",
+      "ntfy": "访问令牌（可选）",
+      "gotify": "应用令牌",
+      "matrix": "访问令牌",
+      "webhook": "签名密钥（可选，至少 16 个字符）"
+    },
+    "targetChat": {
+      "telegram": "聊天 ID 或 @频道",
+      "matrix": "房间 ID"
+    },
+    "targetHint": {
+      "slack": "在 Slack 中：启用 Incoming Webhooks 的应用 → Add New Webhook → 复制 URL。",
+      "telegram": "用 @BotFather 创建机器人，把它加入聊天，然后使用聊天 ID（群组以 -100 开头）或 @频道。",
+      "ntfy": "ntfy.sh 或你自己的公开 ntfy 服务器上的主题；没有访问令牌时请使用较长的随机名称（至少 16 个字符），因为猜到它的人都能读取。",
+      "gotify": "服务器地址；在 Gotify 中创建一个应用以获得令牌。",
+      "matrix": "机器人账号的访问令牌和房间 ID（房间设置 → 高级），不是别名。",
+      "webhook": "Pulsar 以 JSON 发送消息；设置密钥后会签名（X-Pulsar-Signature：timestamp.正文的 HMAC sha256）。"
+    },
+    "targetKeep": "留空以保留当前目标（{{target}}）；要更改，请全部填写。",
+    "publicOnly": "面板只发送到公开的 HTTPS 地址，绝不会发送到本机或其局域网。"
   },
   "storage": {
     "title": "备份存储",

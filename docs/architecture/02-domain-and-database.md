@@ -21,7 +21,7 @@
 | Game databases | **DatabaseHost**, ServerDatabase | MySQL/MariaDB (and, 1.0.37, PostgreSQL: `engine`, fixed when added) servers the panel creates databases on, and each server's databases (Phase 13). Game data never touches Pulsar's database. |
 | Scheduling | **ScheduledTask**, ScheduledTaskRun, **ServerSequence** | Typed action + cron + IANA time zone; sequences of steps the panel moves on (1.0.9). |
 | Game updates | **GameUpdateWatch** | How a server follows its game's updates and what the last check found (1.0.9), and the newer versions of its game's template (1.0.10). |
-| Notifications | **NotificationChannel**, NotificationSettings, NotificationDelivery | Where messages go (Discord webhook, email), the SMTP server, and an outbox of messages with their attempts (Phase 10). |
+| Notifications | **NotificationChannel**, NotificationSettings, NotificationDelivery | Where messages go (Discord webhook, email; Slack, Telegram, Matrix, ntfy, Gotify or a webhook since 1.1.9), the SMTP server, and an outbox of messages with their attempts (Phase 10). |
 | Audit | **AuditEntry** | Append-only, no foreign keys (survives deletions). |
 | Metric history | ServerMetricBucket, NodeMetricBucket | Usage per minute and per hour, written by the panel from the samples agents send (Phase 13). |
 | Settings | SystemSetting, PanelSigningKey | Configuration and the panel's signing key. |
@@ -781,16 +781,16 @@ CREATE TABLE game_update_watches (
 CREATE TABLE notification_channels (
     id                    uuid PRIMARY KEY,
     name                  varchar(64) NOT NULL,
-    kind                  text NOT NULL CHECK (kind IN ('discord','email')),
+    kind                  text NOT NULL CHECK (kind IN ('discord','email','slack','telegram','ntfy','gotify','matrix','webhook')),  -- the others since 1.1.9
     is_enabled            boolean NOT NULL,
     events                text[] NOT NULL,          -- server_crashed, server_start_failed, backup_failed, scheduled_task_failed, node_offline, node_disk_low, resource_high (1.0.18)
     server_ids            uuid[],                   -- server events only for these; NULL = every server
     language              varchar(8) NOT NULL,      -- en | es | pt | fr | it | de | ja | ko | zh
-    webhook_url_protected bytea,                    -- Discord: the webhook URL, Data Protection
+    webhook_url_protected bytea,                    -- Discord: the webhook URL; other kinds (1.1.9): the target as JSON; Data Protection
     recipients            text[] NOT NULL,          -- email: 1..10 addresses
     created_at            timestamptz NOT NULL,
     updated_at            timestamptz NOT NULL,
-    CHECK ((kind = 'discord' AND webhook_url_protected IS NOT NULL) OR (kind = 'email' AND cardinality(recipients) > 0))
+    CHECK ((kind = 'email' AND cardinality(recipients) > 0) OR (kind <> 'email' AND webhook_url_protected IS NOT NULL))
 );
 
 CREATE TABLE notification_settings (            -- one row (id = 1)

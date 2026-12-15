@@ -26,6 +26,32 @@ import {
   type SmtpSecurity,
 } from './api';
 
+const notificationKinds: NotificationKind[] = [
+  'discord',
+  'slack',
+  'telegram',
+  'matrix',
+  'ntfy',
+  'gotify',
+  'webhook',
+  'email',
+];
+
+type TargetKind = Exclude<NotificationKind, 'discord' | 'email'>;
+
+/** What each chat or push kind asks for: an address (its placeholder), a token, a chat or room. */
+const targetFields: Record<
+  TargetKind,
+  { url: string | null; token: 'required' | 'optional' | 'none'; chat: boolean; chosenHost: boolean }
+> = {
+  slack: { url: 'https://hooks.slack.com/services/…', token: 'none', chat: false, chosenHost: false },
+  telegram: { url: null, token: 'required', chat: true, chosenHost: false },
+  ntfy: { url: 'https://ntfy.sh/…', token: 'optional', chat: false, chosenHost: true },
+  gotify: { url: 'https://gotify.example.com', token: 'required', chat: false, chosenHost: true },
+  matrix: { url: 'https://matrix.example.org', token: 'required', chat: true, chosenHost: true },
+  webhook: { url: 'https://example.com/pulsar', token: 'optional', chat: false, chosenHost: true },
+};
+
 /** Notification channels, settings and recent messages (docs/architecture/07, "Notifications"); settings managers only. */
 export function NotificationsPage() {
   const { t } = useTranslation();
@@ -87,7 +113,9 @@ export function NotificationsPage() {
                     <p className="mt-0.5 text-xs text-muted">
                       {channel.kind === 'discord'
                         ? t('notifications.webhook', { id: channel.webhook ?? '?' })
-                        : channel.recipients.join(', ')}
+                        : channel.kind === 'email'
+                          ? channel.recipients.join(', ')
+                          : (channel.target ?? '?')}
                       {' · '}
                       {languageNames[channel.language as SupportedLanguage] ?? channel.language}
                     </p>
@@ -437,6 +465,9 @@ function ChannelDialog({
   const [name, setName] = useState(channel?.name ?? '');
   const [kind, setKind] = useState<NotificationKind>(channel?.kind ?? 'discord');
   const [webhookUrl, setWebhookUrl] = useState('');
+  const [token, setToken] = useState('');
+  const [chat, setChat] = useState('');
+  const fields = kind === 'discord' || kind === 'email' ? null : targetFields[kind];
   const [recipients, setRecipients] = useState((channel?.recipients ?? []).join('\n'));
   const [events, setEvents] = useState<Set<NotificationEvent>>(
     new Set(channel?.events ?? ['serverCrashed', 'serverStartFailed', 'backupFailed', 'nodeOffline']),
@@ -468,7 +499,9 @@ function ChannelDialog({
       events: notificationEvents.filter((e) => events.has(e)),
       serverIds: someServers ? [...serverIds] : null,
       language,
-      webhookUrl: kind === 'discord' ? webhookUrl.trim() || null : null,
+      webhookUrl: kind === 'discord' || fields?.url ? webhookUrl.trim() || null : null,
+      token: fields && fields.token !== 'none' ? token.trim() || null : null,
+      chat: fields?.chat ? chat.trim() || null : null,
       recipients:
         kind === 'email'
           ? recipients
@@ -499,8 +532,11 @@ function ChannelDialog({
           <Field label={t('notifications.kind')}>
             {(control) => (
               <Select {...control} value={kind} onChange={(e) => setKind(e.target.value as NotificationKind)}>
-                <option value="discord">{t('notifications.kinds.discord')}</option>
-                <option value="email">{t('notifications.kinds.email')}</option>
+                {notificationKinds.map((k) => (
+                  <option key={k} value={k}>
+                    {t(`notifications.kinds.${k}`)}
+                  </option>
+                ))}
               </Select>
             )}
           </Field>
@@ -523,6 +559,56 @@ function ChannelDialog({
               />
             )}
           </Field>
+        ) : fields ? (
+          <>
+            {channel && (
+              <p className="text-sm text-muted">{t('notifications.targetKeep', { target: channel.target ?? '?' })}</p>
+            )}
+            {fields.url && (
+              <Field label={t(`notifications.targetUrl.${kind}`)} hint={t(`notifications.targetHint.${kind}`)}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    type="url"
+                    autoComplete="off"
+                    placeholder={fields.url ?? undefined}
+                    value={webhookUrl}
+                    onChange={(e) => setWebhookUrl(e.target.value)}
+                  />
+                )}
+              </Field>
+            )}
+            {fields.token !== 'none' && (
+              <Field
+                label={t(`notifications.targetToken.${kind}`)}
+                hint={!fields.url ? t(`notifications.targetHint.${kind}`) : undefined}
+              >
+                {(control) => (
+                  <Input
+                    {...control}
+                    type="password"
+                    autoComplete="new-password"
+                    value={token}
+                    onChange={(e) => setToken(e.target.value)}
+                  />
+                )}
+              </Field>
+            )}
+            {fields.chat && (
+              <Field label={t(`notifications.targetChat.${kind}`)}>
+                {(control) => (
+                  <Input
+                    {...control}
+                    autoComplete="off"
+                    placeholder={kind === 'matrix' ? '!abc123:example.org' : '-1001234567890'}
+                    value={chat}
+                    onChange={(e) => setChat(e.target.value)}
+                  />
+                )}
+              </Field>
+            )}
+            {fields.chosenHost && <p className="text-xs text-muted">{t('notifications.publicOnly')}</p>}
+          </>
         ) : (
           <>
             <Field label={t('notifications.recipients')} hint={t('notifications.recipientsHint')}>
