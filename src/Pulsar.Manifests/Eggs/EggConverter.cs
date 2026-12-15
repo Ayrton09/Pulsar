@@ -44,6 +44,7 @@ public static class EggNotes
     public const string NoAllowedValue = "no_allowed_value";
     public const string ListRuleIgnored = "list_rule_ignored";
     public const string LengthTooLong = "length_too_long";
+    public const string LengthCapped = "length_capped";
     public const string PortMoved = "port_moved";
     public const string FileSkipped = "file_skipped";
     public const string EntrySkipped = "entry_skipped";
@@ -73,7 +74,11 @@ public static partial class EggConverter
         "STEAM_PASS", "STEAM_AUTH", "INSTALL_FLAGS", "EXTRA_FLAGS", "WINETRICKS_RUN", "INSTALL_LOG", "VALIDATE", "STARTUP",
     };
 
-    private const int MaxStringLength = 128;
+    /// <summary>The longest text a manifest's variable holds (maxLength): a text the egg leaves unbounded gets it.</summary>
+    private const int MaxManifestStringLength = 4096;
+
+    /// <summary>A secret text the egg leaves unbounded: as before 1.2.0's wider texts, so console masking stays cheap.</summary>
+    private const int MaxUnboundedSecretLength = 256;
 
     /// <summary>The largest number a JSON reader keeps exactly (2^53 - 1): an egg's larger bounds are cut to it.</summary>
     private const decimal LargestNumber = 9_007_199_254_740_991m;
@@ -482,8 +487,44 @@ public static partial class EggConverter
                 return; // nothing was said
             }
 
+            // Only a plain number: what the parsers would also take (a NUL after it, a sign twice) is noted, never read.
+            if (!DecimalNumber().IsMatch(written))
+            {
+                unreadable = true;
+                return;
+            }
+
             if (decimal.TryParse(written, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n))
             {
+                // More digits than a decimal keeps ("1.00000000000000000000000000001"): rounded the wrong way it would let
+                // in what the egg keeps out (1), so it moves inward by the decimal's last digit, never outward.
+                var exact = CompareExact(written, n.ToString(CultureInfo.InvariantCulture));
+                try
+                {
+                    if (lower && exact > 0)
+                    {
+                        n += new decimal(1, 0, 0, false, n.Scale);
+                    }
+                    else if (!lower && exact < 0)
+                    {
+                        n -= new decimal(1, 0, 0, false, n.Scale);
+                    }
+                }
+                catch (OverflowException)
+                {
+                    // Beyond a decimal's last value: no number a decimal holds meets it, as with a bound that long.
+                    if (lower)
+                    {
+                        hugeMin = DecimalLimit + 1;
+                    }
+                    else
+                    {
+                        hugeMax = -(DecimalLimit + 1);
+                    }
+
+                    return;
+                }
+
                 if (lower)
                 {
                     min = Tighter(min, n, Math.Max);
@@ -589,6 +630,28 @@ public static partial class EggConverter
         return (!rules.Boolean || value is "true" or "false" or "1" or "0")
             && (!rules.AlphaNum || value.All(char.IsAsciiLetterOrDigit))
             && (!rules.AlphaDash || value.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'));
+    }
+
+    /// <summary>
+    /// Compares two plain decimal numbers written as text ("-12.50", "0.000...1") exactly, whatever their number of digits:
+    /// above zero when <paramref name="left"/> is the larger.
+    /// </summary>
+    private static int CompareExact(string left, string right)
+    {
+        var (a, aScale) = Digits(left);
+        var (b, bScale) = Digits(right);
+        var scale = Math.Max(aScale, bScale);
+        return (a * BigInteger.Pow(10, scale - aScale)).CompareTo(b * BigInteger.Pow(10, scale - bScale));
+
+        static (BigInteger Value, int Scale) Digits(string text)
+        {
+            var point = text.IndexOf('.', StringComparison.Ordinal);
+            var fraction = point < 0 ? "" : text[(point + 1)..].TrimEnd('0');
+            var whole = point < 0 ? text : text[..point];
+            var sign = whole.StartsWith('-') ? -1 : 1;
+            var digits = whole.TrimStart('+', '-') + fraction;
+            return (sign * BigInteger.Parse(digits.Length == 0 ? "0" : digits, NumberStyles.None, CultureInfo.InvariantCulture), fraction.Length);
+        }
     }
 
     /// <summary>
@@ -706,13 +769,14 @@ public static partial class EggConverter
             // A number needs a range: the egg's, or one wide enough for its default; kept within what a JSON number holds exactly.
             // A bound the egg left out is at the usual distance from the one it gave: a lone "max:-5" does not admit 0.
             var wanted = (Min: rules.Min ?? Math.Min(0, given), Max: rules.Max ?? Math.Max(1_000_000_000, given));
+            // Never beyond a decimal: a bound that far is already beyond what a JSON number holds (an empty range below).
             if (rules.Min is null && rules.Max is { } givenMax && wanted.Min > givenMax)
             {
-                wanted.Min = givenMax - 1_000_000_000;
+                wanted.Min = givenMax < -LargestNumber ? givenMax : givenMax - 1_000_000_000;
             }
             else if (rules.Max is null && rules.Min is { } givenMin && wanted.Max < givenMin)
             {
-                wanted.Max = givenMin + 1_000_000_000;
+                wanted.Max = givenMin > LargestNumber ? givenMin : givenMin + 1_000_000_000;
             }
 
             if (wanted.Min > LargestNumber || wanted.Max < -LargestNumber)
@@ -754,25 +818,35 @@ public static partial class EggConverter
         }
         else
         {
-            var givenLength = rules.Max is { } m && m >= 1 && m <= 4096 && m % 1 == 0;
-            var length = givenLength ? (int)rules.Max!.Value : MaxStringLength;
-            // A text's size is its length. A manifest string has no minimum of its own: it goes in the pattern's repetition
-            // ("{4,}"; the maximum is maxLength), so a value shorter than the egg allows is refused like a longer one.
-            var shortest = rules.Min is { } lowest && lowest > 1 ? (int)Math.Min(Math.Ceiling(lowest), 4097) : 1;
-            if (shortest > MaxMinimumLength && shortest <= 4096 && !(givenLength && shortest > length) && rules.HugeMin is null)
+            // A text's size is its length: the egg's longest (a fraction rounds down; none: as long as Pulsar keeps, 4,096) and
+            // shortest (a fraction rounds up). A manifest string has no minimum of its own: it goes in the pattern's
+            // repetition ("{4,}"; the maximum is maxLength), so a value shorter than the egg allows is refused like a longer one.
+            // A huge maximum counts only below zero, or when no ordinary one is given (the stricter of two wins).
+            long? longest = rules.HugeMax is { Sign: < 0 } ? -1
+                : rules.Max is { } m ? (m < 1 ? -1 : m >= 1_000_000 ? long.MaxValue : (long)Math.Floor(m))
+                : rules.HugeMax is not null ? long.MaxValue : null;
+            long shortest = rules.HugeMin is { Sign: > 0 } ? long.MaxValue
+                : rules.Min is { } lowest && lowest > 1 ? (lowest >= 1_000_000 ? long.MaxValue : (long)Math.Ceiling(lowest)) : 1;
+            if (longest is < 1 || (longest is { } most && shortest > most))
+            {
+                notes.Add(new EggNote(EggNotes.EmptyRange, key)); // no length satisfies the egg's minimum and maximum
+                return null;
+            }
+
+            if (shortest > MaxMinimumLength)
             {
                 // A pattern of that many repetitions is more than Pulsar's regular expressions take: left out, said so.
                 notes.Add(new EggNote(EggNotes.LengthTooLong, key));
                 return null;
             }
 
-            if (shortest > 4096 || (givenLength && shortest > length) || rules.HugeMin is { Sign: > 0 } || rules.HugeMax is { Sign: < 0 })
+            if (longest > MaxManifestStringLength)
             {
-                notes.Add(new EggNote(EggNotes.EmptyRange, key)); // no length satisfies the egg's minimum and maximum
-                return null;
+                notes.Add(new EggNote(EggNotes.LengthCapped, key)); // the egg allows longer: Pulsar keeps up to 4,096
             }
 
-            length = Math.Max(length, shortest);
+            // A secret the egg gives no maximum stays short: the agent masks each one in every line the game prints.
+            var length = (int)Math.Min(longest ?? (secret ? MaxUnboundedSecretLength : MaxManifestStringLength), MaxManifestStringLength);
             var repeat = shortest > 1 ? $"{{{shortest},}}" : "+";
             definition["type"] = "string";
             definition["maxLength"] = length;

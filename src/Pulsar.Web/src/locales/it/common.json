@@ -1822,7 +1822,8 @@
         "extra_arguments_locked": "L'egg non lasciava agli utenti cambiare i suoi argomenti liberi; Pulsar li omette (i suoi argomenti extra li cambia chi può modificare l'avvio):",
         "literal_credential": "La riga di comando dell'egg scrive una password o un token in chiaro; spostalo in una variabile segreta:",
         "hidden_variable": "Nascosta agli utenti nell'egg, quindi è segreta e senza il valore dell'egg; impostala quando crei un server:",
-        "length_too_long": "La lunghezza minima che l'egg chiede per questo testo supera quella che Pulsar mantiene (1.000 caratteri), quindi è stato escluso; una riga di avvio che lo usa non può essere convertita:"
+        "length_too_long": "La lunghezza minima che l'egg chiede per questo testo supera quella che Pulsar mantiene (1.000 caratteri), quindi è stato escluso; una riga di avvio che lo usa non può essere convertita:",
+        "length_capped": "L'egg permette a questo testo di essere più lungo di quanto Pulsar mantiene (4.096 caratteri); i valori più lunghi vengono rifiutati:"
       }
     }
   },

@@ -1822,7 +1822,8 @@
         "extra_arguments_locked": "El egg no dejaba a los usuarios tocar sus argumentos libres; Pulsar los deja afuera (sus argumentos extra los cambia quien pueda editar el arranque):",
         "literal_credential": "El comando de arranque del egg escribe una contraseña o token en texto plano; pasalo a una variable secreta:",
         "hidden_variable": "Oculta para los usuarios en el egg, así que queda secreta y sin el valor del egg; completala al crear un servidor:",
-        "length_too_long": "El largo mínimo que pide el egg para este texto supera lo que Pulsar conserva (1.000 caracteres), así que quedó afuera; una línea de arranque que lo use no se puede convertir:"
+        "length_too_long": "El largo mínimo que pide el egg para este texto supera lo que Pulsar conserva (1.000 caracteres), así que quedó afuera; una línea de arranque que lo use no se puede convertir:",
+        "length_capped": "El egg permite que este texto sea más largo de lo que Pulsar conserva (4.096 caracteres); los valores más largos se rechazan:"
       }
     }
   },

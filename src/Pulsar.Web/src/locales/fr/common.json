@@ -1822,7 +1822,8 @@
         "extra_arguments_locked": "L'egg empêchait les utilisateurs de changer ses arguments libres ; Pulsar les omet (ses arguments supplémentaires sont modifiables par quiconque peut éditer le démarrage) :",
         "literal_credential": "La ligne de commande de l'egg écrit un mot de passe ou un jeton en clair ; déplacez-le dans une variable secrète :",
         "hidden_variable": "Cachée aux utilisateurs dans l'egg, elle devient secrète sans la valeur de l'egg ; renseignez-la à la création d'un serveur :",
-        "length_too_long": "La longueur minimale que l'egg demande pour ce texte dépasse ce que Pulsar garde (1 000 caractères), il a donc été écarté ; une ligne de démarrage qui l'utilise ne peut pas être convertie :"
+        "length_too_long": "La longueur minimale que l'egg demande pour ce texte dépasse ce que Pulsar garde (1 000 caractères), il a donc été écarté ; une ligne de démarrage qui l'utilise ne peut pas être convertie :",
+        "length_capped": "L'egg permet à ce texte d'être plus long que ce que Pulsar garde (4 096 caractères) ; les valeurs plus longues sont refusées :"
       }
     }
   },

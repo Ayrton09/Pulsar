@@ -637,6 +637,106 @@ public sealed class EggConverterTests
         Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.LengthTooLong, Subject: "motd" });
     }
 
+    /// <summary>
+    /// A text's length range is the egg's (1.2.0 audit): a minimum alone imposes no exact length, a maximum beyond 4,096 is
+    /// cut to it with a note, an impossible one leaves the variable out, and a fractional maximum rounds down.
+    /// </summary>
+    [Theory]
+    [InlineData("required|string|min:200", 201, 199, 4096, null)]
+    [InlineData("required|string|max:5000", 256, 4097, 4096, EggNotes.LengthCapped)]
+    [InlineData("required|string|between:2,4.5", 4, 5, 4, null)]
+    [InlineData("required|string|min:4|max:8", 8, 9, 8, null)]
+    public void ATextKeepsTheEggsLengthRange(string rules, int accepted, int refused, int maxLength, string? note)
+    {
+        var defaultValue = new string('a', accepted);
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "{{defaultValue}}", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(maxLength, rate.MaxLength);
+        Assert.Equal(defaultValue, rate.Default?.GetString());
+        Assert.Null(VariableValues.Check(rate, defaultValue));
+        Assert.NotNull(VariableValues.Check(rate, new string('a', refused)));
+        Assert.Equal(note is not null, conversion.Notes.Any(n => n.Code == note && n.Subject == "rate"));
+    }
+
+    [Theory]
+    [InlineData("required|string|max:0")]
+    [InlineData("required|string|max:0.5")]
+    [InlineData("required|string|min:5|max:4.9")]
+    public void ATextWithNoPossibleLengthIsLeftOut(string rules)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Motd", "env_variable": "MOTD", "default_value": "x", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server", variables));
+        Assert.Empty(manifest.VariableList);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.EmptyRange, Subject: "motd" });
+    }
+
+    [Theory]
+    [InlineData("required|numeric|min:1.00000000000000000000000000001|in:1,2", "2", "1")]
+    [InlineData("required|numeric|max:0.99999999999999999999999999999|in:0,1", "0", "1")]
+    [InlineData("required|numeric|in:1,2|min:1.00000000000000000000000000001", "2", "1")]
+    public void ABoundWithMoreDigitsThanADecimalNeverWidensTheValuesAllowed(string rules, string kept, string refused)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "{{kept}}", "rules": "{{rules}}" }]""";
+        var (manifest, _) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal([kept], rate.Options!.Select(o => o.Value));
+        Assert.NotNull(VariableValues.Check(rate, refused));
+    }
+
+    [Theory]
+    [InlineData("required|string|max:10|max:99999999999999999999999999999999", 10)]
+    [InlineData("required|string|max:99999999999999999999999999999999|max:10", 10)]
+    [InlineData("required|string|between:2,99999999999999999999999999999999|max:10", 10)]
+    public void AHugeMaximumNeverHidesAStricterOne(string rules, int maxLength)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "abcd", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+        Assert.Equal(maxLength, Assert.Single(manifest.VariableList).MaxLength);
+        Assert.DoesNotContain(conversion.Notes, n => n.Code == EggNotes.LengthCapped);
+    }
+
+    [Theory]
+    [InlineData("required|string|max:-5|max:99999999999999999999999999999999", EggNotes.EmptyRange)]
+    [InlineData("required|string|max:-9223372036854775809", EggNotes.EmptyRange)]
+    [InlineData("required|string|max:-79228162514264337593543950335", EggNotes.EmptyRange)]
+    [InlineData("required|string|min:79228162514264337593543950335.4", EggNotes.LengthTooLong)]
+    [InlineData("required|numeric|min:1|max:-79228162514264337593543950335.4", EggNotes.EmptyRange)]
+    [InlineData("required|numeric|min:79228162514264337593543950335", EggNotes.EmptyRange)]
+    [InlineData("required|integer|max:-79228162514264337593543950335", EggNotes.EmptyRange)]
+    public void ABoundAtADecimalsEndLeavesTheVariableOutNotTheEgg(string rules, string code)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Motd", "env_variable": "MOTD", "default_value": "", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server", variables));
+        Assert.Empty(manifest.VariableList);
+        Assert.Contains(conversion.Notes, n => n.Code == code && n.Subject == "motd");
+    }
+
+    [Theory]
+    [InlineData("required|numeric|min:1.00000000000000000000000000001\\u0000")]
+    [InlineData("required|string|min:5.00000000000000000000000000001\\u0000")]
+    [InlineData("required|numeric|min:+-1")]
+    public void ABoundWithAnythingButAPlainNumberIsNotedNotRead(string rules)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "", "rules": "{{rules}}" }]""";
+        var conversion = EggConverter.Convert(Egg("./server", variables));
+        Assert.True(conversion.IsSuccess, conversion.Error);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.BoundIgnored, Subject: "rate" });
+    }
+
+    [Theory]
+    [InlineData("RCON_PASSWORD", "required|string", 256)]
+    [InlineData("RCON_PASSWORD", "required|string|max:1000", 1000)]
+    [InlineData("SERVER_NAME", "required|string", 4096)]
+    public void AnUnboundedSecretStaysShort(string env, string rules, int maxLength)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "{{env}}", "env_variable": "{{env}}", "default_value": "x", "rules": "{{rules}}" }]""";
+        var (manifest, _) = Convert(Egg($"./server -p {{{{{env}}}}}", variables));
+        Assert.Equal(maxLength, Assert.Single(manifest.VariableList).MaxLength);
+    }
+
     [Fact]
     public void ManyAndLongInListsAreIntersectedQuickly()
     {
@@ -717,8 +817,8 @@ public sealed class EggConverterTests
     [InlineData($"required|max:-{Huge}|numeric", EggNotes.EmptyRange)]
     [InlineData($"required|digits:4|min:{Huge}", EggNotes.EmptyRange)]
     [InlineData($"required|min:{Huge}|digits:4", EggNotes.EmptyRange)]
-    [InlineData($"required|string|min:{Huge}", EggNotes.EmptyRange)]
-    [InlineData($"required|min:{Huge}|string", EggNotes.EmptyRange)]
+    [InlineData($"required|string|min:{Huge}", EggNotes.LengthTooLong)] // texts that long exist; Pulsar keeps none
+    [InlineData($"required|min:{Huge}|string", EggNotes.LengthTooLong)]
     [InlineData($"required|string|max:-{Huge}", EggNotes.EmptyRange)]
     [InlineData($"required|integer|in:5,12345678901234567890123456789012|min:{Huge}", EggNotes.NoAllowedValue)]
     [InlineData($"required|min:{Huge}|in:5,12345678901234567890123456789012|integer", EggNotes.NoAllowedValue)]
