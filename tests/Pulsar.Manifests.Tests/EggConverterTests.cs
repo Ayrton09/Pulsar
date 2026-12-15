@@ -676,6 +676,13 @@ public sealed class EggConverterTests
     [InlineData("required|numeric|min:1.00000000000000000000000000001|in:1,2", "2", "1")]
     [InlineData("required|numeric|max:0.99999999999999999999999999999|in:0,1", "0", "1")]
     [InlineData("required|numeric|in:1,2|min:1.00000000000000000000000000001", "2", "1")]
+    [InlineData("required|numeric|max:1|in:1.00000000000000000000000000001,0", "0", "1.00000000000000000000000000001")]
+    [InlineData("required|numeric|in:0,1.00000000000000000000000000001|max:1", "0", "1.00000000000000000000000000001")]
+    [InlineData("required|numeric|min:1|in:0.99999999999999999999999999999,2", "2", "0.99999999999999999999999999999")]
+    [InlineData("required|numeric|min:-1|in:-1.00000000000000000000000000001,-0.5", "-0.5", "-1.00000000000000000000000000001")]
+    [InlineData("required|numeric|max:-1|in:-0.99999999999999999999999999999,-2", "-2", "-0.99999999999999999999999999999")]
+    [InlineData("required|numeric|max:0.1|in:0.1,.1000000000000000000000000000001", "0.1", ".1000000000000000000000000000001")]
+    [InlineData("required|numeric|min:-0.1|in:-0.1,-.1000000000000000000000000000001", "-0.1", "-.1000000000000000000000000000001")]
     public void ABoundWithMoreDigitsThanADecimalNeverWidensTheValuesAllowed(string rules, string kept, string refused)
     {
         var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "{{kept}}", "rules": "{{rules}}" }]""";
@@ -684,6 +691,43 @@ public sealed class EggConverterTests
         var rate = Assert.Single(manifest.VariableList);
         Assert.Equal([kept], rate.Options!.Select(o => o.Value));
         Assert.NotNull(VariableValues.Check(rate, refused));
+    }
+
+    /// <summary>An option equal to a bound stays; one just beyond it, by a digit a decimal cannot hold, goes (1.2.0 audit).</summary>
+    [Theory]
+    [InlineData("required|numeric|max:1|in:1,1.00000000000000000000000000001,0.99999999999999999999999999999", "1,0.99999999999999999999999999999")]
+    [InlineData("required|numeric|min:1|in:1,1.00000000000000000000000000001,0.99999999999999999999999999999", "1,1.00000000000000000000000000001")]
+    public void AnOptionOnABoundStaysAndOneJustBeyondItGoes(string rules, string kept)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "1", "rules": "{{rules}}" }]""";
+        var (manifest, _) = Convert(Egg("./server -rate {{RATE}}", variables));
+        Assert.Equal(kept.Split(','), Assert.Single(manifest.VariableList).Options!.Select(o => o.Value));
+    }
+
+    /// <summary>
+    /// A hidden (so secret) text whose minimum is above the short cap a secret gets is still configurable (1.2.0 audit):
+    /// the cap rises to the minimum, with a note; an explicit maximum is the egg's.
+    /// </summary>
+    [Theory]
+    [InlineData("required|string|min:256", 256, 256, null)]
+    [InlineData("required|string|min:257", 257, 257, EggNotes.SecretLengthMinimum)]
+    [InlineData("required|string|min:300", 300, 300, EggNotes.SecretLengthMinimum)]
+    [InlineData("required|string|min:257|max:300", 257, 300, null)]
+    [InlineData("required|string|min:300|max:300", 300, 300, null)]
+    public void AHiddenTextLongerThanASecretsCapStaysConfigurable(string rules, int shortest, int maxLength, string? note)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "", "user_viewable": false, "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.True(rate.Secret);
+        Assert.Null(rate.Default);
+        Assert.Equal(maxLength, rate.MaxLength);
+        Assert.Null(VariableValues.Check(rate, new string('a', shortest)));
+        Assert.Null(VariableValues.Check(rate, new string('a', maxLength)));
+        Assert.NotNull(VariableValues.Check(rate, new string('a', shortest - 1)));
+        Assert.NotNull(VariableValues.Check(rate, new string('a', maxLength + 1)));
+        Assert.Equal(note is not null, conversion.Notes.Any(n => n.Code == note && n.Subject == "rate"));
     }
 
     [Theory]

@@ -1823,7 +1823,8 @@
         "literal_credential": "Die Befehlszeile des Eggs enthält ein Passwort oder Token im Klartext; verschiebe es in eine geheime Variable:",
         "hidden_variable": "Im Egg vor Nutzern verborgen, daher geheim und ohne den Wert des Eggs; setze sie beim Erstellen eines Servers:",
         "length_too_long": "Die Mindestlänge, die das Egg für diesen Text verlangt, ist größer als das, was Pulsar behält (1.000 Zeichen), daher wurde er weggelassen; eine Startzeile, die ihn nutzt, kann nicht umgewandelt werden:",
-        "length_capped": "Das Egg erlaubt diesen Text länger, als Pulsar behält (4.096 Zeichen); längere Werte werden abgelehnt:"
+        "length_capped": "Das Egg erlaubt diesen Text länger, als Pulsar behält (4.096 Zeichen); längere Werte werden abgelehnt:",
+        "secret_length_minimum": "Das Egg verbirgt diesen Text und gibt ihm eine Mindestlänge, aber kein Maximum; Pulsar hält Geheimnisse kurz, daher werden nur Werte genau dieser Länge akzeptiert:"
       }
     }
   },

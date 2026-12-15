@@ -31,8 +31,24 @@ public sealed partial class WindowsServerFileManagerTests : ServerFileManagerCon
 
     protected override IServerFileManager Files { get; }
 
-    // .NET's recursive delete removes junctions through DeleteVolumeMountPoint, which needs elevation.
-    protected override void DeleteRoot() => WindowsServerProvisioner.DeleteTree(Root);
+    // .NET's recursive delete removes junctions through DeleteVolumeMountPoint, which needs elevation. Retried a few times:
+    // once in many full runs, the server folder was still "not empty" with no entry left to list (1.2.0 audit; cause not
+    // found, not a mapped file, every check above it had passed). The cleanup is not what these tests check.
+    protected override void DeleteRoot()
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            try
+            {
+                WindowsServerProvisioner.DeleteTree(Root);
+                return;
+            }
+            catch (Exception e) when (attempt < 5 && e is IOException or FileManagerException)
+            {
+                Thread.Sleep(200 * attempt);
+            }
+        }
+    }
 
     [WindowsFact]
     public void AJunctionToTheOutsideIsListedButNeverFollowed()

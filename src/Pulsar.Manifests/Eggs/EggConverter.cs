@@ -45,6 +45,9 @@ public static class EggNotes
     public const string ListRuleIgnored = "list_rule_ignored";
     public const string LengthTooLong = "length_too_long";
     public const string LengthCapped = "length_capped";
+
+    /// <summary>A hidden text the egg gives a minimum above a secret's short cap and no maximum: only that exact length is kept.</summary>
+    public const string SecretLengthMinimum = "secret_length_minimum";
     public const string PortMoved = "port_moved";
     public const string FileSkipped = "file_skipped";
     public const string EntrySkipped = "entry_skipped";
@@ -381,7 +384,7 @@ public static partial class EggConverter
         bool DigitsInvalid = false, BigInteger? HugeMin = null, BigInteger? HugeMax = null, bool BoundUnreadable = false);
 
     /// <summary>The largest whole number a decimal holds: a bound beyond it is kept as digits.</summary>
-    private static readonly BigInteger DecimalLimit = new(decimal.MaxValue);
+    private static readonly BigInteger s_decimalLimit = new(decimal.MaxValue);
 
     /// <summary>The most digits a digit-count rule keeps as a pattern (the manifest's string variables hold 256 characters by default).</summary>
     private const int MaxDigits = 256;
@@ -515,11 +518,11 @@ public static partial class EggConverter
                     // Beyond a decimal's last value: no number a decimal holds meets it, as with a bound that long.
                     if (lower)
                     {
-                        hugeMin = DecimalLimit + 1;
+                        hugeMin = s_decimalLimit + 1;
                     }
                     else
                     {
-                        hugeMax = -(DecimalLimit + 1);
+                        hugeMax = -(s_decimalLimit + 1);
                     }
 
                     return;
@@ -549,7 +552,7 @@ public static partial class EggConverter
             var fraction = point >= 0 && written[(point + 1)..].Any(c => c != '0');
             var negative = written[0] == '-';
             var rounded = fraction ? (lower && !negative ? integerPart + 1 : !lower && negative ? integerPart - 1 : integerPart) : integerPart;
-            if (BigInteger.Abs(rounded) <= DecimalLimit)
+            if (BigInteger.Abs(rounded) <= s_decimalLimit)
             {
                 // Long to write (leading zeros) but a decimal's size: an ordinary bound.
                 if (lower)
@@ -663,7 +666,11 @@ public static partial class EggConverter
     {
         if (decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number))
         {
-            return (rules.Min is not { } min || number >= min) && (rules.Max is not { } max || number <= max)
+            // A value with more digits than a decimal keeps ("1.00000000000000000000000000001") is compared as written, never
+            // rounded first: rounded, it would meet a bound it is beyond (max:1).
+            var plain = ListedNumber().IsMatch(value);
+            return (rules.Min is not { } min || (plain ? CompareExact(value, min.ToString(CultureInfo.InvariantCulture)) >= 0 : number >= min))
+                && (rules.Max is not { } max || (plain ? CompareExact(value, max.ToString(CultureInfo.InvariantCulture)) <= 0 : number <= max))
                 && rules.HugeMin is not { Sign: > 0 } && rules.HugeMax is not { Sign: < 0 };
         }
 
@@ -845,8 +852,18 @@ public static partial class EggConverter
                 notes.Add(new EggNote(EggNotes.LengthCapped, key)); // the egg allows longer: Pulsar keeps up to 4,096
             }
 
-            // A secret the egg gives no maximum stays short: the agent masks each one in every line the game prints.
-            var length = (int)Math.Min(longest ?? (secret ? MaxUnboundedSecretLength : MaxManifestStringLength), MaxManifestStringLength);
+            // A secret the egg gives no maximum stays short: the agent masks each one in every line the game prints. Never
+            // shorter than the egg's minimum, though (min:300): a required field with no length left would take no value at all.
+            int length;
+            if (longest is null && secret && shortest > MaxUnboundedSecretLength)
+            {
+                length = (int)shortest; // at most MaxMinimumLength, checked above
+                notes.Add(new EggNote(EggNotes.SecretLengthMinimum, key)); // the egg allows longer: Pulsar keeps only the minimum's length
+            }
+            else
+            {
+                length = (int)Math.Min(longest ?? (secret ? MaxUnboundedSecretLength : MaxManifestStringLength), MaxManifestStringLength);
+            }
             var repeat = shortest > 1 ? $"{{{shortest},}}" : "+";
             definition["type"] = "string";
             definition["maxLength"] = length;
@@ -1346,6 +1363,10 @@ public static partial class EggConverter
 
     [GeneratedRegex(@"^[+-]?[0-9]+(\.[0-9]+)?$", RegexOptions.None, 1000)]
     private static partial Regex DecimalNumber();
+
+    /// <summary>Every way a listed value is read as a number (".5", "-.5", "5."): each is compared exactly as written.</summary>
+    [GeneratedRegex(@"\A[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)\z", RegexOptions.None, 1000)]
+    private static partial Regex ListedNumber();
 
     [GeneratedRegex("-{2,}", RegexOptions.None, 1000)]
     private static partial Regex MultipleDashes();

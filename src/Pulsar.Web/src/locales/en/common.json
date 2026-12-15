@@ -1823,7 +1823,8 @@
         "literal_credential": "The egg's command line writes a password or token as plain text; move it to a secret variable:",
         "hidden_variable": "Hidden from users in the egg, so it is a secret without the egg's value; set it when creating a server:",
         "length_too_long": "The egg's minimum length for this text is longer than Pulsar keeps (1,000 characters), so it was left out; a startup line that uses it cannot be converted:",
-        "length_capped": "The egg allows this text to be longer than Pulsar keeps (4,096 characters); longer values are refused:"
+        "length_capped": "The egg allows this text to be longer than Pulsar keeps (4,096 characters); longer values are refused:",
+        "secret_length_minimum": "The egg hides this text and gives it a minimum length but no maximum; Pulsar keeps secrets short, so only values exactly that long are accepted:"
       }
     }
   },
