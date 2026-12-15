@@ -50,7 +50,6 @@ public sealed class TemplatePreviewTests
     [Theory]
     [InlineData("1.6.0", new[] { "2.0.0", "1.5.0" }, "2.0.0", false)] // out-of-order import: 1.5.0 came later but 2.0.0 stays offered
     [InlineData("1.4.0", new[] { "1.5.0" }, "1.5.0", false)] // older
-    [InlineData("1.5.0", new[] { "1.5.0", "1.4.0" }, "1.4.0", true)] // already imported: compared with the others
     [InlineData("2.0.0-beta.1", new[] { "1.5.0" }, "1.5.0", true)] // a prerelease is newer than 1.5.0
     [InlineData("2.0.0-beta.1", new[] { "2.0.0", "1.5.0" }, "2.0.0", false)] // but older than its release
     [InlineData("2.0.0", new[] { "2.0.0-beta.2", "2.0.0-beta.10" }, "2.0.0-beta.10", true)] // prerelease order is SemVer's
@@ -127,15 +126,35 @@ public sealed class TemplatePreviewTests
         Assert.False(everywhere);
     }
 
-    [Fact]
-    public void AnImportedVersionAlreadyInstalledIsComparedWithTheOthers()
+    /// <summary>
+    /// A version already registered cannot be imported: the preview never says it becomes offered or replaces anything (not even
+    /// on a platform the registered copy does not run on), and diffs against the registered copy of that same version.
+    /// </summary>
+    [Theory]
+    [InlineData(new[] { "1.4.0" }, new[] { Linux })]
+    [InlineData(new string[0], new[] { Linux })] // nothing else to compare with: no "first version" either
+    [InlineData(new[] { "2.0.0" }, new[] { Windows, Linux })]
+    [InlineData(new string[0], new[] { Windows, Linux })] // a duplicate draft that adds a platform: nothing is "offered first" there
+    public void AVersionAlreadyRegisteredAnnouncesNothing(string[] others, string[] draftPlatforms)
     {
-        var installed = new[] { Template("1.5.0", Linux), Template("1.4.0", Linux) };
+        var installed = new[] { Template("1.5.0", Linux) }.Concat(others.Select(version => Template(version, Windows, Linux))).ToArray();
 
-        var (platforms, reference, everywhere) = TemplateCatalog.PreviewOffers(installed, [Linux], "1.5.0");
+        var (platforms, reference, everywhere) = TemplateCatalog.PreviewOffers(installed, draftPlatforms, "1.5.0");
 
-        Assert.Equal([new TemplatePlatformOffer(Linux, "1.4.0", true)], platforms);
-        Assert.Equal("1.4.0", reference!.Version);
+        Assert.Empty(platforms);
+        Assert.False(everywhere);
+        Assert.Equal("1.5.0", reference!.Version);
+        Assert.Same(installed[0], reference);
+    }
+
+    [Fact]
+    public void AVersionNotRegisteredStillAnnouncesEachPlatform()
+    {
+        var installed = new[] { Template("1.5.0", Linux) };
+
+        var (platforms, _, everywhere) = TemplateCatalog.PreviewOffers(installed, [Windows, Linux], "1.6.0");
+
+        Assert.Equal([new TemplatePlatformOffer(Windows, null, true), new TemplatePlatformOffer(Linux, "1.5.0", true)], platforms);
         Assert.True(everywhere);
     }
 

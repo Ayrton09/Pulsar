@@ -383,6 +383,204 @@ describe('creating a game server', () => {
     });
   });
 
+  describe('when the chosen node drops out of the list while the form is open', () => {
+    const linuxNode = '0192f1a0-0000-7000-8000-0000000000a7';
+    const windowsBox = {
+      id: nodeId,
+      name: 'Buenos Aires 1',
+      connected: true,
+      status: 'active',
+      platform: 'windows-x64',
+    };
+    const ubuntuBox = { id: linuxNode, name: 'Ubuntu 1', connected: true, status: 'active', platform: 'linux-x64' };
+    const version = (id: string, name: string, platforms: string[]): Schemas['TemplateView'] => ({
+      ...template,
+      id,
+      key: 'mygame',
+      name: 'My game',
+      version: name,
+      platforms,
+    });
+    // The newest runs only on Windows (and needs nothing), the older one only on Linux (and needs an owner).
+    const newest = version('0192f1a0-0000-7000-8000-0000000000f8', '2.0.0', ['windows-x64']);
+    const older = version('0192f1a0-0000-7000-8000-0000000000f9', '1.5.0', ['linux-x64']);
+    const owner = variable({ key: 'owner', label: 'Owner', required: true, maxLength: 32 });
+    const noManager = { ...operator, permissions: operator.permissions.filter((p) => p !== 'node.manage') };
+
+    // Imported while the form is open: the newest version for Windows nodes changes under the user.
+    const newer = version('0192f1a0-0000-7000-8000-0000000000fa', '3.0.0', ['windows-x64']);
+
+    function setup(withPorts: boolean) {
+      let nodes: unknown[] = [windowsBox, ubuntuBox];
+      let listed = [newest, older];
+      let posted = 0;
+      const sent: { body?: Record<string, unknown> } = {};
+      fakeApi({
+        'GET /api/v1/auth/session': session(noManager),
+        'GET /api/v1/servers': () => json([]),
+        'GET /api/v1/nodes': () => json(nodes),
+        'GET /api/v1/templates': () => json(listed),
+        [`GET /api/v1/templates/${newest.id}`]: () =>
+          json({ ...templateDetails, template: newest, variables: [], ports: withPorts ? templateDetails.ports : [] }),
+        [`GET /api/v1/templates/${newer.id}`]: () =>
+          json({ ...templateDetails, template: newer, variables: [], ports: templateDetails.ports }),
+        [`GET /api/v1/templates/${older.id}`]: () =>
+          json({
+            ...templateDetails,
+            template: older,
+            variables: [owner],
+            ports: withPorts ? templateDetails.ports : [],
+          }),
+        [`GET /api/v1/nodes/${nodeId}/allocations`]: () => json(allocations),
+        [`GET /api/v1/nodes/${linuxNode}/allocations`]: () => json(allocations),
+        'POST /api/v1/servers': async (request) => {
+          posted++;
+          sent.body = (await request.json()) as Record<string, unknown>;
+          return json(details({ ...summary, installState: 'installing' }), 201);
+        },
+        [`GET /api/v1/servers/${serverId}`]: () => json(details()),
+      });
+      const router = createMemoryRouter(routes, { initialEntries: ['/servers'] });
+      const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchInterval: false } } });
+      render(<App router={router} queryClient={queryClient} />);
+      const nodesAre = async (...list: unknown[]) => {
+        nodes = list;
+        await act(() => queryClient.refetchQueries({ queryKey: ['nodes'], exact: true }));
+      };
+      const versionImported = async () => {
+        listed = [newer, newest, older];
+        await act(() => queryClient.refetchQueries({ queryKey: ['templates'], exact: true }));
+      };
+      return { sent, posted: () => posted, nodesAre, versionImported };
+    }
+
+    async function reachTheLinuxVersion(user: ReturnType<typeof userEvent.setup>) {
+      await user.click(await screen.findByRole('button', { name: 'Create server' }));
+      await user.type(screen.getByLabelText('Name'), 'Retakes');
+      await user.selectOptions(screen.getByLabelText('Node'), 'Ubuntu 1');
+      await user.selectOptions(screen.getByLabelText('Game'), 'My game');
+      expect(
+        await screen.findByText(/My game 1\.5\.0 is the newest version that runs on Ubuntu 1/),
+      ).toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'Next' }));
+    }
+
+    it('asks for a node again, clearing what was typed, instead of creating a server with none', async () => {
+      const { sent, posted, nodesAre } = setup(false);
+      const user = userEvent.setup();
+
+      await reachTheLinuxVersion(user);
+      await user.type(await screen.findByLabelText(/^Owner/), 'bob');
+
+      // Ubuntu 1 disconnects on the settings step: not a form that goes on with the Windows version.
+      await nodesAre(windowsBox);
+      expect(
+        await screen.findByText('The node you chose is no longer available. Choose a node again to continue.'),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/The settings and ports you entered were cleared/)).toBeInTheDocument();
+      expect(screen.getByLabelText('Node')).toHaveValue('');
+      expect(screen.getByLabelText('Name')).toHaveValue('Retakes'); // the basics stay
+      expect(screen.queryByRole('button', { name: 'Create' })).not.toBeInTheDocument();
+      // Next does not go on without a node.
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+      expect(screen.getByLabelText('Node')).toBeInTheDocument();
+      expect(screen.queryByLabelText(/^Owner/)).not.toBeInTheDocument();
+      expect(posted()).toBe(0);
+
+      // It comes back: it is not chosen for the user. The user chooses it, and starts the settings again.
+      await nodesAre(windowsBox, ubuntuBox);
+      expect(await screen.findByRole('option', { name: 'Ubuntu 1' })).toBeInTheDocument();
+      expect(screen.getByLabelText('Node')).toHaveValue('');
+      await user.selectOptions(screen.getByLabelText('Node'), 'Ubuntu 1');
+      expect(screen.queryByText(/is no longer available/)).not.toBeInTheDocument();
+      await user.click(await screen.findByRole('button', { name: 'Next' }));
+      expect(await screen.findByLabelText(/^Owner/)).toHaveValue('');
+      await user.type(screen.getByLabelText(/^Owner/), 'alice');
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+      expect(await screen.findByText('This game does not listen on any port.')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Create' }));
+
+      expect(await screen.findByRole('heading', { name: 'Retakes' })).toBeInTheDocument();
+      expect(sent.body).toMatchObject({ nodeId: linuxNode, templateId: older.id, variables: { owner: 'alice' } });
+      expect(posted()).toBe(1);
+    });
+
+    it('asks for a node again when it drops on the ports step, and never sends the ports of another version', async () => {
+      const { sent, posted, nodesAre } = setup(true);
+      const user = userEvent.setup();
+
+      await reachTheLinuxVersion(user);
+      await user.type(await screen.findByLabelText(/^Owner/), 'bob');
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+      expect(await screen.findByLabelText('Game *')).toHaveValue(allocationA);
+      await user.selectOptions(screen.getByLabelText('Game *'), allocationB);
+
+      await nodesAre(windowsBox);
+      expect(await screen.findByText(/The node you chose is no longer available/)).toBeInTheDocument();
+      expect(screen.queryByRole('button', { name: 'Create' })).not.toBeInTheDocument();
+      expect(screen.getByLabelText('Node')).toHaveValue('');
+      expect(posted()).toBe(0);
+
+      await nodesAre(windowsBox, ubuntuBox);
+      expect(await screen.findByRole('option', { name: 'Ubuntu 1' })).toBeInTheDocument();
+      await user.selectOptions(screen.getByLabelText('Node'), 'Ubuntu 1');
+      await user.click(await screen.findByRole('button', { name: 'Next' }));
+      await user.type(await screen.findByLabelText(/^Owner/), 'alice');
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+      // The port the user typed before is gone: the suggestion is back, not the earlier choice.
+      expect(await screen.findByLabelText('Game *')).toHaveValue(allocationA);
+      await user.click(screen.getByRole('button', { name: 'Create' }));
+
+      expect(await screen.findByRole('heading', { name: 'Retakes' })).toBeInTheDocument();
+      expect(sent.body).toMatchObject({
+        nodeId: linuxNode,
+        templateId: older.id,
+        variables: { owner: 'alice' },
+        ports: { game: allocationA },
+      });
+      expect(posted()).toBe(1);
+    });
+
+    it('clears what was typed, and says so, when a newer version of the game appears under it', async () => {
+      const { sent, versionImported } = setup(true);
+      const user = userEvent.setup();
+
+      await user.click(await screen.findByRole('button', { name: 'Create server' }));
+      await user.type(screen.getByLabelText('Name'), 'Retakes');
+      await user.selectOptions(screen.getByLabelText('Node'), 'Buenos Aires 1');
+      await user.selectOptions(screen.getByLabelText('Game'), 'My game');
+      await user.click(await screen.findByRole('button', { name: 'Next' }));
+      expect(await screen.findByLabelText('Game *')).toHaveValue(allocationA);
+      await user.selectOptions(screen.getByLabelText('Game *'), allocationB);
+
+      await versionImported();
+      expect(await screen.findByText(/The settings and ports you entered were cleared/)).toBeInTheDocument();
+      expect(await screen.findByLabelText('Game *')).toHaveValue(allocationA); // the suggestion, not the earlier choice
+      await user.click(screen.getByRole('button', { name: 'Create' }));
+
+      expect(await screen.findByRole('heading', { name: 'Retakes' })).toBeInTheDocument();
+      expect(sent.body).toMatchObject({ nodeId, templateId: newer.id, ports: { game: allocationA } });
+    });
+
+    it('has nothing to create on when no node is left, and offers no Create', async () => {
+      const { sent, posted, nodesAre } = setup(true);
+      const user = userEvent.setup();
+
+      await reachTheLinuxVersion(user);
+      await user.type(await screen.findByLabelText(/^Owner/), 'bob');
+      await user.click(screen.getByRole('button', { name: 'Next' }));
+      expect(await screen.findByLabelText('Game *')).toBeInTheDocument();
+
+      // The node drops and the only other node cannot run this game's older version: nothing to create on.
+      await nodesAre();
+      expect(await screen.findByText(/The node you chose is no longer available/)).toBeInTheDocument();
+      expect(screen.getByLabelText('Node')).toHaveValue('');
+      expect(screen.queryByRole('button', { name: 'Create' })).not.toBeInTheDocument();
+      expect(posted()).toBe(0);
+      expect(sent.body).toBeUndefined();
+    });
+  });
+
   it('asks for the ports alone when the game needs nothing else, checking them before sending', async () => {
     let body: unknown;
     fakeApi({
@@ -1537,6 +1735,47 @@ describe('game templates', () => {
     expect(screen.getByText('save query')).toBeInTheDocument();
     expect(screen.getByText("(repeated every 2 s until the game confirms the backup's save)")).toBeInTheDocument();
     expect(screen.getByText('save hold')).toBeInTheDocument();
+  });
+
+  it('announces no availability for a version that is already registered, and shows only what differs as information', async () => {
+    let attempt = 0;
+    fakeApi({
+      'GET /api/v1/auth/session': session(operator),
+      'GET /api/v1/templates': () => json([template]),
+      'POST /api/v1/templates/preview': () =>
+        json({
+          valid: true,
+          errors: [],
+          details: templateDetails,
+          alreadyImported: true,
+          previousVersion: '1.0.0',
+          changedSections: ++attempt === 1 ? ['runtime'] : [],
+          becomesOffered: false,
+          platforms: [],
+        }),
+    });
+    renderAt('/templates');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Import a template' }));
+    await user.click(screen.getByLabelText('Manifest (JSON)'));
+    await user.paste('{"key": "css-community"}');
+    await user.click(screen.getByRole('button', { name: 'Check' }));
+
+    expect(await screen.findByText(/^This version is already registered/)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        'The registered copy of this version differs in: runtime. Nothing here will be imported or offered.',
+      ),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/new servers/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Compared with version/)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Import' })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Check' }));
+    expect(
+      await screen.findByText('It is identical to the registered copy. Nothing here will be imported or offered.'),
+    ).toBeInTheDocument();
   });
 
   it('turns an egg into a draft manifest, shows what to review, and leaves the check to the preview', async () => {

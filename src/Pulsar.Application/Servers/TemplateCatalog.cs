@@ -116,6 +116,8 @@ public sealed record TemplateRepeatedCommand(string Command, int EverySeconds);
 /// <param name="PreviousVersion">
 /// The version the diff is against: the highest one this import replaces (on the platforms where it becomes the offered one),
 /// or, when it replaces none of them, the highest one new servers keep getting. Null when there is none to compare with.
+/// When the version is already registered (<paramref name="AlreadyImported"/>), it is that registered copy: nothing is
+/// replaced or offered, and the diff only shows how the previewed content differs from it.
 /// </param>
 /// <param name="ChangedSections">The sections that differ from <paramref name="PreviousVersion"/>.</param>
 /// <param name="BecomesOffered">Whether it becomes the version offered on every platform it runs on (one platform alone: see <paramref name="Platforms"/>).</param>
@@ -175,7 +177,8 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
     /// <summary>
     /// The version new servers are made from: the highest by semantic order (<see cref="GameTemplate.CompareVersions"/>, what the
     /// template picker offers), whatever the order the versions were imported in; and whether <paramref name="version"/> would
-    /// be it once imported. The version itself is left out: when it is already imported it is compared with the others.
+    /// be it once imported. The version itself is left out of the comparison (<see cref="PreviewOffers"/> does not use this for a
+    /// version already registered).
     /// With a <paramref name="platform"/>, only the versions that run on it count (a game's versions can differ in platforms).
     /// </summary>
     internal static (GameTemplate? Offered, bool BecomesOffered) OfferedVersion(IEnumerable<GameTemplate> versions, string version, string? platform = null)
@@ -189,10 +192,17 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
     /// What importing <paramref name="version"/> changes on each of its <paramref name="platforms"/>, and the version to diff it
     /// against: the highest of those it replaces (where it becomes the offered one); when it replaces none, the highest of those
     /// new servers keep getting. Whether it becomes the offered version on every platform is the third value.
+    /// A version that is already registered cannot be imported, so it changes nothing: no platforms, never offered, and the
+    /// registered copy of that same version as the one to diff against (to show what differs, as information only).
     /// </summary>
     internal static (IReadOnlyList<TemplatePlatformOffer> Platforms, GameTemplate? Reference, bool BecomesOfferedEverywhere) PreviewOffers(
         IReadOnlyList<GameTemplate> versions, IReadOnlyList<string> platforms, string version)
     {
+        if (versions.FirstOrDefault(t => t.Version == version) is { } registered)
+        {
+            return ([], registered, false);
+        }
+
         var offers = platforms.Select(platform => (Platform: platform, Offer: OfferedVersion(versions, version, platform))).ToList();
         var becoming = offers.Where(o => o.Offer.BecomesOffered).ToList();
         var comparer = Comparer<string>.Create(GameTemplate.CompareVersions);

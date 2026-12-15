@@ -447,6 +447,107 @@ public sealed class EggConverterTests
     }
 
     /// <summary>
+    /// Rules that combine all apply: an `in:` list keeps exactly the values that meet the digit count, the whole-number or number
+    /// type and the bounds, whatever the order of the rules, and the real validator refuses every other value.
+    /// </summary>
+    [Theory]
+    [InlineData("required|digits:4|in:0042,42", "0042", "42")]
+    [InlineData("required|in:0042,42|digits:4", "0042", "42")]
+    [InlineData("required|integer|between:2,9|in:1,2", "2", "1")]
+    [InlineData("required|in:1,2|between:2,9|integer", "2", "1")]
+    [InlineData("required|integer|in:1,x,1.5", "1", "x")]
+    [InlineData("required|numeric|between:0,5|in:1.5,7,abc", "1.5", "7")]
+    [InlineData("required|string|max:3|in:ab,abcd", "ab", "abcd")]
+    [InlineData("required|alpha_num|in:ab,a-b", "ab", "a-b")]
+    [InlineData("required|in:a,b|in:b,c", "b", "a")] // two lists: only what both allow
+    [InlineData("required|in:b,c|in:a,b", "b", "c")]
+    public void AnInListKeepsExactlyTheValuesThatMeetTheOtherRules(string rules, string accepted, string refused)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "{{accepted}}", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(VariableType.Enum, rate.Type);
+        Assert.Equal([accepted], rate.Options!.Select(o => o.Value));
+        Assert.Null(VariableValues.Check(rate, accepted));
+        Assert.NotNull(VariableValues.Check(rate, refused));
+        Assert.Equal(accepted, rate.Default?.GetString());
+        Assert.DoesNotContain(conversion.Notes, n => n.Code is EggNotes.NoAllowedValue or EggNotes.ListRuleIgnored or EggNotes.DefaultDropped);
+    }
+
+    [Fact]
+    public void AnInListKeepsEveryValueThatMeetsTheRulesInTheEggsOrder()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "5", "rules": "required|integer|between:2,9|in:9,1,5,5,12,3" }]""";
+        var (manifest, _) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        Assert.Equal(["9", "5", "3"], manifest.VariableList.Single().Options!.Select(o => o.Value));
+    }
+
+    /// <summary>Two digit-count rules both apply: the lengths they share, whatever their order (no `digits:4` replaced by a wider one).</summary>
+    [Theory]
+    [InlineData("required|digits:4|digits_between:2,5", "^[0-9]{4}$", "0042", "42")]
+    [InlineData("required|digits_between:2,5|digits:4", "^[0-9]{4}$", "0042", "42")]
+    [InlineData("required|digits_between:2,6|digits_between:4,9", "^[0-9]{4,6}$", "000042", "42")]
+    [InlineData("required|digits_between:2,5|digits_between:4,9|integer", "^[0-9]{4,5}$", "00042", "000042")]
+    public void SeveralDigitCountRulesKeepTheLengthsAllOfThemAllow(string rules, string pattern, string accepted, string refused)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "{{accepted}}", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(pattern, rate.Pattern);
+        Assert.Null(VariableValues.Check(rate, accepted));
+        Assert.NotNull(VariableValues.Check(rate, refused));
+        Assert.DoesNotContain(conversion.Notes, n => n.Code is EggNotes.EmptyRange or EggNotes.DigitsRuleIgnored);
+    }
+
+    [Theory]
+    [InlineData("required|integer|between:2,9|between:5,12", 5, 9)] // the stricter of each bound
+    [InlineData("required|integer|min:2|min:5|max:20|max:9", 5, 9)]
+    public void SeveralBoundsOfANumberKeepTheStricterOnes(string rules, int min, int max)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "6", "rules": "{{rules}}" }]""";
+        var (manifest, _) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(((decimal)min, (decimal)max), (rate.Min, rate.Max));
+    }
+
+    /// <summary>Rules no value can meet together leave the variable out with a note, like an empty range, and fail a startup that uses it.</summary>
+    [Theory]
+    [InlineData("required|digits:4|in:42,7", EggNotes.NoAllowedValue)]
+    [InlineData("required|integer|between:5,9|in:1,2", EggNotes.NoAllowedValue)]
+    [InlineData("required|integer|in:1.5,x", EggNotes.NoAllowedValue)]
+    [InlineData("required|digits:4|digits:5", EggNotes.EmptyRange)]
+    [InlineData("required|digits_between:2,3|digits_between:4,6", EggNotes.EmptyRange)]
+    public void RulesNoValueMeetsTogetherLeaveTheVariableOutWithANote(string rules, string code)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "42", "rules": "{{rules}}" }]""";
+        var conversion = EggConverter.Convert(Egg("./server", variables));
+
+        Assert.True(conversion.IsSuccess, conversion.Error);
+        var parsed = ManifestParser.Parse(System.Text.Encoding.UTF8.GetBytes(conversion.Manifest!));
+        Assert.True(parsed.IsValid, string.Join("; ", parsed.Errors));
+        Assert.Empty(parsed.Manifest!.VariableList);
+        Assert.Contains(conversion.Notes, n => n.Code == code && n.Subject == "rate");
+
+        Assert.False(EggConverter.Convert(Egg("./server -rate {{RATE}}", variables)).IsSuccess);
+    }
+
+    [Fact]
+    public void AnInListPulsarCannotKeepAsOptionsSaysSoAndKeepsTheOtherRules()
+    {
+        var values = string.Join(',', Enumerable.Range(1000, 70));
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "1000", "rules": "required|digits:4|in:{{values}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal("^[0-9]{4}$", rate.Pattern);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.ListRuleIgnored, Subject: "rate" });
+    }
+
+    /// <summary>
     /// A range no value of the variable's type satisfies (no whole number in 0.1 to 0.9, no 6-decimal number in 0.0000001 to
     /// 0.0000009, an inverted one) never becomes a range that admits values the egg forbade: the variable is left out, and the
     /// administrator is told which one and why.

@@ -39,6 +39,8 @@ public static class EggNotes
     public const string EmptyRange = "empty_range";
     public const string DigitsRangeIgnored = "digits_range_ignored";
     public const string DigitsRuleIgnored = "digits_rule_ignored";
+    public const string NoAllowedValue = "no_allowed_value";
+    public const string ListRuleIgnored = "list_rule_ignored";
     public const string PortMoved = "port_moved";
     public const string FileSkipped = "file_skipped";
     public const string EntrySkipped = "entry_skipped";
@@ -399,20 +401,25 @@ public static partial class EggConverter
                     // A count of digits is a text with a length ("0042"): kept as a pattern. Unusable arguments leave a whole number.
                     numeric = whole = true;
                     var counts = argument.Split(',').Select(c => int.TryParse(c.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var count) ? count : -1).ToList();
+                    (int Min, int Max)? counted = null;
                     if (rule.Equals("digits", StringComparison.OrdinalIgnoreCase) && counts is [>= 1 and <= MaxDigits and var exact])
                     {
-                        digits = (exact, exact);
-                        digitsInvalid = false;
+                        counted = (exact, exact);
                     }
                     else if (rule.Equals("digits_between", StringComparison.OrdinalIgnoreCase) && counts is [>= 0 and <= MaxDigits and var low, >= 1 and <= MaxDigits and var high] && low <= high)
                     {
-                        digits = (Math.Max(low, 1), high); // a value has a digit at least
-                        digitsInvalid = false;
+                        counted = (Math.Max(low, 1), high); // a value has a digit at least
+                    }
+
+                    if (counted is { } lengths && !digitsInvalid)
+                    {
+                        // Every digit-count rule applies: the lengths they all allow (empty when they disagree).
+                        digits = digits is { } earlier ? (Math.Max(earlier.Min, lengths.Min), Math.Min(earlier.Max, lengths.Max)) : lengths;
                     }
                     else
                     {
                         digits = null;
-                        digitsInvalid = true;
+                        digitsInvalid = true; // one unusable argument: the whole count is dropped, and said
                     }
 
                     break;
@@ -421,15 +428,20 @@ public static partial class EggConverter
                 case "alpha_num": alphaNum = true; break;
                 case "alpha_dash": alphaDash = true; break;
                 case "regex" or "not_regex": regex = true; break;
-                case "in": values = [.. argument.Split(',').Select(v => v.Trim()).Where(v => v.Length > 0)]; break;
-                case "max": max = Number(argument) ?? max; break;
-                case "min": min = Number(argument) ?? min; break;
+                // Two lists: only the values both allow.
+                case "in":
+                    List<string> listed = [.. argument.Split(',').Select(v => v.Trim()).Where(v => v.Length > 0)];
+                    values = values is null ? listed : [.. values.Where(v => listed.Contains(v, StringComparer.Ordinal))];
+                    break;
+                // Every bound applies: two of one kind keep the stricter.
+                case "max": max = Tighter(max, Number(argument), Math.Min); break;
+                case "min": min = Tighter(min, Number(argument), Math.Max); break;
                 case "between":
                     var range = argument.Split(',');
                     if (range.Length == 2)
                     {
-                        min = Number(range[0]) ?? min;
-                        max = Number(range[1]) ?? max;
+                        min = Tighter(min, Number(range[0]), Math.Max);
+                        max = Tighter(max, Number(range[1]), Math.Min);
                     }
 
                     break;
@@ -438,8 +450,65 @@ public static partial class EggConverter
 
         return new ParsedRules(required, nullable, numeric, boolean, text, min, max, values, regex, alphaNum, alphaDash, whole, digits, digitsInvalid);
 
+        static decimal? Tighter(decimal? current, decimal? given, Func<decimal, decimal, decimal> stricter) =>
+            current is { } kept && given is { } added ? stricter(kept, added) : given ?? current;
+
         static decimal? Number(string argumentText) =>
             decimal.TryParse(argumentText.Trim(), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) ? n : null;
+    }
+
+    /// <summary>
+    /// The values an egg's <c>in:</c> list allows once its other rules are applied (digit count, whole number or number, bounds,
+    /// letters): exactly those meeting every rule, as written ("0042" stays "0042"). Null without a list, or when what is left
+    /// cannot be an option list (more than 64 values, or characters a value of Pulsar's does not take: <c>Unusable</c>);
+    /// empty when no value of the list meets the other rules.
+    /// </summary>
+    private static (IReadOnlyList<string>? Values, bool Unusable) Choices(ParsedRules rules)
+    {
+        if (rules.In is not { Count: > 0 } list)
+        {
+            return (null, false);
+        }
+
+        var allowed = list.Where(value => MeetsOtherRules(value, rules)).Distinct(StringComparer.Ordinal).ToList();
+        if (allowed.Count == 0)
+        {
+            return (allowed, false);
+        }
+
+        return allowed.Count <= 64 && allowed.All(o => OptionValue().IsMatch(o)) ? (allowed, false) : (null, true);
+    }
+
+    /// <summary>Whether a value of an <c>in:</c> list also meets the rest of the variable's rules.</summary>
+    private static bool MeetsOtherRules(string value, ParsedRules rules)
+    {
+        if (rules.Digits is { } digits && (value.Length < digits.Min || value.Length > digits.Max || !value.All(char.IsAsciiDigit)))
+        {
+            return false;
+        }
+
+        if (rules.Whole && !WholeNumber().IsMatch(value))
+        {
+            return false;
+        }
+
+        if (rules.Numeric)
+        {
+            // The bounds are the number's.
+            if (!decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number)
+                || (rules.Min is { } min && number < min) || (rules.Max is { } max && number > max))
+            {
+                return false;
+            }
+        }
+        else if ((rules.Min is { } minLength && value.Length < minLength) || (rules.Max is { } maxLength && value.Length > maxLength))
+        {
+            return false; // a text's size is its length
+        }
+
+        return (!rules.Boolean || value is "true" or "false" or "1" or "0")
+            && (!rules.AlphaNum || value.All(char.IsAsciiLetterOrDigit))
+            && (!rules.AlphaDash || value.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'));
     }
 
     private static JsonObject? Variable(string env, JsonObject egg, ParsedRules rules, string value, string label, List<EggNote> notes)
@@ -448,17 +517,29 @@ public static partial class EggConverter
         var definition = new JsonObject { ["key"] = key, ["label"] = label };
         var description = Text(egg["description"]);
         var secret = IsSecret(env, label, description);
+        var (choices, listUnusable) = Choices(rules);
+        if (choices is { Count: 0 })
+        {
+            notes.Add(new EggNote(EggNotes.NoAllowedValue, key)); // the list's values all break another rule: nothing is left to allow
+            return null;
+        }
+
+        if (listUnusable)
+        {
+            notes.Add(new EggNote(EggNotes.ListRuleIgnored, key));
+        }
+
         if (egg["user_viewable"] is JsonValue viewable && viewable.TryGetValue<bool>(out var visible) && !visible && !secret
-            && !((rules.Numeric && rules.Digits is null) || rules.Boolean || rules.In is { Count: > 0 }))
+            && !((rules.Numeric && rules.Digits is null) || rules.Boolean || choices is not null))
         {
             // Hidden from users in the egg: whatever it holds (a credential named oddly included) stays write-only in Pulsar.
             secret = true;
             notes.Add(new EggNote(EggNotes.HiddenVariable, key));
         }
-        if (rules.In is { Count: > 0 and <= 64 } options && options.All(o => OptionValue().IsMatch(o)))
+        if (choices is { } options)
         {
             definition["type"] = "enum";
-            definition["options"] = new JsonArray([.. options.Distinct(StringComparer.Ordinal).Select(o => (JsonNode)new JsonObject { ["value"] = o, ["label"] = o })]);
+            definition["options"] = new JsonArray([.. options.Select(o => (JsonNode)new JsonObject { ["value"] = o, ["label"] = o })]);
             secret = false;
         }
         else if (rules.Boolean)
@@ -470,6 +551,12 @@ public static partial class EggConverter
         }
         else if (rules.Digits is { } digits)
         {
+            if (digits.Min > digits.Max)
+            {
+                notes.Add(new EggNote(EggNotes.EmptyRange, key)); // the digit counts the egg asks for have none in common
+                return null;
+            }
+
             // "0042" is not 42: a count of digits stays text, whose length is the rule's (`digits:4`, `digits_between:2,4`).
             definition["type"] = "string";
             definition["maxLength"] = digits.Max;
@@ -1032,6 +1119,9 @@ public static partial class EggConverter
 
     [GeneratedRegex(@"^[A-Za-z0-9_.-]{1,64}$", RegexOptions.None, 1000)]
     private static partial Regex OptionValue();
+
+    [GeneratedRegex(@"^[+-]?[0-9]+$", RegexOptions.None, 1000)]
+    private static partial Regex WholeNumber();
 
     [GeneratedRegex(@"^\^\[0-9\]\{\d{1,3}(,\d{1,3})?\}\$$", RegexOptions.None, 1000)]
     private static partial Regex DigitCountPattern();

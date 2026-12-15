@@ -181,8 +181,16 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
               {details.template.version}
             </p>
             {result.alreadyImported && <p className="text-danger">{t('templates.alreadyImported')}</p>}
+            {/* A version already registered is never imported: only how it differs from the registered copy, as information. */}
+            {result.alreadyImported && result.previousVersion && (
+              <p className="text-muted">
+                {result.changedSections.length > 0
+                  ? t('templates.duplicateDiffers', { sections: result.changedSections.join(', ') })
+                  : t('templates.duplicateSame')}
+              </p>
+            )}
             {/* Which version new servers get depends on the node's platform: said for each one the import runs on. */}
-            {result.platforms.length > 0 && (
+            {!result.alreadyImported && result.platforms.length > 0 && (
               <ul className="list-disc pl-5">
                 {result.platforms.map((offer) => {
                   const platform = platformName(offer.platform);
@@ -198,7 +206,7 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
                 })}
               </ul>
             )}
-            {result.previousVersion && (
+            {!result.alreadyImported && result.previousVersion && (
               <p>
                 {t('templates.comparedWith', { version: result.previousVersion })}{' '}
                 {result.changedSections.length > 0

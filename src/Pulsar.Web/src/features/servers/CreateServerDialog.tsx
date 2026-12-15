@@ -69,6 +69,10 @@ export function CreateServerDialog({
   // Null until the user changes one: the suggestion follows the node's allocations meanwhile.
   const [ports, setPorts] = useState<Record<string, string> | null>(null);
   const [showErrors, setShowErrors] = useState(false);
+  // The template the settings and ports typed belong to ('' while nothing was typed): another version is not theirs.
+  const [typedFor, setTypedFor] = useState('');
+  // What happened to the form on its own (the node dropped, the game's version changed): said until the user acts.
+  const [notice, setNotice] = useState<{ nodeLost: boolean; cleared: boolean } | null>(null);
   const unreadable = useUnreadableNumbers();
   const me = useCurrentUser();
   // A game runs only on the platforms its template names (a Windows game on no Linux node), and its versions may differ
@@ -134,13 +138,45 @@ export function CreateServerDialog({
       )?.id ?? '';
     setPickedGame(game);
     setPickedNode(node);
+    setNotice(null);
     if (next !== templateId || node !== nodeId) {
       setPorts(null);
     }
     if (next !== templateId) {
       setValues({});
       unreadable.reset();
+      setTypedFor('');
     }
+  };
+
+  // What the user typed is for one node and one version: when either changes without the user choosing (the node dropped,
+  // a newer version was imported), it is cleared, said, and the user chooses again; never sent for another version.
+  const typed = Object.keys(values).length > 0 || ports !== null;
+  if (pickedNode !== '' && nodes.data && !chosenNode) {
+    // The node is gone from the list (it disconnected): the form goes back to where nodes are chosen. The version that
+    // the typed values were for is not known any more, so they go too.
+    setPickedNode('');
+    setPorts(null);
+    setValues({});
+    unreadable.reset();
+    setTypedFor('');
+    setNotice({ nodeLost: true, cleared: typed });
+    setStep('basics');
+    setShowErrors(false);
+  } else if (typedFor !== '' && templateId !== '' && typedFor !== templateId) {
+    setPorts(null);
+    setValues({});
+    unreadable.reset();
+    setTypedFor('');
+    setNotice({ nodeLost: false, cleared: typed });
+  }
+  const typeValue = (key: string, value: string) => {
+    setValues((current) => ({ ...current, [key]: value }));
+    setTypedFor(templateId);
+  };
+  const typePort = (port: string, value: string) => {
+    setPorts({ ...portValues, [port]: value });
+    setTypedFor(templateId);
   };
 
   const valueOf = (variable: TemplateVariable) => own(values, variable.key) ?? initialValue(variable);
@@ -160,9 +196,17 @@ export function CreateServerDialog({
     (canAddPorts
       ? portsReady(checkPorts(details.ports, portValues, nodeAllocations, true, undefined, inUse))
       : chosenPorts(details.ports).every((port) => !port.required || (own(portValues, port.name) ?? '') !== ''));
+  // A server is made with a node that is there now and the version that runs on it: the details the next steps and the
+  // request use are those of the version this node resolves to, not of one left from another choice.
+  const versionFitsNode =
+    !!chosenNode &&
+    !!chosenVersion &&
+    runsOn(chosenVersion, chosenNode.platform) &&
+    details?.template.id === chosenVersion.id &&
+    chosenVersion.id === templateId;
   const stepValid = (current: Step) =>
     current === 'basics'
-      ? Object.values(basicsErrors).every((e) => e === null) && !!details
+      ? Object.values(basicsErrors).every((e) => e === null) && !!details && versionFitsNode
       : current === 'settings'
         ? Object.values(settingsErrors).every((e) => e === null)
         : portsValid;
@@ -173,11 +217,17 @@ export function CreateServerDialog({
       return;
     }
     setShowErrors(false);
+    setNotice(null);
     setStep(steps[steps.indexOf(step) + 1] ?? step);
   };
 
   const submit = () => {
-    if (!details || !stepValid('ports')) {
+    // Every step is checked, not only the last: the first that is not valid is shown, with what is missing.
+    const invalid = steps.find((s) => !stepValid(s));
+    if (!details || invalid) {
+      if (invalid) {
+        setStep(invalid);
+      }
       setShowErrors(true);
       return;
     }
@@ -222,6 +272,12 @@ export function CreateServerDialog({
       <div className="space-y-4">
         {create.isError && <Alert>{errorMessage(t, create.error)}</Alert>}
         {(nodes.isError || templates.isError) && <Alert>{errorMessage(t, nodes.error ?? templates.error)}</Alert>}
+        {notice && (notice.nodeLost || notice.cleared) && (
+          <Alert>
+            {notice.nodeLost && <p>{t('servers.wizard.nodeLost')}</p>}
+            {notice.cleared && <p>{t('servers.wizard.inputsCleared')}</p>}
+          </Alert>
+        )}
 
         {step === 'basics' && (
           <>
@@ -314,7 +370,7 @@ export function CreateServerDialog({
             <VariableFields
               variables={needed}
               values={Object.fromEntries(needed.map((v) => [v.key, valueOf(v)]))}
-              onChange={(key, value) => setValues((current) => ({ ...current, [key]: value }))}
+              onChange={typeValue}
               errors={showErrors ? settingsErrors : undefined}
               onUnreadable={unreadable.mark}
             />
@@ -331,7 +387,7 @@ export function CreateServerDialog({
             error={allocations.error}
             ports={portValues}
             showErrors={showErrors}
-            onChange={(port, value) => setPorts({ ...portValues, [port]: value })}
+            onChange={typePort}
           />
         )}
         {step === 'ports' && details && details.variables.length > needed.length && (

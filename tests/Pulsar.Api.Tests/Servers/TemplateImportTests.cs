@@ -96,6 +96,49 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
         Assert.False(windows.BecomesOffered);
     }
 
+    /// <summary>
+    /// Previewing a version that is already registered (the import is refused) announces nothing: no platform is offered or
+    /// replaced, even for a draft that adds a platform; it only shows what differs from the registered copy.
+    /// </summary>
+    [DatabaseFact]
+    public async Task APreviewOfARegisteredVersionAnnouncesNoNewAvailability()
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+        string Split(string version, string platform) => Manifest(m =>
+        {
+            m["key"] = "css-duplicate";
+            m["version"] = version;
+            m["platforms"] = new JsonArray(platform);
+            m["runtime"]!.AsObject().Remove(platform == "linux-x64" ? "windows-x64" : "linux-x64");
+        });
+        using (var imported = await admin.PostAsync("/api/v1/templates", new TemplateContentRequest(Split("1.5.0", "linux-x64"))))
+        {
+            Assert.Equal(HttpStatusCode.Created, imported.StatusCode);
+        }
+
+        var same = await PreviewAsync(admin, Split("1.5.0", "linux-x64"));
+        Assert.True(same.Valid);
+        Assert.True(same.AlreadyImported);
+        Assert.Empty(same.Platforms);
+        Assert.False(same.BecomesOffered);
+        Assert.Equal("1.5.0", same.PreviousVersion);
+        Assert.Empty(same.ChangedSections);
+
+        // The same version with another platform and another executable: still nothing offered, only the differences shown.
+        var draft = Manifest(m =>
+        {
+            m["key"] = "css-duplicate";
+            m["version"] = "1.5.0";
+            m["runtime"]!["windows-x64"]!["executable"] = "bin/srcds_x64.exe";
+        });
+        var different = await PreviewAsync(admin, draft);
+        Assert.True(different.AlreadyImported);
+        Assert.Empty(different.Platforms);
+        Assert.False(different.BecomesOffered);
+        Assert.Equal("1.5.0", different.PreviousVersion);
+        Assert.NotEmpty(different.ChangedSections);
+    }
+
     [DatabaseFact]
     public async Task InvalidOrReservedManifestsAreRefused()
     {

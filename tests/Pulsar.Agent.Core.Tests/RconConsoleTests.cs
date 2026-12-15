@@ -899,6 +899,125 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
         Assert.Null(second.TerminatedWith);
     }
 
+    [Theory]
+    [InlineData("unreachable")]
+    [InlineData("not sent")]
+    public async Task ASatisfactoryStopThatSavesFirstAndCouldNotBeSentIsRefused(string failure)
+    {
+        var supervisor = await SatisfactoryAsync();
+        var game = _processes.Last;
+        if (failure == "unreachable")
+        {
+            _rcon.Listening = false;
+        }
+        else
+        {
+            _rcon.Refuse = command => command == "shutdown pulsar" ? new RconException("Closed.") { NotSent = true, ConnectionLost = true } : null;
+        }
+
+        await supervisor.StopAsync();
+        var refused = await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Requested);
+        Assert.Equal("stop.refused", refused.Detail);
+        Assert.Contains("Not shut down", Text(supervisor), StringComparison.Ordinal);
+        _rcon.Listening = true;
+        _clock.Advance(TimeSpan.FromSeconds(181));
+        await supervisor.FlushAsync();
+        Assert.Null(game.TerminatedWith);
+        Assert.Equal(RuntimeState.Running, supervisor.Snapshot.State);
+    }
+
+    [Fact]
+    public async Task ASatisfactoryStopLostAfterItWasSentEndsAsAnyOther()
+    {
+        // Sent, then the connection dropped: the game may be quitting, so the stop's timeout stands.
+        var supervisor = await SatisfactoryAsync();
+        var game = _processes.Last;
+        _rcon.Refuse = command => command == "shutdown pulsar" ? new RconException("Lost.") { ConnectionLost = true } : null;
+
+        await supervisor.StopAsync();
+        await _events.WaitForAsync(RuntimeState.Stopping, StateChangeReason.Requested);
+        _clock.Advance(TimeSpan.FromSeconds(181));
+        await EventuallyAsync(() => game.TerminatedWith is not null);
+    }
+
+    [Fact]
+    public async Task AnUnreachableGameOfAnotherProtocolStopsAsBefore()
+    {
+        var supervisor = Supervisor(new RconReadiness(60));
+        await supervisor.StartAsync();
+        await _events.WaitForAsync(RuntimeState.Starting);
+        _rcon.Listening = true;
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        var game = _processes.Last;
+        _rcon.Listening = false;
+
+        await supervisor.StopAsync();
+        _clock.Advance(TimeSpan.FromSeconds(31));
+        await EventuallyAsync(() => game.TerminatedWith is not null);
+    }
+
+    [Fact]
+    public async Task TheAgentsOwnStopOfAnUnreachableSatisfactoryIsNotRefused()
+    {
+        var supervisor = await SatisfactoryAsync();
+        var game = _processes.Last;
+        _rcon.Listening = false;
+
+        var shutdown = supervisor.ShutdownAsync(TimeSpan.FromSeconds(20));
+        await _events.WaitForAsync(RuntimeState.Stopping, StateChangeReason.AgentStopping);
+        _clock.Advance(TimeSpan.FromSeconds(21));
+        await EventuallyAsync(() => game.TerminatedWith is not null);
+        Assert.True(await shutdown.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task ARefusalArrivingAfterTheAgentBeganToStopNeverHoldsItsStop()
+    {
+        // A user's stop is under way (its command still connecting) when the agent stops: the refusal that comes then does
+        // not count, and the agent's stop ends within its budget.
+        var supervisor = await SatisfactoryAsync();
+        var game = _processes.Last;
+        var gate = new TaskCompletionSource();
+        _rcon.RefuseLater = async command =>
+        {
+            if (command != "shutdown pulsar")
+            {
+                return null;
+            }
+
+            await gate.Task;
+            return new RconException("Not shut down: the game could not be saved.") { StopRefused = true };
+        };
+        await supervisor.StopAsync();
+        await _events.WaitForAsync(RuntimeState.Stopping, StateChangeReason.Requested);
+
+        var shutdown = supervisor.ShutdownAsync(TimeSpan.FromSeconds(20));
+        await supervisor.FlushAsync();
+        gate.SetResult();
+        await Task.Delay(200, TestContext.Current.CancellationToken);
+        await supervisor.FlushAsync();
+        Assert.Equal(RuntimeState.Stopping, supervisor.Snapshot.State);
+        _clock.Advance(TimeSpan.FromSeconds(21));
+        await EventuallyAsync(() => game.TerminatedWith is not null);
+        await shutdown.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken); // settled: the user's stop stays a stop
+    }
+
+    private async Task<ServerSupervisor> SatisfactoryAsync()
+    {
+        var supervisor = Supervisor(new RconReadiness(60), change: plan => plan with
+        {
+            Stop = new StopDefinition([new RconCommandStop("shutdown pulsar")], 180),
+            Rcon = plan.Rcon! with { Protocol = RconProtocol.Satisfactory },
+        });
+        await supervisor.StartAsync();
+        await _events.WaitForAsync(RuntimeState.Starting);
+        _rcon.Listening = true;
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        return supervisor;
+    }
+
     [Fact]
     public async Task TheAgentsOwnStopIsNeverRefused()
     {
@@ -1388,6 +1507,9 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
         /// <summary>A failure before the game got the command (a session it had closed).</summary>
         public Func<string, RconException?>? Refuse { get; set; }
 
+        /// <summary>A failure that comes later, without holding the caller (a game slow to answer).</summary>
+        public Func<string, Task<RconException?>>? RefuseLater { get; set; }
+
         public string? LastPassword { get; private set; }
 
         public Func<string, string> Answer { get; set; } = _ => "";
@@ -1422,11 +1544,16 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
 
         private sealed class Session(FakeRcon owner) : IRconSession
         {
-            public Task<string> ExecuteAsync(string command, CancellationToken cancellationToken)
+            public async Task<string> ExecuteAsync(string command, CancellationToken cancellationToken)
             {
                 if (owner.Refuse?.Invoke(command) is { } refused)
                 {
                     throw refused;
+                }
+
+                if (owner.RefuseLater is { } later && await later(command) is { } lateRefusal)
+                {
+                    throw lateRefusal;
                 }
 
                 lock (owner.Commands)
@@ -1435,7 +1562,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
                 }
 
                 owner.OnCommand?.Invoke(command);
-                return Task.FromResult(owner.Answer(command));
+                return owner.Answer(command);
             }
 
             public ValueTask DisposeAsync()

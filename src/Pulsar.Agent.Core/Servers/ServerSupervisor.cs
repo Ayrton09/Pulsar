@@ -141,6 +141,10 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     // When a stop the game refused was last honoured: a second one soon after is not (the stop then ends as any other).
     private DateTimeOffset? _refusedAt;
 
+    // The agent is stopping this run (it stops, or the machine sleeps): no refusal counts any more, even for a stop the
+    // user asked for that was already under way.
+    private bool _ownStop;
+
     /// <summary>
     /// How long after a refused stop another refusal is not honoured: asking again (or a suspension's next pass) stops the
     /// game even unsaved, so a game can never make itself unstoppable by always failing its save.
@@ -607,7 +611,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                 RunStopSteps(step.Index);
                 break;
             case StopRefused refused when refused.Generation == _generation && refused.Attempt == _stopAttempt && _state == RuntimeState.Stopping
-                                          && _process is not null && _stopReason == StateChangeReason.Requested
+                                          && _process is not null && _stopReason == StateChangeReason.Requested && !_ownStop
                                           && (_refusedAt is not { } last || _clock.GetUtcNow() - last >= RefusalWindow):
                 // The game would have quit without its save (Satisfactory's failed): a stop someone asked for ends with it
                 // running rather than killed when the stop's time runs out. Not the agent's own stop (a shutdown, a
@@ -774,13 +778,16 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         _restartAfterStop = false;
         _restartReason = StateChangeReason.Requested;
         _restartTimer++;
+        _ownStop = true;
         switch (_state)
         {
             case RuntimeState.Starting or RuntimeState.Running:
                 BeginStop(StateChangeReason.AgentStopping, budget);
                 return AckStatus.Accepted;
             case RuntimeState.Stopping:
-                // A stop the user asked for stays a stop; a restart was meant to run again.
+                // A stop the user asked for stays a stop; a restart was meant to run again. It ends within the agent's
+                // budget too, and a refusal still on its way no longer counts (_ownStop).
+                PostLater(StopTimeLimit(budget), new StopTimeout(_generation, _stopAttempt));
                 return restarting ? AckStatus.Accepted : AckStatus.AlreadyInState;
             default:
                 // A start the agent's stop interrupted was meant to run.
@@ -914,7 +921,8 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         }
 
         var generation = ++_generation;
-        _refusedAt = null; // a refusal counts for the run it was about, never for a new one
+        _refusedAt = null;
+        _ownStop = false; // a refusal counts for the run it was about, never for a new one
         _process = process;
         _plan = plan;
         _snapshot = _snapshot with { StartedAt = process.StartedAt };
@@ -1057,7 +1065,8 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         var plan = _definition.Plan;
         _console.Hide(plan.Secrets, _clock.GetUtcNow());
         var generation = ++_generation;
-        _refusedAt = null; // a refusal counts for the run it was about, never for a new one
+        _refusedAt = null;
+        _ownStop = false; // a refusal counts for the run it was about, never for a new one
         _process = attach.Process;
         _plan = plan;
         _hosted = attach.Process as IHostedGameProcess;
@@ -1098,6 +1107,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         // Late messages about this process (its readiness, its timers) are ignored from here on.
         _generation++;
         _refusedAt = null;
+        _ownStop = false;
         StopWatchers();
         _process = null;
         await hosted.DetachAsync();
@@ -1469,15 +1479,42 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
 
     private async Task SendRconAsync(RconEndpoint endpoint, string command, int index, int generation, int attempt)
     {
+        // A stop that saves first (Satisfactory's "shutdown <save>": the game does not save as it quits) that could not
+        // even be sent is refused like a failed save: the game was told nothing, and killing it would lose its progress.
+        var savesFirst = endpoint.Protocol == RconProtocol.Satisfactory
+            && command.StartsWith("shutdown ", StringComparison.OrdinalIgnoreCase) && command["shutdown ".Length..].Trim().Length > 0;
+        IRconSession session;
         try
         {
-            await using var session = await _rcon.ConnectAsync(endpoint, _definition.Identity, _stopping.Token);
-            await session.ExecuteAsync(command, _stopping.Token);
+            session = await _rcon.ConnectAsync(endpoint, _definition.Identity, _stopping.Token);
         }
-        catch (RconException ex) when (ex.StopRefused)
+        catch (RconException ex) when (savesFirst)
+        {
+            _mailbox.Writer.TryWrite(new StopRefused(generation, attempt, $"Not shut down: the game's API could not be reached to save first ({ex.Message})."));
+            return;
+        }
+        catch (Exception ex) when (ex is RconException or OperationCanceledException)
+        {
+            LogStopStepFailed(ServerId, index, ex.Message);
+            return;
+        }
+        catch (Exception ex) when (ex is not OutOfMemoryException)
+        {
+            LogStopStepThrew(ex, ServerId, index);
+            return;
+        }
+
+        try
+        {
+            await using (session)
+            {
+                await session.ExecuteAsync(command, _stopping.Token);
+            }
+        }
+        catch (RconException ex) when (ex.StopRefused || (savesFirst && ex.NotSent))
         {
             // The game was not told to quit, as it could not save first: the stop ends here, with the game running.
-            _mailbox.Writer.TryWrite(new StopRefused(generation, attempt, ex.Message));
+            _mailbox.Writer.TryWrite(new StopRefused(generation, attempt, ex.StopRefused ? ex.Message : $"Not shut down: the stop could not be sent ({ex.Message})."));
         }
         catch (Exception ex) when (ex is RconException or OperationCanceledException)
         {

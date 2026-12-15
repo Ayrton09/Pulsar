@@ -35,7 +35,12 @@ runs: Pulsar has no shell, so
   a range no whole or 6-decimal value satisfies, such as an `integer` between 0.1 and 0.9, leaves the variable out
   with a note, so a startup line that uses it is not converted; a digit count (`digits:4`, `digits_between:2,4`)
   stays text with a pattern of that length (`^[0-9]{4}$`) and its default as written ("0042"), and the panel notes
-  the numeric bounds it does not keep or a count it cannot use;
+  the numeric bounds it does not keep or a count it cannot use; rules that combine all apply, whatever their order
+  (two digit counts keep the lengths both allow, two bounds the stricter ones), and an `in:` list keeps exactly the
+  values that also meet the digit count, the whole-number or number type and the bounds (`digits:4|in:0042,42` offers
+  only "0042"); when no value of the list is left, or the digit counts have none in common, the variable is left out with
+  a note, so a startup line that uses it is not converted, and a list that cannot be options (more than 64 values, or
+  characters Pulsar does not accept) is noted and not kept;
   `in:` lists and booleans as choices, strings with
   their length and a generic pattern of letters, digits, spaces and common punctuation, without quotes, `;`, `$`, `?`,
   `=` or `&`), variables named or labelled like passwords, tokens or keys, and strings the egg hid from its users,
