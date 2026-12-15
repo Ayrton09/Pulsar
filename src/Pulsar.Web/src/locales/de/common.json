@@ -1807,6 +1807,7 @@
         "empty_range": "Kein Wert erfüllt den Bereich dieser Variable im Egg (zum Beispiel eine ganze Zahl zwischen 0,1 und 0,9); sie wurde daher weggelassen, und eine Startzeile, die sie verwendet, lässt sich nicht umwandeln:",
         "digits_range_ignored": "Das Egg begrenzt diesen Wert durch die Anzahl der Ziffern und durch einen Zahlenbereich; Pulsar behält ihn als Text mit derselben Ziffernanzahl (einschließlich führender Nullen) und übernimmt die Zahlengrenzen nicht:",
         "digits_rule_ignored": "Die Ziffernanzahl-Regel des Eggs hat Argumente, die Pulsar nicht verwenden kann (oder verlangt mehr als 256 Ziffern); sie wurde nicht übernommen, der Wert ist eine ganze Zahl und führende Nullen gehen verloren:",
+        "bound_ignored": "Ein Minimum oder Maximum des Eggs ist keine Zahl, die Pulsar lesen kann; es wurde nicht übernommen, und der Bereich kann weiter sein als der des Eggs. Prüfe die Grenzen von:",
         "no_allowed_value": "Jeder Wert der Liste dieser Variable im Egg verstößt gegen eine andere ihrer Regeln (Ziffernanzahl, Zahlentyp oder Bereich); sie wurde daher weggelassen, und eine Startzeile, die sie verwendet, lässt sich nicht umwandeln:",
         "list_rule_ignored": "Die Liste erlaubter Werte des Eggs lässt sich nicht als Optionen übernehmen (mehr als 64 Werte oder Zeichen, die Pulsar nicht akzeptiert); sie wurde nicht übernommen, prüfe die Werte von:",
         "port_moved": "Der Standardport wurde schon von einem anderen Port des Eggs belegt, deshalb nimmt der Entwurf den nächsten freien:",
@@ -1820,7 +1821,8 @@
         "unknown_placeholder": "Unbekannter Platzhalter:",
         "extra_arguments_locked": "Das Egg ließ Nutzer seine freien Argumente nicht ändern; Pulsar lässt sie weg (seine zusätzlichen Argumente ändert jeder, der den Start bearbeiten darf):",
         "literal_credential": "Die Befehlszeile des Eggs enthält ein Passwort oder Token im Klartext; verschiebe es in eine geheime Variable:",
-        "hidden_variable": "Im Egg vor Nutzern verborgen, daher geheim und ohne den Wert des Eggs; setze sie beim Erstellen eines Servers:"
+        "hidden_variable": "Im Egg vor Nutzern verborgen, daher geheim und ohne den Wert des Eggs; setze sie beim Erstellen eines Servers:",
+        "length_too_long": "Die Mindestlänge, die das Egg für diesen Text verlangt, ist größer als das, was Pulsar behält (1.000 Zeichen), daher wurde er weggelassen; eine Startzeile, die ihn nutzt, kann nicht umgewandelt werden:"
       }
     }
   },

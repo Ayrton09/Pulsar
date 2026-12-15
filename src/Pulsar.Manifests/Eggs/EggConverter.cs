@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -39,8 +40,10 @@ public static class EggNotes
     public const string EmptyRange = "empty_range";
     public const string DigitsRangeIgnored = "digits_range_ignored";
     public const string DigitsRuleIgnored = "digits_rule_ignored";
+    public const string BoundIgnored = "bound_ignored";
     public const string NoAllowedValue = "no_allowed_value";
     public const string ListRuleIgnored = "list_rule_ignored";
+    public const string LengthTooLong = "length_too_long";
     public const string PortMoved = "port_moved";
     public const string FileSkipped = "file_skipped";
     public const string EntrySkipped = "entry_skipped";
@@ -60,6 +63,9 @@ public static class EggNotes
 /// </summary>
 public static partial class EggConverter
 {
+    // The longest minimum length a converted text keeps ("^[...]{N,}$"): Pulsar's non-backtracking patterns refuse about 2,000.
+    private const int MaxMinimumLength = 1000;
+
     /// <summary>Variables the eggs' SteamCMD images read themselves: Pulsar's steamcmd step does their job.</summary>
     private static readonly HashSet<string> s_systemVariables = new(StringComparer.Ordinal)
     {
@@ -367,7 +373,10 @@ public static partial class EggConverter
 
     private sealed record ParsedRules(bool Required, bool Nullable, bool Numeric, bool Boolean, bool Text, decimal? Min, decimal? Max,
         IReadOnlyList<string>? In, bool Regex, bool AlphaNum, bool AlphaDash, bool Whole = false, (int Min, int Max)? Digits = null,
-        bool DigitsInvalid = false);
+        bool DigitsInvalid = false, BigInteger? HugeMin = null, BigInteger? HugeMax = null, bool BoundUnreadable = false);
+
+    /// <summary>The largest whole number a decimal holds: a bound beyond it is kept as digits.</summary>
+    private static readonly BigInteger DecimalLimit = new(decimal.MaxValue);
 
     /// <summary>The most digits a digit-count rule keeps as a pattern (the manifest's string variables hold 256 characters by default).</summary>
     private const int MaxDigits = 256;
@@ -387,6 +396,8 @@ public static partial class EggConverter
         List<string>? values = null;
         (int Min, int Max)? digits = null;
         var digitsInvalid = false;
+        BigInteger? hugeMin = null, hugeMax = null;
+        var unreadable = false;
         foreach (var raw in parts)
         {
             var part = raw.Trim();
@@ -428,44 +439,113 @@ public static partial class EggConverter
                 case "alpha_num": alphaNum = true; break;
                 case "alpha_dash": alphaDash = true; break;
                 case "regex" or "not_regex": regex = true; break;
-                // Two lists: only the values both allow.
+                // Two lists: only the values both allow (none when they share no value: the variable then allows nothing).
                 case "in":
-                    List<string> listed = [.. argument.Split(',').Select(v => v.Trim()).Where(v => v.Length > 0)];
-                    values = values is null ? listed : [.. values.Where(v => listed.Contains(v, StringComparer.Ordinal))];
+                    // Distinct and through a set: linear, whatever the lists' sizes (an egg is at most 256 KiB).
+                    List<string> listed = [.. argument.Split(',').Select(v => v.Trim()).Where(v => v.Length > 0).Distinct(StringComparer.Ordinal)];
+                    if (listed.Count > 0)
+                    {
+                        var allowed = listed.ToHashSet(StringComparer.Ordinal);
+                        values = values is null ? listed : [.. values.Where(allowed.Contains)];
+                    }
+
                     break;
-                // Every bound applies: two of one kind keep the stricter.
-                case "max": max = Tighter(max, Number(argument), Math.Min); break;
-                case "min": min = Tighter(min, Number(argument), Math.Max); break;
+                // Every bound applies: two of one kind keep the stricter. One that cannot be read as a number is noted, never
+                // dropped silently (the range would be wider than the egg's).
+                case "max": Bound(argument, false); break;
+                case "min": Bound(argument, true); break;
                 case "between":
                     var range = argument.Split(',');
                     if (range.Length == 2)
                     {
-                        min = Tighter(min, Number(range[0]), Math.Max);
-                        max = Tighter(max, Number(range[1]), Math.Min);
+                        Bound(range[0], true);
+                        Bound(range[1], false);
+                    }
+                    else
+                    {
+                        unreadable = true;
                     }
 
                     break;
             }
         }
 
-        return new ParsedRules(required, nullable, numeric, boolean, text, min, max, values, regex, alphaNum, alphaDash, whole, digits, digitsInvalid);
+        return new ParsedRules(required, nullable, numeric, boolean, text, min, max, values, regex, alphaNum, alphaDash, whole, digits, digitsInvalid, hugeMin, hugeMax, unreadable);
+
+        // A bound that fits a decimal is one; a whole number beyond a decimal's range is kept exactly (HugeMin/HugeMax), so
+        // that the stricter of two keeps its meaning and a value as long is compared with it as digits.
+        void Bound(string argumentText, bool lower)
+        {
+            var written = argumentText.Trim();
+            if (written.Length == 0)
+            {
+                return; // nothing was said
+            }
+
+            if (decimal.TryParse(written, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n))
+            {
+                if (lower)
+                {
+                    min = Tighter(min, n, Math.Max);
+                }
+                else
+                {
+                    max = Tighter(max, n, Math.Min);
+                }
+
+                return;
+            }
+
+            if (!DecimalNumber().IsMatch(written))
+            {
+                unreadable = true;
+                return;
+            }
+
+            // Only whole values meet a bound that long: rounded inward (a minimum up, a maximum down).
+            var point = written.IndexOf('.', StringComparison.Ordinal);
+            var integerPart = BigInteger.Parse(point < 0 ? written : written[..point], NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+            var fraction = point >= 0 && written[(point + 1)..].Any(c => c != '0');
+            var negative = written[0] == '-';
+            var rounded = fraction ? (lower && !negative ? integerPart + 1 : !lower && negative ? integerPart - 1 : integerPart) : integerPart;
+            if (BigInteger.Abs(rounded) <= DecimalLimit)
+            {
+                // Long to write (leading zeros) but a decimal's size: an ordinary bound.
+                if (lower)
+                {
+                    min = Tighter(min, (decimal)rounded, Math.Max);
+                }
+                else
+                {
+                    max = Tighter(max, (decimal)rounded, Math.Min);
+                }
+
+                return;
+            }
+
+            if (lower)
+            {
+                hugeMin = hugeMin is { } kept ? BigInteger.Max(kept, rounded) : rounded;
+            }
+            else
+            {
+                hugeMax = hugeMax is { } kept ? BigInteger.Min(kept, rounded) : rounded;
+            }
+        }
 
         static decimal? Tighter(decimal? current, decimal? given, Func<decimal, decimal, decimal> stricter) =>
             current is { } kept && given is { } added ? stricter(kept, added) : given ?? current;
-
-        static decimal? Number(string argumentText) =>
-            decimal.TryParse(argumentText.Trim(), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) ? n : null;
     }
 
     /// <summary>
     /// The values an egg's <c>in:</c> list allows once its other rules are applied (digit count, whole number or number, bounds,
     /// letters): exactly those meeting every rule, as written ("0042" stays "0042"). Null without a list, or when what is left
     /// cannot be an option list (more than 64 values, or characters a value of Pulsar's does not take: <c>Unusable</c>);
-    /// empty when no value of the list meets the other rules.
+    /// empty when no value of the list meets the other rules, or when two lists share none.
     /// </summary>
     private static (IReadOnlyList<string>? Values, bool Unusable) Choices(ParsedRules rules)
     {
-        if (rules.In is not { Count: > 0 } list)
+        if (rules.In is not { } list)
         {
             return (null, false);
         }
@@ -495,13 +575,13 @@ public static partial class EggConverter
         if (rules.Numeric)
         {
             // The bounds are the number's.
-            if (!decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number)
-                || (rules.Min is { } min && number < min) || (rules.Max is { } max && number > max))
+            if (!WithinBounds(value, rules))
             {
                 return false;
             }
         }
-        else if ((rules.Min is { } minLength && value.Length < minLength) || (rules.Max is { } maxLength && value.Length > maxLength))
+        else if ((rules.Min is { } minLength && value.Length < minLength) || (rules.Max is { } maxLength && value.Length > maxLength)
+            || rules.HugeMin is { Sign: > 0 } || rules.HugeMax is { Sign: < 0 })
         {
             return false; // a text's size is its length
         }
@@ -509,6 +589,33 @@ public static partial class EggConverter
         return (!rules.Boolean || value is "true" or "false" or "1" or "0")
             && (!rules.AlphaNum || value.All(char.IsAsciiLetterOrDigit))
             && (!rules.AlphaDash || value.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'));
+    }
+
+    /// <summary>
+    /// Whether a number written as text is within the egg's bounds. A whole number longer than a decimal holds (a 32-digit code)
+    /// is compared as digits, with no overflow: it is beyond every bound a decimal holds on its side, and exactly comparable
+    /// with a bound as long. A bound that long excludes every number a decimal holds on its side.
+    /// </summary>
+    private static bool WithinBounds(string value, ParsedRules rules)
+    {
+        if (decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number))
+        {
+            return (rules.Min is not { } min || number >= min) && (rules.Max is not { } max || number <= max)
+                && rules.HugeMin is not { Sign: > 0 } && rules.HugeMax is not { Sign: < 0 };
+        }
+
+        if (!WholeNumber().IsMatch(value))
+        {
+            return false;
+        }
+
+        var big = BigInteger.Parse(value, NumberStyles.AllowLeadingSign, CultureInfo.InvariantCulture);
+        if (big.Sign < 0 ? rules.Min is not null : rules.Max is not null)
+        {
+            return false; // beyond the decimal bound on its side
+        }
+
+        return (rules.HugeMin is not { } low || big >= low) && (rules.HugeMax is not { } high || big <= high);
     }
 
     private static JsonObject? Variable(string env, JsonObject egg, ParsedRules rules, string value, string label, List<EggNote> notes)
@@ -522,6 +629,11 @@ public static partial class EggConverter
         {
             notes.Add(new EggNote(EggNotes.NoAllowedValue, key)); // the list's values all break another rule: nothing is left to allow
             return null;
+        }
+
+        if (rules.BoundUnreadable)
+        {
+            notes.Add(new EggNote(EggNotes.BoundIgnored, key)); // a minimum or maximum that is not a number: not kept, so said
         }
 
         if (listUnusable)
@@ -557,11 +669,17 @@ public static partial class EggConverter
                 return null;
             }
 
+            if (rules.HugeMax is { Sign: < 0 } || rules.HugeMin is { } floor && floor >= BigInteger.Pow(10, digits.Max))
+            {
+                notes.Add(new EggNote(EggNotes.EmptyRange, key)); // no number of that many digits is as large (or as small) as the egg asks
+                return null;
+            }
+
             // "0042" is not 42: a count of digits stays text, whose length is the rule's (`digits:4`, `digits_between:2,4`).
             definition["type"] = "string";
             definition["maxLength"] = digits.Max;
             definition["pattern"] = digits.Min == digits.Max ? $"^[0-9]{{{digits.Min}}}$" : $"^[0-9]{{{digits.Min},{digits.Max}}}$";
-            if (rules.Min is not null || rules.Max is not null)
+            if (rules.Min is not null || rules.Max is not null || rules.HugeMin is not null || rules.HugeMax is not null)
             {
                 notes.Add(new EggNote(EggNotes.DigitsRangeIgnored, key)); // the length is kept, the value's bounds are not
             }
@@ -574,6 +692,12 @@ public static partial class EggConverter
             if (rules.DigitsInvalid)
             {
                 notes.Add(new EggNote(EggNotes.DigitsRuleIgnored, key));
+            }
+
+            if (rules.HugeMin is { Sign: > 0 } || rules.HugeMax is { Sign: < 0 })
+            {
+                notes.Add(new EggNote(EggNotes.EmptyRange, key)); // a bound beyond what a number here holds leaves no value
+                return null;
             }
 
             // `numeric` allows decimals, `integer` does not (an egg's whole-number variables say so).
@@ -630,22 +754,41 @@ public static partial class EggConverter
         }
         else
         {
-            var length = rules.Max is { } m && m >= 1 && m <= 4096 && m % 1 == 0 ? (int)m : MaxStringLength;
+            var givenLength = rules.Max is { } m && m >= 1 && m <= 4096 && m % 1 == 0;
+            var length = givenLength ? (int)rules.Max!.Value : MaxStringLength;
+            // A text's size is its length. A manifest string has no minimum of its own: it goes in the pattern's repetition
+            // ("{4,}"; the maximum is maxLength), so a value shorter than the egg allows is refused like a longer one.
+            var shortest = rules.Min is { } lowest && lowest > 1 ? (int)Math.Min(Math.Ceiling(lowest), 4097) : 1;
+            if (shortest > MaxMinimumLength && shortest <= 4096 && !(givenLength && shortest > length) && rules.HugeMin is null)
+            {
+                // A pattern of that many repetitions is more than Pulsar's regular expressions take: left out, said so.
+                notes.Add(new EggNote(EggNotes.LengthTooLong, key));
+                return null;
+            }
+
+            if (shortest > 4096 || (givenLength && shortest > length) || rules.HugeMin is { Sign: > 0 } || rules.HugeMax is { Sign: < 0 })
+            {
+                notes.Add(new EggNote(EggNotes.EmptyRange, key)); // no length satisfies the egg's minimum and maximum
+                return null;
+            }
+
+            length = Math.Max(length, shortest);
+            var repeat = shortest > 1 ? $"{{{shortest},}}" : "+";
             definition["type"] = "string";
             definition["maxLength"] = length;
             if (rules.AlphaNum)
             {
-                definition["pattern"] = "^[A-Za-z0-9]+$";
+                definition["pattern"] = $"^[A-Za-z0-9]{repeat}$";
             }
             else if (rules.AlphaDash)
             {
-                definition["pattern"] = "^[A-Za-z0-9_-]+$";
+                definition["pattern"] = $"^[A-Za-z0-9_-]{repeat}$";
             }
             else
             {
                 // Words and common punctuation; no quotes, backslashes, ';', '$', nor '?', '=' or '&', which would add options to an
                 // Unreal-style word ("Map?MaxPlayers=..."), its own or the template's.
-                definition["pattern"] = "^[A-Za-z0-9 _.,:/@#()+!'%*-]+$";
+                definition["pattern"] = $"^[A-Za-z0-9 _.,:/@#()+!'%*-]{repeat}$";
                 notes.Add(new EggNote(EggNotes.PatternDefault, key));
             }
 
@@ -716,18 +859,22 @@ public static partial class EggConverter
                 return Math.Abs(n) <= LargestNumber && (definition["min"] is null || n >= definition["min"]!.GetValue<decimal>())
                     && (definition["max"] is null || n <= definition["max"]!.GetValue<decimal>());
             default:
-                // The converter's own three patterns (the length is maxLength's), checked by their characters.
-                var pattern = Text(definition["pattern"])!;
-                if (DigitCountPattern().IsMatch(pattern))
+                // The converter's own patterns (character set and minimum length; the maximum is maxLength's), checked as Pulsar
+                // checks a value.
+                if (value.Length < 1 || value.Length > definition["maxLength"]!.GetValue<int>())
                 {
-                    // The digit-count rule's own pattern ("^[0-9]{4}$", "^[0-9]{2,4}$"): checked as Pulsar checks a value.
-                    return Regex.IsMatch(value, VariableValues.WholePattern(pattern), RegexOptions.NonBacktracking | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(100));
+                    return false;
                 }
 
-                Func<char, bool> allowed = pattern == "^[A-Za-z0-9]+$" ? char.IsAsciiLetterOrDigit
-                    : pattern == "^[A-Za-z0-9_-]+$" ? c => char.IsAsciiLetterOrDigit(c) || c is '_' or '-'
-                    : c => char.IsAsciiLetterOrDigit(c) || " _.,:/@#()+!'%*-".Contains(c, StringComparison.Ordinal);
-                return value.Length >= 1 && value.Length <= definition["maxLength"]!.GetValue<int>() && value.All(allowed);
+                try
+                {
+                    return Regex.IsMatch(value, VariableValues.WholePattern(Text(definition["pattern"])!), RegexOptions.NonBacktracking | RegexOptions.CultureInvariant,
+                        TimeSpan.FromMilliseconds(100));
+                }
+                catch (Exception ex) when (ex is NotSupportedException or RegexMatchTimeoutException or ArgumentException)
+                {
+                    return false; // the default is dropped (and said so), never the whole egg
+                }
         }
     }
 
@@ -1123,8 +1270,8 @@ public static partial class EggConverter
     [GeneratedRegex(@"^[+-]?[0-9]+$", RegexOptions.None, 1000)]
     private static partial Regex WholeNumber();
 
-    [GeneratedRegex(@"^\^\[0-9\]\{\d{1,3}(,\d{1,3})?\}\$$", RegexOptions.None, 1000)]
-    private static partial Regex DigitCountPattern();
+    [GeneratedRegex(@"^[+-]?[0-9]+(\.[0-9]+)?$", RegexOptions.None, 1000)]
+    private static partial Regex DecimalNumber();
 
     [GeneratedRegex("-{2,}", RegexOptions.None, 1000)]
     private static partial Regex MultipleDashes();

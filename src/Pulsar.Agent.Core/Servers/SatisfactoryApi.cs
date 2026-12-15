@@ -180,6 +180,12 @@ internal sealed partial class SatisfactoryApiSession(HttpClient http, TimeSpan a
         var parts = command.Trim().Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         var word = parts.Length > 0 ? parts[0].ToLowerInvariant() : "";
         var rest = parts.Length > 1 ? parts[1] : "";
+        // Read as the validator and the supervisor read it (Pulsar.Manifests.SatisfactoryShutdown).
+        if (SatisfactoryShutdown.IsShutdown(command, out var shutdownValid, out _) && !shutdownValid)
+        {
+            throw new RconException("Not shut down: usage is shutdown [save name] (letters, digits, - and _).") { StopRefused = true };
+        }
+
         await _lock.WaitAsync(cancellationToken);
         try
         {
@@ -297,7 +303,8 @@ internal sealed partial class SatisfactoryApiSession(HttpClient http, TimeSpan a
     {
         if (save.Length > 0 && !SaveName().IsMatch(save))
         {
-            return "Usage: shutdown [save name] (letters, digits, - and _).";
+            // Not passed on: a stop sending it would otherwise leave the game to its timeout, unsaved.
+            throw new RconException("Not shut down: usage is shutdown [save name] (letters, digits, - and _).") { StopRefused = true };
         }
 
         var saved = "";

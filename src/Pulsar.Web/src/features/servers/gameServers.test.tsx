@@ -409,6 +409,8 @@ describe('creating a game server', () => {
 
     // Imported while the form is open: the newest version for Windows nodes changes under the user.
     const newer = version('0192f1a0-0000-7000-8000-0000000000fa', '3.0.0', ['windows-x64']);
+    // Imported for Linux: it replaces the version the user chose, and needs no settings.
+    const newerLinux = version('0192f1a0-0000-7000-8000-0000000000fb', '3.0.0', ['linux-x64']);
 
     function setup(withPorts: boolean) {
       let nodes: unknown[] = [windowsBox, ubuntuBox];
@@ -424,6 +426,13 @@ describe('creating a game server', () => {
           json({ ...templateDetails, template: newest, variables: [], ports: withPorts ? templateDetails.ports : [] }),
         [`GET /api/v1/templates/${newer.id}`]: () =>
           json({ ...templateDetails, template: newer, variables: [], ports: templateDetails.ports }),
+        [`GET /api/v1/templates/${newerLinux.id}`]: () =>
+          json({
+            ...templateDetails,
+            template: newerLinux,
+            variables: [],
+            ports: withPorts ? templateDetails.ports : [],
+          }),
         [`GET /api/v1/templates/${older.id}`]: () =>
           json({
             ...templateDetails,
@@ -451,7 +460,11 @@ describe('creating a game server', () => {
         listed = [newer, newest, older];
         await act(() => queryClient.refetchQueries({ queryKey: ['templates'], exact: true }));
       };
-      return { sent, posted: () => posted, nodesAre, versionImported };
+      const linuxVersionImported = async () => {
+        listed = [newest, newerLinux, older];
+        await act(() => queryClient.refetchQueries({ queryKey: ['templates'], exact: true }));
+      };
+      return { sent, posted: () => posted, nodesAre, versionImported, linuxVersionImported };
     }
 
     async function reachTheLinuxVersion(user: ReturnType<typeof userEvent.setup>) {
@@ -560,6 +573,42 @@ describe('creating a game server', () => {
 
       expect(await screen.findByRole('heading', { name: 'Retakes' })).toBeInTheDocument();
       expect(sent.body).toMatchObject({ nodeId, templateId: newer.id, ports: { game: allocationA } });
+    });
+
+    it('goes back to the first step, with the notice, when the version under the settings step needs no settings', async () => {
+      const { sent, posted, linuxVersionImported } = setup(false);
+      const user = userEvent.setup();
+
+      await reachTheLinuxVersion(user);
+      await user.type(await screen.findByLabelText(/^Owner/), 'bob');
+
+      // 3.0.0 for Linux replaces 1.5.0 and has no settings: the "Settings" step is gone from the wizard.
+      await linuxVersionImported();
+      expect(await screen.findByText(/The settings and ports you entered were cleared/)).toBeInTheDocument();
+      // The step shown exists and is the one the indicator marks; never a blank form with no marked step.
+      const steps = screen.getByRole('list', { name: 'Steps' });
+      const current = within(steps)
+        .getAllByRole('listitem')
+        .filter((item) => item.getAttribute('aria-current') === 'step');
+      expect(current).toHaveLength(1);
+      expect(current[0]).toHaveTextContent('1. Game and node');
+      expect(screen.getByLabelText('Name')).toHaveValue('Retakes');
+      expect(screen.queryByLabelText(/^Owner/)).not.toBeInTheDocument();
+
+      // Next goes on from there, to the ports (none), and creates with the version now chosen and nothing typed.
+      await user.click(await screen.findByRole('button', { name: 'Next' }));
+      expect(await screen.findByText('This game does not listen on any port.')).toBeInTheDocument();
+      expect(
+        within(steps)
+          .getAllByRole('listitem')
+          .filter((item) => item.getAttribute('aria-current') === 'step'),
+      ).toHaveLength(1);
+      await user.click(screen.getByRole('button', { name: 'Create' }));
+
+      expect(await screen.findByRole('heading', { name: 'Retakes' })).toBeInTheDocument();
+      expect(sent.body).toMatchObject({ nodeId: linuxNode, templateId: newerLinux.id });
+      expect(sent.body?.variables).toEqual({});
+      expect(posted()).toBe(1);
     });
 
     it('has nothing to create on when no node is left, and offers no Create', async () => {

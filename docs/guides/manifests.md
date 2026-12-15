@@ -38,11 +38,14 @@ runs: Pulsar has no shell, so
   the numeric bounds it does not keep or a count it cannot use; rules that combine all apply, whatever their order
   (two digit counts keep the lengths both allow, two bounds the stricter ones), and an `in:` list keeps exactly the
   values that also meet the digit count, the whole-number or number type and the bounds (`digits:4|in:0042,42` offers
-  only "0042"); when no value of the list is left, or the digit counts have none in common, the variable is left out with
-  a note, so a startup line that uses it is not converted, and a list that cannot be options (more than 64 values, or
+  only "0042", long digit strings included: bounds compare numbers of any length); when no value of the list is left,
+  two lists share no value, or the digit counts have none in common, the variable is left out with a note, so a
+  startup line that uses it is not converted (so does a minimum or maximum beyond what any value meets, however long the
+  number; a bound that is not a number at all is noted, never dropped silently), and a list that cannot be options (more than 64 values, or
   characters Pulsar does not accept) is noted and not kept;
   `in:` lists and booleans as choices, strings with
-  their length and a generic pattern of letters, digits, spaces and common punctuation, without quotes, `;`, `$`, `?`,
+  their length (the minimum as a repetition in the pattern, the maximum as the maximum length; a minimum above the
+  maximum, or above 1,000 characters, leaves the variable out) and a generic pattern of letters, digits, spaces and common punctuation, without quotes, `;`, `$`, `?`,
   `=` or `&`), variables named or labelled like passwords, tokens or keys, and strings the egg hid from its users,
   become secrets without a default (check the others: a credential the egg shows under an ordinary name is not
   recognised), and the

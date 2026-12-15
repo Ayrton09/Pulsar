@@ -233,6 +233,29 @@ public sealed class BundledGameFixesTests
     }
 
     /// <summary>
+    /// 1.2.0: the validator reads Satisfactory's stop as the agent does: a shutdown the game would not take (two words for
+    /// a save) is refused; spaces and case are as the game's client reads them.
+    /// </summary>
+    [Theory]
+    [InlineData("shutdown pulsar", true)]
+    [InlineData(" shutdown pulsar", true)]
+    [InlineData("SHUTDOWN pulsar ", true)]
+    [InlineData("shutdown", true)]
+    [InlineData("shutdown my world", false)]
+    [InlineData("shutdown pul$ar", false)]
+    [InlineData("shutdown\u00a0pulsar", false)] // no-break space
+    [InlineData("shutdown\u3000pulsar", false)] // ideographic space
+    [InlineData("shutdown\u2003my world", false)] // em space
+    public void SatisfactorysStopShutdownIsOneTheGameTakes(string command, bool valid)
+    {
+        var manifest = TestManifests.Change("satisfactory", m => m["stop"]!["steps"]![0]!["command"] = command);
+        Assert.Equal(valid, !TestManifests.Errors(manifest).Any(e => e.Path.StartsWith("stop.steps", StringComparison.Ordinal)));
+        Assert.True(SatisfactoryShutdown.IsShutdown(command, out var parsed, out var save));
+        Assert.Equal(valid, parsed);
+        Assert.Equal(valid && command.Trim().Contains(' ', StringComparison.Ordinal) ? "pulsar" : null, save);
+    }
+
+    /// <summary>
     /// 1.2.0: Satisfactory's API is claimed with the RCON password by the agent, so the game is not given it; players'
     /// games reach the same API over TCP, so its port must declare TCP.
     /// </summary>

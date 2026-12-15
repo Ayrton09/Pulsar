@@ -1060,3 +1060,42 @@ public sealed record BackupDefinition(IReadOnlyList<string>? Include = null, IRe
 /// </summary>
 public sealed record GameSaveDefinition(IReadOnlyList<string> Commands, string? Confirmation = null, int WaitSeconds = 0, int TimeoutSeconds = 60,
     IReadOnlyList<string>? Resume = null, string? Poll = null, int PollSeconds = 2);
+
+/// <summary>
+/// Satisfactory's <c>shutdown [save name]</c> as the agent's API client reads it (1.2.0): the validator and the agent's
+/// supervisor read it the same way, so a stop that saves first is always known as one.
+/// </summary>
+public static partial class SatisfactoryShutdown
+{
+    /// <summary>
+    /// Whether <paramref name="command"/> is a shutdown at all (its first word, any case, after spaces); when it is,
+    /// <paramref name="valid"/> says whether the rest is nothing or one save name, and <paramref name="save"/> is that name.
+    /// </summary>
+    public static bool IsShutdown(string command, out bool valid, out string? save)
+    {
+        ArgumentNullException.ThrowIfNull(command);
+        var trimmed = command.Trim();
+        save = null;
+        valid = false;
+        // "shutdown" then another kind of space (no-break, em, ideographic...): a shutdown all the same, one nobody takes.
+        if (trimmed.Length > 8 && trimmed.StartsWith("shutdown", StringComparison.OrdinalIgnoreCase) && char.IsWhiteSpace(trimmed[8])
+            && trimmed[8] != ' ')
+        {
+            return true;
+        }
+
+        var parts = trimmed.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+        if (parts.Length == 0 || !string.Equals(parts[0], "shutdown", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
+
+        var rest = parts.Length > 1 ? parts[1] : "";
+        valid = rest.Length == 0 || SaveName().IsMatch(rest);
+        save = valid && rest.Length > 0 ? rest : null;
+        return true;
+    }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^[A-Za-z0-9_-]{1,64}\z", System.Text.RegularExpressions.RegexOptions.CultureInvariant)]
+    private static partial System.Text.RegularExpressions.Regex SaveName();
+}

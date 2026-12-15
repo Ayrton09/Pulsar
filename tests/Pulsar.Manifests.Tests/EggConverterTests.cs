@@ -535,6 +535,268 @@ public sealed class EggConverterTests
         Assert.False(EggConverter.Convert(Egg("./server -rate {{RATE}}", variables)).IsSuccess);
     }
 
+    /// <summary>Two lists with no value in common allow nothing: the variable is left out, never an open text field.</summary>
+    [Theory]
+    [InlineData("required|in:a,b|in:c,d")]
+    [InlineData("required|in:c,d|in:a,b")]
+    [InlineData("required|string|in:a,b|in:c,d|in:a")]
+    public void TwoInListsWithNoValueInCommonLeaveTheVariableOutAndFailAStartupThatUsesIt(string rules)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "a", "rules": "{{rules}}" }]""";
+        var conversion = EggConverter.Convert(Egg("./server", variables));
+
+        Assert.True(conversion.IsSuccess, conversion.Error);
+        var parsed = ManifestParser.Parse(System.Text.Encoding.UTF8.GetBytes(conversion.Manifest!));
+        Assert.True(parsed.IsValid, string.Join("; ", parsed.Errors));
+        Assert.Empty(parsed.Manifest!.VariableList);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.NoAllowedValue, Subject: "rate" });
+
+        Assert.False(EggConverter.Convert(Egg("./server -rate {{RATE}}", variables)).IsSuccess);
+    }
+
+    /// <summary>
+    /// A digit count is a text length: a list of long values keeps them whole (no decimal to overflow), with or without leading
+    /// zeros, and explicit numeric bounds compare the values as numbers however long they are.
+    /// </summary>
+    [Theory]
+    [InlineData("required|digits:32|in:12345678901234567890123456789012,42", "12345678901234567890123456789012", "42")]
+    [InlineData("required|digits:32|in:00000000000000000000000000000042,42", "00000000000000000000000000000042", "42")]
+    [InlineData("required|digits:32|in:00000000000000000000000000000042,12345678901234567890123456789012|min:100", "12345678901234567890123456789012", "00000000000000000000000000000042")]
+    [InlineData("required|digits:32|in:00000000000000000000000000000042,12345678901234567890123456789012|max:100", "00000000000000000000000000000042", "12345678901234567890123456789012")]
+    [InlineData("required|digits:32|in:00000000000000000000000000000042,12345678901234567890123456789012|between:10,100", "00000000000000000000000000000042", "12345678901234567890123456789012")]
+    [InlineData("required|integer|min:100|in:12345678901234567890123456789012,42", "12345678901234567890123456789012", "42")]
+    [InlineData("required|integer|min:-1000|in:-12345678901234567890123456789012,42", "42", "-12345678901234567890123456789012")]
+    public void ALongDigitStringInAListKeepsItsTextAndItsBounds(string rules, string accepted, string refused)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "{{accepted}}", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(VariableType.Enum, rate.Type);
+        Assert.Equal([accepted], rate.Options!.Select(o => o.Value));
+        Assert.Null(VariableValues.Check(rate, accepted));
+        Assert.NotNull(VariableValues.Check(rate, refused));
+        Assert.Equal(accepted, rate.Default?.GetString());
+        Assert.DoesNotContain(conversion.Notes, n => n.Code is EggNotes.NoAllowedValue or EggNotes.ListRuleIgnored or EggNotes.DefaultDropped);
+    }
+
+    /// <summary>A text with a length range keeps both ends (the minimum as a pattern, the maximum as maxLength), with or without a list.</summary>
+    [Theory]
+    [InlineData("required|string|min:4|max:8")]
+    [InlineData("required|string|min:4|max:8|alpha_num")]
+    [InlineData("required|string|min:4|max:8|alpha_dash")]
+    [InlineData("required|string|min:3.5|max:8")]
+    [InlineData("required|string|between:4,8")]
+    public void AStringKeepsItsMinimumLengthAsWellAsItsMaximum(string rules)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "abcd", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(VariableType.String, rate.Type);
+        Assert.Equal("abcd", rate.Default?.GetString());
+        Assert.DoesNotContain(conversion.Notes, n => n.Code == EggNotes.DefaultDropped);
+        Assert.NotNull(VariableValues.Check(rate, "abc"));
+        Assert.Null(VariableValues.Check(rate, "abcd"));
+        Assert.Null(VariableValues.Check(rate, "abcdefgh"));
+        Assert.NotNull(VariableValues.Check(rate, "abcdefghi"));
+    }
+
+    [Fact]
+    public void AStringWithAMinimumLengthAndAListKeepsTheOptionsThatFitBothEnds()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "abcd", "rules": "required|string|min:4|max:8|in:abc,abcd,abcdefgh,abcdefghi" }]""";
+        var (manifest, _) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(["abcd", "abcdefgh"], rate.Options!.Select(o => o.Value));
+        Assert.NotNull(VariableValues.Check(rate, "abc"));
+        Assert.Null(VariableValues.Check(rate, "abcd"));
+        Assert.Null(VariableValues.Check(rate, "abcdefgh"));
+        Assert.NotNull(VariableValues.Check(rate, "abcdefghi"));
+    }
+
+    [Theory]
+    [InlineData("required|string|min:1001", true)]
+    [InlineData("required|string|min:1999", true)]
+    [InlineData("required|string|min:3000", false)]
+    [InlineData("required|string|min:1000", true)]
+    public void AMinimumLengthBeyondWhatPulsarKeepsLeavesTheVariableOutNotTheEgg(string rules, bool withDefault)
+    {
+        var defaultValue = withDefault ? new string('a', 1000) : "";
+        var variables = $$"""[{{AppId}}, { "name": "Motd", "env_variable": "MOTD", "default_value": "{{defaultValue}}", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server", variables));
+
+        if (rules.EndsWith(":1000", StringComparison.Ordinal))
+        {
+            Assert.Equal("^[A-Za-z0-9 _.,:/@#()+!'%*-]{1000,}$", Assert.Single(manifest.VariableList).Pattern);
+            return;
+        }
+
+        Assert.Empty(manifest.VariableList);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.LengthTooLong, Subject: "motd" });
+    }
+
+    [Fact]
+    public void ManyAndLongInListsAreIntersectedQuickly()
+    {
+        // About 130,000 entries in an egg of under 256 KiB: linear, not one list against the other.
+        var many = string.Join(',', Enumerable.Repeat("a", 42_000));
+        var other = string.Join(',', Enumerable.Repeat("b", 41_999).Append("a"));
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "a", "rules": "required|in:{{many}}|in:{{other}}|in:{{other}}" }]""";
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        var (manifest, _) = Convert(Egg("./server -rate {{RATE}}", variables));
+        Assert.True(started.Elapsed < TimeSpan.FromSeconds(2), $"took {started.Elapsed}");
+        Assert.Equal(["a"], Assert.Single(manifest.VariableList).Options!.Select(o => o.Value));
+    }
+
+    [Fact]
+    public void AStringWhoseMinimumExceedsItsMaximumLeavesTheVariableOutWithANote()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "abcd", "rules": "required|string|min:9|max:8" }]""";
+        var conversion = EggConverter.Convert(Egg("./server", variables));
+
+        Assert.True(conversion.IsSuccess, conversion.Error);
+        var parsed = ManifestParser.Parse(System.Text.Encoding.UTF8.GetBytes(conversion.Manifest!));
+        Assert.Empty(parsed.Manifest!.VariableList);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.EmptyRange, Subject: "rate" });
+    }
+
+    [Fact]
+    public void AStringWithAMinimumLengthAboveTheDefaultMaximumStillHoldsIt()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "x", "rules": "required|string|min:200" }]""";
+        var (manifest, _) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Null(VariableValues.Check(rate, new string('a', 200)));
+        Assert.NotNull(VariableValues.Check(rate, new string('a', 199)));
+    }
+
+    private const string Huge = "99999999999999999999999999999999"; // 32 digits: beyond what a decimal holds
+
+    /// <summary>A bound that cannot be read as a number is never dropped silently (it would widen the range): the panel says so.</summary>
+    [Theory]
+    [InlineData("required|integer|min:abc|max:10", "5")]
+    [InlineData("required|integer|max:10|min:abc", "5")]
+    [InlineData("required|integer|between:1|max:10", "5")]
+    [InlineData("required|integer|between:a,b", "5")]
+    [InlineData("required|numeric|min:1,5|max:10", "5")]
+    [InlineData("required|string|max:8|min:x", "abcd")]
+    [InlineData("required|string|min:x|max:8", "abcd")]
+    [InlineData("required|in:1,2|min:x", "1")]
+    [InlineData("required|min:x|in:1,2", "1")]
+    [InlineData("required|digits:4|min:x", "0042")]
+    public void AnUnreadableBoundIsNotedNeverDroppedSilently(string rules, string value)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "{{value}}", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        Assert.Single(manifest.VariableList);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.BoundIgnored, Subject: "rate" });
+    }
+
+    [Theory]
+    [InlineData("required|integer|min:1|max:10")]
+    [InlineData("required|string|min:1|max:10")]
+    [InlineData("required|integer|min:|max:10")] // an empty argument says nothing
+    public void ReadableBoundsAreNotNotedAsIgnored(string rules)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "5", "rules": "{{rules}}" }]""";
+        var (_, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        Assert.DoesNotContain(conversion.Notes, n => n.Code == EggNotes.BoundIgnored);
+    }
+
+    /// <summary>A bound beyond a decimal's range keeps its sign's meaning: a huge minimum or a hugely negative maximum fits nothing.</summary>
+    [Theory]
+    [InlineData($"required|integer|min:{Huge}", EggNotes.EmptyRange)]
+    [InlineData($"required|min:{Huge}|integer", EggNotes.EmptyRange)]
+    [InlineData($"required|integer|between:{Huge},{Huge}", EggNotes.EmptyRange)]
+    [InlineData($"required|numeric|max:-{Huge}", EggNotes.EmptyRange)]
+    [InlineData($"required|max:-{Huge}|numeric", EggNotes.EmptyRange)]
+    [InlineData($"required|digits:4|min:{Huge}", EggNotes.EmptyRange)]
+    [InlineData($"required|min:{Huge}|digits:4", EggNotes.EmptyRange)]
+    [InlineData($"required|string|min:{Huge}", EggNotes.EmptyRange)]
+    [InlineData($"required|min:{Huge}|string", EggNotes.EmptyRange)]
+    [InlineData($"required|string|max:-{Huge}", EggNotes.EmptyRange)]
+    [InlineData($"required|integer|in:5,12345678901234567890123456789012|min:{Huge}", EggNotes.NoAllowedValue)]
+    [InlineData($"required|min:{Huge}|in:5,12345678901234567890123456789012|integer", EggNotes.NoAllowedValue)]
+    [InlineData($"required|string|in:ab,cd|min:{Huge}", EggNotes.NoAllowedValue)]
+    [InlineData($"required|integer|in:5,-12345678901234567890123456789012|max:-{Huge}", EggNotes.NoAllowedValue)]
+    public void ABoundBeyondDecimalThatNothingMeetsLeavesTheVariableOutWithANote(string rules, string code)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "5", "rules": "{{rules}}" }]""";
+        var conversion = EggConverter.Convert(Egg("./server", variables));
+
+        Assert.True(conversion.IsSuccess, conversion.Error);
+        var parsed = ManifestParser.Parse(System.Text.Encoding.UTF8.GetBytes(conversion.Manifest!));
+        Assert.True(parsed.IsValid, string.Join("; ", parsed.Errors));
+        Assert.Empty(parsed.Manifest!.VariableList);
+        Assert.Contains(conversion.Notes, n => n.Code == code && n.Subject == "rate");
+        Assert.False(EggConverter.Convert(Egg("./server -rate {{RATE}}", variables)).IsSuccess);
+    }
+
+    /// <summary>A huge bound on the open side of a range changes nothing the value could meet (Pulsar's own limit applies, and is noted).</summary>
+    [Theory]
+    [InlineData($"required|integer|min:1|max:{Huge}")]
+    [InlineData($"required|max:{Huge}|integer|min:1")]
+    [InlineData($"required|integer|min:-{Huge}|max:10")]
+    [InlineData($"required|integer|between:-{Huge},{Huge}")]
+    public void AHugeBoundOnTheOpenSideKeepsTheVariableWithTheOtherBound(string rules)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "5", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(VariableType.Integer, rate.Type);
+        Assert.Null(VariableValues.Check(rate, "5"));
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.NumberRange, Subject: "rate" });
+        Assert.DoesNotContain(conversion.Notes, n => n.Code == EggNotes.BoundIgnored);
+        if (rules.Contains("min:1|", StringComparison.Ordinal) || rules.EndsWith("|min:1", StringComparison.Ordinal))
+        {
+            Assert.NotNull(VariableValues.Check(rate, "0"));
+        }
+
+        if (rules.Contains("max:10", StringComparison.Ordinal))
+        {
+            Assert.NotNull(VariableValues.Check(rate, "11"));
+        }
+    }
+
+    /// <summary>In a list, a long value is compared with a long bound exactly (as digits, without overflow), in either order of the rules.</summary>
+    [Theory]
+    [InlineData("required|integer|in:5,12345678901234567890123456789012|min:12345678901234567890123456789012", "12345678901234567890123456789012", "5")]
+    [InlineData("required|min:12345678901234567890123456789012|in:5,12345678901234567890123456789012|integer", "12345678901234567890123456789012", "5")]
+    [InlineData("required|integer|in:5,12345678901234567890123456789012|max:12345678901234567890123456789011", "5", "12345678901234567890123456789012")]
+    [InlineData("required|max:12345678901234567890123456789011|in:5,12345678901234567890123456789012|integer", "5", "12345678901234567890123456789012")]
+    [InlineData("required|digits:32|in:00000000000000000000000000000042,12345678901234567890123456789012|min:12345678901234567890123456789013", "", "")]
+    [InlineData("required|digits:32|in:00000000000000000000000000000042,12345678901234567890123456789012|max:12345678901234567890123456789011", "00000000000000000000000000000042", "12345678901234567890123456789012")]
+    [InlineData("required|digits:32|in:00000000000000000000000000000042,12345678901234567890123456789012|min:12345678901234567890123456789012", "12345678901234567890123456789012", "00000000000000000000000000000042")]
+    public void ALongBoundIsComparedExactlyWithLongListValues(string rules, string kept, string refused)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "5", "rules": "{{rules}}" }]""";
+        var conversion = EggConverter.Convert(Egg("./server", variables));
+        Assert.True(conversion.IsSuccess, conversion.Error);
+        var parsed = ManifestParser.Parse(System.Text.Encoding.UTF8.GetBytes(conversion.Manifest!));
+        Assert.True(parsed.IsValid, string.Join("; ", parsed.Errors));
+
+        if (kept == "")
+        {
+            Assert.Empty(parsed.Manifest!.VariableList);
+            Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.NoAllowedValue, Subject: "rate" });
+            return;
+        }
+
+        var rate = Assert.Single(parsed.Manifest!.VariableList);
+        Assert.Contains(kept, rate.Options!.Select(o => o.Value));
+        Assert.Null(VariableValues.Check(rate, kept));
+        if (refused != "")
+        {
+            Assert.NotNull(VariableValues.Check(rate, refused));
+        }
+    }
+
     [Fact]
     public void AnInListPulsarCannotKeepAsOptionsSaysSoAndKeepsTheOtherRules()
     {

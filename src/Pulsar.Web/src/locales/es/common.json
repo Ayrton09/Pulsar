@@ -1807,6 +1807,7 @@
         "empty_range": "Ningún valor cumple el rango de esta variable en el egg (por ejemplo, un entero entre 0,1 y 0,9), así que se dejó afuera; una línea de inicio que la use no se puede convertir:",
         "digits_range_ignored": "El egg limita este valor por cantidad de dígitos y por un rango numérico; Pulsar lo guarda como texto con la misma cantidad de dígitos (ceros a la izquierda incluidos) y no conserva los límites numéricos:",
         "digits_rule_ignored": "La regla de cantidad de dígitos del egg tiene argumentos que Pulsar no puede usar (o pide más de 256 dígitos), así que no se conservó; el valor es un entero y se pierden los ceros a la izquierda:",
+        "bound_ignored": "Un mínimo o máximo del egg no es un número que Pulsar pueda leer, así que no se conservó y el rango puede ser más amplio que el del egg; revisá los límites de:",
         "no_allowed_value": "Todos los valores de la lista de esta variable en el egg incumplen otra de sus reglas (cantidad de dígitos, tipo de número o rango), así que se dejó afuera; una línea de inicio que la use no se puede convertir:",
         "list_rule_ignored": "La lista de valores permitidos del egg no se puede conservar como opciones (más de 64 valores o caracteres que Pulsar no acepta), así que no se conservó; revisá los valores de:",
         "port_moved": "Su puerto por defecto lo usaba otro puerto del egg, así que el borrador usa el siguiente libre:",
@@ -1820,7 +1821,8 @@
         "unknown_placeholder": "Marcador desconocido:",
         "extra_arguments_locked": "El egg no dejaba a los usuarios tocar sus argumentos libres; Pulsar los deja afuera (sus argumentos extra los cambia quien pueda editar el arranque):",
         "literal_credential": "El comando de arranque del egg escribe una contraseña o token en texto plano; pasalo a una variable secreta:",
-        "hidden_variable": "Oculta para los usuarios en el egg, así que queda secreta y sin el valor del egg; completala al crear un servidor:"
+        "hidden_variable": "Oculta para los usuarios en el egg, así que queda secreta y sin el valor del egg; completala al crear un servidor:",
+        "length_too_long": "El largo mínimo que pide el egg para este texto supera lo que Pulsar conserva (1.000 caracteres), así que quedó afuera; una línea de arranque que lo use no se puede convertir:"
       }
     }
   },

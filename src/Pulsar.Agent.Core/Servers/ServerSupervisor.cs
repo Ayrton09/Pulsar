@@ -1481,8 +1481,10 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     {
         // A stop that saves first (Satisfactory's "shutdown <save>": the game does not save as it quits) that could not
         // even be sent is refused like a failed save: the game was told nothing, and killing it would lose its progress.
+        // Read as the game's API client reads it (spaces, any case); one it would not take ("shutdown my world") is
+        // refused there too, so the game is never left to the stop's timeout unsaved.
         var savesFirst = endpoint.Protocol == RconProtocol.Satisfactory
-            && command.StartsWith("shutdown ", StringComparison.OrdinalIgnoreCase) && command["shutdown ".Length..].Trim().Length > 0;
+            && SatisfactoryShutdown.IsShutdown(command, out var valid, out var save) && (!valid || save is not null);
         IRconSession session;
         try
         {

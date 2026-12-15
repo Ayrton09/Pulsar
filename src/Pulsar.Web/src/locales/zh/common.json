@@ -1807,6 +1807,7 @@
         "empty_range": "egg 中没有任何值满足此变量的范围（例如 0.1 到 0.9 之间的整数），因此已将其省略；使用它的启动行无法转换：",
         "digits_range_ignored": "egg 同时用位数和数值范围限制此值；Pulsar 将其保留为位数相同的文本（包括前导零），不保留数值上下限：",
         "digits_rule_ignored": "egg 的位数规则含有 Pulsar 无法使用的参数（或要求超过 256 位），因此未保留；该值为整数，前导零会丢失：",
+        "bound_ignored": "egg 的最小值或最大值不是 Pulsar 能读取的数字，因此未保留，范围可能比 egg 更宽；请检查以下变量的限制：",
         "no_allowed_value": "egg 中此变量列表的每个值都违反了它的其他规则（位数、数字类型或范围），因此已将其省略；使用它的启动行无法转换：",
         "list_rule_ignored": "egg 的允许值列表无法保留为选项（超过 64 个值，或含有 Pulsar 不接受的字符），因此未保留；请检查以下变量的值：",
         "port_moved": "其默认端口已被 egg 中的另一个端口占用，因此草稿改用下一个空闲端口：",
@@ -1820,7 +1821,8 @@
         "unknown_placeholder": "未知占位符：",
         "extra_arguments_locked": "egg 不允许用户修改其自由参数，因此 Pulsar 将其省略（额外参数任何能编辑启动设置的人都能修改）：",
         "literal_credential": "egg 的命令行以明文写着密码或令牌；请改用机密变量：",
-        "hidden_variable": "在 egg 中对用户隐藏，因此成为不带 egg 值的机密；创建服务器时请填写："
+        "hidden_variable": "在 egg 中对用户隐藏，因此成为不带 egg 值的机密；创建服务器时请填写：",
+        "length_too_long": "egg 对该文本要求的最小长度超过 Pulsar 能保留的长度（1,000 个字符），因此已排除；使用它的启动行无法转换："
       }
     }
   },

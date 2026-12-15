@@ -2513,6 +2513,12 @@ public static partial class ManifestValidator
                     {
                         error(path, "RCON commands need an RCON console.");
                     }
+                    else if (console.Rcon.Protocol == RconProtocol.Satisfactory
+                             && SatisfactoryShutdown.IsShutdown(command.Command, out var shutdownValid, out _) && !shutdownValid)
+                    {
+                        // The game would answer with its usage and keep running; the stop would then kill it unsaved.
+                        error($"{path}.command", "Satisfactory's 'shutdown' takes nothing, or one save name (letters, digits, - and _, up to 64).");
+                    }
 
                     break;
                 case CloseWindowStop when mode == ManifestConsoleMode.LogfileRcon:

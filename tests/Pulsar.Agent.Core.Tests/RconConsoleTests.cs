@@ -926,6 +926,25 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
         Assert.Equal(RuntimeState.Running, supervisor.Snapshot.State);
     }
 
+    [Theory]
+    [InlineData(" shutdown pulsar")]
+    [InlineData("Shutdown pulsar")]
+    [InlineData("shutdown my world")]
+    public async Task ASatisfactoryStopWrittenAnotherWayIsStillKnownToSaveFirst(string command)
+    {
+        // Spaces or case the game's client accepts, or a shutdown it would refuse: unreachable, it is refused all the same.
+        var supervisor = await SatisfactoryAsync(command);
+        var game = _processes.Last;
+        _rcon.Listening = false;
+
+        await supervisor.StopAsync();
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Requested);
+        _rcon.Listening = true;
+        _clock.Advance(TimeSpan.FromSeconds(181));
+        await supervisor.FlushAsync();
+        Assert.Null(game.TerminatedWith);
+    }
+
     [Fact]
     public async Task ASatisfactoryStopLostAfterItWasSentEndsAsAnyOther()
     {
@@ -1003,11 +1022,11 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
         await shutdown.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken); // settled: the user's stop stays a stop
     }
 
-    private async Task<ServerSupervisor> SatisfactoryAsync()
+    private async Task<ServerSupervisor> SatisfactoryAsync(string stop = "shutdown pulsar")
     {
         var supervisor = Supervisor(new RconReadiness(60), change: plan => plan with
         {
-            Stop = new StopDefinition([new RconCommandStop("shutdown pulsar")], 180),
+            Stop = new StopDefinition([new RconCommandStop(stop)], 180),
             Rcon = plan.Rcon! with { Protocol = RconProtocol.Satisfactory },
         });
         await supervisor.StartAsync();

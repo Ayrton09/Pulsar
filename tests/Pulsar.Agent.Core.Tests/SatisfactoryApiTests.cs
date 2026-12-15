@@ -179,6 +179,19 @@ public sealed class SatisfactoryApiTests : IDisposable
     }
 
     [Fact]
+    public async Task AShutdownTheGameWouldNotTakeIsRefusedNotIgnored()
+    {
+        await using var session = await LogInAsync("pw");
+        _api.Running = true;
+
+        var refused = await Assert.ThrowsAsync<RconException>(() => session.ExecuteAsync("shutdown my world", Ct));
+        Assert.True(refused.StopRefused);
+        Assert.True((await Assert.ThrowsAsync<RconException>(() => session.ExecuteAsync("shutdown\u00a0pulsar", Ct))).StopRefused);
+        Assert.DoesNotContain(_api.Calls, c => c is "SaveGame" or "Shutdown");
+        Assert.Equal("Game saved as pulsar. The server is shutting down.", await session.ExecuteAsync("  SHUTDOWN pulsar ", Ct));
+    }
+
+    [Fact]
     public async Task ASaveNeedsARunningGameAndAnOptionIsApplied()
     {
         await using var session = await LogInAsync("pw");

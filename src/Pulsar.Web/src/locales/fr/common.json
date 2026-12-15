@@ -1807,6 +1807,7 @@
         "empty_range": "Aucune valeur ne satisfait la plage de cette variable dans l'egg (par exemple un entier entre 0,1 et 0,9) ; elle a donc été écartée, et une ligne de démarrage qui l'utilise ne peut pas être convertie :",
         "digits_range_ignored": "L'egg limite cette valeur par un nombre de chiffres et par une plage numérique ; Pulsar la conserve comme texte avec le même nombre de chiffres (zéros initiaux compris) et ne conserve pas les bornes numériques :",
         "digits_rule_ignored": "La règle de nombre de chiffres de l'egg a des arguments que Pulsar ne peut pas utiliser (ou demande plus de 256 chiffres) ; elle n'a pas été conservée, la valeur est un entier et les zéros initiaux sont perdus :",
+        "bound_ignored": "Un minimum ou un maximum de l'egg n'est pas un nombre que Pulsar sait lire ; il n'a pas été conservé et la plage peut être plus large que celle de l'egg ; vérifiez les limites de :",
         "no_allowed_value": "Toutes les valeurs de la liste de cette variable dans l'egg enfreignent une autre de ses règles (nombre de chiffres, type de nombre ou plage) ; elle a donc été écartée, et une ligne de démarrage qui l'utilise ne peut pas être convertie :",
         "list_rule_ignored": "La liste de valeurs autorisées de l'egg ne peut pas être conservée comme options (plus de 64 valeurs ou caractères que Pulsar n'accepte pas) ; elle n'a pas été conservée, vérifiez les valeurs de :",
         "port_moved": "Son port par défaut était pris par un autre port de l'egg ; le brouillon utilise le suivant libre :",
@@ -1820,7 +1821,8 @@
         "unknown_placeholder": "Variable inconnue :",
         "extra_arguments_locked": "L'egg empêchait les utilisateurs de changer ses arguments libres ; Pulsar les omet (ses arguments supplémentaires sont modifiables par quiconque peut éditer le démarrage) :",
         "literal_credential": "La ligne de commande de l'egg écrit un mot de passe ou un jeton en clair ; déplacez-le dans une variable secrète :",
-        "hidden_variable": "Cachée aux utilisateurs dans l'egg, elle devient secrète sans la valeur de l'egg ; renseignez-la à la création d'un serveur :"
+        "hidden_variable": "Cachée aux utilisateurs dans l'egg, elle devient secrète sans la valeur de l'egg ; renseignez-la à la création d'un serveur :",
+        "length_too_long": "La longueur minimale que l'egg demande pour ce texte dépasse ce que Pulsar garde (1 000 caractères), il a donc été écarté ; une ligne de démarrage qui l'utilise ne peut pas être convertie :"
       }
     }
   },

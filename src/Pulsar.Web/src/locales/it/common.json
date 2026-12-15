@@ -1807,6 +1807,7 @@
         "empty_range": "Nessun valore soddisfa l'intervallo di questa variabile nell'egg (per esempio un intero tra 0,1 e 0,9), quindi è stata esclusa; una riga di avvio che la usa non può essere convertita:",
         "digits_range_ignored": "L'egg limita questo valore per numero di cifre e per un intervallo numerico; Pulsar lo mantiene come testo con lo stesso numero di cifre (zeri iniziali inclusi) e non mantiene i limiti numerici:",
         "digits_rule_ignored": "La regola sul numero di cifre dell'egg ha argomenti che Pulsar non può usare (o richiede più di 256 cifre), quindi non è stata mantenuta; il valore è un intero e gli zeri iniziali vanno persi:",
+        "bound_ignored": "Un minimo o un massimo dell'egg non è un numero che Pulsar sa leggere, quindi non è stato mantenuto e l'intervallo può essere più ampio di quello dell'egg; controlla i limiti di:",
         "no_allowed_value": "Tutti i valori dell'elenco di questa variabile nell'egg violano un'altra delle sue regole (numero di cifre, tipo di numero o intervallo), quindi è stata esclusa; una riga di avvio che la usa non può essere convertita:",
         "list_rule_ignored": "L'elenco dei valori consentiti dell'egg non può essere mantenuto come opzioni (più di 64 valori o caratteri che Pulsar non accetta), quindi non è stato mantenuto; controlla i valori di:",
         "port_moved": "La sua porta predefinita era già usata da un'altra porta dell'egg, quindi la bozza usa la successiva libera:",
@@ -1820,7 +1821,8 @@
         "unknown_placeholder": "Segnaposto sconosciuto:",
         "extra_arguments_locked": "L'egg non lasciava agli utenti cambiare i suoi argomenti liberi; Pulsar li omette (i suoi argomenti extra li cambia chi può modificare l'avvio):",
         "literal_credential": "La riga di comando dell'egg scrive una password o un token in chiaro; spostalo in una variabile segreta:",
-        "hidden_variable": "Nascosta agli utenti nell'egg, quindi è segreta e senza il valore dell'egg; impostala quando crei un server:"
+        "hidden_variable": "Nascosta agli utenti nell'egg, quindi è segreta e senza il valore dell'egg; impostala quando crei un server:",
+        "length_too_long": "La lunghezza minima che l'egg chiede per questo testo supera quella che Pulsar mantiene (1.000 caratteri), quindi è stato escluso; una riga di avvio che lo usa non può essere convertita:"
       }
     }
   },

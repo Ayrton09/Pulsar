@@ -59,7 +59,7 @@ export function CreateServerDialog({
   // Nodes that connect or drop while the dialog is open come and go from the list.
   useWatchNodes();
   const templates = useTemplates();
-  const [step, setStep] = useState<Step>('basics');
+  const [reachedStep, setReachedStep] = useState<Step>('basics');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [pickedNode, setPickedNode] = useState('');
@@ -161,7 +161,7 @@ export function CreateServerDialog({
     unreadable.reset();
     setTypedFor('');
     setNotice({ nodeLost: true, cleared: typed });
-    setStep('basics');
+    setReachedStep('basics');
     setShowErrors(false);
   } else if (typedFor !== '' && templateId !== '' && typedFor !== templateId) {
     setPorts(null);
@@ -182,6 +182,14 @@ export function CreateServerDialog({
   const valueOf = (variable: TemplateVariable) => own(values, variable.key) ?? initialValue(variable);
   const needed = useMemo(() => (details?.variables ?? []).filter(neededToCreate), [details]);
   const steps = allSteps.filter((s) => s !== 'settings' || needed.length > 0);
+  // The step shown is always one of the wizard's: when the game's version changes under the form and the one now chosen
+  // needs no settings, the settings step is gone and the form is at the first step (the indicator and Next follow it).
+  const step = steps.includes(reachedStep) ? reachedStep : 'basics';
+  if (step !== reachedStep && details?.template.id === templateId) {
+    // Settled only once the new version's details are in: while they load, the steps are not known yet.
+    setReachedStep(step);
+    setShowErrors(false);
+  }
   const basicsErrors = {
     name: name.trim() === '' ? 'validation.required' : name.trim().length > 64 ? 'validation.tooLong' : null,
     node: nodeId === '' ? 'validation.required' : null,
@@ -218,7 +226,7 @@ export function CreateServerDialog({
     }
     setShowErrors(false);
     setNotice(null);
-    setStep(steps[steps.indexOf(step) + 1] ?? step);
+    setReachedStep(steps[steps.indexOf(step) + 1] ?? step);
   };
 
   const submit = () => {
@@ -226,7 +234,7 @@ export function CreateServerDialog({
     const invalid = steps.find((s) => !stepValid(s));
     if (!details || invalid) {
       if (invalid) {
-        setStep(invalid);
+        setReachedStep(invalid);
       }
       setShowErrors(true);
       return;
@@ -399,7 +407,7 @@ export function CreateServerDialog({
         <div className="flex justify-between gap-2 pt-2">
           <Button
             variant="secondary"
-            onClick={() => (step === 'basics' ? onClose() : setStep(steps[steps.indexOf(step) - 1] ?? 'basics'))}
+            onClick={() => (step === 'basics' ? onClose() : setReachedStep(steps[steps.indexOf(step) - 1] ?? 'basics'))}
           >
             {step === 'basics' ? t('actions.cancel') : t('servers.wizard.back')}
           </Button>

@@ -1807,6 +1807,7 @@
         "empty_range": "No value satisfies this variable's range in the egg (for example a whole number between 0.1 and 0.9), so it was left out; a startup line that uses it cannot be converted:",
         "digits_range_ignored": "The egg limits this value by digit count and by a numeric range; Pulsar keeps it as text with the same number of digits (leading zeros included) and does not keep the numeric bounds:",
         "digits_rule_ignored": "The egg's digit-count rule has arguments Pulsar cannot use (or asks for more than 256 digits), so it was not kept; the value is a whole number, and leading zeros are lost:",
+        "bound_ignored": "A minimum or maximum in the egg is not a number Pulsar can read, so it was not kept and the range may be wider than the egg's; review the limits of:",
         "no_allowed_value": "Every value of this variable's list in the egg breaks another of its rules (digit count, number type or range), so it was left out; a startup line that uses it cannot be converted:",
         "list_rule_ignored": "The egg's list of allowed values cannot be kept as options (more than 64 values, or characters Pulsar does not accept), so it was not kept; review the values of:",
         "port_moved": "Its default port was taken by another port of the egg, so the draft uses the next free one:",
@@ -1820,7 +1821,8 @@
         "unknown_placeholder": "Unknown placeholder:",
         "extra_arguments_locked": "The egg kept its free-form arguments from users; Pulsar leaves them out (its extra arguments are anyone's who may edit the startup):",
         "literal_credential": "The egg's command line writes a password or token as plain text; move it to a secret variable:",
-        "hidden_variable": "Hidden from users in the egg, so it is a secret without the egg's value; set it when creating a server:"
+        "hidden_variable": "Hidden from users in the egg, so it is a secret without the egg's value; set it when creating a server:",
+        "length_too_long": "The egg's minimum length for this text is longer than Pulsar keeps (1,000 characters), so it was left out; a startup line that uses it cannot be converted:"
       }
     }
   },
