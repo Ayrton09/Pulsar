@@ -35,6 +35,8 @@ public static class EggNotes
     public const string PatternDefault = "pattern_default";
     public const string RegexRuleIgnored = "regex_rule_ignored";
     public const string DefaultDropped = "default_dropped";
+    public const string NumberRange = "number_range";
+    public const string PortMoved = "port_moved";
     public const string FileSkipped = "file_skipped";
     public const string EntrySkipped = "entry_skipped";
     public const string NoReadiness = "no_readiness";
@@ -105,7 +107,7 @@ public static partial class EggConverter
 
         var variables = egg["variables"] as JsonArray ?? [];
         var defaults = variables.OfType<JsonObject>()
-            .Select(v => (Env: Text(v["env_variable"]), Default: Text(v["default_value"])))
+            .Select(v => (Env: Text(v["env_variable"]), Default: Scalar(v["default_value"])))
             .Where(v => v.Env is not null)
             .GroupBy(v => v.Env!, StringComparer.Ordinal)
             .ToDictionary(g => g.Key, g => g.First().Default ?? "", StringComparer.Ordinal);
@@ -154,9 +156,12 @@ public static partial class EggConverter
             if (PortName(env) is { } portName && int.TryParse(defaults[env], NumberStyles.None, CultureInfo.InvariantCulture, out var number)
                 && number is >= 1 and <= 65535 && ports.Count < 16 && !ports.OfType<JsonObject>().Any(p => Text(p["name"]) == portName))
             {
-                while (ports.OfType<JsonObject>().Skip(1).Any(p => p["default"]!.GetValue<int>() == number) && number < 65535)
+                var used = ports.OfType<JsonObject>().Skip(1).Select(p => p["default"]!.GetValue<int>()).ToHashSet();
+                if (used.Contains(number))
                 {
-                    number++; // two eggs' ports with one default: Pulsar gives each its own
+                    // Two eggs' ports with one default: Pulsar gives each its own, the next free one (below it at the top of the range).
+                    number = Enumerable.Range(number, 65535 - number + 1).Concat(Enumerable.Range(1, number - 1).Reverse()).First(n => !used.Contains(n));
+                    notes.Add(new EggNote(EggNotes.PortMoved, portName));
                 }
 
                 ports.Add(new JsonObject { ["name"] = portName, ["label"] = label, ["protocols"] = new JsonArray("udp", "tcp"), ["default"] = number });
@@ -166,6 +171,11 @@ public static partial class EggConverter
 
             if (Variable(env, variable, rules, defaults[env], label, notes) is { } definition)
             {
+                if (variable["default_value"] is { } given && Scalar(given) is null)
+                {
+                    notes.Add(new EggNote(EggNotes.DefaultDropped, Text(definition["key"]))); // a default of another shape: not a value
+                }
+
                 variableOf[env] = (Text(definition["key"])!, definition["secret"]?.GetValue<bool>() == true);
                 manifestVariables.Add(definition);
             }
@@ -351,7 +361,7 @@ public static partial class EggConverter
     }
 
     private sealed record ParsedRules(bool Required, bool Nullable, bool Numeric, bool Boolean, bool Text, decimal? Min, decimal? Max,
-        IReadOnlyList<string>? In, bool Regex, bool AlphaNum, bool AlphaDash);
+        IReadOnlyList<string>? In, bool Regex, bool AlphaNum, bool AlphaDash, bool Whole = false);
 
     /// <summary>Laravel validation rules, as a string ("required|string|max:20") or, in Pelican eggs, an array.</summary>
     private static ParsedRules Rules(JsonNode? node)
@@ -363,7 +373,7 @@ public static partial class EggConverter
             _ => [],
         };
 
-        bool required = false, nullable = false, numeric = false, boolean = false, text = false, regex = false, alphaNum = false, alphaDash = false;
+        bool required = false, nullable = false, numeric = false, whole = false, boolean = false, text = false, regex = false, alphaNum = false, alphaDash = false;
         decimal? min = null, max = null;
         List<string>? values = null;
         foreach (var raw in parts)
@@ -374,7 +384,8 @@ public static partial class EggConverter
             {
                 case "required": required = true; break;
                 case "nullable": nullable = true; break;
-                case "numeric" or "integer" or "int" or "digits_between": numeric = true; break;
+                case "numeric": numeric = true; break;
+                case "integer" or "int" or "digits" or "digits_between": numeric = whole = true; break; // `numeric` allows decimals; these do not
                 case "boolean" or "bool": boolean = true; break;
                 case "string": text = true; break;
                 case "alpha_num": alphaNum = true; break;
@@ -395,7 +406,7 @@ public static partial class EggConverter
             }
         }
 
-        return new ParsedRules(required, nullable, numeric, boolean, text, min, max, values, regex, alphaNum, alphaDash);
+        return new ParsedRules(required, nullable, numeric, boolean, text, min, max, values, regex, alphaNum, alphaDash, whole);
 
         static decimal? Number(string argumentText) =>
             decimal.TryParse(argumentText.Trim(), NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) ? n : null;
@@ -429,18 +440,38 @@ public static partial class EggConverter
         }
         else if (rules.Numeric)
         {
-            var whole = (rules.Min ?? 0) % 1 == 0 && (rules.Max ?? 0) % 1 == 0 && !value.Contains('.', StringComparison.Ordinal);
-            definition["type"] = whole ? "integer" : "number";
+            // `numeric` allows decimals, `integer` does not (an egg's whole-number variables say so).
+            definition["type"] = rules.Whole ? "integer" : "number";
             var given = decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n) ? n : 0;
-            var min = Math.Clamp(rules.Min ?? Math.Min(0, given), -LargestNumber, LargestNumber);
-            var max = Math.Clamp(rules.Max ?? Math.Max(1_000_000_000, given), -LargestNumber, LargestNumber);
+            // A number needs a range: the egg's, or one wide enough for its default; kept within what a JSON number holds exactly.
+            var wanted = (Min: rules.Min ?? Math.Min(0, given), Max: rules.Max ?? Math.Max(1_000_000_000, given));
+            var min = Math.Clamp(wanted.Min, -LargestNumber, LargestNumber);
+            var max = Math.Clamp(wanted.Max, -LargestNumber, LargestNumber);
+            var restricted = rules.Min is null || rules.Max is null || min != wanted.Min || max != wanted.Max;
+            if (rules.Whole)
+            {
+                (min, max) = (Math.Ceiling(min), Math.Floor(max)); // only whole values satisfy both: nothing is lost
+            }
+            else
+            {
+                // At most 6 decimals: the range shrinks inward, never admitting a value the egg refused.
+                var (inwardMin, inwardMax) = (Math.Round(min, 6, MidpointRounding.ToPositiveInfinity), Math.Round(max, 6, MidpointRounding.ToNegativeInfinity));
+                restricted |= inwardMin != min || inwardMax != max;
+                (min, max) = (inwardMin, inwardMax);
+            }
+
             if (min > max)
             {
                 (min, max) = (max, min);
+                restricted = true;
             }
 
             definition["min"] = min;
             definition["max"] = max;
+            if (restricted)
+            {
+                notes.Add(new EggNote(EggNotes.NumberRange, key));
+            }
 
             secret = false;
         }
@@ -495,7 +526,8 @@ public static partial class EggConverter
             {
                 definition["default"] = definition["type"]!.GetValue<string>() switch
                 {
-                    "integer" or "number" => JsonValue.Create(decimal.Parse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture)),
+                    "integer" or "number" => JsonValue.Create(decimal.Parse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture)
+                        / 1.0000000000000000000000000000m), // without trailing zeros: 1.50 as 1.5, 2.0 as 2
                     _ => JsonValue.Create(value),
                 };
             }
@@ -523,7 +555,7 @@ public static partial class EggConverter
             case "integer":
             case "number":
                 if (!decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n)
-                    || definition["type"]!.GetValue<string>() == "integer" && n % 1 != 0)
+                    || definition["type"]!.GetValue<string>() == "integer" && n % 1 != 0 || Math.Round(n, 6) != n) // a number keeps 6 decimals
                 {
                     return false;
                 }
@@ -843,6 +875,31 @@ public static partial class EggConverter
 
     private static string? Text(JsonNode? node) =>
         node is JsonValue value && value.TryGetValue<string>(out var text) ? text : null;
+
+    /// <summary>
+    /// An egg's default as the text Pterodactyl would pass: a string, or a JSON number or boolean written as one (eggs give
+    /// <c>1.5</c> as often as <c>"1.5"</c>). Null for anything else, or a number a decimal cannot hold.
+    /// </summary>
+    private static string? Scalar(JsonNode? node)
+    {
+        if (node is not JsonValue value)
+        {
+            return null;
+        }
+
+        return value.GetValueKind() switch
+        {
+            System.Text.Json.JsonValueKind.String => Text(value),
+            System.Text.Json.JsonValueKind.True => "true",
+            System.Text.Json.JsonValueKind.False => "false",
+            System.Text.Json.JsonValueKind.Number when decimal.TryParse(value.ToJsonString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
+                => Plain(number),
+            _ => null,
+        };
+    }
+
+    /// <summary>A number without trailing zeros or an exponent: <c>1.50</c> as <c>1.5</c>.</summary>
+    private static string Plain(decimal number) => number.ToString("0.############################", CultureInfo.InvariantCulture);
 
     /// <summary>Text copied from the egg, without control, format or direction characters (a name that reads otherwise), cut to a length.</summary>
     private static string Clip(string text, int length)

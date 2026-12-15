@@ -1473,8 +1473,11 @@ public sealed partial class ServerManagement(
         var ports = manifest.PortList.Select(p => allocations.GetValueOrDefault(p.Name) is { } a
             ? new ServerPortView(p.Name, p.Label, p.Required, a.Id.Value, a.IpAddress, a.Port, p.Follows?.Port, p.Follows?.Offset, p.Default, p.Protocols, p.Description)
             : new ServerPortView(p.Name, p.Label, p.Required, null, null, null, p.Follows?.Port, p.Follows?.Offset, p.Default, p.Protocols, p.Description)).ToList();
-        var newer = (await db.GameTemplates.AsNoTracking().Where(t => t.Key == template.Key).Select(t => new { t.Id, t.Version }).ToListAsync(cancellationToken))
-            .Where(t => GameTemplate.CompareVersions(t.Version, template.Version) > 0)
+        // Only a version that runs on its node's platform is offered (1.2.0): another would be refused.
+        var platform = await specs.PlatformOfAsync(server.NodeId, cancellationToken);
+        var newer = (await db.GameTemplates.AsNoTracking().Where(t => t.Key == template.Key).Select(t => new { t.Id, t.Version, t.Platforms })
+                .ToListAsync(cancellationToken))
+            .Where(t => t.Platforms.Contains(platform) && GameTemplate.CompareVersions(t.Version, template.Version) > 0)
             .OrderByDescending(t => t.Version, Comparer<string>.Create(GameTemplate.CompareVersions))
             .FirstOrDefault();
         return new ServerDetails(summary, server.Description, server.AutoStart, server.RestartOnCrash, template.Key, template.Version,

@@ -12,7 +12,7 @@ public static class NotificationErrors
     public static DomainError EventsRequired { get; } = new("notifications.events_required", "A channel needs at least one event.");
 
     public static DomainError ServersInvalid { get; } =
-        new("notifications.servers_invalid", $"Choose 1 to {NotificationChannel.MaxServers} servers, or every server.");
+        new("notifications.servers_invalid", $"Choose up to {NotificationChannel.MaxServers} servers, or every server.");
 
     public static DomainError ServerUnknown { get; } = new("notifications.server_unknown", "One of the chosen servers does not exist.");
 

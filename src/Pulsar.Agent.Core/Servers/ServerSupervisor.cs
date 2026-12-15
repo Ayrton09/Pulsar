@@ -134,6 +134,18 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     private bool _exclusive; // guarded by _gate: an operation that must not see the game start is running
     private int _sampling; // 1 while a usage sample is being taken
     private int _generation;
+
+    // Each stop gets its own number: a stop the game refused (its save failed) leaves its pending steps and timeout behind.
+    private int _stopAttempt;
+
+    // When a stop the game refused was last honoured: a second one soon after is not (the stop then ends as any other).
+    private DateTimeOffset? _refusedAt;
+
+    /// <summary>
+    /// How long after a refused stop another refusal is not honoured: asking again (or a suspension's next pass) stops the
+    /// game even unsaved, so a game can never make itself unstoppable by always failing its save.
+    /// </summary>
+    public static readonly TimeSpan RefusalWindow = TimeSpan.FromMinutes(10);
     private long _sequence;
     private int? _exitCode;
     private bool _desiredRunning;
@@ -591,12 +603,29 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                 Transition(RuntimeState.Running, StateChangeReason.ReadinessTimedOut, detail: "readiness.timed_out");
                 SendReadyCommands();
                 break;
-            case NextStopStep step when step.Generation == _generation && _state == RuntimeState.Stopping:
+            case NextStopStep step when step.Generation == _generation && step.Attempt == _stopAttempt && _state == RuntimeState.Stopping:
                 RunStopSteps(step.Index);
                 break;
-            case StopTimeout timeout when timeout.Generation == _generation && _state == RuntimeState.Stopping:
+            case StopRefused refused when refused.Generation == _generation && refused.Attempt == _stopAttempt && _state == RuntimeState.Stopping
+                                          && _process is not null && _stopReason == StateChangeReason.Requested
+                                          && (_refusedAt is not { } last || _clock.GetUtcNow() - last >= RefusalWindow):
+                // The game would have quit without its save (Satisfactory's failed): a stop someone asked for ends with it
+                // running rather than killed when the stop's time runs out. Not the agent's own stop (a shutdown, a
+                // reboot), not a kill, and not a second stop within the window: those end as before. A kill still ends it.
+                _stopAttempt++;
+                _refusedAt = _clock.GetUtcNow();
+                _restartAfterStop = false;
+                _stopReason = null;
+                SetDesired(true);
+                LogStopRefused(ServerId, Clipped(refused.Reason));
+                _console.Note($"The stop was cancelled and the server keeps running: {Clipped(refused.Reason)} "
+                    + $"Stopping it again within {RefusalWindow.TotalMinutes:0} minutes stops it without a save.", _clock.GetUtcNow());
+                Transition(RuntimeState.Running, StateChangeReason.Requested, detail: "stop.refused");
+                break;
+            case StopTimeout timeout when timeout.Generation == _generation && timeout.Attempt == _stopAttempt && _state == RuntimeState.Stopping:
                 LogStopTimedOut(ServerId);
                 _stopReason = StateChangeReason.StopTimedOut;
+                _stopAttempt++; // a refusal arriving now is too late: the kill goes on
                 if (_process is { } stuck)
                 {
                     _ = TerminateAsync(stuck, request: null);
@@ -714,6 +743,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         }
 
         _stopReason = StateChangeReason.Killed;
+        _stopAttempt++; // a refusal still on its way never undoes the kill
         if (_state != RuntimeState.Stopping)
         {
             Transition(RuntimeState.Stopping, StateChangeReason.Killed);
@@ -1044,7 +1074,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
             // timeout runs again in case the game does not exit. A server that should run (a restart) starts again.
             _stopReason = StateChangeReason.Requested;
             _restartAfterStop = attach.DesiredRunning;
-            PostLater(StopTimeLimit(null), new StopTimeout(generation));
+            PostLater(StopTimeLimit(null), new StopTimeout(generation, ++_stopAttempt));
             Watch(attach.Process, plan, generation, readinessCheck: null, attach.State.LogPosition);
             return true;
         }
@@ -1434,12 +1464,17 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         }
     }
 
-    private async Task SendRconAsync(RconEndpoint endpoint, string command, int index)
+    private async Task SendRconAsync(RconEndpoint endpoint, string command, int index, int generation, int attempt)
     {
         try
         {
             await using var session = await _rcon.ConnectAsync(endpoint, _definition.Identity, _stopping.Token);
             await session.ExecuteAsync(command, _stopping.Token);
+        }
+        catch (RconException ex) when (ex.StopRefused)
+        {
+            // The game was not told to quit, as it could not save first: the stop ends here, with the game running.
+            _mailbox.Writer.TryWrite(new StopRefused(generation, attempt, ex.Message));
         }
         catch (Exception ex) when (ex is RconException or OperationCanceledException)
         {
@@ -1791,13 +1826,21 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         }
     }
 
+    // A game's text in the agent's log and the console: one line, at most 300 characters.
+    private static string Clipped(string text)
+    {
+        var line = new string([.. text.Select(c => char.IsControl(c) ? ' ' : c)]);
+        return line.Length <= 300 ? line : string.Concat(line.AsSpan(0, 299), "…");
+    }
+
     private void BeginStop(StateChangeReason reason, TimeSpan? budget)
     {
         // The exit that follows reports the same reason (unless the stop times out or a kill overtakes it).
         _stopReason = reason;
         Transition(RuntimeState.Stopping, reason);
-        PostLater(StopTimeLimit(budget), new StopTimeout(_generation));
-        _ = CloseConsoleRconThenStopAsync(_generation);
+        _stopAttempt++;
+        PostLater(StopTimeLimit(budget), new StopTimeout(_generation, _stopAttempt));
+        _ = CloseConsoleRconThenStopAsync(_generation, _stopAttempt);
     }
 
     /// <summary>
@@ -1805,7 +1848,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     /// while a client is still connected (V Rising run with Wine faults as it quits then, and never exits). The steps
     /// start once it is closed, or after two seconds when a console command still holds it.
     /// </summary>
-    private async Task CloseConsoleRconThenStopAsync(int generation)
+    private async Task CloseConsoleRconThenStopAsync(int generation, int attempt)
     {
         try
         {
@@ -1832,7 +1875,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
         }
         finally
         {
-            _mailbox.Writer.TryWrite(new NextStopStep(generation, 0));
+            _mailbox.Writer.TryWrite(new NextStopStep(generation, 0, attempt));
         }
     }
 
@@ -1863,7 +1906,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                     break;
                 case RconCommandStop command when plan.Rcon is { } endpoint:
                     // In the background: connecting can take seconds, and a kill must never wait for it.
-                    _ = SendRconAsync(endpoint, command.Command, i);
+                    _ = SendRconAsync(endpoint, command.Command, i, _generation, _stopAttempt);
                     break;
                 case CtrlCStop when process.SupportsInterrupt:
                     QueueStopStep(new ConsoleWrite(null, null, _clock.GetUtcNow() + _options.InputTimeout, i));
@@ -1872,7 +1915,7 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
                     QueueStopStep(new ConsoleWrite(null, null, _clock.GetUtcNow() + _options.InputTimeout, i) { CloseWindows = true });
                     break;
                 case WaitStop wait:
-                    PostLater(TimeSpan.FromSeconds(wait.Seconds), new NextStopStep(_generation, i + 1));
+                    PostLater(TimeSpan.FromSeconds(wait.Seconds), new NextStopStep(_generation, i + 1, _stopAttempt));
                     return;
             }
         }
@@ -2197,6 +2240,9 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
     [LoggerMessage(Level = LogLevel.Warning, Message = "Server {ServerId} did not stop in time; killing its processes")]
     private partial void LogStopTimedOut(Guid serverId);
 
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Server {ServerId} refused to stop, as it could not save first; it keeps running: {Reason}")]
+    private partial void LogStopRefused(Guid serverId, string reason);
+
     [LoggerMessage(Level = LogLevel.Debug, Message = "Server {ServerId}: stop step {Index} failed: {Reason}")]
     private partial void LogStopStepFailed(Guid serverId, int index, string reason);
 
@@ -2278,9 +2324,11 @@ public sealed partial class ServerSupervisor : IAsyncDisposable
 
     private sealed record ReadinessTimeout(int Generation) : Message;
 
-    private sealed record NextStopStep(int Generation, int Index) : Message;
+    private sealed record NextStopStep(int Generation, int Index, int Attempt) : Message;
 
-    private sealed record StopTimeout(int Generation) : Message;
+    private sealed record StopRefused(int Generation, int Attempt, string Reason) : Message;
+
+    private sealed record StopTimeout(int Generation, int Attempt) : Message;
 
     private sealed record AutoRestart(int Timer) : Message;
 

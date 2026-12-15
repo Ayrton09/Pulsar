@@ -1763,6 +1763,8 @@
     "previousVersion": "Substitui a versão {{version}} para novos servidores.",
     "changed": "Alterado: {{sections}}.",
     "unchanged": "Nada mudou além da versão.",
+    "keepsOffered": "Os novos servidores continuam usando a versão {{version}}, que é maior que esta.",
+    "repeatedCommand": "repetido a cada {{seconds}} s até o jogo confirmar o salvamento do backup",
     "executable": "Executa",
     "steamApps": "Apps da Steam",
     "addonSources": "Mods de",
@@ -1794,6 +1796,8 @@
         "pattern_default": "Texto livre aceita letras, dígitos, espaços e pontuação comum; ajuste o padrão se precisar:",
         "regex_rule_ignored": "A regra de expressão regular do egg não é copiada; revise o padrão de:",
         "default_dropped": "O padrão do egg foi deixado de fora (um segredo, ou um valor que a variável convertida recusa):",
+        "number_range": "O egg não dá um intervalo completo para este número, ou o Pulsar não consegue mantê-lo como está (inteiros até 9007199254740991, 6 casas decimais); revise o intervalo de:",
+        "port_moved": "A porta padrão dele era usada por outra porta do egg, então o rascunho usa a próxima livre:",
         "file_skipped": "Este arquivo de configuração foi deixado de fora (formato ou caminho não suportado):",
         "entry_skipped": "Esta configuração foi deixada de fora (usa algo que o Pulsar não tem):",
         "no_readiness": "O egg não tem linha de pronto; o servidor conta como iniciado quando o processo sobe.",
@@ -2483,7 +2487,10 @@
       "webhook": "O Pulsar envia a mensagem como JSON; com um segredo, ele a assina (X-Pulsar-Signature: HMAC sha256 de timestamp.corpo)."
     },
     "targetKeep": "Deixe-os vazios para manter o destino atual ({{target}}); para trocá-lo, preencha todos.",
-    "publicOnly": "O painel só envia para endereços HTTPS públicos, nunca para esta máquina ou sua rede local."
+    "publicOnly": "O painel só envia para endereços HTTPS públicos, nunca para esta máquina ou sua rede local.",
+    "missingServer": "Fora da sua lista ({{id}}): excluído, ou um servidor que você não pode ver. Desmarque para removê-lo.",
+    "noServers": "Nenhum servidor",
+    "noServersHint": "Nenhum servidor escolhido: este canal não recebe eventos de servidores (os de nós continuam chegando)."
   },
   "storage": {
     "title": "Armazenamento de backups",

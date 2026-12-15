@@ -179,7 +179,9 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
             {result.alreadyImported && <p className="text-danger">{t('templates.alreadyImported')}</p>}
             {result.previousVersion && (
               <p>
-                {t('templates.previousVersion', { version: result.previousVersion })}{' '}
+                {t(result.becomesOffered ? 'templates.previousVersion' : 'templates.keepsOffered', {
+                  version: result.previousVersion,
+                })}{' '}
                 {result.changedSections.length > 0
                   ? t('templates.changed', { sections: result.changedSections.join(', ') })
                   : t('templates.unchanged')}
@@ -214,11 +216,19 @@ function ImportDialog({ onClose }: { onClose: () => void }) {
               </dd>
               <dt className="text-muted">{t('templates.commands')}</dt>
               <dd>
-                {details.capabilities.commands?.length ? (
+                {details.capabilities.commands?.length || details.capabilities.repeatedCommands?.length ? (
                   <ul>
-                    {details.capabilities.commands.map((command) => (
+                    {details.capabilities.commands?.map((command) => (
                       <li key={command}>
                         <code className="break-all">{command}</code>
+                      </li>
+                    ))}
+                    {details.capabilities.repeatedCommands?.map((repeated) => (
+                      <li key={`repeated:${repeated.command}`}>
+                        <code className="break-all">{repeated.command}</code>{' '}
+                        <span className="text-muted">
+                          ({t('templates.repeatedCommand', { seconds: repeated.everySeconds })})
+                        </span>
                       </li>
                     ))}
                   </ul>

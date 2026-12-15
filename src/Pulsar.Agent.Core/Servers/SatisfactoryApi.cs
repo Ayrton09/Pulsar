@@ -279,7 +279,12 @@ internal sealed partial class SatisfactoryApiSession(HttpClient http, TimeSpan a
                 : "No game is running: nothing to save.");
     }
 
-    /// <summary>Stops the server, saving the running game first under the name given (one stop step: they never race).</summary>
+    /// <summary>
+    /// Stops the server, saving the running game first under the name given (one stop step: they never race). The game
+    /// does not save as it quits, so when that save, or the question whether a game runs, fails it is not told to quit:
+    /// a <see cref="RconException"/> with <see cref="RconException.StopRefused"/> says why. Without a name it quits
+    /// without saving, as asked.
+    /// </summary>
     private async Task<string> ShutdownAsync(string save, CancellationToken cancellationToken)
     {
         if (save.Length > 0 && !SaveName().IsMatch(save))
@@ -287,7 +292,49 @@ internal sealed partial class SatisfactoryApiSession(HttpClient http, TimeSpan a
             return "Usage: shutdown [save name] (letters, digits, - and _).";
         }
 
-        var saved = save.Length > 0 ? await SaveAsync(save, cancellationToken) + " " : "";
+        var saved = "";
+        if (save.Length > 0)
+        {
+            Answer state;
+            try
+            {
+                state = await AuthorizedAsync("QueryServerState", [], cancellationToken);
+            }
+            catch (RconException ex)
+            {
+                throw new RconException($"Not shut down: whether a game is running could not be asked ({ex.Message}).", ex) { StopRefused = true };
+            }
+
+            if (Fail(state) is { } refused)
+            {
+                throw new RconException($"Not shut down: whether a game is running could not be asked ({refused})") { StopRefused = true };
+            }
+
+            if (Running(state))
+            {
+                Answer result;
+                try
+                {
+                    result = await AuthorizedAsync("SaveGame", new JsonObject { ["SaveName"] = save }, cancellationToken);
+                }
+                catch (RconException ex)
+                {
+                    throw new RconException($"Not shut down: the game could not be saved ({ex.Message}).", ex) { StopRefused = true };
+                }
+
+                if (Fail(result) is { } failed)
+                {
+                    throw new RconException($"Not shut down: the game could not be saved ({failed})") { StopRefused = true };
+                }
+
+                saved = $"Game saved as {save}. ";
+            }
+            else
+            {
+                saved = "No game is running: nothing to save. ";
+            }
+        }
+
         return saved + Done(await AuthorizedAsync("Shutdown", [], cancellationToken), "The server is shutting down.");
     }
 
@@ -392,7 +439,7 @@ internal sealed partial class SatisfactoryApiSession(HttpClient http, TimeSpan a
             : throw new RconException("The Satisfactory API gave no token.");
 
     private static string? Fail(Answer answer) =>
-        answer.Error is { } error ? $"The server refused it: {error}{(answer.Message is { Length: > 0 } m ? $" ({Short(m)})" : "")}."
+        answer.Error is { } error ? $"The server refused it: {Short(error)}{(answer.Message is { Length: > 0 } m ? $" ({Short(m)})" : "")}."
         : answer.Status >= 400 ? $"The server answered {answer.Status.ToString(CultureInfo.InvariantCulture)}." : null;
 
     private static string Done(Answer answer, string success) => Fail(answer) ?? success;
@@ -413,7 +460,11 @@ internal sealed partial class SatisfactoryApiSession(HttpClient http, TimeSpan a
             : "No game is running: start one with newgame <skip the tutorial: true or false> <session>.";
     }
 
-    private static string Short(string text) => text.Length <= 200 ? text.ReplaceLineEndings(" ") : text[..200].ReplaceLineEndings(" ") + "…";
+    private static string Short(string text)
+    {
+        var line = new string([.. text.Select(c => char.IsControl(c) ? ' ' : c)]);
+        return line.Length <= 200 ? line : line[..200] + "…";
+    }
 
     [GeneratedRegex(@"^[A-Za-z0-9_-]{1,64}\z", RegexOptions.CultureInvariant)]
     private static partial Regex SaveName();

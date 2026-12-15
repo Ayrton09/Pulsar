@@ -24483,6 +24483,15 @@
             "items": {
               "type": "string"
             }
+          },
+          "repeatedCommands": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/TemplateRepeatedCommand"
+            }
           }
         }
       },
@@ -24575,7 +24584,8 @@
           "details",
           "alreadyImported",
           "previousVersion",
-          "changedSections"
+          "changedSections",
+          "becomesOffered"
         ],
         "type": "object",
         "properties": {
@@ -24612,6 +24622,9 @@
             "items": {
               "type": "string"
             }
+          },
+          "becomesOffered": {
+            "type": "boolean"
           }
         }
       },
@@ -24689,6 +24702,22 @@
         "properties": {
           "separator": {
             "type": "string"
+          }
+        }
+      },
+      "TemplateRepeatedCommand": {
+        "required": [
+          "command",
+          "everySeconds"
+        ],
+        "type": "object",
+        "properties": {
+          "command": {
+            "type": "string"
+          },
+          "everySeconds": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },

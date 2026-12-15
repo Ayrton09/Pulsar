@@ -165,7 +165,7 @@ public sealed class Notifier(IPulsarDbContext db, TimeProvider clock)
         var link = panelUrl is null ? null : panelUrl + linkPath;
         foreach (var channel in channels.Where(c => !told.Contains(c.Id)))
         {
-            db.NotificationDeliveries.Add(NotificationDelivery.Create(channel, notificationEvent, subject, await build(channel.Language, link), now));
+            db.NotificationDeliveries.Add(NotificationDelivery.Create(channel, notificationEvent, subject, await build(channel.Language, link), now, serverId));
         }
     }
 }

@@ -1763,6 +1763,8 @@
     "previousVersion": "Sostituisce la versione {{version}} per i nuovi server.",
     "changed": "Modificato: {{sections}}.",
     "unchanged": "Nulla è cambiato oltre alla versione.",
+    "keepsOffered": "I nuovi server continuano a usare la versione {{version}}, che è più alta di questa.",
+    "repeatedCommand": "ripetuto ogni {{seconds}} s finché il gioco non conferma il salvataggio del backup",
     "executable": "Esegue",
     "steamApps": "App Steam",
     "addonSources": "Add-on da",
@@ -1794,6 +1796,8 @@
         "pattern_default": "Il testo libero accetta lettere, cifre, spazi e punteggiatura comune; modifica il modello se serve:",
         "regex_rule_ignored": "La regola regex dell'egg non viene copiata; controlla il modello di:",
         "default_dropped": "Il valore predefinito dell'egg è stato omesso (un segreto, o un valore che la variabile convertita rifiuta):",
+        "number_range": "L'egg non indica un intervallo completo per questo numero, oppure Pulsar non può mantenerlo così com'è (interi fino a 9007199254740991, 6 decimali); controlla l'intervallo di:",
+        "port_moved": "La sua porta predefinita era già usata da un'altra porta dell'egg, quindi la bozza usa la successiva libera:",
         "file_skipped": "Questo file di impostazioni è stato omesso (formato o percorso non supportato):",
         "entry_skipped": "Questa impostazione è stata omessa (usa qualcosa che Pulsar non ha):",
         "no_readiness": "L'egg non ha una riga di pronto; il server conta come avviato appena il processo parte.",
@@ -2483,7 +2487,10 @@
       "webhook": "Pulsar invia il messaggio come JSON; con un segreto lo firma (X-Pulsar-Signature: HMAC sha256 di timestamp.corpo)."
     },
     "targetKeep": "Lasciali vuoti per mantenere la destinazione attuale ({{target}}); per cambiarla, compilali tutti.",
-    "publicOnly": "Il pannello invia solo a indirizzi HTTPS pubblici, mai a questa macchina o alla sua rete locale."
+    "publicOnly": "Il pannello invia solo a indirizzi HTTPS pubblici, mai a questa macchina o alla sua rete locale.",
+    "missingServer": "Non è nel tuo elenco ({{id}}): eliminato, o un server che non puoi vedere. Deselezionalo per rimuoverlo.",
+    "noServers": "Nessun server",
+    "noServersHint": "Nessun server scelto: questo canale non riceve eventi dei server (quelli dei nodi arrivano comunque)."
   },
   "storage": {
     "title": "Archiviazione backup",

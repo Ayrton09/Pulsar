@@ -1356,6 +1356,45 @@ describe('game templates', () => {
     expect(imported).toHaveBeenCalledOnce();
   });
 
+  it('says which version stays offered to new servers and lists the commands the agent repeats', async () => {
+    fakeApi({
+      'GET /api/v1/auth/session': session(operator),
+      'GET /api/v1/templates': () => json([template]),
+      'POST /api/v1/templates/preview': () =>
+        json({
+          valid: true,
+          errors: [],
+          details: {
+            ...templateDetails,
+            capabilities: {
+              ...templateDetails.capabilities,
+              commands: ['save hold', 'save resume'],
+              repeatedCommands: [{ command: 'save query', everySeconds: 2 }],
+            },
+          },
+          alreadyImported: false,
+          previousVersion: '2.0.0',
+          changedSections: [],
+          becomesOffered: false,
+        }),
+    });
+    renderAt('/templates');
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Import a template' }));
+    await user.click(screen.getByLabelText('Manifest (JSON)'));
+    await user.paste('{"key": "css-community"}');
+    await user.click(screen.getByRole('button', { name: 'Check' }));
+
+    expect(
+      await screen.findByText(/New servers keep using version 2\.0\.0, which is higher than this one\./),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/It replaces version/)).not.toBeInTheDocument();
+    expect(screen.getByText('save query')).toBeInTheDocument();
+    expect(screen.getByText("(repeated every 2 s until the game confirms the backup's save)")).toBeInTheDocument();
+    expect(screen.getByText('save hold')).toBeInTheDocument();
+  });
+
   it('turns an egg into a draft manifest, shows what to review, and leaves the check to the preview', async () => {
     const draft = '{"key": "example-egg"}';
     let converted: unknown;

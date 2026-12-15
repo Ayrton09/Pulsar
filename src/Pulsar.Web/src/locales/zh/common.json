@@ -1763,6 +1763,8 @@
     "previousVersion": "它将替代新服务器所用的 {{version}} 版本。",
     "changed": "已更改：{{sections}}。",
     "unchanged": "除版本外没有任何更改。",
+    "keepsOffered": "新服务器将继续使用版本 {{version}}，它比此版本更高。",
+    "repeatedCommand": "每 {{seconds}} 秒重复一次，直到游戏确认备份已保存",
     "executable": "运行",
     "steamApps": "Steam 应用",
     "addonSources": "模组来源",
@@ -1794,6 +1796,8 @@
         "pattern_default": "自由文本接受字母、数字、空格和常见标点；需要时请调整模式：",
         "regex_rule_ignored": "egg 的正则规则没有复制；请检查以下变量的模式：",
         "default_dropped": "已省略 egg 的默认值（机密，或转换后的变量不接受的值）：",
+        "number_range": "egg 没有为此数值给出完整范围，或 Pulsar 无法原样保留（整数最大 9007199254740991，小数 6 位）；请检查以下变量的范围：",
+        "port_moved": "其默认端口已被 egg 中的另一个端口占用，因此草稿改用下一个空闲端口：",
         "file_skipped": "已省略此设置文件（其格式或路径不受支持）：",
         "entry_skipped": "已省略此设置（使用了 Pulsar 没有的东西）：",
         "no_readiness": "egg 没有就绪行；进程启动后即视为已运行。",
@@ -2483,7 +2487,10 @@
       "webhook": "Pulsar 以 JSON 发送消息；设置密钥后会签名（X-Pulsar-Signature：timestamp.正文的 HMAC sha256）。"
     },
     "targetKeep": "留空以保留当前目标（{{target}}）；要更改，请全部填写。",
-    "publicOnly": "面板只发送到公开的 HTTPS 地址，绝不会发送到本机或其局域网。"
+    "publicOnly": "面板只发送到公开的 HTTPS 地址，绝不会发送到本机或其局域网。",
+    "missingServer": "不在你的列表中（{{id}}）：已删除，或是你看不到的服务器。取消勾选即可移除。",
+    "noServers": "无服务器",
+    "noServersHint": "未选择服务器：此频道不会收到服务器事件（节点事件仍会收到）。"
   },
   "storage": {
     "title": "备份存储",

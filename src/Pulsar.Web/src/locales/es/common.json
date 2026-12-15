@@ -1763,6 +1763,8 @@
     "previousVersion": "Reemplaza a la versión {{version}} para los servidores nuevos.",
     "changed": "Cambió: {{sections}}.",
     "unchanged": "No cambió nada además de la versión.",
+    "keepsOffered": "Los servidores nuevos siguen usando la versión {{version}}, que es mayor que esta.",
+    "repeatedCommand": "se repite cada {{seconds}} s hasta que el juego confirma el guardado de la copia",
     "executable": "Ejecuta",
     "steamApps": "Apps de Steam",
     "addonSources": "Addons de",
@@ -1794,6 +1796,8 @@
         "pattern_default": "El texto libre acepta letras, dígitos, espacios y puntuación común; ajustá el patrón si hace falta:",
         "regex_rule_ignored": "No se copia la regla de expresión regular del egg; revisá el patrón de:",
         "default_dropped": "Se dejó afuera el valor por defecto del egg (un secreto, o un valor que la variable convertida rechaza):",
+        "number_range": "El egg no da un rango completo para este número, o Pulsar no puede conservarlo tal cual (enteros hasta 9007199254740991, 6 decimales); revisá el rango de:",
+        "port_moved": "Su puerto por defecto lo usaba otro puerto del egg, así que el borrador usa el siguiente libre:",
         "file_skipped": "Se dejó afuera este archivo de configuración (su formato o ruta no se admite):",
         "entry_skipped": "Se dejó afuera este ajuste (usa algo que Pulsar no tiene):",
         "no_readiness": "El egg no tiene una línea de listo; el servidor cuenta como iniciado cuando arranca su proceso.",
@@ -2483,7 +2487,10 @@
       "webhook": "Pulsar manda el mensaje como JSON; con un secreto lo firma (X-Pulsar-Signature: HMAC sha256 de timestamp.cuerpo)."
     },
     "targetKeep": "Dejalos vacíos para mantener el destino actual ({{target}}); para cambiarlo, completalos todos.",
-    "publicOnly": "El panel solo envía a direcciones HTTPS públicas, nunca a esta máquina ni a su red local."
+    "publicOnly": "El panel solo envía a direcciones HTTPS públicas, nunca a esta máquina ni a su red local.",
+    "missingServer": "No está en tu lista ({{id}}): fue borrado o no lo podés ver. Destildalo para quitarlo.",
+    "noServers": "Ningún servidor",
+    "noServersHint": "Ningún servidor elegido: este canal no recibe eventos de servidores (los de nodos sí llegan)."
   },
   "storage": {
     "title": "Almacenamiento de backups",

@@ -336,6 +336,35 @@ public sealed class ServerBackupTests(PulsarApiFactory factory) : IClassFixture<
     }
 
     [DatabaseFact]
+    public async Task RetentionNeverLetsABackupWithAnUnconfirmedSaveDisplaceTheLastConfirmedOne()
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+        await using var agent = await ConnectedAgentAsync(admin, "retention-unconfirmed");
+        var server = await InstalledServerAsync(admin, agent, "Retention unconfirmed");
+        await using var scope = factory.Services.CreateAsyncScope();
+        var database = scope.ServiceProvider.GetRequiredService<IPulsarDbContext>().Database;
+        await database.ExecuteSqlRawAsync("UPDATE servers SET backup_limit = NULL WHERE id = {0}", [server], Ct);
+        var oldest = await MadeAsync(admin, server, "oldest");
+        var confirmed = await MadeAsync(admin, server, "confirmed");
+        var unconfirmed = await MadeAsync(admin, server, "unconfirmed");
+        await database.ExecuteSqlRawAsync("UPDATE backups SET game_save = 'confirmed' WHERE id IN ({0}, {1})", [oldest.Id, confirmed.Id], Ct);
+        await database.ExecuteSqlRawAsync("UPDATE backups SET game_save = 'unconfirmed' WHERE id = {0}", [unconfirmed.Id], Ct);
+        await database.ExecuteSqlRawAsync("UPDATE servers SET backup_limit = 1 WHERE id = {0}", [server], Ct);
+
+        await scope.ServiceProvider.GetRequiredService<ServerBackups>().PruneAsync(new ServerId(server), Ct);
+
+        // The newest is kept as the limit says; so is the last one whose save was confirmed. Older ones still go.
+        Assert.Equal([unconfirmed.Id, confirmed.Id], (await ListAsync(admin, server)).Backups.Select(b => b.Id));
+        Assert.False(File.Exists(Archive(agent, server, oldest.Id)));
+
+        // A confirmed one made after: the unconfirmed and the older confirmed go.
+        var newest = await MadeAsync(admin, server, "newest");
+        await database.ExecuteSqlRawAsync("UPDATE backups SET game_save = 'confirmed' WHERE id = {0}", [newest.Id], Ct);
+        await scope.ServiceProvider.GetRequiredService<ServerBackups>().PruneAsync(new ServerId(server), Ct);
+        Assert.Equal([newest.Id], (await ListAsync(admin, server)).Backups.Select(b => b.Id));
+    }
+
+    [DatabaseFact]
     public async Task RetentionKeepsABackupLockedMeanwhileAndPrunesTheRest()
     {
         using var admin = await factory.CreateAdminClientAsync();

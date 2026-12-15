@@ -155,6 +155,41 @@ public sealed class GameServerTests(PulsarApiFactory factory) : IClassFixture<Pu
     }
 
     [DatabaseFact]
+    public async Task ANewerVersionThatDoesNotRunOnTheServersNodeIsNotOffered()
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+        await using var agent = await ConnectedAgentAsync(admin, "upgrade-platform");
+        await AllocateAsync(admin, agent.Config!.NodeId, "0.0.0.0", "27015-27020");
+        var server = await InstalledAsync(admin, agent, "hl2dm");
+        var manifest = System.Text.Json.Nodes.JsonNode.Parse(await File.ReadAllTextAsync(GamePath("hl2dm"), Ct))!.AsObject();
+        var linuxOnly = NextVersion((string)manifest["version"]!);
+        var both = NextVersion(linuxOnly);
+
+        // The test agent's node is Windows: a version for Linux alone would be refused, so it is not offered.
+        var onlyLinux = manifest.DeepClone().AsObject();
+        onlyLinux["version"] = linuxOnly;
+        onlyLinux["runtime"]!.AsObject().Remove("windows-x64");
+        onlyLinux["platforms"] = new System.Text.Json.Nodes.JsonArray("linux-x64");
+        using (var imported = await admin.PostAsync("/api/v1/templates", new TemplateContentRequest(onlyLinux.ToJsonString())))
+        {
+            await AccessScenario.EnsureSuccessAsync(imported);
+        }
+
+        Assert.Null((await ServerApi.GetAsync(admin, server))!.TemplateUpgrade);
+
+        // A newer one that runs there is.
+        manifest["version"] = both;
+        Guid next;
+        using (var imported = await admin.PostAsync("/api/v1/templates", new TemplateContentRequest(manifest.ToJsonString())))
+        {
+            await AccessScenario.EnsureSuccessAsync(imported);
+            next = (await imported.Content.ReadFromJsonAsync<TemplateDetails>(AccessScenario.Json, Ct))!.Template.Id;
+        }
+
+        Assert.Equal(new TemplateUpgradeView(next, both), (await ServerApi.GetAsync(admin, server))!.TemplateUpgrade);
+    }
+
+    [DatabaseFact]
     public async Task AServerMovesToANewerVersionOfItsTemplate()
     {
         using var admin = await factory.CreateAdminClientAsync();

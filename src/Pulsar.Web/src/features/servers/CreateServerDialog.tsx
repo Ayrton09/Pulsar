@@ -237,15 +237,17 @@ export function CreateServerDialog({
                   <option value="">{t('servers.chooseGame')}</option>
                   {/* The newest version of each game, by its name alone: a template's version read as the game's. Two
                       games of one name (imported under another key) say which template they are. */}
-                  {newestOfEachGame(templates.data ?? [])
-                    .filter((option) => !chosenNode || runsOn(option, chosenNode.platform))
-                    .map((option, _, all) => (
-                      <option key={option.id} value={option.id}>
-                        {all.some((other) => other.id !== option.id && other.name === option.name)
-                          ? t('servers.gameWithTemplateVersion', { name: option.name, version: option.version })
-                          : option.name}
-                      </option>
-                    ))}
+                  {/* Only versions for the node's platform first: an older one that runs there is offered when the newest
+                      does not. */}
+                  {newestOfEachGame(
+                    (templates.data ?? []).filter((option) => !chosenNode || runsOn(option, chosenNode.platform)),
+                  ).map((option, _, all) => (
+                    <option key={option.id} value={option.id}>
+                      {all.some((other) => other.id !== option.id && other.name === option.name)
+                        ? t('servers.gameWithTemplateVersion', { name: option.name, version: option.version })
+                        : option.name}
+                    </option>
+                  ))}
                 </Select>
               )}
             </Field>

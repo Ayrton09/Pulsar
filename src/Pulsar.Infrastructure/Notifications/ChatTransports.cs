@@ -103,12 +103,21 @@ internal static class NotificationHttp
         }
     }
 
-    /// <summary>Retry-After, or a JSON body's retry_after (seconds, also Telegram's parameters.retry_after) or retry_after_ms.</summary>
-    private static async Task<TimeSpan?> RetryAfterAsync(HttpResponseMessage response, CancellationToken cancellationToken)
+    /// <summary>
+    /// Retry-After (seconds or a date), or a JSON body's retry_after (seconds, also Telegram's parameters.retry_after) or
+    /// retry_after_ms, as a number or a numeric string; null when none is usable (the usual retry delays apply). Never
+    /// throws for what a receiver sends.
+    /// </summary>
+    public static async Task<TimeSpan?> RetryAfterAsync(HttpResponseMessage response, CancellationToken cancellationToken)
     {
-        if (response.Headers.RetryAfter?.Delta is { } delta)
+        ArgumentNullException.ThrowIfNull(response);
+        if (response.Headers.RetryAfter is { } header)
         {
-            return delta < TimeSpan.FromHours(1) ? delta : TimeSpan.FromHours(1);
+            var wait = header.Delta ?? (header.Date is { } date ? date - DateTimeOffset.UtcNow : null);
+            if (wait is { } usable)
+            {
+                return Bounded(usable);
+            }
         }
 
         using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -136,21 +145,38 @@ internal static class NotificationHttp
                 root = parameters;
             }
 
-            if (root.TryGetProperty("retry_after", out var seconds) && seconds.TryGetDouble(out var s) && s >= 0)
+            if (Number(root, "retry_after") is { } seconds)
             {
-                return TimeSpan.FromSeconds(Math.Min(s, 3600));
+                return Bounded(TimeSpan.FromSeconds(Math.Min(seconds, 3600)));
             }
 
-            return root.TryGetProperty("retry_after_ms", out var ms) && ms.TryGetDouble(out var m) && m >= 0
-                ? TimeSpan.FromMilliseconds(Math.Min(m, 3_600_000))
-                : null;
+            return Number(root, "retry_after_ms") is { } ms ? Bounded(TimeSpan.FromMilliseconds(Math.Min(ms, 3_600_000))) : null;
         }
-        catch (Exception ex) when (ex is JsonException or HttpRequestException or IOException
-            || (ex is OperationCanceledException && !cancellationToken.IsCancellationRequested))
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
             return null; // no hint: the usual retry delays apply
         }
     }
+
+    // A finite, non-negative number, given as a JSON number or a numeric string.
+    private static double? Number(JsonElement root, string name)
+    {
+        if (!root.TryGetProperty(name, out var value))
+        {
+            return null;
+        }
+
+        var number = value.ValueKind switch
+        {
+            JsonValueKind.Number when value.TryGetDouble(out var n) => n,
+            JsonValueKind.String when double.TryParse(value.GetString(), NumberStyles.Float, CultureInfo.InvariantCulture, out var n) => n,
+            _ => double.NaN,
+        };
+        return double.IsFinite(number) && number >= 0 ? number : null;
+    }
+
+    private static TimeSpan? Bounded(TimeSpan wait) =>
+        wait <= TimeSpan.Zero ? null : wait < TimeSpan.FromHours(1) ? wait : TimeSpan.FromHours(1);
 
     public static string Clip(string? text, int length) =>
         string.IsNullOrEmpty(text) ? "-" : text.Length <= length ? text : string.Concat(text.AsSpan(0, length - 1), "…");

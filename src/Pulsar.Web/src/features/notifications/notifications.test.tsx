@@ -152,6 +152,76 @@ describe('notifications page', () => {
     });
   });
 
+  it('drops the previous kind’s address, token and chat when the kind changes', async () => {
+    let created: Schemas['NotificationChannelRequest'] | undefined;
+    api({
+      'POST /api/v1/notifications/channels': async (request) => {
+        created = (await request.json()) as Schemas['NotificationChannelRequest'];
+        return json({ ...discord, ...created, id: 'n', kind: 'ntfy', webhook: null, target: 'ntfy.sh' }, 201);
+      },
+    });
+    const user = userEvent.setup();
+    renderAt('/admin/notifications');
+
+    await user.click(await screen.findByRole('button', { name: 'Add channel' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Add channel' });
+    await user.type(within(dialog).getByLabelText('Name'), 'Push');
+    await user.selectOptions(within(dialog).getByLabelText('Type'), 'gotify');
+    await user.type(within(dialog).getByLabelText('Gotify server'), 'https://gotify.example.com');
+    await user.type(within(dialog).getByLabelText('Application token'), 'gotify-secret');
+    await user.selectOptions(within(dialog).getByLabelText('Type'), 'matrix');
+    await user.type(within(dialog).getByLabelText('Room id'), '!room:example.org');
+    await user.selectOptions(within(dialog).getByLabelText('Type'), 'ntfy');
+    expect(within(dialog).getByLabelText('Topic address')).toHaveValue('');
+    expect(within(dialog).getByLabelText('Access token (optional)')).toHaveValue('');
+    // Back to Gotify: what was typed for it is gone too.
+    await user.selectOptions(within(dialog).getByLabelText('Type'), 'gotify');
+    expect(within(dialog).getByLabelText('Application token')).toHaveValue('');
+    await user.selectOptions(within(dialog).getByLabelText('Type'), 'ntfy');
+    await user.type(within(dialog).getByLabelText('Topic address'), 'https://ntfy.sh/a-long-random-topic');
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(created).toMatchObject({
+      name: 'Push',
+      kind: 'ntfy',
+      webhookUrl: 'https://ntfy.sh/a-long-random-topic',
+      token: null,
+      chat: null,
+      recipients: null,
+    });
+    expect(JSON.stringify(created)).not.toContain('gotify-secret');
+  });
+
+  it('keeps a server it no longer lists until it is unticked, and none chosen means none', async () => {
+    const gone = '0192f1a0-0000-7000-8000-0000000000d9';
+    const bodies: Schemas['NotificationChannelRequest'][] = [];
+    fakeApi({
+      'GET /api/v1/auth/session': session(settingsManager),
+      'GET /api/v1/notifications/channels': () => json({ channels: [{ ...discord, serverIds: [gone] }] }),
+      'GET /api/v1/notifications/settings': () => json(settings),
+      'GET /api/v1/notifications/deliveries': () => json(deliveries),
+      'GET /api/v1/servers': () => json([]),
+      [`PUT /api/v1/notifications/channels/${channelId}`]: async (request) => {
+        bodies.push((await request.json()) as Schemas['NotificationChannelRequest']);
+        return json({ ...discord, serverIds: [] });
+      },
+    });
+    const user = userEvent.setup();
+    renderAt('/admin/notifications');
+
+    await user.click(await screen.findByRole('button', { name: /Edit/ }));
+    const dialog = await screen.findByRole('dialog', { name: 'Edit channel' });
+    const missing = within(dialog).getByRole('checkbox', { name: new RegExp(gone) });
+    expect(missing).toBeChecked();
+    await user.click(missing);
+    expect(within(dialog).getByText(/this channel gets no server's events/)).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(bodies).toHaveLength(1));
+    expect(bodies[0]?.serverIds).toEqual([]);
+  });
+
   it('creates a Telegram channel with its token and chat', async () => {
     let created: Schemas['NotificationChannelRequest'] | undefined;
     api({

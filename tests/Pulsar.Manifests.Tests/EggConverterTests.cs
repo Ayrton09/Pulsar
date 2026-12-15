@@ -72,7 +72,7 @@ public sealed class EggConverterTests
         var byKey = manifest.VariableList.ToDictionary(v => v.Key);
         Assert.Equal(VariableType.String, byKey["serverName"].Type);
         Assert.Equal(40, byKey["serverName"].MaxLength);
-        Assert.Equal(VariableType.Integer, byKey["maxPlayers"].Type);
+        Assert.Equal(VariableType.Number, byKey["maxPlayers"].Type); // `numeric` allows decimals; the egg's `integer` rule would make it whole
         Assert.Equal((1m, 64m), (byKey["maxPlayers"].Min, byKey["maxPlayers"].Max));
         Assert.Equal(["easy", "normal", "hard"], byKey["difficulty"].Options!.Select(o => o.Value));
         Assert.Equal(["1", "0"], byKey["public"].Options!.Select(o => o.Value));
@@ -319,5 +319,97 @@ public sealed class EggConverterTests
         Assert.NotNull(LaunchPlanRenderer.Check(widened, "linux-x64", Binding("x?MaxPlayers=99")));
         Assert.NotNull(LaunchPlanRenderer.Check(widened, "linux-x64", Binding("x&Password=y")));
         Assert.Null(LaunchPlanRenderer.Check(widened, "linux-x64", Binding("x=y")));
+    }
+
+    /// <summary>A `numeric` rule allows decimals, an `integer` one does not; the egg's default keeps its value, as a JSON number or as text.</summary>
+    [Theory]
+    [InlineData("1.5", "required|numeric|between:0,2", "number", 1.5)] // a JSON number
+    [InlineData("\"1.5\"", "required|numeric|between:0,2", "number", 1.5)]
+    [InlineData("\"1\"", "required|numeric|between:0,2", "number", 1)] // text: numeric still allows decimals
+    [InlineData("1", "required|numeric|between:0,2", "number", 1)]
+    [InlineData("\"1\"", "required|integer|between:0,2", "integer", 1)]
+    [InlineData("2", "required|integer|between:0,2", "integer", 2)]
+    [InlineData("-0.25", "required|numeric|between:-1,1", "number", -0.25)]
+    public void ANumericVariableKeepsItsDecimalsAndItsDefault(string defaultJson, string rules, string type, double expected)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": {{defaultJson}}, "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(type == "integer" ? VariableType.Integer : VariableType.Number, rate.Type);
+        Assert.Equal((decimal)expected, rate.Default!.Value.GetDecimal());
+        Assert.DoesNotContain(conversion.Notes, n => n.Code == EggNotes.DefaultDropped);
+    }
+
+    [Fact]
+    public void ADefaultAnIntegerVariableCannotHoldIsDroppedAndNoted()
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": 1.5, "rules": "required|integer|between:0,2" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        Assert.Null(manifest.VariableList.Single().Default);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.DefaultDropped, Subject: "rate" });
+    }
+
+    [Theory]
+    [InlineData("[1, 2]")]
+    [InlineData("{ \"a\": 1 }")]
+    public void ADefaultOfAnotherShapeIsNotLostSilently(string defaultJson)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": {{defaultJson}}, "rules": "required|numeric|between:0,2" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        Assert.Null(manifest.VariableList.Single().Default);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.DefaultDropped, Subject: "rate" });
+    }
+
+    /// <summary>Pulsar's number needs a range (at most 6 decimals): when the egg gave none or one Pulsar cannot hold, the administrator is told.</summary>
+    [Theory]
+    [InlineData("required|numeric", true)] // no range at all
+    [InlineData("required|numeric|min:0", true)] // half of one
+    [InlineData("required|numeric|between:0,2", false)]
+    [InlineData("required|numeric|between:0,0.1234567", true)] // more decimals than Pulsar keeps
+    [InlineData("required|numeric|max:99999999999999999999", true)] // larger than a JSON number holds exactly
+    public void ARangeTheEggDidNotGiveOrPulsarCannotKeepIsNoted(string rules, bool noted)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "0.05", "rules": "{{rules}}" }]""";
+        var (_, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        Assert.Equal(noted, conversion.Notes.Any(n => n is { Code: EggNotes.NumberRange, Subject: "rate" }));
+    }
+
+    /// <summary>
+    /// Two ports at the top of the range: the draft moves one to a free port (down, as there is nothing above) and says so,
+    /// and the manifest the real validator accepts has distinct ports.
+    /// </summary>
+    [Fact]
+    public void TwoPortsCollidingAt65535GetDistinctDefaultsAndANote()
+    {
+        var variables = $$"""
+        [{{AppId}},
+         { "name": "Query Port", "env_variable": "QUERY_PORT", "default_value": "65535", "rules": "required|numeric" },
+         { "name": "Remote Port", "env_variable": "REMOTE_PORT", "default_value": "65535", "rules": "required|numeric" }]
+        """;
+        var (manifest, conversion) = Convert(Egg("./server -port {{SERVER_PORT}} -q {{QUERY_PORT}} -r {{REMOTE_PORT}}", variables));
+
+        var defaults = manifest.PortList.Select(p => p.Default).ToList();
+        Assert.Equal(defaults.Count, defaults.Distinct().Count());
+        Assert.All(defaults, port => Assert.InRange(port, 1, 65535));
+        Assert.Equal(65535, manifest.PortList.Single(p => p.Name == "query").Default);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.PortMoved, Subject: "remote" });
+    }
+
+    [Fact]
+    public void AnEggsPortsThatTookTheFollowingNumberAreNotedToo()
+    {
+        var variables = $$"""
+        [{{AppId}},
+         { "name": "Query Port", "env_variable": "QUERY_PORT", "default_value": "27016", "rules": "required|numeric" },
+         { "name": "Remote Port", "env_variable": "REMOTE_PORT", "default_value": "27016", "rules": "required|numeric" }]
+        """;
+        var (manifest, conversion) = Convert(Egg("./server -port {{SERVER_PORT}} -q {{QUERY_PORT}} -r {{REMOTE_PORT}}", variables));
+
+        Assert.Equal(27017, manifest.PortList.Single(p => p.Name == "remote").Default);
+        Assert.Contains(conversion.Notes, n => n is { Code: EggNotes.PortMoved, Subject: "remote" });
     }
 }

@@ -57,11 +57,13 @@ public sealed class NotificationDelivery
         Message = null!;
     }
 
-    private NotificationDelivery(NotificationChannelId channelId, NotificationEvent notificationEvent, string subject, NotificationMessage message,
-        DateTimeOffset now)
+    private NotificationDelivery(NotificationChannelId channelId, int channelRevision, NotificationEvent notificationEvent, string subject, Guid? serverId,
+        NotificationMessage message, DateTimeOffset now)
     {
         Id = NotificationDeliveryId.New();
         ChannelId = channelId;
+        ChannelRevision = channelRevision;
+        ServerId = serverId;
         Event = notificationEvent;
         Subject = subject;
         Message = message;
@@ -75,6 +77,12 @@ public sealed class NotificationDelivery
     public NotificationChannelId ChannelId { get; private set; }
 
     public NotificationEvent Event { get; private set; }
+
+    /// <summary>The channel's <see cref="NotificationChannel.TargetRevision"/> when it was queued (1.2.0).</summary>
+    public int ChannelRevision { get; private set; }
+
+    /// <summary>The server it is about; null for a node's or the panel's event (1.2.0, and every one queued before).</summary>
+    public Guid? ServerId { get; private set; }
 
     /// <summary>What it is about ("server:{id}", "node:{id}"): repeats about the same subject are dropped.</summary>
     public string Subject { get; private set; }
@@ -95,13 +103,23 @@ public sealed class NotificationDelivery
     public DateTimeOffset? SentAt { get; private set; }
 
     public static NotificationDelivery Create(NotificationChannel channel, NotificationEvent notificationEvent, string subject,
-        NotificationMessage message, DateTimeOffset now)
+        NotificationMessage message, DateTimeOffset now, Guid? serverId = null)
     {
         ArgumentNullException.ThrowIfNull(channel);
         ArgumentNullException.ThrowIfNull(message);
         ArgumentException.ThrowIfNullOrWhiteSpace(subject);
-        return new NotificationDelivery(channel.Id, notificationEvent, SubjectKey(subject),
-            message, now);
+        return new NotificationDelivery(channel.Id, channel.TargetRevision, notificationEvent, SubjectKey(subject), serverId, message, now);
+    }
+
+    /// <summary>
+    /// Whether <paramref name="channel"/>, as it is now, may still get this message: it posts where it did when the message
+    /// was queued, and still wants its event about its server. A message queued for one destination, event or server
+    /// never goes to another after the channel was edited; a channel only renamed still gets it.
+    /// </summary>
+    public bool StillFor(NotificationChannel channel)
+    {
+        ArgumentNullException.ThrowIfNull(channel);
+        return channel.Id == ChannelId && channel.TargetRevision == ChannelRevision && channel.Wants(Event, ServerId);
     }
 
     /// <summary>A bounded identity used by both duplicate lookup and storage; long subjects keep their full identity.</summary>

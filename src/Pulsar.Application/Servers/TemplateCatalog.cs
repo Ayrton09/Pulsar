@@ -88,6 +88,7 @@ public sealed record TemplateDetails(
 /// <param name="Commands">Every command it sends to the game's console by itself or for a panel action: once ready, to stop, to save before a backup, to announce, for a player.</param>
 /// <param name="PrivatePaths">Files and folders of the server it keeps out of the file manager and of backups.</param>
 /// <param name="HttpPorts">Ports the node reserves an HTTP address for.</param>
+/// <param name="RepeatedCommands">Commands an agent sends again and again until something happens, apart from <paramref name="Commands"/> (sent once): the backup's save query.</param>
 public sealed record TemplateCapabilities(
     string Executable,
     IReadOnlyList<int> SteamAppIds,
@@ -98,16 +99,25 @@ public sealed record TemplateCapabilities(
     IReadOnlyList<string>? Downloads = null,
     IReadOnlyList<string>? Commands = null,
     IReadOnlyList<string>? PrivatePaths = null,
-    IReadOnlyList<string>? HttpPorts = null);
+    IReadOnlyList<string>? HttpPorts = null,
+    IReadOnlyList<TemplateRepeatedCommand>? RepeatedCommands = null);
 
-/// <summary>A manifest about to be imported: its errors, or what it is and how it differs from the latest version.</summary>
+/// <summary>A console command the agent repeats every <paramref name="EverySeconds"/> seconds until the game confirms a backup's save.</summary>
+public sealed record TemplateRepeatedCommand(string Command, int EverySeconds);
+
+/// <summary>
+/// A manifest about to be imported: its errors, or what it is and how it differs from the version new servers get now.
+/// </summary>
+/// <param name="PreviousVersion">The version new servers are made from today: the highest one by semantic order, not the last imported.</param>
+/// <param name="BecomesOffered">Whether this manifest, once imported, would be that version (it is higher than <paramref name="PreviousVersion"/>).</param>
 public sealed record TemplateImportPreview(
     bool Valid,
     IReadOnlyList<ManifestError> Errors,
     TemplateDetails? Details,
     bool AlreadyImported,
     string? PreviousVersion,
-    IReadOnlyList<string> ChangedSections);
+    IReadOnlyList<string> ChangedSections,
+    bool BecomesOffered);
 
 /// <summary>Game templates (docs/architecture/04): the bundled ones, registered at startup, and imported ones.</summary>
 public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions options, IAuditLog audit, TimeProvider clock,
@@ -132,17 +142,28 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
         var result = ManifestParser.Parse(Encoding.UTF8.GetBytes(content), asWritten: true);
         if (!result.IsValid)
         {
-            return new TemplateImportPreview(false, result.Errors, null, false, null, []);
+            return new TemplateImportPreview(false, result.Errors, null, false, null, [], false);
         }
 
         var manifest = result.Manifest!;
         var versions = await db.GameTemplates.AsNoTracking().Where(t => t.Key == manifest.Key).ToListAsync(cancellationToken);
         var exists = versions.Any(t => t.Version == manifest.Version);
-        var previous = versions.Where(t => t.Version != manifest.Version).MaxBy(t => t.CreatedAt);
+        var (previous, becomesOffered) = OfferedVersion(versions, manifest.Version);
         var preview = GameTemplate.Create(manifest.Key, manifest.Version, manifest.SchemaVersion, manifest.Name, manifest.Description,
             TemplateSource.Imported, content, result.Sha256, clock.GetUtcNow(), manifest.Platforms);
         return new TemplateImportPreview(true, [], Details(preview, manifest), exists, previous?.Version,
-            previous is null ? [] : ChangedSections(previous.Content, content));
+            previous is null ? [] : ChangedSections(previous.Content, content), becomesOffered);
+    }
+
+    /// <summary>
+    /// The version new servers are made from: the highest by semantic order (<see cref="GameTemplate.CompareVersions"/>, what the
+    /// template picker offers), whatever the order the versions were imported in; and whether <paramref name="version"/> would
+    /// be it once imported. The version itself is left out: when it is already imported it is compared with the others.
+    /// </summary>
+    internal static (GameTemplate? Offered, bool BecomesOffered) OfferedVersion(IEnumerable<GameTemplate> versions, string version)
+    {
+        var offered = versions.Where(t => t.Version != version).MaxBy(t => t.Version, Comparer<string>.Create(GameTemplate.CompareVersions));
+        return (offered, offered is null || GameTemplate.CompareVersions(version, offered.Version) > 0);
     }
 
     /// <summary>Imports a manifest (<c>template.manage</c>): a new key, or a new version of one; versions never change.</summary>
@@ -293,7 +314,8 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
                 }).OfType<string>().Distinct()],
                 Commands: [.. Commands(manifest, runtimes.Select(r => r.Runtime)).Distinct()],
                 PrivatePaths: [.. runtimes.SelectMany(r => r.Runtime.Console.PrivatePaths ?? []).Distinct()],
-                HttpPorts: [.. manifest.PortList.Where(p => p.Http).Select(p => p.Name)]));
+                HttpPorts: [.. manifest.PortList.Where(p => p.Http).Select(p => p.Name)],
+                RepeatedCommands: manifest.Backup?.Save is { Poll: { } poll } save ? [new TemplateRepeatedCommand(poll, save.PollSeconds)] : []));
     }
 
     /// <summary>Every console command the manifest holds, as it writes them (placeholders included), in the order they are used.</summary>

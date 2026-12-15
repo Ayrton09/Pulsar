@@ -973,6 +973,43 @@ describe('server page', () => {
     await waitFor(() => expect(body).toEqual({ templateId: scpsl.id, variables: { eula: 'accepted' } }));
   });
 
+  it('offers only games for its node’s platform when changing game, with an older version when the newest does not run there', async () => {
+    const template = (id: string, key: string, name: string, version: string, platforms: string[]) => ({
+      id,
+      key,
+      version,
+      name,
+      description: null,
+      isTestGame: false,
+      source: 'bundled',
+      platforms,
+    });
+    fakeApi({
+      'GET /api/v1/auth/session': session(operator),
+      [`GET /api/v1/servers/${installedOffline.id}`]: () => json(details(installedOffline)),
+      'GET /api/v1/nodes': () =>
+        json([
+          { id: installedOffline.nodeId, name: 'Linux box', connected: true, status: 'active', platform: 'linux-x64' },
+        ]),
+      'GET /api/v1/templates': () =>
+        json([
+          template('0192f1a0-0000-7000-8000-0000000000f1', 'empyrion', 'Empyrion', '1.0.0', ['windows-x64']),
+          template('0192f1a0-0000-7000-8000-0000000000f2', 'openttd', 'OpenTTD', '1.0.0', ['linux-x64']),
+          template('0192f1a0-0000-7000-8000-0000000000f3', 'mygame', 'My game', '2.0.0', ['windows-x64']),
+          template('0192f1a0-0000-7000-8000-0000000000f4', 'mygame', 'My game', '1.5.0', ['windows-x64', 'linux-x64']),
+        ]),
+    });
+    renderAt(`/servers/${installedOffline.id}`);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: 'Change game' }));
+    const dialog = screen.getByRole('dialog', { name: 'Change game' });
+    const game = await within(dialog).findByLabelText('Game');
+    await waitFor(() => expect(within(game).queryByRole('option', { name: 'Empyrion' })).not.toBeInTheDocument());
+    expect(within(game).getByRole('option', { name: 'OpenTTD' })).toBeInTheDocument();
+    expect(within(game).getByRole('option', { name: 'My game' })).toHaveValue('0192f1a0-0000-7000-8000-0000000000f4');
+  });
+
   it('clones the server onto a node the user may create servers on, and says how the copy goes', async () => {
     let body: unknown;
     const clone = {

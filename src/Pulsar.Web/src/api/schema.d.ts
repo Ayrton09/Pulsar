@@ -18671,6 +18671,7 @@ export interface components {
             commands?: null | string[];
             privatePaths?: null | string[];
             httpPorts?: null | string[];
+            repeatedCommands?: null | components["schemas"]["TemplateRepeatedCommand"][];
         };
         TemplateContentRequest: {
             content: string;
@@ -18699,6 +18700,7 @@ export interface components {
             alreadyImported: boolean;
             previousVersion: null | string;
             changedSections: string[];
+            becomesOffered: boolean;
         };
         TemplateOption: {
             value: string;
@@ -18718,6 +18720,11 @@ export interface components {
         };
         TemplateReforgerWorkshop: {
             separator: string;
+        };
+        TemplateRepeatedCommand: {
+            command: string;
+            /** Format: int32 */
+            everySeconds: number;
         };
         /** @enum {unknown} */
         TemplateSource: "bundled" | "imported";

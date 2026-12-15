@@ -122,6 +122,36 @@ public sealed class SatisfactoryApiTests : IDisposable
     }
 
     [Fact]
+    public async Task AShutdownThatCannotSaveFirstIsNotPassedOn()
+    {
+        await using var session = await LogInAsync("pw");
+        _api.Running = true;
+        _api.FailSave = true;
+
+        var refused = await Assert.ThrowsAsync<RconException>(() => session.ExecuteAsync("shutdown pulsar", Ct));
+        Assert.True(refused.StopRefused);
+        Assert.Contains("could not be saved", refused.Message, StringComparison.Ordinal);
+        Assert.Contains("save_failed", refused.Message, StringComparison.Ordinal);
+        Assert.DoesNotContain("Shutdown", _api.Calls);
+
+        // Whether a game runs could not be asked: not shut down either.
+        _api.FailSave = false;
+        _api.RefuseNext = "internal_error";
+        _api.RefuseOnly = "QueryServerState";
+        refused = await Assert.ThrowsAsync<RconException>(() => session.ExecuteAsync("shutdown pulsar", Ct));
+        Assert.True(refused.StopRefused);
+        Assert.DoesNotContain("Shutdown", _api.Calls);
+
+        // No game: nothing to save, so it shuts down; and without a save name it quits as asked.
+        _api.Running = false;
+        Assert.Equal("No game is running: nothing to save. The server is shutting down.", await session.ExecuteAsync("shutdown pulsar", Ct));
+        _api.Running = true;
+        _api.FailSave = true;
+        Assert.Equal("The server is shutting down.", await session.ExecuteAsync("shutdown", Ct));
+        Assert.Equal(2, _api.Calls.Count(c => c == "Shutdown"));
+    }
+
+    [Fact]
     public async Task ASaveNeedsARunningGameAndAnOptionIsApplied()
     {
         await using var session = await LogInAsync("pw");
@@ -219,6 +249,12 @@ public sealed class SatisfactoryApiTests : IDisposable
 
         public string? RefuseNext { get; set; }
 
+
+        public string? RefuseOnly { get; set; }
+
+
+        public bool FailSave { get; set; }
+
         public bool Huge { get; set; }
 
         public Dictionary<string, string> Options { get; } = [];
@@ -262,9 +298,10 @@ public sealed class SatisfactoryApiTests : IDisposable
                 return new HttpResponseMessage(HttpStatusCode.Unauthorized) { Content = new StringContent("""{"errorCode":"invalid_token"}""") };
             }
 
-            if (RefuseNext is { } refused)
+            if (RefuseNext is { } refused && (RefuseOnly is null || RefuseOnly == function))
             {
                 RefuseNext = null;
+                RefuseOnly = null;
                 return Error(refused, "Nope");
             }
 
@@ -296,6 +333,8 @@ public sealed class SatisfactoryApiTests : IDisposable
                 case "LoadGame":
                     Loaded = data["SaveName"]!.GetValue<string>();
                     return new HttpResponseMessage(HttpStatusCode.Accepted);
+                case "SaveGame" when FailSave:
+                    return Error("save_failed", "Disk full");
                 case "SaveGame":
                 case "Shutdown":
                     return new HttpResponseMessage(HttpStatusCode.NoContent);

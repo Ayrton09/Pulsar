@@ -1763,6 +1763,8 @@
     "previousVersion": "새 서버에는 버전 {{version}} 대신 이 템플릿이 사용됩니다.",
     "changed": "변경됨: {{sections}}.",
     "unchanged": "버전 외에는 변경된 것이 없습니다.",
+    "keepsOffered": "새 서버는 이보다 높은 버전 {{version}}을(를) 계속 사용합니다.",
+    "repeatedCommand": "게임이 백업 저장을 확인할 때까지 {{seconds}}초마다 반복",
     "executable": "실행",
     "steamApps": "Steam 앱",
     "addonSources": "애드온 출처",
@@ -1794,6 +1796,8 @@
         "pattern_default": "자유 텍스트는 문자, 숫자, 공백, 일반 문장부호를 받습니다. 필요하면 패턴을 조정하세요:",
         "regex_rule_ignored": "egg의 정규식 규칙은 복사하지 않습니다. 다음의 패턴을 확인하세요:",
         "default_dropped": "egg 기본값을 뺐습니다(비밀값이거나 변환된 변수가 거부하는 값):",
+        "number_range": "egg가 이 숫자의 범위를 완전히 지정하지 않았거나 Pulsar가 그대로 유지할 수 없습니다(9007199254740991까지의 정수, 소수 6자리). 다음의 범위를 확인하세요:",
+        "port_moved": "기본 포트가 egg의 다른 포트와 겹쳐서 초안은 다음 빈 포트를 사용합니다:",
         "file_skipped": "이 설정 파일을 뺐습니다(형식이나 경로를 지원하지 않음):",
         "entry_skipped": "이 설정을 뺐습니다(Pulsar에 없는 것을 사용):",
         "no_readiness": "egg에 준비 완료 줄이 없어 프로세스가 뜨면 실행 중으로 봅니다.",
@@ -2483,7 +2487,10 @@
       "webhook": "Pulsar는 메시지를 JSON으로 보내며, 비밀값이 있으면 서명합니다(X-Pulsar-Signature: timestamp.본문의 HMAC sha256)."
     },
     "targetKeep": "현재 대상({{target}})을 유지하려면 비워 두세요. 바꾸려면 모두 입력하세요.",
-    "publicOnly": "패널은 공개 HTTPS 주소로만 보내며, 이 컴퓨터나 로컬 네트워크로는 보내지 않습니다."
+    "publicOnly": "패널은 공개 HTTPS 주소로만 보내며, 이 컴퓨터나 로컬 네트워크로는 보내지 않습니다.",
+    "missingServer": "목록에 없음 ({{id}}): 삭제되었거나 볼 수 없는 서버입니다. 선택을 해제하면 제거됩니다.",
+    "noServers": "서버 없음",
+    "noServersHint": "선택한 서버가 없습니다: 이 채널은 서버 이벤트를 받지 않습니다(노드 이벤트는 계속 받음)."
   },
   "storage": {
     "title": "백업 저장소",

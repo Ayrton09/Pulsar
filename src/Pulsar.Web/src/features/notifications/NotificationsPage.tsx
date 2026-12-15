@@ -128,9 +128,11 @@ export function NotificationsPage() {
                     </ul>
                   </Td>
                   <Td>
-                    {channel.serverIds
-                      ? channel.serverIds.map((id) => serverNames.get(id) ?? id).join(', ')
-                      : t('notifications.allServers')}
+                    {channel.serverIds == null
+                      ? t('notifications.allServers')
+                      : channel.serverIds.length === 0
+                        ? t('notifications.noServers')
+                        : channel.serverIds.map((id) => serverNames.get(id) ?? id).join(', ')}
                   </Td>
                   <Td className="whitespace-nowrap text-right">
                     <Button
@@ -480,6 +482,15 @@ function ChannelDialog({
   const saving = create.isPending || update.isPending;
   const error = create.error ?? update.error ?? remove.error;
 
+  // Another kind's address, token, chat or recipients never carry over: they are that service's secrets.
+  const changeKind = (next: NotificationKind) => {
+    setKind(next);
+    setWebhookUrl('');
+    setToken('');
+    setChat('');
+    setRecipients('');
+  };
+
   const toggle = <T,>(set: Set<T>, value: T, on: boolean) => {
     const next = new Set(set);
     if (on) {
@@ -531,7 +542,7 @@ function ChannelDialog({
         {!channel && (
           <Field label={t('notifications.kind')}>
             {(control) => (
-              <Select {...control} value={kind} onChange={(e) => setKind(e.target.value as NotificationKind)}>
+              <Select {...control} value={kind} onChange={(e) => changeKind(e.target.value as NotificationKind)}>
                 {notificationKinds.map((k) => (
                   <option key={k} value={k}>
                     {t(`notifications.kinds.${k}`)}
@@ -653,7 +664,22 @@ function ChannelDialog({
                   onChange={(e) => setServerIds(toggle(serverIds, server.id, e.target.checked))}
                 />
               ))}
+              {/* Chosen before, but not in the list: deleted, or not visible to this user. Kept until unticked. */}
+              {servers.data &&
+                (channel?.serverIds ?? [])
+                  .filter((id) => !servers.data.some((server) => server.id === id))
+                  .map((id) => (
+                    <Checkbox
+                      key={id}
+                      label={t('notifications.missingServer', { id })}
+                      checked={serverIds.has(id)}
+                      onChange={(e) => setServerIds(toggle(serverIds, id, e.target.checked))}
+                    />
+                  ))}
             </div>
+          )}
+          {someServers && serverIds.size === 0 && (
+            <p className="text-xs text-warning">{t('notifications.noServersHint')}</p>
           )}
           <p className="text-xs text-muted">{t('notifications.serversHint')}</p>
         </fieldset>

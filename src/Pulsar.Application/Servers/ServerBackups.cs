@@ -513,10 +513,18 @@ public sealed partial class ServerBackups(
             return;
         }
 
-        var extra = await NewestFirst(db.Backups
+        var counted = await NewestFirst(db.Backups
                 .Where(b => b.ServerId == id && b.Status == BackupStatus.Completed && !b.IsLocked && !b.IsWhole))
-            .Skip(limit)
             .ToListAsync(cancellationToken);
+        var extra = counted.Skip(limit).ToList();
+        // A backup whose game never confirmed its save (1.2.0: Minecraft Bedrock's, when the save query got no answer in
+        // time) may hold files written halfway: when every one kept is such, the newest one without that doubt stays too.
+        if (counted.Take(limit).All(b => b.GameSave == GameSaveResult.Unconfirmed)
+            && extra.FirstOrDefault(b => b.GameSave != GameSaveResult.Unconfirmed) is { } lastSure)
+        {
+            extra.Remove(lastSure);
+        }
+
         foreach (var backup in extra)
         {
             var removed = await RemoveAsync(server, backup, AuditActor.System, reason: "retention", cancellationToken);

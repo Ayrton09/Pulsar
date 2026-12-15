@@ -1763,6 +1763,8 @@
     "previousVersion": "Sie ersetzt Version {{version}} für neue Server.",
     "changed": "Geändert: {{sections}}.",
     "unchanged": "Außer der Version hat sich nichts geändert.",
+    "keepsOffered": "Neue Server verwenden weiterhin Version {{version}}, die höher ist als diese.",
+    "repeatedCommand": "wiederholt alle {{seconds}} s, bis das Spiel das Speichern der Sicherung bestätigt",
     "executable": "Führt aus",
     "steamApps": "Steam-Apps",
     "addonSources": "Add-ons von",
@@ -1794,6 +1796,8 @@
         "pattern_default": "Freitext erlaubt Buchstaben, Ziffern, Leerzeichen und übliche Satzzeichen; passe das Muster bei Bedarf an:",
         "regex_rule_ignored": "Die Regex-Regel des Eggs wird nicht übernommen; prüfe das Muster von:",
         "default_dropped": "Der Standard des Eggs wurde weggelassen (ein Geheimnis oder ein Wert, den die umgewandelte Variable ablehnt):",
+        "number_range": "Das Egg gibt keinen vollständigen Bereich für diese Zahl an, oder Pulsar kann ihn nicht unverändert übernehmen (ganze Zahlen bis 9007199254740991, 6 Nachkommastellen); prüfe den Bereich von:",
+        "port_moved": "Der Standardport wurde schon von einem anderen Port des Eggs belegt, deshalb nimmt der Entwurf den nächsten freien:",
         "file_skipped": "Diese Einstellungsdatei wurde weggelassen (Format oder Pfad wird nicht unterstützt):",
         "entry_skipped": "Diese Einstellung wurde weggelassen (sie nutzt etwas, das Pulsar nicht hat):",
         "no_readiness": "Das Egg hat keine Bereit-Zeile; der Server gilt als laufend, sobald sein Prozess läuft.",
@@ -2483,7 +2487,10 @@
       "webhook": "Pulsar sendet die Nachricht als JSON; mit einem Geheimnis signiert es sie (X-Pulsar-Signature: HMAC-SHA256 von Zeitstempel.Inhalt)."
     },
     "targetKeep": "Leer lassen, um das aktuelle Ziel zu behalten ({{target}}); zum Ändern alle ausfüllen.",
-    "publicOnly": "Das Panel sendet nur an öffentliche HTTPS-Adressen, nie an diesen Rechner oder sein lokales Netz."
+    "publicOnly": "Das Panel sendet nur an öffentliche HTTPS-Adressen, nie an diesen Rechner oder sein lokales Netz.",
+    "missingServer": "Nicht in deiner Liste ({{id}}): gelöscht oder ein Server, den du nicht sehen kannst. Zum Entfernen abwählen.",
+    "noServers": "Kein Server",
+    "noServersHint": "Kein Server gewählt: dieser Kanal bekommt keine Server-Ereignisse (Knoten-Ereignisse weiterhin)."
   },
   "storage": {
     "title": "Backup-Speicher",

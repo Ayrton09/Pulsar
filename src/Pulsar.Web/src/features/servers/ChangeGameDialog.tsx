@@ -8,7 +8,8 @@ import { Checkbox, Field, Select } from '../../components/ui/Form';
 import { errorMessage } from '../../lib/errors';
 import { useChangeGame, useTemplate, useTemplates, type ServerDetails, type TemplateVariable } from './api';
 import { useGameText } from './gameText';
-import { newestOfEachGame } from './templateVersions';
+import { newestOfEachGame, runsOn } from './templateVersions';
+import { useNodes } from '../nodes/api';
 import { VariableFields } from './VariableFields';
 import { initialValue, useUnreadableNumbers, variableError, type VariableValues } from './variables';
 import { own } from '../../lib/own';
@@ -26,6 +27,10 @@ export function ChangeGameDialog({ details, onClose }: { details: ServerDetails;
   const navigate = useNavigate();
   const change = useChangeGame();
   const templates = useTemplates();
+  // Only games for its node's platform (1.2.0): the panel refuses the others, and an older version that runs there is
+  // offered when the newest does not.
+  const nodes = useNodes();
+  const platform = nodes.data?.find((node) => node.id === details.server.nodeId)?.platform;
   const [templateId, setTemplateId] = useState('');
   const [values, setValues] = useState<VariableValues>({});
   const [understood, setUnderstood] = useState(false);
@@ -79,7 +84,9 @@ export function ChangeGameDialog({ details, onClose }: { details: ServerDetails;
               }}
             >
               <option value="">{t('servers.chooseGame')}</option>
-              {newestOfEachGame(templates.data ?? []).map((option, _, all) => (
+              {newestOfEachGame(
+                (templates.data ?? []).filter((option) => platform === undefined || runsOn(option, platform)),
+              ).map((option, _, all) => (
                 <option key={option.id} value={option.id}>
                   {all.some((other) => other.id !== option.id && other.name === option.name)
                     ? t('servers.gameWithTemplateVersion', { name: option.name, version: option.version })

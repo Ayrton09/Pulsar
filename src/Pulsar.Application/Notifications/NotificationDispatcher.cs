@@ -95,6 +95,12 @@ public sealed partial class NotificationDispatcher(IServiceScopeFactory scopes, 
                 throw new NotificationSendException("The channel was turned off before the message was sent.", retryable: false);
             }
 
+            if (!delivery.StillFor(channel))
+            {
+                throw new NotificationSendException(
+                    "The channel was changed after this message was queued (where it posts, its events or its servers): it was not sent.", retryable: false);
+            }
+
             var settings = await db.NotificationSettings.AsNoTracking().SingleOrDefaultAsync(cancellationToken) ?? NotificationSettings.Default(clock.GetUtcNow());
             var transport = services.GetServices<INotificationTransport>().Single(t => t.Kind == channel.Kind);
             using var deadline = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);

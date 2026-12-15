@@ -38,6 +38,11 @@ public sealed class FakeNotificationTransport(NotificationKind kind) : INotifica
             throw new NotificationSendException("Discord failed (503).", retryable: true);
         }
 
+        if (channel.Name.StartsWith("throw-", StringComparison.Ordinal))
+        {
+            throw new InvalidOperationException("Something the transport did not expect, with https://secret.example/token in it.");
+        }
+
         if (channel.Name.StartsWith("broken-", StringComparison.Ordinal))
         {
             throw new NotificationSendException("The webhook does not exist any more (404).", retryable: false);
@@ -476,10 +481,110 @@ public sealed class NotificationTests(NotificationApiFactory factory) : IClassFi
         Assert.False(result.Sent);
         Assert.Equal("The webhook does not exist any more (404).", result.Error);
 
+        // Anything else a transport throws is the test's answer too, never a server error, and its text is not shown.
+        var throwing = await CreateAsync(admin, Channel("throw-discord", NotificationKind.Discord) with { WebhookUrl = Webhook });
+        using (var unexpected = await admin.PostAsync($"/api/v1/notifications/channels/{throwing.Id}/test"))
+        {
+            Assert.Equal(HttpStatusCode.OK, unexpected.StatusCode);
+            var answer = (await unexpected.Content.ReadFromJsonAsync<NotificationTestResult>(AccessScenario.Json, Ct))!;
+            Assert.False(answer.Sent);
+            Assert.DoesNotContain("secret.example", answer.Error, StringComparison.Ordinal);
+        }
+
+        using (var gone = await admin.DeleteAsync($"/api/v1/notifications/channels/{throwing.Id}"))
+        {
+            Assert.Equal(HttpStatusCode.NoContent, gone.StatusCode);
+        }
+
         var es = await CreateAsync(admin, Channel("spanish", NotificationKind.Email) with { Recipients = ["ops@example.com"], Language = "es" });
         using var testEs = await admin.PostAsync($"/api/v1/notifications/channels/{es.Id}/test");
         Assert.True((await testEs.Content.ReadFromJsonAsync<NotificationTestResult>(AccessScenario.Json, Ct))!.Sent);
         Assert.Contains(factory.Email.Sent, m => m.Channel == "spanish" && m.Message.Title == "Notificación de prueba de Pulsar");
+    }
+
+    [DatabaseFact]
+    public async Task AQueuedMessageNeverGoesToADestinationOrScopeTheChannelWasChangedTo()
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+        var serverA = Guid.NewGuid();
+        var serverB = Guid.NewGuid();
+        var cases = new (string Name, Func<NotificationChannel, Result> Edit, bool Sent)[]
+        {
+            ("pending-renamed", c => c.Change("pending-renamed 2", c.Events, c.ServerIds, c.Language, true, null, c.Recipients, DateTimeOffset.UtcNow), true),
+            ("pending-recipients", c => c.Change(c.Name, c.Events, c.ServerIds, c.Language, true, null, ["new@example.com"], DateTimeOffset.UtcNow), false),
+            ("pending-servers", c => c.Change(c.Name, c.Events, [serverB], c.Language, true, null, c.Recipients, DateTimeOffset.UtcNow), false),
+            ("pending-events", c => c.Change(c.Name, [NotificationEvent.NodeOffline], c.ServerIds, c.Language, true, null, c.Recipients, DateTimeOffset.UtcNow),
+                false),
+        };
+        var ids = new Dictionary<string, Guid>();
+        foreach (var (name, _, _) in cases)
+        {
+            ids[name] = (await CreateAsync(admin, Channel(name, NotificationKind.Email) with { Recipients = ["ops@example.com"] })).Id;
+        }
+
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            // Queued and edited in one save: the sender only ever sees the message with the channel already changed.
+            var db = scope.ServiceProvider.GetRequiredService<IPulsarDbContext>();
+            foreach (var (name, edit, _) in cases)
+            {
+                var channel = await db.NotificationChannels.SingleAsync(c => c.Id == new NotificationChannelId(ids[name]), Ct);
+                Assert.True(channel.Change(channel.Name, channel.Events, [serverA], channel.Language, true, null, channel.Recipients, DateTimeOffset.UtcNow)
+                    .IsSuccess);
+                db.NotificationDeliveries.Add(NotificationDelivery.Create(channel, NotificationEvent.ServerCrashed, $"server:{serverA}:{name}",
+                    new NotificationMessage($"Crash {name}", "x", NotificationSeverity.Error, [], null), DateTimeOffset.UtcNow, serverA));
+                Assert.True(edit(channel).IsSuccess);
+            }
+
+            await db.SaveChangesAsync(Ct);
+        }
+
+        var deliveries = await WaitForDeliveriesAsync(d => d.Subject.StartsWith($"server:{serverA}:", StringComparison.Ordinal) && d.Status != DeliveryStatus.Pending,
+            cases.Length);
+        foreach (var (name, _, sent) in cases)
+        {
+            var delivery = deliveries.Single(d => d.Subject.EndsWith(":" + name, StringComparison.Ordinal));
+            Assert.Equal(sent ? DeliveryStatus.Sent : DeliveryStatus.Failed, delivery.Status);
+            Assert.Equal(sent, factory.Email.Sent.Any(m => m.Message.Title == $"Crash {name}"));
+            if (!sent)
+            {
+                Assert.Contains("changed after this message was queued", delivery.LastError, StringComparison.Ordinal);
+            }
+        }
+    }
+
+    [DatabaseFact]
+    public async Task AServerDeletedFromAChannelsListNeverBlocksSavingItNorWidensIt()
+    {
+        using var admin = await factory.CreateAdminClientAsync();
+        var created = await CreateAsync(admin, Channel("stale-servers", NotificationKind.Email) with { Recipients = ["ops@example.com"] });
+        var gone = Guid.NewGuid();
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            // As a server deleted before 1.2.0 left it.
+            var db = scope.ServiceProvider.GetRequiredService<IPulsarDbContext>();
+            var channel = await db.NotificationChannels.SingleAsync(c => c.Id == new NotificationChannelId(created.Id), Ct);
+            Assert.True(channel.Change(channel.Name, channel.Events, [gone], channel.Language, true, null, channel.Recipients, DateTimeOffset.UtcNow).IsSuccess);
+            await db.SaveChangesAsync(Ct);
+        }
+
+        // Saved with it still ticked (only renamed): it is dropped, and the channel gets no server's events, not every server's.
+        using (var renamed = await admin.PutAsync($"/api/v1/notifications/channels/{created.Id}",
+            Channel("stale-servers 2", NotificationKind.Email) with { ServerIds = [gone], Recipients = ["ops@example.com"] }))
+        {
+            await AccessScenario.EnsureSuccessAsync(renamed);
+            Assert.Equal([], (await renamed.Content.ReadFromJsonAsync<NotificationChannelView>(AccessScenario.Json, Ct))!.ServerIds);
+        }
+
+        // A server it never had and that does not exist is still refused.
+        using (var unknown = await admin.PutAsync($"/api/v1/notifications/channels/{created.Id}",
+            Channel("stale-servers 2", NotificationKind.Email) with { ServerIds = [Guid.NewGuid()], Recipients = ["ops@example.com"] }))
+        {
+            await SetupTests.AssertProblemAsync(unknown, HttpStatusCode.BadRequest, "notifications.server_unknown");
+        }
+
+        using var deleted = await admin.DeleteAsync($"/api/v1/notifications/channels/{created.Id}");
+        Assert.Equal(HttpStatusCode.NoContent, deleted.StatusCode);
     }
 
     [DatabaseFact]

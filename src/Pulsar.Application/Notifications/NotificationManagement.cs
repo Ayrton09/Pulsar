@@ -133,7 +133,7 @@ public sealed class NotificationManagement(
             return NotificationErrors.TooMany;
         }
 
-        var checkedTarget = await CheckAsync(definition, creating: true, cancellationToken);
+        var checkedTarget = await CheckAsync(definition, creating: true, kept: null, cancellationToken);
         if (!checkedTarget.IsSuccess)
         {
             return checkedTarget.Error!;
@@ -163,13 +163,15 @@ public sealed class NotificationManagement(
             return NotificationErrors.NotFound;
         }
 
-        var checkedTarget = await CheckAsync(definition with { Kind = channel.Kind }, creating: false, cancellationToken);
+        var checkedTarget = await CheckAsync(definition with { Kind = channel.Kind }, creating: false, channel.ServerIds, cancellationToken);
         if (!checkedTarget.IsSuccess)
         {
             return checkedTarget.Error!;
         }
 
-        var changed = channel.Change(definition.Name, definition.Events, definition.ServerIds, definition.Language, definition.Enabled,
+        // A server the channel had that was deleted since is dropped, rather than blocking every save of the channel.
+        var servers = definition.ServerIds is { } wanted ? await ExistingAsync(wanted, cancellationToken) : null;
+        var changed = channel.Change(definition.Name, definition.Events, servers, definition.Language, definition.Enabled,
             checkedTarget.Value, definition.Recipients, clock.GetUtcNow());
         if (!changed.IsSuccess)
         {
@@ -217,6 +219,12 @@ public sealed class NotificationManagement(
         catch (NotificationSendException ex)
         {
             result = new NotificationTestResult(false, ex.Message);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
+        {
+            // Whatever else went wrong is the test's answer too, never a server error; its text can hold what a receiver
+            // sent, so only its kind is told.
+            result = new NotificationTestResult(false, $"The message could not be sent ({ex.GetType().Name}).");
         }
 
         audit.Record(AuditActions.Notification.Tested, result.Sent ? AuditOutcome.Success : AuditOutcome.Failure, metadata: new { channel.Name, result.Error })
@@ -293,7 +301,9 @@ public sealed class NotificationManagement(
     }
 
     /// <summary>Checks what the domain cannot (servers exist, the target) and encrypts a new target.</summary>
-    private async Task<Result<byte[]?>> CheckAsync(NotificationChannelDefinition definition, bool creating, CancellationToken cancellationToken)
+    /// <param name="kept">The channel's servers before this change: one of them that no longer exists is not an error.</param>
+    private async Task<Result<byte[]?>> CheckAsync(NotificationChannelDefinition definition, bool creating, IReadOnlyList<Guid>? kept,
+        CancellationToken cancellationToken)
     {
         if (!Enum.IsDefined(definition.Kind))
         {
@@ -302,8 +312,8 @@ public sealed class NotificationManagement(
 
         if (definition.ServerIds is { Count: > 0 and <= NotificationChannel.MaxServers } wanted)
         {
-            var ids = wanted.Distinct().Select(g => new ServerId(g)).ToList();
-            if (await db.Servers.CountAsync(s => ids.Contains(s.Id), cancellationToken) != ids.Count)
+            var existing = await ExistingAsync(wanted, cancellationToken);
+            if (wanted.Distinct().Any(id => !existing.Contains(id) && kept?.Contains(id) != true))
             {
                 return NotificationErrors.ServerUnknown;
             }
@@ -332,6 +342,20 @@ public sealed class NotificationManagement(
         return NotificationTarget.Checked(definition.Kind, definition.WebhookUrl, definition.Token, definition.Chat) is { } target
             ? secrets.Protect(target.Serialize())
             : NotificationErrors.TargetInvalid;
+    }
+
+    /// <summary>The servers of <paramref name="wanted"/> that exist (all of them when there are too many to look up: the domain refuses those).</summary>
+    private async Task<List<Guid>> ExistingAsync(IReadOnlyList<Guid> wanted, CancellationToken cancellationToken)
+    {
+        var distinct = wanted.Distinct().ToList();
+        if (distinct.Count is 0 or > NotificationChannel.MaxServers)
+        {
+            return distinct;
+        }
+
+        var ids = distinct.Select(g => new ServerId(g)).ToList();
+        var found = await db.Servers.Where(s => ids.Contains(s.Id)).Select(s => s.Id).ToListAsync(cancellationToken);
+        return [.. distinct.Where(id => found.Contains(new ServerId(id)))];
     }
 
     // No new target: none for an email channel, the current one on an update.

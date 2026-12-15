@@ -104,6 +104,13 @@ public sealed class ChatTransportTests
     [Theory]
     [InlineData(HttpStatusCode.TooManyRequests, """{"ok":false,"parameters":{"retry_after":7}}""", true, 7.0)]
     [InlineData(HttpStatusCode.TooManyRequests, """{"retry_after_ms":1500}""", true, 1.5)]
+    [InlineData(HttpStatusCode.TooManyRequests, """{"retry_after":"7"}""", true, 7.0)]
+    [InlineData(HttpStatusCode.TooManyRequests, """{"retry_after_ms":null}""", true, null)]
+    [InlineData(HttpStatusCode.TooManyRequests, """{"retry_after":"soon"}""", true, null)]
+    [InlineData(HttpStatusCode.TooManyRequests, """{"retry_after":-3}""", true, null)]
+    [InlineData(HttpStatusCode.TooManyRequests, """{"retry_after":{"s":1}}""", true, null)]
+    [InlineData(HttpStatusCode.TooManyRequests, "[1,2]", true, null)]
+    [InlineData(HttpStatusCode.TooManyRequests, "", true, null)]
     [InlineData(HttpStatusCode.Unauthorized, "", false, null)]
     [InlineData(HttpStatusCode.NotFound, "", false, null)]
     [InlineData(HttpStatusCode.BadGateway, "", true, null)]
@@ -119,6 +126,26 @@ public sealed class ChatTransportTests
         Assert.Equal(retryable, failed.Retryable);
         Assert.Equal(retryAfterSeconds is { } s ? TimeSpan.FromSeconds(s) : null, failed.RetryAfter);
         Assert.DoesNotContain("AAH4fake", failed.Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task ARetryAfterHeaderIsReadAsSecondsOrADate()
+    {
+        using var seconds = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+        seconds.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromSeconds(30));
+        Assert.Equal(TimeSpan.FromSeconds(30), await NotificationHttp.RetryAfterAsync(seconds, Ct));
+
+        using var date = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+        date.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(DateTimeOffset.UtcNow.AddMinutes(2));
+        Assert.InRange((await NotificationHttp.RetryAfterAsync(date, Ct))!.Value, TimeSpan.FromSeconds(100), TimeSpan.FromSeconds(121));
+
+        using var past = new HttpResponseMessage(HttpStatusCode.TooManyRequests) { Content = new StringContent("") };
+        past.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(DateTimeOffset.UtcNow.AddMinutes(-2));
+        Assert.Null(await NotificationHttp.RetryAfterAsync(past, Ct));
+
+        using var far = new HttpResponseMessage(HttpStatusCode.TooManyRequests);
+        far.Headers.RetryAfter = new System.Net.Http.Headers.RetryConditionHeaderValue(TimeSpan.FromDays(3));
+        Assert.Equal(TimeSpan.FromHours(1), await NotificationHttp.RetryAfterAsync(far, Ct));
     }
 
     [Fact]

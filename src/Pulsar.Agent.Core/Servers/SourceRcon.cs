@@ -53,6 +53,12 @@ public sealed class RconException : Exception
 
     /// <summary>The command never left the agent (the connection was closed already): sending it again cannot run it twice.</summary>
     public bool NotSent { get; init; }
+
+    /// <summary>
+    /// A stop command was not passed on because the save it needs first failed (Satisfactory's <c>shutdown</c> with a save
+    /// name): the game still runs, and a stop sending it ends with the game running rather than killed at its timeout.
+    /// </summary>
+    public bool StopRefused { get; init; }
 }
 
 /// <summary>

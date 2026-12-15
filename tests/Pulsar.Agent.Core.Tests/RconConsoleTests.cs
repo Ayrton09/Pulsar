@@ -783,6 +783,132 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     }
 
     [Fact]
+    public async Task AStopTheGameRefusedForItsSaveLeavesItRunningAndUnkilledTillAKill()
+    {
+        // Satisfactory's "shutdown pulsar" is not passed on when the save fails: the server keeps running, its stop's
+        // timeout kills nothing, a later stop still works, and a kill still ends it.
+        var supervisor = Supervisor(new RconReadiness(60));
+        await supervisor.StartAsync();
+        await _events.WaitForAsync(RuntimeState.Starting);
+        _rcon.Listening = true;
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        var game = _processes.Last;
+        _rcon.Refuse = command => command == "quit" ? new RconException("Not shut down: the game could not be saved (save_failed).") { StopRefused = true } : null;
+
+        Assert.Equal(AckStatus.Accepted, await supervisor.StopAsync());
+        var refused = await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Requested);
+        Assert.Equal("stop.refused", refused.Detail);
+        Assert.Contains("could not be saved", Text(supervisor), StringComparison.Ordinal);
+
+        _clock.Advance(TimeSpan.FromSeconds(60)); // past the stop's 30 s
+        await supervisor.FlushAsync();
+        Assert.Null(game.TerminatedWith);
+        Assert.Equal(RuntimeState.Running, supervisor.Snapshot.State);
+
+        // A stop the game takes this time: the refused one's timeout, gone by, never kills it either.
+        _rcon.Refuse = null;
+        _rcon.OnCommand = command =>
+        {
+            if (command == "quit")
+            {
+                game.Exit(0);
+            }
+        };
+        Assert.Equal(AckStatus.Accepted, await supervisor.StopAsync());
+        await _events.WaitForAsync(RuntimeState.Offline, StateChangeReason.Requested);
+        Assert.Null(game.TerminatedWith);
+    }
+
+    [Fact]
+    public async Task ASecondRefusalSoonAfterIsNotHonouredAndTheStopEndsAsAnyOther()
+    {
+        // A game that always fails its save cannot make itself unstoppable: asking again (or a suspension's next pass)
+        // within the window stops it, killed at the stop's timeout.
+        var supervisor = Supervisor(new RconReadiness(60));
+        await supervisor.StartAsync();
+        await _events.WaitForAsync(RuntimeState.Starting);
+        _rcon.Listening = true;
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        var game = _processes.Last;
+        var refusals = 0;
+        _rcon.Refuse = command =>
+        {
+            if (command != "quit")
+            {
+                return null;
+            }
+
+            Interlocked.Increment(ref refusals);
+            return new RconException("Not shut down.") { StopRefused = true };
+        };
+        await supervisor.StopAsync();
+        var first = await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Requested);
+        Assert.Contains("Stopping it again within 10 minutes", Text(supervisor), StringComparison.Ordinal);
+
+        _clock.Advance(TimeSpan.FromMinutes(1));
+        await supervisor.StopAsync();
+        await _events.WaitForAsync(RuntimeState.Stopping, StateChangeReason.Requested, afterIndex: _events.Changes.ToList().IndexOf(first));
+        await EventuallyAsync(() => Volatile.Read(ref refusals) == 2);
+        await supervisor.FlushAsync();
+        Assert.Equal(RuntimeState.Stopping, supervisor.Snapshot.State);
+        _clock.Advance(TimeSpan.FromSeconds(31));
+        await EventuallyAsync(() => game.TerminatedWith is not null);
+    }
+
+    [Fact]
+    public async Task TheAgentsOwnStopIsNeverRefused()
+    {
+        var supervisor = Supervisor(new RconReadiness(60));
+        await supervisor.StartAsync();
+        await _events.WaitForAsync(RuntimeState.Starting);
+        _rcon.Listening = true;
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        var game = _processes.Last;
+        var refusals = 0;
+        _rcon.Refuse = command =>
+        {
+            if (command != "quit")
+            {
+                return null;
+            }
+
+            Interlocked.Increment(ref refusals);
+            return new RconException("Not shut down.") { StopRefused = true };
+        };
+
+        var shutdown = supervisor.ShutdownAsync(TimeSpan.FromSeconds(20));
+        await EventuallyAsync(() => Volatile.Read(ref refusals) == 1);
+        await supervisor.FlushAsync();
+        Assert.Equal(RuntimeState.Stopping, supervisor.Snapshot.State);
+        _clock.Advance(TimeSpan.FromSeconds(21));
+        await EventuallyAsync(() => game.TerminatedWith is not null);
+        game.Exit(1);
+        Assert.True(await shutdown.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task AKillAfterARefusedStopEndsTheGame()
+    {
+        var supervisor = Supervisor(new RconReadiness(60));
+        await supervisor.StartAsync();
+        await _events.WaitForAsync(RuntimeState.Starting);
+        _rcon.Listening = true;
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        var game = _processes.Last;
+        _rcon.Refuse = command => command == "quit" ? new RconException("Not shut down.") { StopRefused = true } : null;
+        await supervisor.StopAsync();
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Requested);
+
+        Assert.Equal(AckStatus.Accepted, await supervisor.KillAsync());
+        await _events.WaitForAsync(RuntimeState.Offline, StateChangeReason.Killed);
+        Assert.NotNull(game.TerminatedWith);
+    }
+
+    [Fact]
     public async Task TheConsolesRconSessionGoesBeforeTheStopsFirstStep()
     {
         // V Rising run with Wine never exits while a client is still connected: the session kept since the last console

@@ -869,7 +869,8 @@ public sealed partial class GameUpdates(
                 join s in db.Servers.AsNoTracking() on w.ServerId equals s.Id
                 where s.InstallState == InstallState.Installed && s.SuspendedAt == null
                 join t in db.GameTemplates.AsNoTracking() on s.TemplateId equals t.Id
-                select new { w.ServerId, w.TemplatePolicy, w.NotifiedTemplate, w.AttemptedTemplate, t.Key, t.Version })
+                join n in db.Nodes.AsNoTracking() on s.NodeId equals n.Id
+                select new { w.ServerId, w.TemplatePolicy, w.NotifiedTemplate, w.AttemptedTemplate, t.Key, t.Version, n.Platform })
             .ToListAsync(cancellationToken);
         if (watched.Count == 0)
         {
@@ -879,7 +880,7 @@ public sealed partial class GameUpdates(
         var newest = await NewestTemplatesAsync(cancellationToken);
         foreach (var candidate in watched)
         {
-            var (any, auto) = Above(newest, candidate.Key, candidate.Version);
+            var (any, auto) = Above(newest, candidate.Key, candidate.Version, candidate.Platform);
             var notify = any is { } shown && shown.Version != candidate.NotifiedTemplate;
             var move = auto is { } target && candidate.TemplatePolicy == GameUpdatePolicy.Install && target.Version != candidate.AttemptedTemplate;
             if (!notify && !move)
@@ -979,23 +980,25 @@ public sealed partial class GameUpdates(
     }
 
     /// <summary>A template version as the template updates compare them.</summary>
-    private sealed record TemplateRow(TemplateId Id, string Key, string Version, TemplateSource Source);
+    private sealed record TemplateRow(TemplateId Id, string Key, string Version, TemplateSource Source, IReadOnlyList<string> Platforms);
 
     /// <summary>Every version of every game's template this panel offers.</summary>
     private async Task<List<TemplateRow>> NewestTemplatesAsync(CancellationToken cancellationToken)
     {
-        var all = await db.GameTemplates.AsNoTracking().Select(t => new TemplateRow(t.Id, t.Key, t.Version, t.Source)).ToListAsync(cancellationToken);
+        var all = await db.GameTemplates.AsNoTracking().Select(t => new TemplateRow(t.Id, t.Key, t.Version, t.Source, t.Platforms)).ToListAsync(cancellationToken);
         return [.. all.Where(t => templates.Offers(t.Key))];
     }
 
     /// <summary>
-    /// Above <paramref name="version"/> of <paramref name="key"/>: the newest version (shown and notified), and the newest
-    /// one an automatic move may go to: one a Pulsar update brought (bundled), not a pre-release. An imported version is
-    /// the administrator's to review: servers are moved to it by hand.
+    /// Above <paramref name="version"/> of <paramref name="key"/>, among the versions that run on <paramref name="platform"/>
+    /// (the server's node's; 1.2.0: one that does not could never be moved to): the newest version (shown and notified),
+    /// and the newest one an automatic move may go to: one a Pulsar update brought (bundled), not a pre-release. An
+    /// imported version is the administrator's to review: servers are moved to it by hand.
     /// </summary>
-    private static ((TemplateId Id, string Version)? Any, (TemplateId Id, string Version)? Auto) Above(List<TemplateRow> all, string key, string version)
+    private static ((TemplateId Id, string Version)? Any, (TemplateId Id, string Version)? Auto) Above(List<TemplateRow> all, string key, string version,
+        string platform)
     {
-        var newer = all.Where(t => t.Key == key && GameTemplate.CompareVersions(t.Version, version) > 0)
+        var newer = all.Where(t => t.Key == key && t.Platforms.Contains(platform) && GameTemplate.CompareVersions(t.Version, version) > 0)
             .OrderByDescending(t => t.Version, Comparer<string>.Create(GameTemplate.CompareVersions))
             .ToList();
         var any = newer.FirstOrDefault();
@@ -1009,7 +1012,9 @@ public sealed partial class GameUpdates(
     {
         var current = await db.GameTemplates.AsNoTracking().Where(t => t.Id == server.TemplateId).Select(t => new { t.Key, t.Version })
             .SingleAsync(cancellationToken);
-        return Above(await NewestTemplatesAsync(cancellationToken), current.Key, current.Version);
+        var platform = await db.Nodes.AsNoTracking().Where(n => n.Id == server.NodeId).Select(n => n.Platform).SingleOrDefaultAsync(cancellationToken)
+            ?? Pulsar.Domain.Nodes.NodePlatforms.Windows;
+        return Above(await NewestTemplatesAsync(cancellationToken), current.Key, current.Version, platform);
     }
 
     /// <summary>Starts the move of the watch's server to the template <paramref name="templateId"/> and records it (audited as the game updates).</summary>

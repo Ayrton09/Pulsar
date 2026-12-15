@@ -1763,6 +1763,8 @@
     "previousVersion": "It replaces version {{version}} for new servers.",
     "changed": "Changed: {{sections}}.",
     "unchanged": "Nothing changed besides the version.",
+    "keepsOffered": "New servers keep using version {{version}}, which is higher than this one.",
+    "repeatedCommand": "repeated every {{seconds}} s until the game confirms the backup's save",
     "executable": "Runs",
     "steamApps": "Steam apps",
     "addonSources": "Addons from",
@@ -1794,6 +1796,8 @@
         "pattern_default": "Free text accepts letters, digits, spaces and common punctuation; adjust the pattern if needed:",
         "regex_rule_ignored": "The egg's regular expression rule is not copied; review the pattern of:",
         "default_dropped": "The egg's default was left out (a secret, or a value the converted variable refuses):",
+        "number_range": "The egg gives no complete range for this number, or Pulsar cannot keep it as is (whole numbers up to 9007199254740991, 6 decimals); review the range of:",
+        "port_moved": "Its default port was taken by another port of the egg, so the draft uses the next free one:",
         "file_skipped": "This settings file was left out (its parser or path is not supported):",
         "entry_skipped": "This setting was left out (it uses something Pulsar has no equivalent for):",
         "no_readiness": "The egg has no ready line; the server counts as running once its process is up.",
@@ -2483,7 +2487,10 @@
       "webhook": "Pulsar posts the message as JSON; with a secret it signs it (X-Pulsar-Signature: sha256 HMAC of timestamp.body)."
     },
     "targetKeep": "Leave these empty to keep the current target ({{target}}); to change it, fill them all.",
-    "publicOnly": "The panel only posts to public HTTPS addresses, never to this machine or its local network."
+    "publicOnly": "The panel only posts to public HTTPS addresses, never to this machine or its local network.",
+    "missingServer": "Not in your list ({{id}}): deleted, or a server you cannot see. Untick it to remove it.",
+    "noServers": "No server",
+    "noServersHint": "No server chosen: this channel gets no server's events (node events still come)."
   },
   "storage": {
     "title": "Backup storage",

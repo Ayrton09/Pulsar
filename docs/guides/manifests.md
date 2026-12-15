@@ -29,14 +29,18 @@ runs: Pulsar has no shell, so
   container's `/home/container/` as the server's folder); a line with pipes, `;`, `&&`, redirections, `$( )`, a shell or
   Java is not converted;
 - an egg of a Windows game run in Wine (`WINDOWS_INSTALL=1`) becomes a Windows draft;
-- its variables keep their rules as types (numbers with their range, `in:` lists and booleans as choices, strings with
+- its variables keep their rules as types (a `numeric` rule is a number with decimals, an `integer` one a whole number,
+  each with the egg's range; a default written as a JSON number or as text is kept, and the panel notes a default the
+  variable cannot hold, a range the egg did not give or Pulsar cannot keep (whole numbers up to 2^53 - 1, 6 decimals),
+  `in:` lists and booleans as choices, strings with
   their length and a generic pattern of letters, digits, spaces and common punctuation, without quotes, `;`, `$`, `?`,
   `=` or `&`), variables named or labelled like passwords, tokens or keys, and strings the egg hid from its users,
   become secrets without a default (check the others: a credential the egg shows under an ordinary name is not
   recognised), and the
   SteamCMD helpers (`SRCDS_APPID`, `STEAM_USER`, `AUTO_UPDATE`...) are dropped; a variable named like a port becomes a
-  port, and one of free-form arguments (`ADDITIONAL_ARGS`) becomes Pulsar's extra arguments, unless the egg kept it from
-  its users (then it is left out);
+  port (when two ports share a default, the later one takes the next free number, or the one below at the top of the
+  range, and the panel says so), and one of free-form arguments (`ADDITIONAL_ARGS`) becomes Pulsar's extra arguments,
+  unless the egg kept it from its users (then it is left out);
 - its settings files are patched where the egg patches them (`properties`, `ini` by section, `json` by path, top-level
   `yaml`, and `file` lines of `Key=value` or `Key value`); memory and other placeholders Pulsar has no equivalent for are
   left out;

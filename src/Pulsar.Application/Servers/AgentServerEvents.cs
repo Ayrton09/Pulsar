@@ -303,6 +303,14 @@ public sealed partial class AgentServerEvents(IPulsarDbContext db, IAuditLog aud
                     // one its host was still creating is dropped again by its creation).
                     began(await db.Database.BeginTransactionAsync(cancellationToken));
                     await databases.DropAllAsync(server, cancellationToken);
+                    // Channels limited to it forget it; one left with none gets no server's events (never every server's).
+                    var deletedId = server.Id.Value;
+                    foreach (var channel in await db.NotificationChannels.Where(c => c.ServerIds != null && c.ServerIds.Contains(deletedId))
+                                 .ToListAsync(cancellationToken))
+                    {
+                        channel.ForgetServer(deletedId, clock.GetUtcNow());
+                    }
+
                     db.Servers.Remove(server);
                     // The node did it (the user's request has its own entry, server.delete_requested).
                     var node = await db.Nodes.AsNoTracking().SingleAsync(n => n.Id == nodeId, cancellationToken);

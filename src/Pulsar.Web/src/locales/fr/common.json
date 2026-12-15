@@ -1763,6 +1763,8 @@
     "previousVersion": "Il remplace la version {{version}} pour les nouveaux serveurs.",
     "changed": "Modifié : {{sections}}.",
     "unchanged": "Rien n'a changé en dehors de la version.",
+    "keepsOffered": "Les nouveaux serveurs continuent d'utiliser la version {{version}}, plus élevée que celle-ci.",
+    "repeatedCommand": "répétée toutes les {{seconds}} s jusqu'à ce que le jeu confirme la sauvegarde de la copie",
     "executable": "Exécute",
     "steamApps": "Applications Steam",
     "addonSources": "Addons depuis",
@@ -1794,6 +1796,8 @@
         "pattern_default": "Le texte libre accepte lettres, chiffres, espaces et ponctuation courante ; ajustez le motif si besoin :",
         "regex_rule_ignored": "La règle d'expression régulière de l'egg n'est pas copiée ; vérifiez le motif de :",
         "default_dropped": "La valeur par défaut de l'egg a été omise (un secret, ou une valeur que la variable convertie refuse) :",
+        "number_range": "L'egg ne donne pas de plage complète pour ce nombre, ou Pulsar ne peut pas la conserver telle quelle (entiers jusqu'à 9007199254740991, 6 décimales) ; vérifiez la plage de :",
+        "port_moved": "Son port par défaut était pris par un autre port de l'egg ; le brouillon utilise le suivant libre :",
         "file_skipped": "Ce fichier de réglages a été omis (son format ou son chemin n'est pas pris en charge) :",
         "entry_skipped": "Ce réglage a été omis (il utilise quelque chose que Pulsar n'a pas) :",
         "no_readiness": "L'egg n'a pas de ligne « prêt » ; le serveur compte comme démarré dès que son processus tourne.",
@@ -2483,7 +2487,10 @@
       "webhook": "Pulsar envoie le message en JSON ; avec un secret, il le signe (X-Pulsar-Signature : HMAC sha256 de timestamp.corps)."
     },
     "targetKeep": "Laissez-les vides pour garder la cible actuelle ({{target}}) ; pour la changer, remplissez-les tous.",
-    "publicOnly": "Le panneau n'envoie qu'à des adresses HTTPS publiques, jamais à cette machine ni à son réseau local."
+    "publicOnly": "Le panneau n'envoie qu'à des adresses HTTPS publiques, jamais à cette machine ni à son réseau local.",
+    "missingServer": "Absent de votre liste ({{id}}) : supprimé, ou un serveur que vous ne voyez pas. Décochez-le pour le retirer.",
+    "noServers": "Aucun serveur",
+    "noServersHint": "Aucun serveur choisi : ce canal ne reçoit aucun événement de serveur (ceux des nœuds arrivent toujours)."
   },
   "storage": {
     "title": "Stockage des sauvegardes",

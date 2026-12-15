@@ -54,6 +54,7 @@ Transitions:
 | Starting/Running | `Kill` | Stopping | Immediate `TerminateJobObject`. |
 | Stopping | main process exits | Offline | If processes remain in the Job after 5 s → the Job is terminated. |
 | Stopping | stop timeout | Offline | Job killed; `Reason = StopTimeoutKilled`. |
+| Stopping | the game refuses the stop (1.2.0) | Running | Detail `stop.refused`: Satisfactory's `shutdown <save>` when its save fails. Only for a stop someone asked for (not the agent's own, a kill or a timed-out stop), and not again within 10 minutes: a second stop then ends as any other, killed at its timeout if need be. |
 | Starting/Running | unexpected exit | Crashed | Exit code recorded. |
 | Crashed | auto-restart policy | Starting | Only if `DesiredState = Running` and `restart_on_crash`. |
 

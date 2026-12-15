@@ -55,6 +55,7 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
         });
         var nextPreview = await PreviewAsync(admin, next);
         Assert.Equal(bundled, nextPreview.PreviousVersion);
+        Assert.True(nextPreview.BecomesOffered);
         Assert.Equal(["runtime"], nextPreview.ChangedSections);
 
         var templates = await admin.Http.GetFromJsonAsync<List<TemplateView>>(new Uri("/api/v1/templates", UriKind.Relative), AccessScenario.Json, Ct);

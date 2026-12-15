@@ -116,7 +116,10 @@ public sealed class NotificationChannel
 
     public IReadOnlyList<NotificationEvent> Events { get; private set; }
 
-    /// <summary>Server events only for these servers; null for every server. Node events are not filtered.</summary>
+    /// <summary>
+    /// Server events only for these servers; null for every server. Node events are not filtered. Empty (1.2.0) when the
+    /// servers chosen were all deleted: no server's events, never every server's.
+    /// </summary>
     public IReadOnlyList<Guid>? ServerIds { get; private set; }
 
     /// <summary>One of <see cref="Languages"/> (Portuguese is Brazil's, Chinese is Simplified).</summary>
@@ -134,6 +137,13 @@ public sealed class NotificationChannel
     public DateTimeOffset CreatedAt { get; private set; }
 
     public DateTimeOffset UpdatedAt { get; private set; }
+
+    /// <summary>
+    /// Counts the changes of where the channel posts (its target or recipients; 1.2.0). A message queued before one is
+    /// never sent to the new destination (<see cref="NotificationDelivery.StillFor"/>); a new name or language changes
+    /// nothing here.
+    /// </summary>
+    public int TargetRevision { get; private set; }
 
     /// <summary>
     /// Where to post a message for <paramref name="webhook"/>: with <c>wait=true</c> (Discord answers with the message,
@@ -205,7 +215,7 @@ public sealed class NotificationChannel
         if (serverIds is not null)
         {
             servers = [.. serverIds.Distinct()];
-            if (servers.Length is 0 or > MaxServers || servers.Contains(Guid.Empty))
+            if (servers.Length > MaxServers || servers.Contains(Guid.Empty))
             {
                 return NotificationErrors.ServersInvalid;
             }
@@ -226,6 +236,8 @@ public sealed class NotificationChannel
             }
         }
 
+        var newRecipients = !addresses.Order(StringComparer.OrdinalIgnoreCase).SequenceEqual(Recipients.Order(StringComparer.OrdinalIgnoreCase),
+            StringComparer.OrdinalIgnoreCase);
         Name = trimmed;
         Events = wanted;
         ServerIds = servers;
@@ -235,10 +247,28 @@ public sealed class NotificationChannel
         if (Kind != NotificationKind.Email && webhookUrlProtected is not null)
         {
             WebhookUrlProtected = webhookUrlProtected;
+            TargetRevision++;
+        }
+        else if (Kind == NotificationKind.Email && newRecipients)
+        {
+            TargetRevision++;
         }
 
         UpdatedAt = now;
         return Result.Success();
+    }
+
+    /// <summary>A deleted server leaves the channel's list; the last one leaves it empty (no server's events), never null.</summary>
+    public bool ForgetServer(Guid serverId, DateTimeOffset now)
+    {
+        if (ServerIds is not { } servers || !servers.Contains(serverId))
+        {
+            return false;
+        }
+
+        ServerIds = [.. servers.Where(id => id != serverId)];
+        UpdatedAt = now;
+        return true;
     }
 
     /// <summary>Whether this channel wants <paramref name="notificationEvent"/> about <paramref name="serverId"/> (null: a node event).</summary>

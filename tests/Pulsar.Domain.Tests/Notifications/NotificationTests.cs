@@ -40,6 +40,62 @@ public sealed class NotificationTests
     public void OnlyDiscordWebhookAddressesAreAccepted(string? url, bool expected) =>
         Assert.Equal(expected, NotificationChannel.IsDiscordWebhook(url));
 
+    [Fact]
+    public void AQueuedMessageIsOnlyForTheDestinationAndScopeItWasQueuedFor()
+    {
+        var a = Guid.NewGuid();
+        var channel = NotificationChannel.Create(NotificationKind.Discord, "ops", [NotificationEvent.ServerCrashed, NotificationEvent.NodeOffline], [a], "en", true,
+            s_protected, null, s_now).Value!;
+        var crash = NotificationDelivery.Create(channel, NotificationEvent.ServerCrashed, "server:a", Message(), s_now, a);
+        var node = NotificationDelivery.Create(channel, NotificationEvent.NodeOffline, "node:1", Message(), s_now);
+        Assert.True(crash.StillFor(channel));
+
+        // Renamed, or a new language: still its message.
+        channel.Change("ops 2", channel.Events, channel.ServerIds, "es", true, null, null, s_now);
+        Assert.True(crash.StillFor(channel));
+
+        // Another server only: not about this one any more (node events are not filtered by server).
+        channel.Change("ops 2", channel.Events, [Guid.NewGuid()], "es", true, null, null, s_now);
+        Assert.False(crash.StillFor(channel));
+        Assert.True(node.StillFor(channel));
+
+        // Its event left out, or a new webhook: never sent there.
+        channel.Change("ops 2", [NotificationEvent.ServerCrashed], null, "es", true, null, null, s_now);
+        Assert.True(crash.StillFor(channel));
+        Assert.False(node.StillFor(channel));
+        channel.Change("ops 2", channel.Events, null, "es", true, [9, 9], null, s_now);
+        Assert.False(crash.StillFor(channel));
+
+        // Email: the same addresses in another order or case are the same destination.
+        var email = NotificationChannel.Create(NotificationKind.Email, "mail", [NotificationEvent.ServerCrashed], null, "en", true, null,
+            ["a@example.com", "b@example.com"], s_now).Value!;
+        var mail = NotificationDelivery.Create(email, NotificationEvent.ServerCrashed, "server:a", Message(), s_now, a);
+        email.Change("mail", email.Events, null, "en", true, null, ["B@example.com", "a@example.com"], s_now);
+        Assert.True(mail.StillFor(email));
+        email.Change("mail", email.Events, null, "en", true, null, ["c@example.com"], s_now);
+        Assert.False(mail.StillFor(email));
+    }
+
+    [Fact]
+    public void ADeletedServerLeavesAChannelsListAndTheLastLeavesItEmptyNotEvery()
+    {
+        var (a, b) = (Guid.NewGuid(), Guid.NewGuid());
+        var channel = NotificationChannel.Create(NotificationKind.Discord, "ops", [NotificationEvent.ServerCrashed], [a, b], "en", true, s_protected, null, s_now)
+            .Value!;
+        Assert.True(channel.ForgetServer(a, s_now));
+        Assert.Equal([b], channel.ServerIds);
+        Assert.False(channel.ForgetServer(a, s_now));
+        Assert.True(channel.ForgetServer(b, s_now));
+        Assert.Equal([], channel.ServerIds);
+        Assert.False(channel.Wants(NotificationEvent.ServerCrashed, b));
+        Assert.False(channel.Wants(NotificationEvent.ServerCrashed, Guid.NewGuid()));
+
+        var every = NotificationChannel.Create(NotificationKind.Discord, "all", [NotificationEvent.ServerCrashed], null, "en", true, s_protected, null, s_now)
+            .Value!;
+        Assert.False(every.ForgetServer(a, s_now));
+        Assert.Null(every.ServerIds);
+    }
+
     [Theory]
     [InlineData("ops@example.com", true)]
     [InlineData("a.b+tag@mail.example.org", true)]
@@ -97,7 +153,7 @@ public sealed class NotificationTests
 
         Assert.All(NotificationChannel.Languages, language => Assert.Null(Email(language: language).Error));
         Assert.Equal(["en", "es", "pt", "fr", "it", "de", "ja", "ko", "zh"], NotificationChannel.Languages);
-        Assert.Equal(NotificationErrors.ServersInvalid, Email(servers: []).Error);
+        Assert.True(Email(servers: []).IsSuccess); // none: no server's events (1.2.0), never every server's
         Assert.Equal(NotificationErrors.ServersInvalid, Email(servers: [Guid.Empty]).Error);
     }
 
