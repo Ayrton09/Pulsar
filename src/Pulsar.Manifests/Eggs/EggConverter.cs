@@ -535,13 +535,13 @@ public static partial class EggConverter
                 if (lower)
                 {
                     min = Tighter(min, n, Math.Max);
-                    minWritten = minWritten is null || CompareExact(written, minWritten) > 0 ? written : minWritten;
                 }
                 else
                 {
                     max = Tighter(max, n, Math.Min);
-                    maxWritten = maxWritten is null || CompareExact(written, maxWritten) < 0 ? written : maxWritten;
                 }
+
+                KeepWritten(written, lower);
 
                 return;
             }
@@ -570,6 +570,7 @@ public static partial class EggConverter
                     max = Tighter(max, (decimal)rounded, Math.Min);
                 }
 
+                KeepWritten(written, lower); // every bound that sets Min or Max has its written form (a listed value is compared with it)
                 return;
             }
 
@@ -580,6 +581,18 @@ public static partial class EggConverter
             else
             {
                 hugeMax = hugeMax is { } kept ? BigInteger.Min(kept, rounded) : rounded;
+            }
+        }
+
+        void KeepWritten(string written, bool lower)
+        {
+            if (lower)
+            {
+                minWritten = minWritten is null || CompareExact(written, minWritten) > 0 ? written : minWritten;
+            }
+            else
+            {
+                maxWritten = maxWritten is null || CompareExact(written, maxWritten) < 0 ? written : maxWritten;
             }
         }
 
@@ -677,8 +690,8 @@ public static partial class EggConverter
             // It is compared with the strictest bound as the egg wrote it, not as moved inward: a value exactly on a bound with more
             // digits than a decimal keeps meets it.
             var plain = ListedNumber().IsMatch(value);
-            return (rules.Min is not { } min || (plain ? CompareExact(value, rules.MinWritten!) >= 0 : number >= min))
-                && (rules.Max is not { } max || (plain ? CompareExact(value, rules.MaxWritten!) <= 0 : number <= max))
+            return (rules.Min is not { } min || (plain && rules.MinWritten is { } lowWritten ? CompareExact(value, lowWritten) >= 0 : number >= min))
+                && (rules.Max is not { } max || (plain && rules.MaxWritten is { } highWritten ? CompareExact(value, highWritten) <= 0 : number <= max))
                 && rules.HugeMin is not { Sign: > 0 } && rules.HugeMax is not { Sign: < 0 };
         }
 

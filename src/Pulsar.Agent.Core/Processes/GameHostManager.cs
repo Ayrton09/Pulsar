@@ -74,8 +74,11 @@ public sealed partial class GameHostManager(IGameProcessManager local, IGameHost
     /// <summary>The pause before asking again a host that closed the connection at once.</summary>
     public TimeSpan ReattachRetryPause { get; init; } = TimeSpan.FromMilliseconds(200);
 
-    /// <summary>How long a request to a running host may take (a release waits for the game's tree to end).</summary>
-    public TimeSpan RequestTimeout { get; init; } = TimeSpan.FromSeconds(10);
+    /// <summary>
+    /// How long a request to a running host may take (a release waits for the game's tree to end). Read at each request; only a
+    /// test changes it after construction (a short release limit without a short hello).
+    /// </summary>
+    public TimeSpan RequestTimeout { get; internal set; } = TimeSpan.FromSeconds(10);
 
     /// <summary>
     /// How long a host gets to kill its game's tree; then the host is killed, and the game with it. A kill is acknowledged

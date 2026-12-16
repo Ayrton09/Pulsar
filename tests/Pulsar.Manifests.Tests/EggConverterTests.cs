@@ -733,6 +733,28 @@ public sealed class EggConverterTests
     }
 
     /// <summary>
+    /// A bound too long for a decimal that rounds back into a decimal's range (max:79228162514264337593543950335.9) is kept as
+    /// written too, so a list under it converts instead of failing (1.2.0 audit), and a value beyond it still goes.
+    /// </summary>
+    [Theory]
+    [InlineData("required|numeric|max:79228162514264337593543950335.9|in:1,2", "1,2", "79228162514264337593543950336")]
+    [InlineData("required|numeric|min:-79228162514264337593543950335.9|in:1,2", "1,2", "-79228162514264337593543950336")]
+    [InlineData("required|numeric|max:79228162514264337593543950335.1|in:1,2", "1,2", "79228162514264337593543950336")]
+    [InlineData("required|numeric|min:-79228162514264337593543950335.1|in:1,2", "1,2", "-79228162514264337593543950336")]
+    [InlineData("required|numeric|between:-79228162514264337593543950335.9,79228162514264337593543950335.9|in:2,1", "2,1", "79228162514264337593543950336")]
+    [InlineData("required|numeric|max:79228162514264337593543950335.9|in:1,79228162514264337593543950335,79228162514264337593543950336", "1,79228162514264337593543950335", "79228162514264337593543950336")]
+    public void AListUnderABoundRoundedBackIntoADecimalConverts(string rules, string kept, string refused)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "1", "rules": "{{rules}}" }]""";
+        var (manifest, _) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(kept.Split(','), rate.Options!.Select(o => o.Value));
+        Assert.Equal("1", rate.Default?.ToString());
+        Assert.NotNull(VariableValues.Check(rate, refused));
+    }
+
+    /// <summary>
     /// A hidden (so secret) text whose minimum is above the short cap a secret gets is still configurable (1.2.0 audit):
     /// the cap rises to the minimum, with a note; an explicit maximum is the egg's.
     /// </summary>

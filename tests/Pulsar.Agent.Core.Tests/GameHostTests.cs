@@ -404,11 +404,14 @@ public sealed class GameHostTests : IAsyncDisposable
             HostSubscribe subscribe => new HostReply(subscribe.Id),
             _ => null, // stuck
         });
-        var hosts = new GameHostManager(_games, launcher, TestLog.For<GameHostManager>()) { RequestTimeout = TimeSpan.FromMilliseconds(300) };
+        var hosts = new GameHostManager(_games, launcher, TestLog.For<GameHostManager>());
         var host = launcher.Launch(Guid.NewGuid(), GameHostProtocol.NewPipeName(Guid.NewGuid()));
         var process = await hosts.ReattachAsync(host, 0, TestContext.Current.CancellationToken);
         Assert.NotNull(process);
 
+        // Only the release is given a short limit: with it on the hello too, a busy machine answered late and the reattach
+        // failed before the release was tried (1.2.0 audit).
+        hosts.RequestTimeout = TimeSpan.FromMilliseconds(300);
         await process.DisposeAsync();
 
         Assert.True(launcher.Killed);
@@ -451,10 +454,11 @@ public sealed class GameHostTests : IAsyncDisposable
             HostSubscribe subscribe => new HostReply(subscribe.Id),
             _ => null, // stuck
         });
-        var hosts = new GameHostManager(_games, launcher, TestLog.For<GameHostManager>()) { RequestTimeout = TimeSpan.FromMilliseconds(300) };
+        var hosts = new GameHostManager(_games, launcher, TestLog.For<GameHostManager>());
         var host = launcher.Launch(Guid.NewGuid(), GameHostProtocol.NewPipeName(Guid.NewGuid()));
         var process = await hosts.ReattachAsync(host, 0, TestContext.Current.CancellationToken);
         Assert.NotNull(process);
+        hosts.RequestTimeout = TimeSpan.FromMilliseconds(300); // after the hello: a busy machine may answer it late
 
         await Assert.ThrowsAsync<InvalidOperationException>(() =>
             process.WriteInputAsync("say hi\n", CancellationToken.None).AsTask().WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken));
@@ -470,10 +474,11 @@ public sealed class GameHostTests : IAsyncDisposable
             HostSubscribe subscribe => new HostReply(subscribe.Id),
             _ => null, // stuck
         });
-        var hosts = new GameHostManager(_games, launcher, TestLog.For<GameHostManager>()) { RequestTimeout = TimeSpan.FromMilliseconds(300) };
+        var hosts = new GameHostManager(_games, launcher, TestLog.For<GameHostManager>());
         var host = launcher.Launch(Guid.NewGuid(), GameHostProtocol.NewPipeName(Guid.NewGuid()));
         var process = await hosts.ReattachAsync(host, 0, TestContext.Current.CancellationToken);
         Assert.NotNull(process);
+        hosts.RequestTimeout = TimeSpan.FromMilliseconds(300); // after the hello: a busy machine may answer it late
 
         process.TerminateTree(1);
 
