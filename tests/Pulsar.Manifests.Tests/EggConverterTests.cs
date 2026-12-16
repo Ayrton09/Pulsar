@@ -755,6 +755,30 @@ public sealed class EggConverterTests
     }
 
     /// <summary>
+    /// Bounds beyond a decimal's range keep the strictest whatever their order, and a listed value beyond that range with a
+    /// fraction is compared as written too (1.2.0 audit).
+    /// </summary>
+    [Theory]
+    [InlineData("required|numeric|min:90000000000000000000000000000|min:79228162514264337593543950335.1|in:80000000000000000000000000000,90000000000000000000000000000", "90000000000000000000000000000", "90000000000000000000000000000", "80000000000000000000000000000")]
+    [InlineData("required|numeric|min:79228162514264337593543950335.1|min:90000000000000000000000000000|in:80000000000000000000000000000,90000000000000000000000000000", "90000000000000000000000000000", "90000000000000000000000000000", "80000000000000000000000000000")]
+    [InlineData("required|numeric|max:-90000000000000000000000000000|max:-79228162514264337593543950335.1|in:-80000000000000000000000000000,-90000000000000000000000000000", "-90000000000000000000000000000", "-90000000000000000000000000000", "-80000000000000000000000000000")]
+    [InlineData("required|numeric|max:-79228162514264337593543950335.1|max:-90000000000000000000000000000|in:-80000000000000000000000000000,-90000000000000000000000000000", "-90000000000000000000000000000", "-90000000000000000000000000000", "-80000000000000000000000000000")]
+    [InlineData("required|numeric|max:79228162514264337593543950335.9|in:79228162514264337593543950335.9,1", "1", "79228162514264337593543950335.9,1", "79228162514264337593543950336")]
+    [InlineData("required|numeric|min:-79228162514264337593543950335.9|in:-79228162514264337593543950335.8,1", "1", "-79228162514264337593543950335.8,1", "-79228162514264337593543950336")]
+    [InlineData("required|numeric|max:79228162514264337593543950335.9|in:79228162514264337593543950335.91,1", "1", "1", "79228162514264337593543950335.91")]
+    [InlineData("required|numeric|min:90000000000000000000000000000.5|in:90000000000000000000000000000.5,90000000000000000000000000000.4,1", "90000000000000000000000000000.5", "90000000000000000000000000000.5", "90000000000000000000000000000.4")]
+    public void HugeBoundsKeepTheStrictestAndCompareListedFractionsAsWritten(string rules, string initial, string kept, string refused)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "{{initial}}", "rules": "{{rules}}" }]""";
+        var (manifest, _) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(kept.Split(','), rate.Options!.Select(o => o.Value));
+        Assert.Equal(initial, rate.Default?.ToString());
+        Assert.NotNull(VariableValues.Check(rate, refused));
+    }
+
+    /// <summary>
     /// A hidden (so secret) text whose minimum is above the short cap a secret gets is still configurable (1.2.0 audit):
     /// the cap rises to the minimum, with a note; an explicit maximum is the egg's.
     /// </summary>

@@ -499,6 +499,10 @@ public static partial class EggConverter
                 return;
             }
 
+            // Every bound read keeps its written form, whatever its size: a listed value is compared with the strictest one
+            // exactly, so the order of the bounds and their size never change which listed values stay.
+            KeepWritten(written, lower);
+
             if (decimal.TryParse(written, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var n))
             {
                 // More digits than a decimal keeps ("1.00000000000000000000000000001"): rounded the wrong way it would let
@@ -518,20 +522,19 @@ public static partial class EggConverter
                 catch (OverflowException)
                 {
                     // Beyond a decimal's last value: no number a decimal holds meets it, as with a bound that long.
+                    // A stricter bound read before stays (min:90000000000000000000000000000 then this one).
                     if (lower)
                     {
-                        hugeMin = s_decimalLimit + 1;
+                        hugeMin = BigInteger.Max(hugeMin ?? s_decimalLimit + 1, s_decimalLimit + 1);
                     }
                     else
                     {
-                        hugeMax = -(s_decimalLimit + 1);
+                        hugeMax = BigInteger.Min(hugeMax ?? -(s_decimalLimit + 1), -(s_decimalLimit + 1));
                     }
 
                     return;
                 }
 
-                // The strictest bound as written is kept too (one exact comparison per bound, however many the egg repeats): a
-                // listed value is compared with it, so one exactly on it stays.
                 if (lower)
                 {
                     min = Tighter(min, n, Math.Max);
@@ -540,8 +543,6 @@ public static partial class EggConverter
                 {
                     max = Tighter(max, n, Math.Min);
                 }
-
-                KeepWritten(written, lower);
 
                 return;
             }
@@ -570,7 +571,6 @@ public static partial class EggConverter
                     max = Tighter(max, (decimal)rounded, Math.Min);
                 }
 
-                KeepWritten(written, lower); // every bound that sets Min or Max has its written form (a listed value is compared with it)
                 return;
             }
 
@@ -584,6 +584,7 @@ public static partial class EggConverter
             }
         }
 
+        // One exact comparison per bound, however many the egg repeats.
         void KeepWritten(string written, bool lower)
         {
             if (lower)
@@ -683,6 +684,14 @@ public static partial class EggConverter
     /// </summary>
     private static bool WithinBounds(string value, ParsedRules rules)
     {
+        // A plain number is compared exactly with the strictest bounds as the egg wrote them, whatever the size or digits of
+        // either (79228162514264337593543950335.9 under max:79228162514264337593543950335.9 stays).
+        if (ListedNumber().IsMatch(value))
+        {
+            return (rules.MinWritten is not { } lowest || CompareExact(value, lowest) >= 0)
+                && (rules.MaxWritten is not { } highest || CompareExact(value, highest) <= 0);
+        }
+
         if (decimal.TryParse(value, NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out var number))
         {
             // A value with more digits than a decimal keeps ("1.00000000000000000000000000001") is compared as written, never
