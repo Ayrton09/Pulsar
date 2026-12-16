@@ -46,7 +46,7 @@ runs: Pulsar has no shell, so
   `in:` lists and booleans as choices, strings with
   their length (the minimum as a repetition in the pattern, the maximum as the maximum length, rounded down, or 4,096 when the egg
   gives none (256 for a secret, or its minimum when longer, with a note); a maximum above 4,096 is cut to it with a note; no possible length, or a minimum above 1,000 characters,
-  leaves the variable out; a bound with more digits than a decimal keeps is moved inward, never outward, and a list value with more digits is compared as written) and a generic pattern of letters, digits, spaces and common punctuation, without quotes, `;`, `$`, `?`,
+  leaves the variable out; a bound with more digits than a decimal keeps is moved inward, never outward, and a list value is compared with each bound as both are written, so one exactly on such a bound stays) and a generic pattern of letters, digits, spaces and common punctuation, without quotes, `;`, `$`, `?`,
   `=` or `&`), variables named or labelled like passwords, tokens or keys, and strings the egg hid from its users,
   become secrets without a default (check the others: a credential the egg shows under an ordinary name is not
   recognised), and the

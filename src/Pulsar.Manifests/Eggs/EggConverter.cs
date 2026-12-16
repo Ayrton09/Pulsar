@@ -381,7 +381,8 @@ public static partial class EggConverter
 
     private sealed record ParsedRules(bool Required, bool Nullable, bool Numeric, bool Boolean, bool Text, decimal? Min, decimal? Max,
         IReadOnlyList<string>? In, bool Regex, bool AlphaNum, bool AlphaDash, bool Whole = false, (int Min, int Max)? Digits = null,
-        bool DigitsInvalid = false, BigInteger? HugeMin = null, BigInteger? HugeMax = null, bool BoundUnreadable = false);
+        bool DigitsInvalid = false, BigInteger? HugeMin = null, BigInteger? HugeMax = null, bool BoundUnreadable = false,
+        string? MinWritten = null, string? MaxWritten = null);
 
     /// <summary>The largest whole number a decimal holds: a bound beyond it is kept as digits.</summary>
     private static readonly BigInteger s_decimalLimit = new(decimal.MaxValue);
@@ -405,6 +406,7 @@ public static partial class EggConverter
         (int Min, int Max)? digits = null;
         var digitsInvalid = false;
         BigInteger? hugeMin = null, hugeMax = null;
+        string? minWritten = null, maxWritten = null;
         var unreadable = false;
         foreach (var raw in parts)
         {
@@ -478,7 +480,7 @@ public static partial class EggConverter
             }
         }
 
-        return new ParsedRules(required, nullable, numeric, boolean, text, min, max, values, regex, alphaNum, alphaDash, whole, digits, digitsInvalid, hugeMin, hugeMax, unreadable);
+        return new ParsedRules(required, nullable, numeric, boolean, text, min, max, values, regex, alphaNum, alphaDash, whole, digits, digitsInvalid, hugeMin, hugeMax, unreadable, minWritten, maxWritten);
 
         // A bound that fits a decimal is one; a whole number beyond a decimal's range is kept exactly (HugeMin/HugeMax), so
         // that the stricter of two keeps its meaning and a value as long is compared with it as digits.
@@ -528,13 +530,17 @@ public static partial class EggConverter
                     return;
                 }
 
+                // The strictest bound as written is kept too (one exact comparison per bound, however many the egg repeats): a
+                // listed value is compared with it, so one exactly on it stays.
                 if (lower)
                 {
                     min = Tighter(min, n, Math.Max);
+                    minWritten = minWritten is null || CompareExact(written, minWritten) > 0 ? written : minWritten;
                 }
                 else
                 {
                     max = Tighter(max, n, Math.Min);
+                    maxWritten = maxWritten is null || CompareExact(written, maxWritten) < 0 ? written : maxWritten;
                 }
 
                 return;
@@ -668,9 +674,11 @@ public static partial class EggConverter
         {
             // A value with more digits than a decimal keeps ("1.00000000000000000000000000001") is compared as written, never
             // rounded first: rounded, it would meet a bound it is beyond (max:1).
+            // It is compared with the strictest bound as the egg wrote it, not as moved inward: a value exactly on a bound with more
+            // digits than a decimal keeps meets it.
             var plain = ListedNumber().IsMatch(value);
-            return (rules.Min is not { } min || (plain ? CompareExact(value, min.ToString(CultureInfo.InvariantCulture)) >= 0 : number >= min))
-                && (rules.Max is not { } max || (plain ? CompareExact(value, max.ToString(CultureInfo.InvariantCulture)) <= 0 : number <= max))
+            return (rules.Min is not { } min || (plain ? CompareExact(value, rules.MinWritten!) >= 0 : number >= min))
+                && (rules.Max is not { } max || (plain ? CompareExact(value, rules.MaxWritten!) <= 0 : number <= max))
                 && rules.HugeMin is not { Sign: > 0 } && rules.HugeMax is not { Sign: < 0 };
         }
 

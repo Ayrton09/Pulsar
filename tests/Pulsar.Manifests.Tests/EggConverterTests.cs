@@ -705,6 +705,34 @@ public sealed class EggConverterTests
     }
 
     /// <summary>
+    /// A listed value exactly on a bound with more digits than a decimal keeps stays, so the egg still imports with it as its
+    /// default; one just beyond that bound still goes (1.2.0 audit).
+    /// </summary>
+    [Theory]
+    [InlineData("required|numeric|min:1.00000000000000000000000000001|in:1.00000000000000000000000000001,2", "1.00000000000000000000000000001", "1.00000000000000000000000000001,2", "1")]
+    [InlineData("required|numeric|min:1.00000000000000000000000000001|in:1.00000000000000000000000000001", "1.00000000000000000000000000001", "1.00000000000000000000000000001", "1")]
+    [InlineData("required|numeric|in:2,1.00000000000000000000000000001|min:1.00000000000000000000000000001", "1.00000000000000000000000000001", "2,1.00000000000000000000000000001", "1")]
+    [InlineData("required|numeric|max:0.99999999999999999999999999999|in:0.99999999999999999999999999999,0", "0.99999999999999999999999999999", "0.99999999999999999999999999999,0", "1")]
+    [InlineData("required|numeric|max:0.99999999999999999999999999999|in:0.99999999999999999999999999999", "0.99999999999999999999999999999", "0.99999999999999999999999999999", "1")]
+    [InlineData("required|numeric|min:1.00000000000000000000000000001|in:1.00000000000000000000000000001,1.00000000000000000000000000000,1.00000000000000000000000000002", "1.00000000000000000000000000001", "1.00000000000000000000000000001,1.00000000000000000000000000002", "1.00000000000000000000000000000")]
+    [InlineData("required|numeric|max:-1.00000000000000000000000000001|in:-1.00000000000000000000000000001,-1", "-1.00000000000000000000000000001", "-1.00000000000000000000000000001", "-1")]
+    [InlineData("required|numeric|min:1.00000000000000000000000000001|max:1.00000000000000000000000000003|in:1.00000000000000000000000000003,1.00000000000000000000000000004", "1.00000000000000000000000000003", "1.00000000000000000000000000003", "1.00000000000000000000000000004")]
+    [InlineData("required|numeric|min:1.00000000000000000000000000002|min:1.00000000000000000000000000001|in:1.00000000000000000000000000001,1.00000000000000000000000000002", "1.00000000000000000000000000002", "1.00000000000000000000000000002", "1.00000000000000000000000000001")]
+    [InlineData("required|numeric|max:0.99999999999999999999999999998|max:0.99999999999999999999999999999|in:0.99999999999999999999999999999,0.99999999999999999999999999998", "0.99999999999999999999999999998", "0.99999999999999999999999999998", "0.99999999999999999999999999999")]
+    public void AListedValueOnALongBoundStays(string rules, string initial, string kept, string refused)
+    {
+        var variables = $$"""[{{AppId}}, { "name": "Rate", "env_variable": "RATE", "default_value": "{{initial}}", "rules": "{{rules}}" }]""";
+        var (manifest, conversion) = Convert(Egg("./server -rate {{RATE}}", variables));
+
+        Assert.DoesNotContain(conversion.Notes, n => n.Code is EggNotes.NoAllowedValue or EggNotes.UnknownPlaceholder);
+        var rate = Assert.Single(manifest.VariableList);
+        Assert.Equal(kept.Split(','), rate.Options!.Select(o => o.Value));
+        Assert.Equal(initial, rate.Default?.ToString());
+        Assert.Null(VariableValues.Check(rate, initial));
+        Assert.NotNull(VariableValues.Check(rate, refused));
+    }
+
+    /// <summary>
     /// A hidden (so secret) text whose minimum is above the short cap a secret gets is still configurable (1.2.0 audit):
     /// the cap rises to the minimum, with a note; an explicit maximum is the egg's.
     /// </summary>
