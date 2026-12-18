@@ -346,6 +346,30 @@ public sealed class AddonInstallerTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_root, "RustDedicated_Data", "Managed", "Oxide~1.dll")));
     }
 
+    [Theory]
+    [InlineData(900L * 1024 * 1024, null)] // AO 2027's server in its 1.2.0: past the downloader's default of 512 MiB
+    [InlineData(3L * 1024 * 1024 * 1024, "addon.download_failed")] // past what Pulsar unpacks
+    public async Task AReleaseAssetIsDownloadedUpToWhatPulsarUnpacks(long declared, string? code)
+    {
+        var zip = Zip(("RustDedicated_Data/Managed/Oxide.Core.dll", "core"));
+        Release("2.0.7900", zip);
+        _http.Routes[AssetHost] = () =>
+        {
+            var response = Ok(zip);
+            response.Content.Headers.ContentLength = declared;
+            return response;
+        };
+
+        if (code is null)
+        {
+            Assert.Equal(["RustDedicated_Data/Managed/Oxide.Core.dll"], (await InstallAsync(s_oxide)).Added);
+        }
+        else
+        {
+            Assert.Equal(code, (await Assert.ThrowsAsync<GameProcessException>(() => InstallAsync(s_oxide))).Code);
+        }
+    }
+
     [Fact]
     public async Task AHostThatNeverAnswersIsGivenUpOn()
     {

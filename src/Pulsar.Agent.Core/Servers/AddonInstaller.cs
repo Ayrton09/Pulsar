@@ -37,6 +37,12 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
     private const long MaximumExtracted = 2L * 1024 * 1024 * 1024;
     private const int MaximumEntries = 50_000;
 
+    /// <summary>
+    /// The largest asset downloaded against a SHA-256 (a GitHub release's, a pinned download): what Pulsar unpacks, since a
+    /// game's own release (AO 2027's server, 850 MB in 1.2.0) is past the downloader's default.
+    /// </summary>
+    private const long MaximumVerifiedDownload = MaximumExtracted;
+
     /// <summary>The most entries the records' folder may hold when the other addons' files are looked up (a manifest has few addons).</summary>
     private const int MaximumRecords = 256;
 
@@ -106,7 +112,7 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
             }
 
             await using var download = await client.DownloadAsync(VerifiedDownloader.Https(url, "addon"), HashAlgorithmName.SHA256, sha256,
-                percent => progress(InstallStages.Downloading, percent), cancellationToken);
+                percent => progress(InstallStages.Downloading, percent), cancellationToken, MaximumVerifiedDownload);
             if (saveAs is not null)
             {
                 await progress(InstallStages.Installing, null);
@@ -173,7 +179,7 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
             }
 
             await using var download = await client.DownloadAsync(uri, HashAlgorithmName.SHA256, sha256,
-                percent => progress(InstallStages.Downloading, percent), cancellationToken);
+                percent => progress(InstallStages.Downloading, percent), cancellationToken, MaximumVerifiedDownload);
             await progress(InstallStages.Installing, null);
             AddonRecord record;
             if (step.SaveAs is { } saveAs)
@@ -298,7 +304,7 @@ public sealed partial class AddonInstaller(IServerFiles files, HttpMessageHandle
             try
             {
                 await using (var download = await client.DownloadAsync(VerifiedDownloader.Https(url, "addon"), HashAlgorithmName.SHA256, sha256,
-                    percent => progress(InstallStages.Downloading, percent), cancellationToken))
+                    percent => progress(InstallStages.Downloading, percent), cancellationToken, MaximumVerifiedDownload))
                 {
                     files.Delete(serverDirectory, file);
                     files.Write(serverDirectory, file, download);
