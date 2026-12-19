@@ -760,14 +760,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     public async Task ItIsReadyOnceItAnswersOverRconAndStopsWithAnRconCommand()
     {
         var supervisor = Supervisor(new RconReadiness(60));
-        await supervisor.StartAsync();
-        await _events.WaitForAsync(RuntimeState.Starting);
-        await supervisor.FlushAsync();
-        Assert.Equal(RuntimeState.Starting, supervisor.Snapshot.State);
-
-        _rcon.Listening = true;
-        _clock.Advance(TimeSpan.FromSeconds(2));
-        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        await StartWithRconRetryAsync(supervisor);
 
         _rcon.OnCommand = command =>
         {
@@ -788,11 +781,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
         // Satisfactory's "shutdown pulsar" is not passed on when the save fails: the server keeps running, its stop's
         // timeout kills nothing, a later stop still works, and a kill still ends it.
         var supervisor = Supervisor(new RconReadiness(60));
-        await supervisor.StartAsync();
-        await _events.WaitForAsync(RuntimeState.Starting);
-        _rcon.Listening = true;
-        _clock.Advance(TimeSpan.FromSeconds(2));
-        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        await StartWithRconRetryAsync(supervisor);
         var game = _processes.Last;
         _rcon.Refuse = command => command == "quit" ? new RconException("Not shut down: the game could not be saved (save_failed).") { StopRefused = true } : null;
 
@@ -826,11 +815,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
         // A game that always fails its save cannot make itself unstoppable: asking again (or a suspension's next pass)
         // within the window stops it, killed at the stop's timeout.
         var supervisor = Supervisor(new RconReadiness(60));
-        await supervisor.StartAsync();
-        await _events.WaitForAsync(RuntimeState.Starting);
-        _rcon.Listening = true;
-        _clock.Advance(TimeSpan.FromSeconds(2));
-        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        await StartWithRconRetryAsync(supervisor);
         var game = _processes.Last;
         var refusals = 0;
         _rcon.Refuse = command =>
@@ -862,11 +847,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     {
         // A run refuses, then stops; the next run's first refusal keeps its save too, though within the window.
         var supervisor = Supervisor(new RconReadiness(60));
-        await supervisor.StartAsync();
-        await _events.WaitForAsync(RuntimeState.Starting);
-        _rcon.Listening = true;
-        _clock.Advance(TimeSpan.FromSeconds(2));
-        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        await StartWithRconRetryAsync(supervisor);
         var refuse = true;
         _rcon.Refuse = command => command == "quit" && Volatile.Read(ref refuse) ? new RconException("Not shut down.") { StopRefused = true } : null;
         await supervisor.StopAsync();
@@ -963,11 +944,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     public async Task AnUnreachableGameOfAnotherProtocolStopsAsBefore()
     {
         var supervisor = Supervisor(new RconReadiness(60));
-        await supervisor.StartAsync();
-        await _events.WaitForAsync(RuntimeState.Starting);
-        _rcon.Listening = true;
-        _clock.Advance(TimeSpan.FromSeconds(2));
-        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        await StartWithRconRetryAsync(supervisor);
         var game = _processes.Last;
         _rcon.Listening = false;
 
@@ -1029,11 +1006,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
             Stop = new StopDefinition([new RconCommandStop(stop)], 180),
             Rcon = plan.Rcon! with { Protocol = RconProtocol.Satisfactory },
         });
-        await supervisor.StartAsync();
-        await _events.WaitForAsync(RuntimeState.Starting);
-        _rcon.Listening = true;
-        _clock.Advance(TimeSpan.FromSeconds(2));
-        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        await StartWithRconRetryAsync(supervisor);
         return supervisor;
     }
 
@@ -1041,11 +1014,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     public async Task TheAgentsOwnStopIsNeverRefused()
     {
         var supervisor = Supervisor(new RconReadiness(60));
-        await supervisor.StartAsync();
-        await _events.WaitForAsync(RuntimeState.Starting);
-        _rcon.Listening = true;
-        _clock.Advance(TimeSpan.FromSeconds(2));
-        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        await StartWithRconRetryAsync(supervisor);
         var game = _processes.Last;
         var refusals = 0;
         _rcon.Refuse = command =>
@@ -1073,11 +1042,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     public async Task AKillAfterARefusedStopEndsTheGame()
     {
         var supervisor = Supervisor(new RconReadiness(60));
-        await supervisor.StartAsync();
-        await _events.WaitForAsync(RuntimeState.Starting);
-        _rcon.Listening = true;
-        _clock.Advance(TimeSpan.FromSeconds(2));
-        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        await StartWithRconRetryAsync(supervisor);
         var game = _processes.Last;
         _rcon.Refuse = command => command == "quit" ? new RconException("Not shut down.") { StopRefused = true } : null;
         await supervisor.StopAsync();
@@ -1094,11 +1059,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
         // V Rising run with Wine never exits while a client is still connected: the session kept since the last console
         // command is closed first, and the stop's own command comes on a session of its own.
         var supervisor = Supervisor(new RconReadiness(60));
-        await supervisor.StartAsync();
-        await _events.WaitForAsync(RuntimeState.Starting);
-        _rcon.Listening = true;
-        _clock.Advance(TimeSpan.FromSeconds(2));
-        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        await StartWithRconRetryAsync(supervisor);
         Assert.Equal(AckStatus.Accepted, await supervisor.SendInputAsync("status", TestContext.Current.CancellationToken));
         await EventuallyAsync(() => _rcon.Commands.Contains("status") && _rcon.Open == 1);
         var openAtQuit = -1;
@@ -1122,11 +1083,7 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     public async Task AConsoleSessionThatFailsAsItClosesDoesNotHoldTheStopBack()
     {
         var supervisor = Supervisor(new RconReadiness(60));
-        await supervisor.StartAsync();
-        await _events.WaitForAsync(RuntimeState.Starting);
-        _rcon.Listening = true;
-        _clock.Advance(TimeSpan.FromSeconds(2));
-        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+        await StartWithRconRetryAsync(supervisor);
         Assert.Equal(AckStatus.Accepted, await supervisor.SendInputAsync("status", TestContext.Current.CancellationToken));
         await EventuallyAsync(() => _rcon.Commands.Contains("status"));
         _rcon.FailOnClose = true;
@@ -1471,6 +1428,19 @@ public sealed class LogfileRconSupervisorTests : IAsyncDisposable
     private const string Rcon = "Rc0nPassw0rd";
 
     private static readonly TimeSpan s_loggedAnswerWait = TimeSpan.FromMilliseconds(300);
+
+    private async Task StartWithRconRetryAsync(ServerSupervisor supervisor)
+    {
+        await supervisor.StartAsync();
+        await _events.WaitForAsync(RuntimeState.Starting);
+        // Starting is published before the first probe. Let it register its retry before advancing the fake clock.
+        await supervisor.FlushAsync();
+        Assert.Equal(RuntimeState.Starting, supervisor.Snapshot.State);
+
+        _rcon.Listening = true;
+        _clock.Advance(TimeSpan.FromSeconds(2));
+        await _events.WaitForAsync(RuntimeState.Running, StateChangeReason.Ready);
+    }
 
     private async Task<ServerSupervisor> RunningAsync(bool logsCommands = false, ManifestConsoleMode mode = ManifestConsoleMode.LogfileRcon,
         TimeSpan? loggedAnswerWait = null)
