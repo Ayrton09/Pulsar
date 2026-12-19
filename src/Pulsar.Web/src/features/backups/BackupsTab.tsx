@@ -579,6 +579,17 @@ function CreateBackupDialog({ serverId, running, onDone }: { serverId: string; r
   );
 }
 
+/** Same newest-first order and save protection as ServerBackups. Whole copies are pruned separately. */
+function retentionCandidates(backups: BackupView[], limit: number): BackupView[] {
+  const completed = backups.filter((backup) => backup.status === 'completed' && !backup.locked);
+  const counted = completed.filter((backup) => !backup.whole);
+  const kept = new Set(counted.slice(0, limit));
+  // If this copy is already within the limit, adding it again changes nothing.
+  const lastGood = counted.find((backup) => backup.gameSave !== 'unconfirmed');
+  if (lastGood) kept.add(lastGood);
+  return completed.filter((backup) => !kept.has(backup));
+}
+
 /** Retention runs after each new backup and when its limit changes. The preview is advisory and lock-aware. */
 function RetentionCard({
   limit,
@@ -600,11 +611,7 @@ function RetentionCard({
   const parsed = value.trim() === '' ? null : Number(value);
   const invalid = unreadable || (parsed !== null && (!Number.isInteger(parsed) || parsed < 1 || parsed > MAX_LIMIT));
   const changed = parsed !== limit;
-  // The API lists the newest first, using the same timestamp precision and tie-breaker as retention.
-  const eligible =
-    parsed === null || invalid
-      ? []
-      : backups.filter((backup) => backup.status === 'completed' && !backup.locked).slice(parsed);
+  const eligible = parsed === null || invalid ? [] : retentionCandidates(backups, parsed);
   const bytes = eligible.reduce((total, backup) => total + (backup.size ?? 0), 0);
   const unknown = eligible.filter((backup) => backup.size === null).length;
 

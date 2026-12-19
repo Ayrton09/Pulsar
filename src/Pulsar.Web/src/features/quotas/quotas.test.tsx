@@ -25,10 +25,11 @@ const quota: Schemas['QuotaView'] = {
   maxMemoryMb: 4096,
   maxCpuPercent: 150,
   used: { servers: 1, memoryMb: 1024, cpuPercent: 50 },
-  nodes: [{ id: nodeId, name: 'Buenos Aires 1', connected: true }],
+  nodes: [{ id: nodeId, name: 'Buenos Aires 1', connected: true, platform: 'windows-x64' }],
   games: [
     {
       templateId,
+      platforms: ['windows-x64'],
       key: 'scpsl',
       name: 'SCP: Secret Laboratory',
       version: '1.3.0',
@@ -71,6 +72,47 @@ afterEach(() => {
 });
 
 describe('a quota', () => {
+  it('offers the compatible games on the selected node and clears incompatible choices', async () => {
+    const mixed = {
+      ...quota,
+      nodes: [...quota.nodes, { id: 'linux', name: 'Linux', connected: true, platform: 'linux-x64' }],
+      games: [
+        ...quota.games,
+        {
+          templateId: 'openttd',
+          key: 'openttd',
+          name: 'OpenTTD',
+          version: '1.0.0',
+          platforms: ['linux-x64'],
+          minMemoryMb: null,
+          variables: [],
+        },
+      ],
+    };
+    fakeApi({
+      'GET /api/v1/auth/session': session(player),
+      'GET /api/v1/account/quota': () => json(mixed),
+    });
+    renderAt('/servers');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'New server' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'New server' }));
+    const games = dialog.getByLabelText('Game');
+    expect(dialog.queryByRole('option', { name: 'OpenTTD' })).not.toBeInTheDocument();
+    await user.selectOptions(games, templateId);
+    await user.selectOptions(dialog.getByLabelText(/Accept the EULA/), 'true');
+    await user.selectOptions(dialog.getByLabelText('Node'), 'linux');
+    expect(games).toHaveValue('');
+    expect(dialog.queryByRole('option', { name: 'SCP: Secret Laboratory' })).not.toBeInTheDocument();
+    expect(dialog.queryByLabelText(/Accept the EULA/)).not.toBeInTheDocument();
+    await user.selectOptions(games, 'openttd');
+    expect(games).toHaveValue('openttd');
+    await user.selectOptions(dialog.getByLabelText('Node'), nodeId);
+    expect(games).toHaveValue('');
+    await user.selectOptions(games, templateId);
+    expect(dialog.getByLabelText(/Accept the EULA/)).toHaveValue('');
+  });
+
   it("lets its user create a server of their own within what is left of it, the game's needed values included", async () => {
     let body: unknown;
     fakeApi({

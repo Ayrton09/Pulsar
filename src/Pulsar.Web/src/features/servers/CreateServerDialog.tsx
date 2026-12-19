@@ -239,10 +239,8 @@ export function CreateServerDialog({
       setShowErrors(true);
       return;
     }
-    // Only what was asked for: the rest stays as the template says (a later default applies on reinstall).
-    const variables = Object.fromEntries(
-      needed.filter((v) => valueOf(v) !== '' && valueOf(v) !== initialValue(v)).map((v) => [v.key, valueOf(v)]),
-    );
+    // These fields have no manifest default. An unchecked required boolean is an explicit false.
+    const variables = Object.fromEntries(needed.map((v) => [v.key, valueOf(v)]));
     // Numbers for whoever manages the node (null: an optional port off), allocations for the others.
     const portChoice = canAddPorts
       ? {

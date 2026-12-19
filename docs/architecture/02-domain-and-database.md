@@ -117,6 +117,8 @@ There is no `Admin = true`: "administrator" is just a role.
 
 ### Quotas (1.0.24)
 
+`GET /account/quota` includes each node's platform. For each game, the catalog offers the newest compatible version per platform in the quota. A game's `platforms` lists the platforms for which that version was selected. Switching nodes clears a selection that is no longer offered.
+
 A user may have one **quota** (`user_quotas`): how many servers they may own, the memory and CPU caps of all of them added up, and the nodes they may create them on. With one, they create servers for themselves without `server.create` (`POST /account/servers`, the signed-in user only): on a node of the quota that is connected, as any offered game, with a memory cap (128 MiB or more) and a CPU cap (1–100 % of the node) that must fit in what the quota has left, and only the user-editable values of the game (its protected ones keep the template's default). Its ports are free allocations of the node, as for anyone who cannot add allocations; a node whose agent cannot enforce caps gets no server of a quota. The user's servers are counted, and the quota read again, with the user's row locked, so creations at the same moment cannot both take the last place.
 
 The server is theirs (`servers.owner_id`): on it they hold every permission a server's role may hold but `server.settings.edit` (its name, its ports and the values its template protects from its users stay whoever hosts it's), and `server.delete` (deleting it frees its place in the quota), computed by the evaluator like a role on the server, never its caps (`server.limits.edit`) nor its suspension. An administrator who changes its caps later changes what it counts. A deleted user's servers stay, nobody's.

@@ -30,8 +30,16 @@ public sealed class PanelKeyRotationTests(PulsarApiFactory factory) : IClassFixt
         await using var agent = new InProcessAgent(factory);
         var created = await NodeApi.CreateAsync(admin, "panel-key-online");
         var config = await agent.EnrollAsync(created.Enrollment.Token, created.Enrollment.PanelKeyFingerprint);
+        // Enrollment alone records the current key. Rotation must target a live connection in this test.
+        var enrolled = (await NodeApi.GetAsync(admin, config.NodeId)).Node;
+        Assert.False(enrolled.Connected);
+        Assert.Equal(PanelKeyTrust.Current, enrolled.PanelKeyTrust);
         await agent.StartAsync();
-        await InProcessAgent.EventuallyAsync(async () => (await NodeApi.GetAsync(admin, config.NodeId)).Node.PanelKeyTrust == PanelKeyTrust.Current, "connection");
+        await InProcessAgent.EventuallyAsync(async () =>
+        {
+            var node = (await NodeApi.GetAsync(admin, config.NodeId)).Node;
+            return node.Connected && node.PanelKeyTrust == PanelKeyTrust.Current;
+        }, "connection with the current key");
         var oldKey = created.Enrollment.PanelKeyFingerprint;
 
         var rotated = await PostAsync(admin, "/api/v1/panel-keys/rotate");

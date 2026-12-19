@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Reflection;
 using System.Text.Json.Nodes;
+using Pulsar.Api.Access;
 using Pulsar.Api.Servers;
 using Pulsar.Api.Tests.Infrastructure;
 using Pulsar.Application.Servers;
@@ -16,6 +17,40 @@ namespace Pulsar.Api.Tests.Servers;
 public sealed class NodePlatformTests(PulsarApiFactory factory) : IClassFixture<PulsarApiFactory>
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    [DatabaseFact]
+    public async Task AQuotaOffersOnlyTheNewestCompatibleVersionOnEachOfItsNodes()
+    {
+        var scenario = await AccessScenario.CreateAsync(factory);
+        using var admin = scenario.Admin;
+        var (node, agent) = await ConnectedAsync(admin, "quota-linux-only", "linux-x64");
+        await using var _ = agent;
+        await GameServerTests.AllocateAsync(admin, node, "0.0.0.0", "7666-7672");
+        var player = await scenario.CreateUserAsync("quota-linux");
+        using var client = await scenario.SignInAsync("quota-linux");
+        var both = await ImportAsync(admin, "1.0.0", linux: true, key: "quota-platform");
+        var windowsOnly = await ImportAsync(admin, "1.1.0", linux: false, key: "quota-platform");
+        using var set = await admin.PutAsync($"/api/v1/users/{player.Id}/quota", new SetUserQuotaRequest(2, 8192, 100, [node]));
+        await AccessScenario.EnsureSuccessAsync(set);
+        var quota = (await client.Http.GetFromJsonAsync<QuotaView>(new Uri("/api/v1/account/quota", UriKind.Relative), AccessScenario.Json, Ct))!;
+        Assert.Equal(node, Assert.Single(quota.Nodes).Id);
+        Assert.Equal("linux-x64", Assert.Single(quota.Nodes).Platform);
+        var ao = await TemplateAsync(admin, "ao2027");
+        Assert.Equal(["windows-x64"], ao.Platforms);
+        using var response = await client.PostAsync("/api/v1/account/servers", new CreateOwnedServerRequest(node, ao.Id, "Not on Linux", 2048, 50));
+        await Auth.SetupTests.AssertProblemAsync(response, HttpStatusCode.Conflict, "server.platform_unsupported");
+        Assert.DoesNotContain(quota.Games, g => g.TemplateId == ao.Id);
+        Assert.Equal(both, Assert.Single(quota.Games, g => g.Key == "quota-platform").TemplateId);
+
+        var (windows, windowsAgent) = await ConnectedAsync(admin, "quota-windows", "windows-x64");
+        await using var second = windowsAgent;
+        using var update = await admin.PutAsync($"/api/v1/users/{player.Id}/quota", new SetUserQuotaRequest(2, 8192, 100, [node, windows]));
+        await AccessScenario.EnsureSuccessAsync(update);
+        var mixed = (await client.Http.GetFromJsonAsync<QuotaView>(new Uri("/api/v1/account/quota", UriKind.Relative), AccessScenario.Json, Ct))!;
+        Assert.Equal(["linux-x64"], Assert.Single(mixed.Games, g => g.TemplateId == both).Platforms);
+        Assert.Equal(["windows-x64"], Assert.Single(mixed.Games, g => g.TemplateId == windowsOnly).Platforms);
+        Assert.Equal(["windows-x64"], Assert.Single(mixed.Games, g => g.TemplateId == ao.Id).Platforms);
+    }
 
     [DatabaseFact]
     public async Task ANodeSaysItsPlatformAndAnAgentThatSaysNoneIsAWindowsOne()
@@ -230,10 +265,10 @@ public sealed class NodePlatformTests(PulsarApiFactory factory) : IClassFixture<
     }
 
     /// <summary>A game like the test one, under a key of its own (the test game's cannot be imported).</summary>
-    private static async Task<Guid> ImportAsync(PanelClient admin, string version, bool linux)
+    private static async Task<Guid> ImportAsync(PanelClient admin, string version, bool linux, string key = "platform-check")
     {
         var manifest = JsonNode.Parse(await File.ReadAllTextAsync(Path.Combine(RepositoryRoot(), "games", "_test", "manifest.json"), Ct))!.AsObject();
-        manifest["key"] = "platform-check";
+        manifest["key"] = key;
         manifest["version"] = version;
         manifest["install"]!["steps"] = new JsonArray(new JsonObject { ["type"] = "ensureDirectory", ["path"] = "data" });
         if (!linux)

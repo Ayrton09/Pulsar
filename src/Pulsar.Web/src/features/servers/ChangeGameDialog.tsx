@@ -31,11 +31,21 @@ export function ChangeGameDialog({ details, onClose }: { details: ServerDetails;
   // offered when the newest does not.
   const nodes = useNodes();
   const platform = nodes.data?.find((node) => node.id === details.server.nodeId)?.platform;
+  const games = newestOfEachGame(
+    (templates.data ?? []).filter((option) => platform === undefined || runsOn(option, platform)),
+  );
   const [templateId, setTemplateId] = useState('');
   const [values, setValues] = useState<VariableValues>({});
   const [understood, setUnderstood] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const unreadable = useUnreadableNumbers();
+  // A late node response or a catalog refresh can remove the version the user selected.
+  if (templateId && !games.some((game) => game.id === templateId)) {
+    setTemplateId('');
+    setValues({});
+    setUnderstood(false);
+    unreadable.reset();
+  }
   const template = useTemplate(templateId || undefined);
   const gameText = useGameText(template.data?.template.key);
   const variables = useMemo(
@@ -46,7 +56,12 @@ export function ChangeGameDialog({ details, onClose }: { details: ServerDetails;
   const errors = Object.fromEntries(
     variables.map((v) => [v.key, variableError(v, valueOf(v), false, unreadable.keys.has(v.key))]),
   ) as Record<string, string | null>;
-  const valid = templateId !== '' && !!template.data && understood && Object.values(errors).every((e) => e === null);
+  const valid =
+    !nodes.isPending &&
+    templateId !== '' &&
+    template.data?.template.id === templateId &&
+    understood &&
+    Object.values(errors).every((e) => e === null);
 
   const submit = () => {
     if (!valid) {
@@ -57,9 +72,7 @@ export function ChangeGameDialog({ details, onClose }: { details: ServerDetails;
       {
         id: details.server.id,
         templateId,
-        variables: Object.fromEntries(
-          variables.filter((v) => valueOf(v) !== '' && valueOf(v) !== initialValue(v)).map((v) => [v.key, valueOf(v)]),
-        ),
+        variables: Object.fromEntries(variables.map((v) => [v.key, valueOf(v)])),
       },
       // To its console, which shows the new install as it runs.
       { onSuccess: () => void navigate(`/servers/${details.server.id}?tab=console`) },
@@ -80,13 +93,12 @@ export function ChangeGameDialog({ details, onClose }: { details: ServerDetails;
               onChange={(e) => {
                 setTemplateId(e.target.value);
                 setValues({});
+                setUnderstood(false);
                 unreadable.reset();
               }}
             >
               <option value="">{t('servers.chooseGame')}</option>
-              {newestOfEachGame(
-                (templates.data ?? []).filter((option) => platform === undefined || runsOn(option, platform)),
-              ).map((option, _, all) => (
+              {games.map((option, _, all) => (
                 <option key={option.id} value={option.id}>
                   {all.some((other) => other.id !== option.id && other.name === option.name)
                     ? t('servers.gameWithTemplateVersion', { name: option.name, version: option.version })
@@ -122,7 +134,7 @@ export function ChangeGameDialog({ details, onClose }: { details: ServerDetails;
           <Button variant="secondary" onClick={onClose}>
             {t('actions.cancel')}
           </Button>
-          <Button variant="danger" busy={change.isPending} onClick={submit}>
+          <Button variant="danger" busy={change.isPending} disabled={nodes.isPending} onClick={submit}>
             {t('servers.changeGame.action')}
           </Button>
         </div>

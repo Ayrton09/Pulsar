@@ -18271,6 +18271,10 @@
           "hasGameDatabase": {
             "type": "boolean",
             "default": false
+          },
+          "whole": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -22041,7 +22045,8 @@
           "name",
           "version",
           "minMemoryMb",
-          "variables"
+          "variables",
+          "platforms"
         ],
         "type": "object",
         "properties": {
@@ -22070,6 +22075,12 @@
             "items": {
               "$ref": "#/components/schemas/TemplateVariable"
             }
+          },
+          "platforms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         }
       },
@@ -22077,7 +22088,8 @@
         "required": [
           "id",
           "name",
-          "connected"
+          "connected",
+          "platform"
         ],
         "type": "object",
         "properties": {
@@ -22090,6 +22102,9 @@
           },
           "connected": {
             "type": "boolean"
+          },
+          "platform": {
+            "type": "string"
           }
         }
       },

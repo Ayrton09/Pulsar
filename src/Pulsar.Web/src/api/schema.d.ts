@@ -17191,6 +17191,8 @@ export interface components {
             errorCode?: null | string;
             /** @default false */
             hasGameDatabase: boolean;
+            /** @default false */
+            whole: boolean;
         };
         CatalogSettingsView: {
             curseForgeConfigured: boolean;
@@ -18085,12 +18087,14 @@ export interface components {
             /** Format: int32 */
             minMemoryMb: null | number;
             variables: components["schemas"]["TemplateVariable"][];
+            platforms: string[];
         };
         QuotaNodeView: {
             /** Format: uuid */
             id: string;
             name: string;
             connected: boolean;
+            platform: string;
         };
         QuotaUsage: {
             /** Format: int32 */

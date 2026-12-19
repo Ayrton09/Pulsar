@@ -171,6 +171,25 @@ describe('server status', () => {
 });
 
 describe('servers page', () => {
+  it('filters all versions of the same game together', async () => {
+    const old = { ...running, templateId: '0192f1a0-0000-7000-8000-0000000000f2' };
+    fakeApi({
+      'GET /api/v1/auth/session': session(viewer),
+      'GET /api/v1/servers': () => json([old, installedOffline]),
+    });
+    const router = renderAt(`/servers?game=${old.templateId}`);
+    const user = userEvent.setup();
+    const list = await screen.findByRole('list', { name: 'Servers' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    const filter = screen.getByRole('combobox', { name: 'Game' });
+    const option = within(filter).getByRole('option', { name: old.templateName });
+    expect(filter).toHaveValue(old.templateKey);
+    await user.selectOptions(filter, '');
+    await user.selectOptions(filter, option);
+    expect(new URLSearchParams(router.state.location.search).get('game')).toBe(old.templateKey);
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+  });
+
   it('lists servers with their state, the reason and their node', async () => {
     fakeApi({
       'GET /api/v1/auth/session': session(operator),
@@ -459,6 +478,7 @@ describe('server cards', () => {
       nodeId: 'other-node',
       nodeName: 'Other node',
       templateId: 'another-game',
+      templateKey: 'another-game',
       templateName: 'Another game',
       name: 'All Stars',
       gameUpdateAvailable: true,
@@ -817,6 +837,58 @@ describe('actions on several servers', () => {
 });
 
 describe('server page', () => {
+  it('clears a game and its confirmation if the node turns out to be incompatible', async () => {
+    const win = {
+      id: '0192f1a0-0000-7000-8000-0000000000f1',
+      key: 'empyrion',
+      name: 'Empyrion',
+      version: '1.0.0',
+      platforms: ['windows-x64'],
+      source: 'bundled',
+      isTestGame: false,
+    };
+    const linux = {
+      ...win,
+      id: '0192f1a0-0000-7000-8000-0000000000f2',
+      key: 'openttd',
+      name: 'OpenTTD',
+      platforms: ['linux-x64'],
+    };
+    let resolveNodes!: (r: Response) => void;
+    const pending = new Promise<Response>((resolve) => {
+      resolveNodes = resolve;
+    });
+    const posted = vi.fn(() => problem(409, 'server.platform_unsupported'));
+    fakeApi({
+      'GET /api/v1/auth/session': session(operator),
+      [`GET /api/v1/servers/${installedOffline.id}`]: () => json(details(installedOffline)),
+      'GET /api/v1/nodes': () => pending,
+      'GET /api/v1/templates': () => json([win, linux]),
+      [`GET /api/v1/templates/${win.id}`]: () => json({ template: win, variables: [], ports: [] }),
+      [`POST /api/v1/servers/${installedOffline.id}/game`]: posted,
+    });
+    renderAt(`/servers/${installedOffline.id}`);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Change game' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Change game' }));
+    await user.selectOptions(
+      await dialog.findByLabelText('Game'),
+      await dialog.findByRole('option', { name: 'Empyrion' }),
+    );
+    const confirm = dialog.getByLabelText(/I understand that the server's files are deleted/);
+    await user.click(confirm);
+    expect(dialog.getByRole('button', { name: 'Delete its files and change game' })).toBeDisabled();
+    resolveNodes(
+      json([{ id: installedOffline.nodeId, name: 'Linux', platform: 'linux-x64', connected: true, status: 'active' }]),
+    );
+    await waitFor(() => expect(dialog.queryByRole('option', { name: 'Empyrion' })).not.toBeInTheDocument());
+    expect(dialog.getByLabelText('Game')).toHaveValue('');
+    expect(confirm).not.toBeChecked();
+    await user.click(dialog.getByLabelText(/I understand that the server's files are deleted/));
+    await user.click(dialog.getByRole('button', { name: 'Delete its files and change game' }));
+    expect(posted).not.toHaveBeenCalled();
+  });
+
   it('renames the panel label of a running server without a power action', async () => {
     let server = { ...running };
     let body: unknown;
@@ -934,6 +1006,15 @@ describe('server page', () => {
               options: [{ value: 'accepted', label: 'I accept it' }],
             },
             {
+              key: 'allowPvp',
+              label: 'PvP',
+              type: 'boolean',
+              required: true,
+              default: null,
+              secret: false,
+              options: [],
+            },
+            {
               key: 'serverName',
               label: 'Server name',
               type: 'string',
@@ -970,7 +1051,9 @@ describe('server page', () => {
 
     await user.click(within(dialog).getByLabelText(/I understand that the server's files are deleted/));
     await user.click(within(dialog).getByRole('button', { name: 'Delete its files and change game' }));
-    await waitFor(() => expect(body).toEqual({ templateId: scpsl.id, variables: { eula: 'accepted' } }));
+    await waitFor(() =>
+      expect(body).toEqual({ templateId: scpsl.id, variables: { eula: 'accepted', allowPvp: 'false' } }),
+    );
   });
 
   it('offers only games for its node’s platform when changing game, with an older version when the newest does not run there', async () => {

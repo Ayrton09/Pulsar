@@ -196,7 +196,7 @@ The design and its decisions are in [docs/architecture](docs/architecture/README
 
 ## Building from source
 
-Requirements: .NET SDK 10.0.400+ and Node.js 22+.
+Building requires .NET SDK 10.0.405 or a later 10.0.4xx patch and Node.js 22+.
 
 ```bash
 dotnet build

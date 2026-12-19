@@ -35,7 +35,7 @@ export function ServersPage() {
   const state = params.get('state');
   const filter: Filter = filters.includes(state as Filter) ? (state as Filter) : 'all';
   const node = params.get('node') ?? '';
-  const game = params.get('game') ?? '';
+  const gameFilter = params.get('game') ?? '';
   const status = params.get('status') ?? '';
   const sort = params.get('sort') ?? 'name';
   const changeFilter = (key: string, value: string) =>
@@ -86,7 +86,9 @@ export function ServersPage() {
   const words = search.trim().toLocaleLowerCase();
   // Options come only from the authorized inventory returned by the API.
   const nodes = [...new Map(all.map((s) => [s.nodeId, s.nodeName])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
-  const games = [...new Map(all.map((s) => [s.templateId, s.templateName])).entries()].sort((a, b) =>
+  // Older bookmarks used the id of one version of the game.
+  const game = all.find((s) => s.templateId === gameFilter)?.templateKey ?? gameFilter;
+  const games = [...new Map(all.map((s) => [s.templateKey, s.templateName])).entries()].sort((a, b) =>
     a[1].localeCompare(b[1]),
   );
   const shown = all
@@ -94,7 +96,7 @@ export function ServersPage() {
       (server) =>
         (filter === 'all' || (filter === 'online') === alive(server)) &&
         (!node || server.nodeId === node) &&
-        (!game || server.templateId === game) &&
+        (!game || server.templateKey === game) &&
         (status !== 'suspended' || !!server.suspension) &&
         (status !== 'active' || !server.suspension) &&
         (status !== 'update' || server.gameUpdateAvailable) &&

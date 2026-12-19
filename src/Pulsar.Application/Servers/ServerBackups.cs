@@ -47,7 +47,8 @@ public sealed record BackupView(
     string? SnapshotError,
     GameSaveResult? GameSave,
     string? ErrorCode = null,
-    bool HasGameDatabase = false);
+    bool HasGameDatabase = false,
+    bool Whole = false);
 
 /// <summary>A storage a server can copy its backups to (its name only: the rest is the panel's settings).</summary>
 public sealed record BackupStorageOption(Guid Id, string Name);
@@ -829,7 +830,8 @@ public sealed partial class ServerBackups(
 
     internal static BackupView View(Backup b) => new(b.Id.Value, b.Name, b.Status, b.SizeBytes, b.FileCount, b.SkippedFiles,
         b.Sha256 is { } hash ? Convert.ToHexStringLower(hash) : null, b.IsLocked, b.CreatedVia, b.CreatedAt, b.CompletedAt, b.Duration?.TotalSeconds,
-        b.ErrorMessage, b.OperationId?.Value, b.RemoteStatus, b.RemoteError, b.CopyMode, b.SnapshotError, b.GameSave, HasGameDatabase: b.HasGameDatabase);
+        b.ErrorMessage, b.OperationId?.Value, b.RemoteStatus, b.RemoteError, b.CopyMode, b.SnapshotError, b.GameSave, HasGameDatabase: b.HasGameDatabase,
+        Whole: b.IsWhole);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Retention on server {ServerId} stopped at backup {BackupId}; it continues after the next backup")]
     private partial void LogPruneStopped(ServerId serverId, BackupId backupId);

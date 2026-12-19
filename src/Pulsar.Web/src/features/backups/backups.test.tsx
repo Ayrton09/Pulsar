@@ -86,6 +86,7 @@ function backup(changes: Partial<Schemas['BackupView']>): Schemas['BackupView'] 
     snapshotError: null,
     gameSave: null,
     hasGameDatabase: false,
+    whole: false,
     ...changes,
   };
 }
@@ -156,6 +157,48 @@ afterEach(() => {
 });
 
 describe('backups tab', () => {
+  it('keeps the last confirmed save out of the retention preview and the estimated space', async () => {
+    const items = [
+      backup({ id: 'a', name: 'Latest', createdAt: '2026-10-03T11:00:00Z', gameSave: 'unconfirmed' }),
+      backup({ id: 'b', name: 'Last good', createdAt: '2026-10-03T10:00:00Z', gameSave: 'confirmed' }),
+      backup({ id: 'c', name: 'Old', createdAt: '2026-10-03T09:00:00Z', gameSave: 'confirmed' }),
+    ];
+    fakeApi({
+      'GET /api/v1/auth/session': session(manager),
+      [`GET /api/v1/servers/${serverId}`]: () => json(details()),
+      [`GET /api/v1/servers/${serverId}/backups`]: () => json({ ...list, backups: items }),
+    });
+    renderAt(`/servers/${serverId}?tab=backups`);
+    await userEvent.type(await screen.findByLabelText('Backups to keep'), '1');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Retention' });
+    const candidates = within(dialog).getByRole('list');
+    expect(candidates).toHaveTextContent('Old');
+    expect(candidates).not.toHaveTextContent('Last good');
+    expect(within(dialog).getByRole('status')).toHaveTextContent('Eligible backups: 1 · Estimated space: 3 MB');
+  });
+
+  it('counts an unlocked whole copy separately and keeps the latest regular backup without a save warning', async () => {
+    const items = [
+      backup({ id: 'copy', name: 'Transfer', whole: true, createdAt: '2026-10-03T12:00:00Z' }),
+      backup({ id: 'a', name: 'Latest', createdAt: '2026-10-03T11:00:00Z', gameSave: 'unconfirmed' }),
+      backup({ id: 'b', name: 'Offline', createdAt: '2026-10-03T10:00:00Z', gameSave: null }),
+      backup({ id: 'c', name: 'Old', createdAt: '2026-10-03T09:00:00Z', gameSave: 'confirmed' }),
+    ];
+    fakeApi({
+      'GET /api/v1/auth/session': session(manager),
+      [`GET /api/v1/servers/${serverId}`]: () => json(details()),
+      [`GET /api/v1/servers/${serverId}/backups`]: () => json({ ...list, backups: items }),
+    });
+    renderAt(`/servers/${serverId}?tab=backups`);
+    await userEvent.type(await screen.findByLabelText('Backups to keep'), '1');
+    await userEvent.click(screen.getByRole('button', { name: 'Save' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Retention' }));
+    expect(dialog.getByRole('list')).toHaveTextContent('Transfer');
+    expect(dialog.getByRole('list')).toHaveTextContent('Old');
+    expect(dialog.getByRole('status')).toHaveTextContent('Eligible backups: 2 · Estimated space: 6 MB');
+  });
+
   it('lists backups with what they hold and how they ended', async () => {
     fakeApi({
       'GET /api/v1/auth/session': session(manager),

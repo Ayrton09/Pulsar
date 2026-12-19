@@ -36,7 +36,7 @@ Keep commits focused: one coherent change per commit, no unrelated features bund
 
 Requirements:
 
-- .NET SDK 10.0.400 or newer (see `global.json`)
+- .NET SDK 10.0.405 or a later 10.0.4xx patch (runtime 10.0.16 or later in .NET 10). The SDK can also be unpacked in `artifacts/dotnet` for a local build (see `global.json`).
 - Node.js 22 or newer
 - Windows 10 1809+ / Windows 11 / Windows Server 2019+ to work on the agent's Windows code
 

@@ -14,10 +14,11 @@ public sealed record QuotaView(int MaxServers, int MaxMemoryMb, int MaxCpuPercen
 public sealed record QuotaUsage(int Servers, int MemoryMb, int CpuPercent);
 
 /// <summary>A node of the quota: its name and whether it is there to create a server on now.</summary>
-public sealed record QuotaNodeView(Guid Id, string Name, bool Connected);
+public sealed record QuotaNodeView(Guid Id, string Name, bool Connected, string Platform);
 
-/// <summary>A game the quota's servers may be: its newest template, and the values a server of it cannot go without.</summary>
-public sealed record QuotaGameView(Guid TemplateId, string Key, string Name, string Version, int? MinMemoryMb, IReadOnlyList<TemplateVariable> Variables);
+/// <summary>The newest template for a game on the listed quota platforms, with the values it requires.</summary>
+public sealed record QuotaGameView(Guid TemplateId, string Key, string Name, string Version, int? MinMemoryMb,
+    IReadOnlyList<TemplateVariable> Variables, IReadOnlyList<string> Platforms);
 
 /// <summary>A server a user asks for within their quota.</summary>
 public sealed record OwnedServerRequest(Guid NodeId, Guid TemplateId, string Name, int MemoryMb, int CpuPercent,
@@ -41,24 +42,29 @@ public sealed class ServerQuotas(IPulsarDbContext db, TemplateCatalog templates,
 
         var nodeIds = quota.NodeIds.ToList();
         var nodes = await db.Nodes.AsNoTracking().Where(n => nodeIds.Contains(n.Id)).OrderBy(n => n.Name)
-            .Select(n => new { n.Id, n.Name }).ToListAsync(cancellationToken);
-        var games = (await templates.ListAsync(cancellationToken))
-            .GroupBy(t => t.Key)
-            .Select(g => g.Aggregate((a, b) => GameTemplate.CompareVersions(a.Version, b.Version) >= 0 ? a : b))
-            .OrderBy(t => t.Name, StringComparer.CurrentCultureIgnoreCase)
-            .ToList();
+            .Select(n => new { n.Id, n.Name, n.Platform }).ToListAsync(cancellationToken);
+        // A newer version can drop a platform. Keep the newest compatible version for each platform in the quota.
+        var catalog = await templates.ListAsync(cancellationToken);
+        var games = nodes.Select(n => n.Platform).Distinct(StringComparer.Ordinal)
+            .SelectMany(platform => catalog.Where(t => t.Platforms.Contains(platform))
+                .GroupBy(t => t.Key)
+                .Select(g => (Platform: platform, Game: g.Aggregate((a, b) => GameTemplate.CompareVersions(a.Version, b.Version) >= 0 ? a : b))))
+            .GroupBy(entry => entry.Game.Id)
+            .OrderBy(group => group.First().Game.Name, StringComparer.CurrentCultureIgnoreCase);
         var offered = new List<QuotaGameView>();
-        foreach (var game in games)
+        foreach (var group in games)
         {
+            var game = group.First().Game;
             if (await templates.GetAsync(game.Id, cancellationToken) is { IsSuccess: true } details)
             {
                 offered.Add(new QuotaGameView(game.Id, game.Key, game.Name, game.Version, details.Value.MinMemoryMb,
-                    [.. details.Value.Variables.Where(v => v is { Required: true, Default: null, UserEditable: true })]));
+                    [.. details.Value.Variables.Where(v => v is { Required: true, Default: null, UserEditable: true })],
+                    [.. group.Select(entry => entry.Platform)]));
             }
         }
 
         return new QuotaView(quota.MaxServers, quota.MaxMemoryMb, quota.MaxCpuPercent, await UsageAsync(user, cancellationToken),
-            [.. nodes.Select(n => new QuotaNodeView(n.Id.Value, n.Name, Connected(n.Id)))], offered);
+            [.. nodes.Select(n => new QuotaNodeView(n.Id.Value, n.Name, Connected(n.Id), n.Platform))], offered);
     }
 
     /// <summary>

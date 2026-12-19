@@ -7,6 +7,7 @@ import { Alert } from '../../components/ui/Display';
 import { Field, Input, Select } from '../../components/ui/Form';
 import { errorMessage } from '../../lib/errors';
 import { VariableFields } from '../servers/VariableFields';
+import { runsOn } from '../servers/templateVersions';
 import { initialValue, useUnreadableNumbers, variableError } from '../servers/variables';
 import { useCreateOwnedServer, type QuotaView } from './api';
 import { own } from '../../lib/own';
@@ -54,7 +55,14 @@ export function OwnedServerDialog({ quota, onClose }: { quota: QuotaView; onClos
   const [values, setValues] = useState<Record<string, string>>({});
   const [showErrors, setShowErrors] = useState(false);
   const unreadable = useUnreadableNumbers();
-  const game = quota.games.find((g) => g.templateId === templateId);
+  const node = nodes.find((n) => n.id === nodeId);
+  const games = node ? quota.games.filter((g) => runsOn(g, node.platform)) : [];
+  const game = games.find((g) => g.templateId === templateId);
+  if (templateId && !game) {
+    setTemplateId('');
+    setValues({});
+    unreadable.reset();
+  }
   const needed = game?.variables ?? [];
   const valueOf = (key: string) => {
     const variable = needed.find((v) => v.key === key);
@@ -65,7 +73,7 @@ export function OwnedServerDialog({ quota, onClose }: { quota: QuotaView; onClos
   const memoryNumber = Number(memory);
   const cpuNumber = Number(cpu);
   const errors = {
-    node: nodes.some((n) => n.id === nodeId) ? null : 'validation.required',
+    node: node ? null : 'validation.required',
     game: game ? null : 'validation.required',
     name: name.trim() === '' ? 'validation.required' : null,
     memory:
@@ -131,7 +139,7 @@ export function OwnedServerDialog({ quota, onClose }: { quota: QuotaView; onClos
               }}
             >
               <option value="">{t('quotas.chooseGame')}</option>
-              {quota.games.map((g) => (
+              {games.map((g) => (
                 <option key={g.templateId} value={g.templateId}>
                   {g.name}
                 </option>

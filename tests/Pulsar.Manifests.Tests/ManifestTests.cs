@@ -18,6 +18,21 @@ public sealed class ManifestTests
     }
 
     [Fact]
+    public void ARequiredBooleanWithNoDefaultAcceptsFalseButCannotBeOmitted()
+    {
+        var manifest = Parse(Manifest(m => m["variables"]!.AsArray().Add(new JsonObject
+        {
+            ["key"] = "allowPvp",
+            ["label"] = "PvP",
+            ["type"] = "boolean",
+            ["required"] = true
+        })));
+        Assert.Throws<LaunchPlanException>(() => VariableValues.Resolve(manifest, new Dictionary<string, string?>()));
+        var values = VariableValues.Resolve(manifest, new Dictionary<string, string?> { ["allowPvp"] = "false" });
+        Assert.Equal("false", values["allowPvp"]);
+    }
+
+    [Fact]
     public void TheTestManifestRendersWithItsDefaults()
     {
         var manifest = TestManifest();

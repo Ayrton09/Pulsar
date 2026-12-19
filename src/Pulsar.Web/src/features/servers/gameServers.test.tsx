@@ -214,6 +214,43 @@ afterEach(() => {
 });
 
 describe('creating a game server', () => {
+  it('sends an unchecked required boolean without a default as false', async () => {
+    let body: unknown;
+    fakeApi({
+      'GET /api/v1/auth/session': session(operator),
+      'GET /api/v1/servers': () => json([]),
+      'GET /api/v1/nodes': () =>
+        json([{ id: nodeId, name: 'Buenos Aires 1', connected: true, status: 'active', platform: 'windows-x64' }]),
+      'GET /api/v1/templates': () => json([template]),
+      [`GET /api/v1/templates/${templateId}`]: () =>
+        json({
+          ...templateDetails,
+          variables: [variable({ key: 'allowPvp', label: 'PvP', type: 'boolean', required: true })],
+        }),
+      [`GET /api/v1/nodes/${nodeId}/allocations`]: () => json(allocations),
+      'POST /api/v1/servers': async (req) => {
+        body = await req.json();
+        return json(details({ ...summary, installState: 'installing' }), 201);
+      },
+      [`GET /api/v1/servers/${serverId}`]: () => json(details()),
+    });
+    renderAt('/servers');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Create server' }));
+    await user.type(screen.getByLabelText('Name'), 'Retakes');
+    await user.selectOptions(screen.getByLabelText('Node'), 'Buenos Aires 1');
+    await user.selectOptions(screen.getByLabelText('Game'), 'Counter-Strike: Source');
+    await user.click(await screen.findByRole('button', { name: 'Next' }));
+    const pvp = await screen.findByRole('checkbox', { name: /PvP/ });
+    await user.click(pvp);
+    await user.click(pvp);
+    expect(pvp).not.toBeChecked();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(await screen.findByRole('button', { name: 'Create' }));
+    expect(await screen.findByRole('heading', { name: 'Retakes' })).toBeInTheDocument();
+    expect(body).toMatchObject({ variables: { allowPvp: 'false' } });
+  });
+
   it('offers a Linux node only the games that run there, and a Windows game only the nodes it runs on', async () => {
     const linuxNode = '0192f1a0-0000-7000-8000-0000000000a7';
     const linuxGame: Schemas['TemplateView'] = {
