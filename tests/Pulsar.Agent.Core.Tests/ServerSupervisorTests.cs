@@ -10,11 +10,27 @@ namespace Pulsar.Agent.Core.Tests;
 /// <summary>The server state machine (docs/architecture/05) against a fake process and a fake clock.</summary>
 public sealed class ServerSupervisorTests : IAsyncDisposable
 {
-    private readonly FakeTimeProvider _clock = new(DateTimeOffset.UtcNow);
+    private readonly SupervisorClock _clock = new();
     private readonly FakeProcessManager _processes = new();
     private readonly RecordingEvents _events = new();
     private ServerSupervisor? _supervisor;
     private ServerDefinition? _definition;
+
+    private sealed class SupervisorClock() : FakeTimeProvider(DateTimeOffset.UtcNow)
+    {
+        public TaskCompletionSource ReadyPause { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
+        public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period)
+        {
+            var timer = base.CreateTimer(callback, state, dueTime, period);
+            if (dueTime == TimeSpan.FromMilliseconds(100) && period == Timeout.InfiniteTimeSpan)
+            {
+                ReadyPause.TrySetResult();
+            }
+
+            return timer;
+        }
+    }
 
     public async ValueTask DisposeAsync()
     {
@@ -157,7 +173,11 @@ public sealed class ServerSupervisorTests : IAsyncDisposable
         await LogTailTests.Eventually(() => process.Input.Count == 1, () => string.Join(", ", process.Input));
         Assert.Equal(["gamerule keep_inventory true\r\n"], process.Input);
 
-        _clock.Advance(TimeSpan.FromMilliseconds(100)); // the next one only after a pause
+        // The process receives the input before the supervisor schedules the inter-command pause.
+        await _clock.ReadyPause.Task.WaitAsync(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
+        _clock.Advance(TimeSpan.FromMilliseconds(99));
+        Assert.Single(process.Input);
+        _clock.Advance(TimeSpan.FromMilliseconds(1));
         await LogTailTests.Eventually(() => process.Input.Count == 2, () => string.Join(", ", process.Input));
         Assert.Equal(["gamerule keep_inventory true\r\n", "gamerule spawn_radius 5\r\n"], process.Input);
     }
