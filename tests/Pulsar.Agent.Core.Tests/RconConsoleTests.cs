@@ -399,16 +399,16 @@ public sealed class LogTailTests : IDisposable
             }
         }, TestContext.Current.CancellationToken);
 
-        await Task.Delay(100, TestContext.Current.CancellationToken);
+        await Eventually(() => Read(text) == "price ", () => Read(text));
         await game.WriteAsync(euro[1..].Concat("\nready\n"u8.ToArray()).ToArray(), TestContext.Current.CancellationToken);
         await game.FlushAsync(TestContext.Current.CancellationToken);
-        await Eventually(() => text.ToString() == "price €\nready\n", () => text.ToString());
+        await Eventually(() => Read(text) == "price €\nready\n", () => Read(text));
 
         // Truncated (a game that starts its log again): read from the start.
         game.SetLength(0);
         await game.WriteAsync("again\n"u8.ToArray(), TestContext.Current.CancellationToken);
         await game.FlushAsync(TestContext.Current.CancellationToken);
-        await Eventually(() => text.ToString().EndsWith("again\n", StringComparison.Ordinal), () => text.ToString());
+        await Eventually(() => Read(text).EndsWith("again\n", StringComparison.Ordinal), () => Read(text));
 
         await cancel.CancelAsync();
         await reading;
