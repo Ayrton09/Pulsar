@@ -33,6 +33,7 @@ public sealed class AgentUpdaterTests : IDisposable
 
         Assert.Equal(AckStatus.Accepted, ack.Status);
         Assert.Equal(UpdateStatuses.Installing, (await _ended.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken)).Status);
+        await _platform.InstallerStarted.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         var (script, folder) = Assert.Single(_platform.Started);
         Assert.Equal(Path.Combine(folder, "Install-Pulsar.ps1"), script);
         Assert.StartsWith(Path.Combine(_root, "Updates") + Path.DirectorySeparatorChar, folder, StringComparison.OrdinalIgnoreCase);
@@ -57,6 +58,7 @@ public sealed class AgentUpdaterTests : IDisposable
         Assert.Equal(AckStatus.Accepted, updater.Start(Guid.NewGuid(), new UpdatePulsarCommand(Version, release.ManifestSha256)).Status);
 
         Assert.Equal(UpdateStatuses.Installing, (await _ended.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken)).Status);
+        await _platform.InstallerStarted.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         var (script, folder) = Assert.Single(_platform.Started);
         Assert.Equal(Path.Combine(folder, "install-pulsar-agent.sh"), script);
         Assert.True(File.Exists(Path.Combine(folder, "agent", "PulsarAgent")));
@@ -188,6 +190,7 @@ public sealed class AgentUpdaterTests : IDisposable
         Assert.Equal(AckStatus.Accepted, updater.Start(Guid.NewGuid(), new UpdatePulsarCommand(Version, release.ManifestSha256, attempt)).Status);
 
         await _ended.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
+        await _platform.InstallerStarted.Task.WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
         Assert.Equal([attempt], _platform.Attempts);
         Assert.All(_reports, r => Assert.Equal(attempt, r.Attempt));
     }
@@ -518,6 +521,9 @@ public sealed class AgentUpdaterTests : IDisposable
 
         public List<Guid?> Attempts { get; } = [];
 
+        // The agent reports Installing before it calls the platform. Observe the call itself before reading either list.
+        public TaskCompletionSource InstallerStarted { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
+
         /// <summary>The installer's exit code when it ends while the agent runs; null: it stops the agent (never ends here).</summary>
         public int? ExitCode { get; set; }
 
@@ -539,6 +545,7 @@ public sealed class AgentUpdaterTests : IDisposable
         {
             Started.Add((script, workingDirectory));
             Attempts.Add(attempt);
+            InstallerStarted.TrySetResult();
             Writes?.Invoke(attempt);
             return ExitCode is { } code ? Task.FromResult(code) : new TaskCompletionSource<int>().Task;
         }
