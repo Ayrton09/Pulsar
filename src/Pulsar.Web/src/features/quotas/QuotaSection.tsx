@@ -46,7 +46,9 @@ function QuotaForm({ userId, quota }: { userId: string; quota: UserQuota | null 
   const offered =
     nodes.data?.filter((node) => canOnNode(me, node.id, Permission.ServerCreate) || nodeIds.has(node.id)) ?? [];
   const [maxServers, maxMemoryMb, maxCpuPercent] = [Number(servers), Number(memory), Number(cpu)];
-  const invalid = [maxServers, maxMemoryMb, maxCpuPercent].some((n) => !Number.isInteger(n) || n < 0);
+  const invalid =
+    [servers, memory, cpu].some((field) => field.trim() === '') ||
+    [maxServers, maxMemoryMb, maxCpuPercent].some((n) => !Number.isInteger(n) || n < 0);
 
   const toggle = (id: string) =>
     setNodeIds((current) => {
@@ -57,6 +59,7 @@ function QuotaForm({ userId, quota }: { userId: string; quota: UserQuota | null 
       return next;
     });
   const save = () => {
+    if (invalid) return;
     setSaved(false);
     set.mutate(
       {
@@ -93,6 +96,7 @@ function QuotaForm({ userId, quota }: { userId: string; quota: UserQuota | null 
           {(ids) => <Input {...ids} type="number" min={0} value={cpu} onChange={(e) => setCpu(e.target.value)} />}
         </Field>
       </div>
+      {invalid && <Alert>{t('errors.quota.invalid')}</Alert>}
       <fieldset className="space-y-2">
         <legend className="text-sm font-medium">{t('quotas.nodes')}</legend>
         {offered.length === 0 && <p className="text-sm text-muted">{t('quotas.noNodesToGive')}</p>}

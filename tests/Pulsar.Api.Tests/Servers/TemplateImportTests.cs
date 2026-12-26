@@ -189,6 +189,13 @@ public sealed class TemplateImportTests(PulsarApiFactory factory) : IClassFixtur
             Assert.True(response.StatusCode == HttpStatusCode.Conflict, $"{path}: {(int)response.StatusCode} {body}");
             Assert.Contains("server.template_invalid", body, StringComparison.Ordinal);
         }
+
+        await using var agent = await TemplateUpdateTests.ConnectedAgentAsync(factory, admin, "other-games");
+        var other = await ServerApi.CreateAsync(admin, agent.Config!.NodeId, "Unaffected");
+        var choices = (await admin.Http.GetFromJsonAsync<GameOption[]>(new Uri($"/api/v1/servers/{other.Server.Id}/game-options", UriKind.Relative),
+            AccessScenario.Json, Ct))!;
+        Assert.Contains(choices, g => g.Key == "css");
+        Assert.DoesNotContain(choices, g => g.Id == template);
     }
 
     [DatabaseFact]

@@ -351,6 +351,69 @@ describe('schedules tab', () => {
     expect(within(dialog).getAllByText('Done')).toHaveLength(1);
   });
 
+  it('does not carry an update condition or generated name into a restart preset', async () => {
+    const saved: unknown[] = [];
+    fakeApi({
+      'GET /api/v1/auth/session': session(operator),
+      [`GET /api/v1/servers/${serverId}`]: () => json(details),
+      [`GET ${schedulesPath}`]: () => json({ tasks: [], abilities }),
+      [`GET ${schedulesPath}/preview`]: () => json(preview),
+      [`POST ${schedulesPath}`]: async (request) => {
+        saved.push(await request.json());
+        return json(task(), 201);
+      },
+    });
+    renderAt(`/servers/${serverId}?tab=schedules`);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'New task' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'New scheduled task' }));
+    await user.selectOptions(dialog.getByLabelText('Action'), 'sequence');
+    const select = dialog.getByLabelText('Start from a preset');
+    await user.selectOptions(select, 'update');
+    await user.selectOptions(select, 'restart');
+    expect(dialog.getByLabelText('Name')).toHaveValue('Restart with warnings');
+    expect(dialog.getByLabelText('Only when a game update is available')).not.toBeChecked();
+    expect(dialog.getByLabelText('Step 7')).toHaveValue('restart');
+    await user.click(dialog.getByRole('button', { name: 'Save' }));
+    await vi.waitFor(() => expect(saved).toHaveLength(1));
+    expect(saved[0]).toMatchObject({
+      action: 'sequence',
+      onlyIfUpdateAvailable: false,
+      onlyIfRunning: true,
+      name: 'Restart with warnings',
+      steps: expect.arrayContaining([expect.objectContaining({ kind: 'restart' })]),
+    });
+  });
+
+  it('retains custom names and explicitly chosen conditions across presets', async () => {
+    fakeApi({
+      'GET /api/v1/auth/session': session(operator),
+      [`GET /api/v1/servers/${serverId}`]: () => json(details),
+      [`GET ${schedulesPath}`]: () => json({ tasks: [], abilities }),
+      [`GET ${schedulesPath}/preview`]: () => json(preview),
+    });
+    renderAt(`/servers/${serverId}?tab=schedules`);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'New task' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'New scheduled task' }));
+    await user.type(dialog.getByLabelText('Name'), 'Weekly maintenance');
+    await user.selectOptions(dialog.getByLabelText('Action'), 'sequence');
+    const select = dialog.getByLabelText('Start from a preset');
+    await user.selectOptions(select, 'restart');
+    await user.selectOptions(select, 'update');
+    const running = dialog.getByLabelText('Only while the server is running');
+    const update = dialog.getByLabelText('Only when a game update is available');
+    expect(running).not.toBeChecked();
+    expect(update).toBeChecked();
+    await user.click(update);
+    await user.click(running);
+    await user.selectOptions(select, 'restart');
+    await user.selectOptions(select, 'update');
+    expect(dialog.getByLabelText('Name')).toHaveValue('Weekly maintenance');
+    expect(running).toBeChecked();
+    expect(update).not.toBeChecked();
+  });
+
   it('builds a task of several steps from a preset and sends its steps in order', async () => {
     const saved: unknown[] = [];
     fakeApi({

@@ -6,10 +6,8 @@ import { Dialog } from '../../components/ui/Dialog';
 import { Alert } from '../../components/ui/Display';
 import { Checkbox, Field, Select } from '../../components/ui/Form';
 import { errorMessage } from '../../lib/errors';
-import { useChangeGame, useTemplate, useTemplates, type ServerDetails, type TemplateVariable } from './api';
+import { useChangeGame, useGameOptions, type ServerDetails, type TemplateVariable } from './api';
 import { useGameText } from './gameText';
-import { newestOfEachGame, runsOn } from './templateVersions';
-import { useNodes } from '../nodes/api';
 import { VariableFields } from './VariableFields';
 import { initialValue, useUnreadableNumbers, variableError, type VariableValues } from './variables';
 import { own } from '../../lib/own';
@@ -26,42 +24,32 @@ export function ChangeGameDialog({ details, onClose }: { details: ServerDetails;
   const { t } = useTranslation();
   const navigate = useNavigate();
   const change = useChangeGame();
-  const templates = useTemplates();
-  // Only games for its node's platform (1.2.0): the panel refuses the others, and an older version that runs there is
-  // offered when the newest does not.
-  const nodes = useNodes();
-  const platform = nodes.data?.find((node) => node.id === details.server.nodeId)?.platform;
-  const games = newestOfEachGame(
-    (templates.data ?? []).filter((option) => platform === undefined || runsOn(option, platform)),
-  );
+  const options = useGameOptions(details.server.id);
+  const games = options.isSuccess ? options.data : [];
+  const unavailable = !options.isSuccess || options.isFetching || games.length === 0;
   const [templateId, setTemplateId] = useState('');
   const [values, setValues] = useState<VariableValues>({});
   const [understood, setUnderstood] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const unreadable = useUnreadableNumbers();
-  // A late node response or a catalog refresh can remove the version the user selected.
-  if (templateId && !games.some((game) => game.id === templateId)) {
+  // An agent or catalog refresh can invalidate a previously confirmed selection.
+  const template = games.find((game) => game.id === templateId);
+  if (templateId && !template) {
     setTemplateId('');
     setValues({});
     setUnderstood(false);
     unreadable.reset();
   }
-  const template = useTemplate(templateId || undefined);
-  const gameText = useGameText(template.data?.template.key);
+  const gameText = useGameText(template?.key);
   const variables = useMemo(
-    () => (template.data ? gameText.variables(template.data.variables).filter(needed) : []),
-    [template.data, gameText],
+    () => (template ? gameText.variables(template.variables).filter(needed) : []),
+    [template, gameText],
   );
   const valueOf = (variable: TemplateVariable) => own(values, variable.key) ?? initialValue(variable);
   const errors = Object.fromEntries(
     variables.map((v) => [v.key, variableError(v, valueOf(v), false, unreadable.keys.has(v.key))]),
   ) as Record<string, string | null>;
-  const valid =
-    !nodes.isPending &&
-    templateId !== '' &&
-    template.data?.template.id === templateId &&
-    understood &&
-    Object.values(errors).every((e) => e === null);
+  const valid = !unavailable && !!template && understood && Object.values(errors).every((e) => e === null);
 
   const submit = () => {
     if (!valid) {
@@ -84,11 +72,21 @@ export function ChangeGameDialog({ details, onClose }: { details: ServerDetails;
       <div className="space-y-4">
         <Alert>{t('servers.changeGame.warning', { name: details.server.name })}</Alert>
         {change.isError && <Alert>{errorMessage(t, change.error)}</Alert>}
-        {templates.isError && <Alert>{errorMessage(t, templates.error)}</Alert>}
+        {options.isPending && <Spinner label={t('common.loading')} />}
+        {options.isError && (
+          <Alert>
+            {errorMessage(t, options.error)}
+            <Button variant="secondary" size="sm" busy={options.isFetching} onClick={() => void options.refetch()}>
+              {t('actions.retry')}
+            </Button>
+          </Alert>
+        )}
+        {options.isSuccess && games.length === 0 && <Alert>{t('servers.noCompatibleGames')}</Alert>}
         <Field label={t('servers.game')} error={showErrors && templateId === '' ? t('validation.required') : undefined}>
           {(ids) => (
             <Select
               {...ids}
+              disabled={unavailable}
               value={templateId}
               onChange={(e) => {
                 setTemplateId(e.target.value);
@@ -108,8 +106,6 @@ export function ChangeGameDialog({ details, onClose }: { details: ServerDetails;
             </Select>
           )}
         </Field>
-        {template.isPending && templateId && <Spinner label={t('common.loading')} />}
-        {template.isError && <Alert>{errorMessage(t, template.error)}</Alert>}
         {variables.length > 0 && (
           <>
             <p className="text-sm text-muted">{t('servers.wizard.neededHint')}</p>
@@ -134,7 +130,7 @@ export function ChangeGameDialog({ details, onClose }: { details: ServerDetails;
           <Button variant="secondary" onClick={onClose}>
             {t('actions.cancel')}
           </Button>
-          <Button variant="danger" busy={change.isPending} disabled={nodes.isPending} onClick={submit}>
+          <Button variant="danger" busy={change.isPending} disabled={unavailable || !template} onClick={submit}>
             {t('servers.changeGame.action')}
           </Button>
         </div>

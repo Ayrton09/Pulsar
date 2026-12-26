@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Pulsar.Application.Nodes;
 using Pulsar.Contracts;
 using Pulsar.Domain.Access;
 using Pulsar.Domain.Audit;
@@ -6,11 +7,58 @@ using Pulsar.Domain.Common;
 using Pulsar.Domain.Nodes;
 using Pulsar.Domain.Scheduling;
 using Pulsar.Domain.Servers;
+using Pulsar.Manifests;
 
 namespace Pulsar.Application.Servers;
 
+/// <summary>Only the inputs needed to select this game on the target server.</summary>
+public sealed record GameOption(Guid Id, string Key, string Name, string Version, int? MinMemoryMb, IReadOnlyList<TemplateVariable> Variables);
+
 public sealed partial class ServerManagement
 {
+    /// <summary>Changing a game needs no access to the global catalog or the operator's node inventory.</summary>
+    public async Task<Result<GameOption[]>> GameOptionsAsync(ServerId id, CancellationToken cancellationToken)
+    {
+        var server = await db.Servers.AsNoTracking().SingleOrDefaultAsync(s => s.Id == id, cancellationToken);
+        if (server is null)
+        {
+            return ServerErrors.NotFound;
+        }
+
+        var target = AccessTarget.ForServer(server.Id, server.NodeId);
+        if (request.UserId is { } user && !await permissions.HasAsync(user, Permissions.Server.Delete, target, cancellationToken))
+        {
+            return ServerErrors.ChangeGameForbidden;
+        }
+
+        if (Connection(server.NodeId) is not { } agent)
+        {
+            return NodeErrors.NotConnected;
+        }
+
+        if (!Announces(agent, AgentCapabilities.ChangeGame))
+        {
+            return ServerErrors.ChangeGameUnsupported;
+        }
+
+        var canEditProtected = request.UserId is not { } editor
+            || await permissions.HasAsync(editor, Permissions.Server.SettingsEdit, target, cancellationToken);
+        var platform = await specs.PlatformOfAsync(server.NodeId, cancellationToken);
+        return CompatibleGames(await templates.OfferedGamesAsync(cancellationToken), agent, platform, canEditProtected).ToArray();
+    }
+
+    // Filter before comparing versions. An older version may be the newest this particular agent can run.
+    internal static IEnumerable<GameOption> CompatibleGames(IReadOnlyList<(GameTemplate Template, GameManifest Manifest)> catalog,
+        AgentConnectionInfo agent, string platform, bool canEditProtected) =>
+        catalog.Where(item => item.Manifest.RunsOn(platform) && AgentReads(agent, item.Manifest, platform)
+                && (item.Template.Key != ManifestValidator.TestGameKey || Announces(agent, AgentCapabilities.TestGame))
+                && (canEditProtected || !item.Manifest.VariableList.Any(v => v is { Required: true, Default: null, UserEditable: false })))
+            .GroupBy(item => item.Template.Key)
+            .Select(group => group.Aggregate((a, b) => GameTemplate.CompareVersions(a.Template.Version, b.Template.Version) >= 0 ? a : b))
+            .Select(item => new GameOption(item.Template.Id.Value, item.Template.Key, item.Template.Name, item.Template.Version,
+                item.Manifest.Requirements?.MinMemoryMb,
+                [.. item.Manifest.VariableList.Where(v => v is { Required: true, Default: null }).Select(TemplateCatalog.Variable)]));
+
     /// <summary>
     /// Makes a stopped server another game, or its own again from nothing (Pulsar 1.0.16): its template becomes
     /// <paramref name="templateId"/>, with <paramref name="variables"/> as its first values (as at its creation); what belonged to the old game goes
@@ -56,7 +104,13 @@ public sealed partial class ServerManagement
         }
 
         var manifest = ServerSpecs.Parse(next);
-        if (!AgentReads(connection, manifest, await specs.PlatformOfAsync(server.NodeId, cancellationToken))
+        var platform = await specs.PlatformOfAsync(server.NodeId, cancellationToken);
+        if (!manifest.RunsOn(platform))
+        {
+            return ServerErrors.PlatformUnsupported;
+        }
+
+        if (!AgentReads(connection, manifest, platform)
             || (next.Key == Manifests.ManifestValidator.TestGameKey && !Announces(connection, AgentCapabilities.TestGame)))
         {
             return ServerErrors.TemplateUnsupported;

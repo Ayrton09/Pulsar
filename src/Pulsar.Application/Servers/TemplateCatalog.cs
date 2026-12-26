@@ -148,6 +148,24 @@ public sealed partial class TemplateCatalog(IPulsarDbContext db, TemplateOptions
         return [.. templates.Where(IsOffered).Select(View)];
     }
 
+    // Read the catalog once, even when a quota spans several agents with different capabilities.
+    internal async Task<IReadOnlyList<(GameTemplate Template, GameManifest Manifest)>> OfferedGamesAsync(CancellationToken cancellationToken)
+    {
+        var templates = await db.GameTemplates.AsNoTracking().OrderBy(t => t.Name).ThenBy(t => t.Version).ToListAsync(cancellationToken);
+        var offered = new List<(GameTemplate, GameManifest)>();
+        foreach (var template in templates.Where(IsOffered))
+        {
+            // A stored version that no longer passes validation cannot be selected. Other games remain usable.
+            var parsed = ManifestParser.Parse(Encoding.UTF8.GetBytes(template.Content));
+            if (parsed.IsValid)
+            {
+                offered.Add((template, parsed.Manifest!));
+            }
+        }
+
+        return offered;
+    }
+
     public async Task<Result<TemplateDetails>> GetAsync(Guid id, CancellationToken cancellationToken)
     {
         var template = await FindOfferedAsync(id, cancellationToken);

@@ -190,6 +190,9 @@ public static class ServerEndpoints
         servers.MapPut("/{id:guid}/template", (Guid id, UpgradeTemplateRequest request, ServerManagement m, CancellationToken ct) =>
                 DetailsAsync(m.UpgradeTemplateAsync(new ServerId(id), request.TemplateId, ct)))
             .RequirePermission(Permissions.Server.Install);
+        servers.MapGet("/{id:guid}/game-options", async (Guid id, ServerManagement m, CancellationToken ct) =>
+                (await m.GameOptionsAsync(new ServerId(id), ct)).ToHttp())
+            .RequirePermission(Permissions.Server.Install);
         // Deletes the server's files: server.delete is needed too (checked by the change).
         servers.MapPost("/{id:guid}/game", (Guid id, ChangeGameRequest request, ServerManagement m, CancellationToken ct) =>
                 DetailsAsync(m.ChangeGameAsync(new ServerId(id), request.TemplateId, request.Variables, ct)))

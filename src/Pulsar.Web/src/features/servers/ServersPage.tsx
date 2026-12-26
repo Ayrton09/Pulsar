@@ -34,7 +34,7 @@ export function ServersPage() {
   const search = params.get('q') ?? '';
   const state = params.get('state');
   const filter: Filter = filters.includes(state as Filter) ? (state as Filter) : 'all';
-  const node = params.get('node') ?? '';
+  const nodeFilter = params.get('node') ?? '';
   const gameFilter = params.get('game') ?? '';
   const status = params.get('status') ?? '';
   const sort = params.get('sort') ?? 'name';
@@ -86,11 +86,13 @@ export function ServersPage() {
   const words = search.trim().toLocaleLowerCase();
   // Options come only from the authorized inventory returned by the API.
   const nodes = [...new Map(all.map((s) => [s.nodeId, s.nodeName])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
-  // Older bookmarks used the id of one version of the game.
-  const game = all.find((s) => s.templateId === gameFilter)?.templateKey ?? gameFilter;
+  // A bookmark can outlive its node or its last copy of a game version. Only apply a visible option.
+  const node = nodes.some(([id]) => id === nodeFilter) ? nodeFilter : '';
+  const gameKey = all.find((s) => s.templateId === gameFilter)?.templateKey ?? gameFilter;
   const games = [...new Map(all.map((s) => [s.templateKey, s.templateName])).entries()].sort((a, b) =>
     a[1].localeCompare(b[1]),
   );
+  const game = games.some(([key]) => key === gameKey) ? gameKey : '';
   const shown = all
     .filter(
       (server) =>

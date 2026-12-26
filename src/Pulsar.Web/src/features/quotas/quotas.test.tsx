@@ -30,6 +30,7 @@ const quota: Schemas['QuotaView'] = {
     {
       templateId,
       platforms: ['windows-x64'],
+      nodeIds: [nodeId],
       key: 'scpsl',
       name: 'SCP: Secret Laboratory',
       version: '1.3.0',
@@ -72,6 +73,40 @@ afterEach(() => {
 });
 
 describe('a quota', () => {
+  it('explains exhausted resources without offering impossible ranges', async () => {
+    const empty = { ...quota, used: { servers: 1, memoryMb: 4096, cpuPercent: 150 } };
+    fakeApi({
+      'GET /api/v1/auth/session': session(player),
+      'GET /api/v1/account/quota': () => json(empty),
+    });
+    renderAt('/servers');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'New server' }));
+    const dialog = within(screen.getByRole('dialog'));
+    expect(dialog.getByRole('button', { name: 'Create server' })).toBeDisabled();
+    await user.click(dialog.getByRole('button', { name: 'Create server' }));
+    expect(dialog.getByText(/at least 128 MB/)).toBeInTheDocument();
+    expect(dialog.getByText(/No CPU is left/)).toBeInTheDocument();
+    expect(dialog.queryByText(/Between .* and 0/)).not.toBeInTheDocument();
+  });
+
+  it('distinguishes agents on the same platform with different game support', async () => {
+    const same = { ...quota, nodes: [...quota.nodes, { ...quota.nodes[0], id: 'other', name: 'Buenos Aires 2' }] };
+    fakeApi({
+      'GET /api/v1/auth/session': session(player),
+      'GET /api/v1/account/quota': () => json(same),
+    });
+    renderAt('/servers');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'New server' }));
+    const dialog = within(screen.getByRole('dialog'));
+    await user.selectOptions(dialog.getByLabelText('Game'), templateId);
+    await user.selectOptions(dialog.getByLabelText('Node'), 'other');
+    expect(dialog.getByLabelText('Game')).toHaveValue('');
+    expect(dialog.queryByRole('option', { name: 'SCP: Secret Laboratory' })).not.toBeInTheDocument();
+    expect(dialog.getByRole('button', { name: 'Create server' })).toBeDisabled();
+  });
+
   it('offers the compatible games on the selected node and clears incompatible choices', async () => {
     const mixed = {
       ...quota,
@@ -84,6 +119,7 @@ describe('a quota', () => {
           name: 'OpenTTD',
           version: '1.0.0',
           platforms: ['linux-x64'],
+          nodeIds: ['linux'],
           minMemoryMb: null,
           variables: [],
         },
@@ -244,6 +280,13 @@ describe('a quota', () => {
     await user.click(await screen.findByRole('button', { name: 'Edit' }));
     const dialog = await screen.findByRole('dialog', { name: 'Edit friend' });
     const servers = await within(dialog).findByLabelText('Servers');
+    await user.clear(servers);
+    const give = within(dialog).getByRole('button', { name: 'Give quota' });
+    expect(give).toBeDisabled();
+    await user.click(give);
+    expect(body).toBeUndefined();
+    await user.type(servers, '0');
+    expect(give).toBeEnabled();
     await user.clear(servers);
     await user.type(servers, '3');
     await user.click(within(dialog).getByLabelText('Buenos Aires 1'));

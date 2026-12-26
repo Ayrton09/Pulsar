@@ -1454,7 +1454,7 @@ public sealed partial class ServerManagement(
         return run.IsSuccess ? Result.Success() : run.Error!;
     }
 
-    private AgentConnectionInfo? Connection(NodeId node) =>
+    internal AgentConnectionInfo? Connection(NodeId node) =>
         connections.Find(node) is { } live && sessions.IsActive(live.SessionId) ? live : null;
 
     private async Task<ServerDetails> DetailsAsync(Server server, CancellationToken cancellationToken)

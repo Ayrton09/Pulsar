@@ -44,8 +44,8 @@ export function StepsEditor({ steps, onChange, kinds, showErrors }: StepsEditorP
           const options = kinds.includes(step.kind) ? kinds : [...kinds, step.kind];
           return (
             <li key={step.key} className="space-y-3 rounded-md border border-border p-3">
-              <div className="flex items-end gap-2">
-                <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="min-w-0 flex-[1_1_14rem]">
                   <Field label={t('schedules.stepNumber', { n })}>
                     {(control) => (
                       <Select
@@ -62,7 +62,7 @@ export function StepsEditor({ steps, onChange, kinds, showErrors }: StepsEditorP
                     )}
                   </Field>
                 </div>
-                <div className="flex shrink-0 gap-1 pb-1">
+                <div className="ml-auto flex shrink-0 gap-1 pb-1">
                   <Button
                     variant="ghost"
                     size="icon"

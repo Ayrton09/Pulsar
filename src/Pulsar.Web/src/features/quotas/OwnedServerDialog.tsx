@@ -7,7 +7,6 @@ import { Alert } from '../../components/ui/Display';
 import { Field, Input, Select } from '../../components/ui/Form';
 import { errorMessage } from '../../lib/errors';
 import { VariableFields } from '../servers/VariableFields';
-import { runsOn } from '../servers/templateVersions';
 import { initialValue, useUnreadableNumbers, variableError } from '../servers/variables';
 import { useCreateOwnedServer, type QuotaView } from './api';
 import { own } from '../../lib/own';
@@ -48,7 +47,7 @@ export function OwnedServerDialog({ quota, onClose }: { quota: QuotaView; onClos
   const [nodeId, setNodeId] = useState(nodes[0]?.id ?? '');
   const [templateId, setTemplateId] = useState('');
   const [name, setName] = useState('');
-  const memoryLeft = Math.max(0, quota.maxMemoryMb - quota.used.memoryMb);
+  const memoryLeft = Math.min(1024 * 1024, Math.max(0, quota.maxMemoryMb - quota.used.memoryMb));
   const cpuLeft = Math.max(0, quota.maxCpuPercent - quota.used.cpuPercent);
   const [memory, setMemory] = useState(String(Math.min(memoryLeft, 2048)));
   const [cpu, setCpu] = useState(String(Math.min(cpuLeft, 100)));
@@ -56,7 +55,7 @@ export function OwnedServerDialog({ quota, onClose }: { quota: QuotaView; onClos
   const [showErrors, setShowErrors] = useState(false);
   const unreadable = useUnreadableNumbers();
   const node = nodes.find((n) => n.id === nodeId);
-  const games = node ? quota.games.filter((g) => runsOn(g, node.platform)) : [];
+  const games = node ? quota.games.filter((g) => g.nodeIds.includes(node.id)) : [];
   const game = games.find((g) => g.templateId === templateId);
   if (templateId && !game) {
     setTemplateId('');
@@ -69,6 +68,7 @@ export function OwnedServerDialog({ quota, onClose }: { quota: QuotaView; onClos
     return own(values, key) ?? (variable ? initialValue(variable) : '');
   };
   const full = quota.used.servers >= quota.maxServers;
+  const unavailable = full || memoryLeft < minMemoryMb || cpuLeft < 1 || nodes.length === 0;
 
   const memoryNumber = Number(memory);
   const cpuNumber = Number(cpu);
@@ -77,11 +77,12 @@ export function OwnedServerDialog({ quota, onClose }: { quota: QuotaView; onClos
     game: game ? null : 'validation.required',
     name: name.trim() === '' ? 'validation.required' : null,
     memory:
-      !Number.isInteger(memoryNumber) || memoryNumber < minMemoryMb || memoryNumber > memoryLeft
+      memoryLeft >= minMemoryMb &&
+      (!Number.isInteger(memoryNumber) || memoryNumber < minMemoryMb || memoryNumber > memoryLeft)
         ? t('quotas.memoryRange', { min: minMemoryMb, max: memoryLeft })
         : null,
     cpu:
-      !Number.isInteger(cpuNumber) || cpuNumber < 1 || cpuNumber > Math.min(100, cpuLeft)
+      cpuLeft > 0 && (!Number.isInteger(cpuNumber) || cpuNumber < 1 || cpuNumber > Math.min(100, cpuLeft))
         ? t('quotas.cpuRange', { max: Math.min(100, cpuLeft) })
         : null,
   };
@@ -90,6 +91,7 @@ export function OwnedServerDialog({ quota, onClose }: { quota: QuotaView; onClos
   );
 
   const submit = () => {
+    if (unavailable) return;
     if (Object.values(errors).some((e) => e !== null) || Object.values(variableErrors).some((e) => e !== null)) {
       setShowErrors(true);
       return;
@@ -114,6 +116,9 @@ export function OwnedServerDialog({ quota, onClose }: { quota: QuotaView; onClos
         <QuotaSummary quota={quota} />
         {create.isError && <Alert>{errorMessage(t, create.error)}</Alert>}
         {full && <Alert>{t('errors.quota.servers')}</Alert>}
+        {memoryLeft < minMemoryMb && <Alert>{t('quotas.noMemory', { min: minMemoryMb })}</Alert>}
+        {cpuLeft < 1 && <Alert>{t('quotas.noCpu')}</Alert>}
+        {node && games.length === 0 && <Alert>{t('servers.noCompatibleGames')}</Alert>}
         {nodes.length === 0 && <p className="text-sm text-muted">{t('quotas.noNodes')}</p>}
         <Field label={t('servers.node')} error={shown(errors.node)}>
           {(ids) => (
@@ -185,7 +190,7 @@ export function OwnedServerDialog({ quota, onClose }: { quota: QuotaView; onClos
           <Button variant="secondary" onClick={onClose}>
             {t('actions.cancel')}
           </Button>
-          <Button busy={create.isPending} disabled={full || nodes.length === 0} onClick={submit}>
+          <Button busy={create.isPending} disabled={unavailable || (!!node && games.length === 0)} onClick={submit}>
             {t('quotas.createAction')}
           </Button>
         </div>

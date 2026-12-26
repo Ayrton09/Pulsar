@@ -53,6 +53,53 @@ public sealed class NodePlatformTests(PulsarApiFactory factory) : IClassFixture<
     }
 
     [DatabaseFact]
+    public async Task AQuotaOffersGamesByAgentCapabilitiesEvenOnTheSamePlatform()
+    {
+        var scenario = await AccessScenario.CreateAsync(factory);
+        using var admin = scenario.Admin;
+        var (bare, bareAgent) = await ConnectedAsync(admin, "quota-wine-bare", "linux-x64", without: AgentCapabilities.Wine);
+        await using var _ = bareAgent;
+        var (wine, wineAgent) = await ConnectedAsync(admin, "quota-with-wine", "linux-x64");
+        await using var __ = wineAgent;
+        var (uncapped, uncappedAgent) = await ConnectedAsync(admin, "quota-no-limits", "linux-x64", without: AgentCapabilities.Limits);
+        await using var ___ = uncappedAgent;
+        foreach (var node in (Guid[])[bare, wine])
+        {
+            await GameServerTests.AllocateAsync(admin, node, "0.0.0.0", "9876-9878");
+            await GameServerTests.AllocateAsync(admin, node, "127.0.0.1", "25575");
+        }
+        var user = await scenario.CreateUserAsync("quota-wine");
+        using var client = await scenario.SignInAsync("quota-wine");
+        var game = await TemplateAsync(admin, "vrising");
+        using var set = await admin.PutAsync($"/api/v1/users/{user.Id}/quota", new SetUserQuotaRequest(2, 16384, 100, [bare]));
+        await AccessScenario.EnsureSuccessAsync(set);
+        var quota = (await client.Http.GetFromJsonAsync<QuotaView>(new Uri("/api/v1/account/quota", UriKind.Relative), AccessScenario.Json, Ct))!;
+        Assert.True(Assert.Single(quota.Nodes).Connected);
+        Assert.DoesNotContain(quota.Games, g => g.TemplateId == game.Id);
+        using var refused = await client.PostAsync("/api/v1/account/servers", new CreateOwnedServerRequest(bare, game.Id, "V Rising", 8192, 50));
+        await Auth.SetupTests.AssertProblemAsync(refused, HttpStatusCode.Conflict, "server.template_unsupported");
+        using var change = await admin.PutAsync($"/api/v1/users/{user.Id}/quota", new SetUserQuotaRequest(2, 16384, 100, [bare, wine, uncapped]));
+        await AccessScenario.EnsureSuccessAsync(change);
+        var mixed = (await client.Http.GetFromJsonAsync<QuotaView>(new Uri("/api/v1/account/quota", UriKind.Relative), AccessScenario.Json, Ct))!;
+        Assert.Equal([wine], Assert.Single(mixed.Games, g => g.TemplateId == game.Id).NodeIds);
+        Assert.DoesNotContain(mixed.Games, g => g.NodeIds.Contains(uncapped));
+        using var ok = await client.PostAsync("/api/v1/account/servers", new CreateOwnedServerRequest(wine, game.Id, "V Rising", 8192, 50));
+        await AccessScenario.EnsureSuccessAsync(ok);
+        Assert.Equal(HttpStatusCode.Created, ok.StatusCode);
+        var created = (await ok.Content.ReadFromJsonAsync<ServerDetails>(AccessScenario.Json, Ct))!;
+
+        // The owner needs neither the global catalog nor the node list to choose a game.
+        using var nodes = await client.GetAsync("/api/v1/nodes");
+        using var templates = await client.GetAsync("/api/v1/templates");
+        Assert.Equal(HttpStatusCode.Forbidden, nodes.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, templates.StatusCode);
+        var choices = (await client.Http.GetFromJsonAsync<GameOption[]>(new Uri($"/api/v1/servers/{created.Server.Id}/game-options", UriKind.Relative),
+            AccessScenario.Json, Ct))!;
+        Assert.Contains(choices, g => g.Id == game.Id);
+        Assert.All(choices.SelectMany(g => g.Variables), v => Assert.True(v.UserEditable && v.Required && v.Default is null));
+    }
+
+    [DatabaseFact]
     public async Task ANodeSaysItsPlatformAndAnAgentThatSaysNoneIsAWindowsOne()
     {
         using var admin = await factory.CreateAdminClientAsync();
@@ -259,6 +306,11 @@ public sealed class NodePlatformTests(PulsarApiFactory factory) : IClassFixture<
             server = (await created.Content.ReadFromJsonAsync<ServerDetails>(AccessScenario.Json, Ct))!.Server.Id;
         }
 
+        var choices = (await admin.Http.GetFromJsonAsync<GameOption[]>(new Uri($"/api/v1/servers/{server}/game-options", UriKind.Relative),
+            AccessScenario.Json, Ct))!;
+        Assert.Equal(both, Assert.Single(choices, g => g.Key == "platform-check").Id);
+        using var change = await admin.PostAsync($"/api/v1/servers/{server}/game", new ChangeGameRequest(windowsOnly));
+        await Auth.SetupTests.AssertProblemAsync(change, HttpStatusCode.Conflict, "server.platform_unsupported");
         using var upgrade = await admin.PutAsync($"/api/v1/servers/{server}/template", new UpgradeTemplateRequest(windowsOnly));
 
         await Auth.SetupTests.AssertProblemAsync(upgrade, HttpStatusCode.Conflict, "server.platform_unsupported");

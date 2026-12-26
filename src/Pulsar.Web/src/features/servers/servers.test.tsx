@@ -117,9 +117,11 @@ function details(
   };
 }
 
-function renderAt(path: string) {
+function renderAt(
+  path: string,
+  queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchInterval: false } } }),
+) {
   const router = createMemoryRouter(routes, { initialEntries: [path] });
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchInterval: false } } });
   render(<App router={router} queryClient={queryClient} />);
   return router;
 }
@@ -171,6 +173,20 @@ describe('server status', () => {
 });
 
 describe('servers page', () => {
+  it.each([
+    ['game', 'Game'],
+    ['node', 'Node'],
+  ])('ignores a saved %s filter that no longer exists', async (key, label) => {
+    fakeApi({
+      'GET /api/v1/auth/session': session(viewer),
+      'GET /api/v1/servers': () => json([running, installedOffline]),
+    });
+    renderAt('/servers?' + key + '=0192f1a0-0000-7000-8000-0000000000f2');
+    const list = await screen.findByRole('list', { name: 'Servers' });
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
+    expect(screen.getByRole('combobox', { name: label })).toHaveValue('');
+  });
+
   it('filters all versions of the same game together', async () => {
     const old = { ...running, templateId: '0192f1a0-0000-7000-8000-0000000000f2' };
     fakeApi({
@@ -837,7 +853,7 @@ describe('actions on several servers', () => {
 });
 
 describe('server page', () => {
-  it('clears a game and its confirmation if the node turns out to be incompatible', async () => {
+  it('clears a game and its confirmation after a refresh removes it from the server options', async () => {
     const win = {
       id: '0192f1a0-0000-7000-8000-0000000000f1',
       key: 'empyrion',
@@ -854,20 +870,16 @@ describe('server page', () => {
       name: 'OpenTTD',
       platforms: ['linux-x64'],
     };
-    let resolveNodes!: (r: Response) => void;
-    const pending = new Promise<Response>((resolve) => {
-      resolveNodes = resolve;
-    });
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    let available = [{ ...win, variables: [] }];
     const posted = vi.fn(() => problem(409, 'server.platform_unsupported'));
     fakeApi({
       'GET /api/v1/auth/session': session(operator),
       [`GET /api/v1/servers/${installedOffline.id}`]: () => json(details(installedOffline)),
-      'GET /api/v1/nodes': () => pending,
-      'GET /api/v1/templates': () => json([win, linux]),
-      [`GET /api/v1/templates/${win.id}`]: () => json({ template: win, variables: [], ports: [] }),
+      [`GET /api/v1/servers/${installedOffline.id}/game-options`]: () => json(available),
       [`POST /api/v1/servers/${installedOffline.id}/game`]: posted,
     });
-    renderAt(`/servers/${installedOffline.id}`);
+    renderAt(`/servers/${installedOffline.id}`, queryClient);
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Change game' }));
     const dialog = within(screen.getByRole('dialog', { name: 'Change game' }));
@@ -877,10 +889,8 @@ describe('server page', () => {
     );
     const confirm = dialog.getByLabelText(/I understand that the server's files are deleted/);
     await user.click(confirm);
-    expect(dialog.getByRole('button', { name: 'Delete its files and change game' })).toBeDisabled();
-    resolveNodes(
-      json([{ id: installedOffline.nodeId, name: 'Linux', platform: 'linux-x64', connected: true, status: 'active' }]),
-    );
+    available = [{ ...linux, variables: [] }];
+    await queryClient.invalidateQueries({ queryKey: ['servers', installedOffline.id, 'game-options'] });
     await waitFor(() => expect(dialog.queryByRole('option', { name: 'Empyrion' })).not.toBeInTheDocument());
     expect(dialog.getByLabelText('Game')).toHaveValue('');
     expect(confirm).not.toBeChecked();
@@ -989,46 +999,47 @@ describe('server page', () => {
     fakeApi({
       'GET /api/v1/auth/session': session(operator),
       [`GET /api/v1/servers/${installedOffline.id}`]: () => json(details(installedOffline)),
-      'GET /api/v1/templates': () => json([scpsl]),
-      [`GET /api/v1/templates/${scpsl.id}`]: () =>
-        json({
-          template: scpsl,
-          minDiskGb: null,
-          minMemoryMb: null,
-          variables: [
-            {
-              key: 'eula',
-              label: 'EULA',
-              type: 'enum',
-              required: true,
-              default: null,
-              secret: false,
-              options: [{ value: 'accepted', label: 'I accept it' }],
-            },
-            {
-              key: 'allowPvp',
-              label: 'PvP',
-              type: 'boolean',
-              required: true,
-              default: null,
-              secret: false,
-              options: [],
-            },
-            {
-              key: 'serverName',
-              label: 'Server name',
-              type: 'string',
-              required: false,
-              default: 'x',
-              secret: false,
-              options: [],
-            },
-          ],
-          ports: [],
-          allowExtraArguments: false,
-          canUpdate: true,
-          capabilities: { executable: 'LocalAdmin.exe', steamAppIds: [996560], configFiles: [], consoleMode: 'pty' },
-        }),
+      [`GET /api/v1/servers/${installedOffline.id}/game-options`]: () =>
+        json([
+          {
+            ...scpsl,
+            minDiskGb: null,
+            minMemoryMb: null,
+            variables: [
+              {
+                key: 'eula',
+                label: 'EULA',
+                type: 'enum',
+                required: true,
+                default: null,
+                secret: false,
+                options: [{ value: 'accepted', label: 'I accept it' }],
+              },
+              {
+                key: 'allowPvp',
+                label: 'PvP',
+                type: 'boolean',
+                required: true,
+                default: null,
+                secret: false,
+                options: [],
+              },
+              {
+                key: 'serverName',
+                label: 'Server name',
+                type: 'string',
+                required: false,
+                default: 'x',
+                secret: false,
+                options: [],
+              },
+            ],
+            ports: [],
+            allowExtraArguments: false,
+            canUpdate: true,
+            capabilities: { executable: 'LocalAdmin.exe', steamAppIds: [996560], configFiles: [], consoleMode: 'pty' },
+          },
+        ]),
       [`POST /api/v1/servers/${installedOffline.id}/game`]: async (request) => {
         body = await request.json();
         return json(details(installedOffline));
@@ -1056,41 +1067,57 @@ describe('server page', () => {
     );
   });
 
-  it('offers only games for its node’s platform when changing game, with an older version when the newest does not run there', async () => {
-    const template = (id: string, key: string, name: string, version: string, platforms: string[]) => ({
-      id,
-      key,
-      version,
-      name,
-      description: null,
-      isTestGame: false,
-      source: 'bundled',
-      platforms,
-    });
+  it('lets an owner choose a compatible version without the global template or node lists', async () => {
+    const owner = {
+      ...viewer,
+      permissions: [],
+      serverPermissions: [{ id: installedOffline.id, permissions: ['server.view', 'server.install', 'server.delete'] }],
+    };
+    const globalList = vi.fn(() => problem(403, 'access.denied'));
+    const posted = vi.fn(() => json(details(installedOffline)));
     fakeApi({
-      'GET /api/v1/auth/session': session(operator),
+      'GET /api/v1/auth/session': session(owner),
       [`GET /api/v1/servers/${installedOffline.id}`]: () => json(details(installedOffline)),
-      'GET /api/v1/nodes': () =>
-        json([
-          { id: installedOffline.nodeId, name: 'Linux box', connected: true, status: 'active', platform: 'linux-x64' },
-        ]),
-      'GET /api/v1/templates': () =>
-        json([
-          template('0192f1a0-0000-7000-8000-0000000000f1', 'empyrion', 'Empyrion', '1.0.0', ['windows-x64']),
-          template('0192f1a0-0000-7000-8000-0000000000f2', 'openttd', 'OpenTTD', '1.0.0', ['linux-x64']),
-          template('0192f1a0-0000-7000-8000-0000000000f3', 'mygame', 'My game', '2.0.0', ['windows-x64']),
-          template('0192f1a0-0000-7000-8000-0000000000f4', 'mygame', 'My game', '1.5.0', ['windows-x64', 'linux-x64']),
-        ]),
+      'GET /api/v1/nodes': globalList,
+      'GET /api/v1/templates': globalList,
+      [`GET /api/v1/servers/${installedOffline.id}/game-options`]: () =>
+        json([{ id: 'older', key: 'mygame', name: 'My game', version: '1.5.0', variables: [] }]),
+      [`POST /api/v1/servers/${installedOffline.id}/game`]: posted,
     });
     renderAt(`/servers/${installedOffline.id}`);
     const user = userEvent.setup();
-
     await user.click(await screen.findByRole('button', { name: 'Change game' }));
-    const dialog = screen.getByRole('dialog', { name: 'Change game' });
-    const game = await within(dialog).findByLabelText('Game');
-    await waitFor(() => expect(within(game).queryByRole('option', { name: 'Empyrion' })).not.toBeInTheDocument());
-    expect(within(game).getByRole('option', { name: 'OpenTTD' })).toBeInTheDocument();
-    expect(within(game).getByRole('option', { name: 'My game' })).toHaveValue('0192f1a0-0000-7000-8000-0000000000f4');
+    const dialog = within(await screen.findByRole('dialog', { name: 'Change game' }));
+    await user.selectOptions(dialog.getByLabelText('Game'), await dialog.findByRole('option', { name: 'My game' }));
+    await user.click(dialog.getByLabelText(/I understand that the server's files are deleted/));
+    await user.click(dialog.getByRole('button', { name: 'Delete its files and change game' }));
+    await waitFor(() => expect(posted).toHaveBeenCalledTimes(1));
+    expect(globalList).not.toHaveBeenCalled();
+  });
+
+  it('blocks unverified games while loading and after a failed lookup', async () => {
+    let resolve!: (r: Response) => void;
+    const pending = new Promise<Response>((done) => {
+      resolve = done;
+    });
+    const posted = vi.fn(() => json(details(installedOffline)));
+    fakeApi({
+      'GET /api/v1/auth/session': session(operator),
+      [`GET /api/v1/servers/${installedOffline.id}`]: () => json(details(installedOffline)),
+      [`GET /api/v1/servers/${installedOffline.id}/game-options`]: () => pending,
+      [`POST /api/v1/servers/${installedOffline.id}/game`]: posted,
+    });
+    renderAt(`/servers/${installedOffline.id}`);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Change game' }));
+    const dialog = within(screen.getByRole('dialog', { name: 'Change game' }));
+    const submit = dialog.getByRole('button', { name: 'Delete its files and change game' });
+    expect(submit).toBeDisabled();
+    resolve(problem(403, 'access.denied'));
+    await dialog.findByRole('button', { name: /retry|try again/i });
+    expect(dialog.getByLabelText('Game')).toBeDisabled();
+    expect(submit).toBeDisabled();
+    expect(posted).not.toHaveBeenCalled();
   });
 
   it('clones the server onto a node the user may create servers on, and says how the copy goes', async () => {

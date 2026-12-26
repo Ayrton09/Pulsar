@@ -370,14 +370,22 @@ interface TaskDialogProps {
 function TaskDialog({ serverId, task, actions, kinds, abilities, onDone }: TaskDialogProps) {
   const { t, i18n } = useTranslation();
   const save = useSaveSchedule(serverId);
-  const [name, setName] = useState(task?.name ?? '');
+  const [preset, setPreset] = useState<Preset>();
+  const [customName, setName] = useState(task?.name);
+  const name =
+    customName ??
+    (preset ? t(preset === 'restart' ? 'schedules.presets.restartName' : 'schedules.presets.updateName') : '');
   const [action, setAction] = useState<ScheduledAction>(task?.action ?? actions[0] ?? 'restart');
   const [command, setCommand] = useState(task?.command ?? '');
   const [validate, setValidate] = useState(task?.validate ?? false);
   const [steps, setSteps] = useState<StepDraft[]>(() => (task?.steps ?? []).map(toDraft));
-  const [onlyIfRunning, setOnlyIfRunning] = useState(task?.onlyIfRunning ?? false);
+  // Preset defaults follow the selection until the user explicitly chooses a value.
+  const [runningOverride, setOnlyIfRunning] = useState(task?.onlyIfRunning);
+  const onlyIfRunning = runningOverride ?? (action === 'sequence' && preset === 'restart');
   const [onlyIfEmpty, setOnlyIfEmpty] = useState(task?.onlyIfEmpty ?? false);
-  const [onlyIfUpdateAvailable, setOnlyIfUpdateAvailable] = useState(task?.onlyIfUpdateAvailable ?? false);
+  const [updateOverride, setOnlyIfUpdateAvailable] = useState(task?.onlyIfUpdateAvailable);
+  const onlyIfUpdateAvailable =
+    updateOverride ?? (action === 'sequence' && preset === 'update' && abilities.updatesChecked);
   const [enabled, setEnabled] = useState(task?.enabled ?? true);
   const [schedule, setSchedule] = useState<ScheduleKind>(
     task ? fromCron(task.cron) : { kind: 'daily', hour: 4, minute: 0 },
@@ -398,16 +406,10 @@ function TaskDialog({ serverId, task, actions, kinds, abilities, onDone }: TaskD
   const presets = presetsFor((kind) => kinds.includes(kind));
   const [submitted, setSubmitted] = useState(false);
 
-  const applyPreset = (preset: Preset) => {
-    setSteps(presetSteps(t, preset, abilities.canBroadcast && kinds.includes('broadcast')));
-    if (preset === 'restart') {
-      setOnlyIfRunning(true);
-    } else if (abilities.updatesChecked) {
-      setOnlyIfUpdateAvailable(true);
-    }
-    if (name.trim() === '') {
-      setName(t(preset === 'restart' ? 'schedules.presets.restartName' : 'schedules.presets.updateName'));
-    }
+  const applyPreset = (next: Preset) => {
+    setPreset(next);
+    setSteps(presetSteps(t, next, abilities.canBroadcast && kinds.includes('broadcast')));
+    if (name.trim() === '') setName(undefined);
   };
   const changeAction = (next: ScheduledAction) => {
     setAction(next);

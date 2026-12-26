@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Pulsar.Application.Abstractions;
-using Pulsar.Application.Nodes;
+using Pulsar.Contracts;
 using Pulsar.Domain.Access;
 using Pulsar.Domain.Common;
 using Pulsar.Domain.Servers;
@@ -16,9 +16,9 @@ public sealed record QuotaUsage(int Servers, int MemoryMb, int CpuPercent);
 /// <summary>A node of the quota: its name and whether it is there to create a server on now.</summary>
 public sealed record QuotaNodeView(Guid Id, string Name, bool Connected, string Platform);
 
-/// <summary>The newest template for a game on the listed quota platforms, with the values it requires.</summary>
+/// <summary>The newest compatible template for a game on the listed nodes, with the values it requires.</summary>
 public sealed record QuotaGameView(Guid TemplateId, string Key, string Name, string Version, int? MinMemoryMb,
-    IReadOnlyList<TemplateVariable> Variables, IReadOnlyList<string> Platforms);
+    IReadOnlyList<TemplateVariable> Variables, IReadOnlyList<string> Platforms, IReadOnlyList<Guid> NodeIds);
 
 /// <summary>A server a user asks for within their quota.</summary>
 public sealed record OwnedServerRequest(Guid NodeId, Guid TemplateId, string Name, int MemoryMb, int CpuPercent,
@@ -29,8 +29,7 @@ public sealed record OwnedServerRequest(Guid NodeId, Guid TemplateId, string Nam
 /// it lists, with caps it counts; they own them (<see cref="PermissionCatalog.OwnerKeys"/>) and their ports are free
 /// allocations of the node.
 /// </summary>
-public sealed class ServerQuotas(IPulsarDbContext db, TemplateCatalog templates, ServerManagement servers, IAgentConnections connections,
-    AgentSessionStore sessions)
+public sealed class ServerQuotas(IPulsarDbContext db, TemplateCatalog templates, ServerManagement servers)
 {
     public async Task<Result<QuotaView>> GetAsync(UserId user, CancellationToken cancellationToken)
     {
@@ -43,28 +42,22 @@ public sealed class ServerQuotas(IPulsarDbContext db, TemplateCatalog templates,
         var nodeIds = quota.NodeIds.ToList();
         var nodes = await db.Nodes.AsNoTracking().Where(n => nodeIds.Contains(n.Id)).OrderBy(n => n.Name)
             .Select(n => new { n.Id, n.Name, n.Platform }).ToListAsync(cancellationToken);
-        // A newer version can drop a platform. Keep the newest compatible version for each platform in the quota.
-        var catalog = await templates.ListAsync(cancellationToken);
-        var games = nodes.Select(n => n.Platform).Distinct(StringComparer.Ordinal)
-            .SelectMany(platform => catalog.Where(t => t.Platforms.Contains(platform))
-                .GroupBy(t => t.Key)
-                .Select(g => (Platform: platform, Game: g.Aggregate((a, b) => GameTemplate.CompareVersions(a.Version, b.Version) >= 0 ? a : b))))
+        var targets = nodes.Select(n => (Node: n, Agent: servers.Connection(n.Id))).ToList();
+        var capable = targets.Where(t => t.Agent?.Capabilities.Contains(AgentCapabilities.Limits, StringComparer.Ordinal) == true).ToList();
+        var catalog = capable.Count > 0 ? await templates.OfferedGamesAsync(cancellationToken) : [];
+        var offered = capable
+            .SelectMany(t => ServerManagement.CompatibleGames(catalog, t.Agent!, t.Node.Platform, canEditProtected: false)
+                .Select(game => (t.Node, Game: game)))
             .GroupBy(entry => entry.Game.Id)
-            .OrderBy(group => group.First().Game.Name, StringComparer.CurrentCultureIgnoreCase);
-        var offered = new List<QuotaGameView>();
-        foreach (var group in games)
-        {
-            var game = group.First().Game;
-            if (await templates.GetAsync(game.Id, cancellationToken) is { IsSuccess: true } details)
+            .Select(group =>
             {
-                offered.Add(new QuotaGameView(game.Id, game.Key, game.Name, game.Version, details.Value.MinMemoryMb,
-                    [.. details.Value.Variables.Where(v => v is { Required: true, Default: null, UserEditable: true })],
-                    [.. group.Select(entry => entry.Platform)]));
-            }
-        }
-
+                var game = group.First().Game;
+                return new QuotaGameView(game.Id, game.Key, game.Name, game.Version, game.MinMemoryMb, game.Variables,
+                    [.. group.Select(entry => entry.Node.Platform).Distinct(StringComparer.Ordinal)], [.. group.Select(entry => entry.Node.Id.Value)]);
+            })
+            .OrderBy(game => game.Name, StringComparer.CurrentCultureIgnoreCase);
         return new QuotaView(quota.MaxServers, quota.MaxMemoryMb, quota.MaxCpuPercent, await UsageAsync(user, cancellationToken),
-            [.. nodes.Select(n => new QuotaNodeView(n.Id.Value, n.Name, Connected(n.Id), n.Platform))], offered);
+            [.. targets.Select(t => new QuotaNodeView(t.Node.Id.Value, t.Node.Name, t.Agent is not null, t.Node.Platform))], [.. offered]);
     }
 
     /// <summary>
@@ -121,6 +114,4 @@ public sealed class ServerQuotas(IPulsarDbContext db, TemplateCatalog templates,
             .Select(s => new { s.MemoryLimitMb, s.CpuLimitPercent }).ToListAsync(cancellationToken);
         return new QuotaUsage(owned.Count, owned.Sum(s => s.MemoryLimitMb ?? 0), owned.Sum(s => s.CpuLimitPercent ?? 0));
     }
-
-    private bool Connected(NodeId node) => connections.Find(node) is { } live && sessions.IsActive(live.SessionId);
 }

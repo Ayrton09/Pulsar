@@ -44,6 +44,15 @@ export function useConsoleCommand() {
   });
 }
 
+/** Scoped to the server, including its agent's capabilities and the caller's editable inputs. */
+export function useGameOptions(id: string) {
+  return useQuery({
+    queryKey: [...serverKeys.detail(id), 'game-options'],
+    queryFn: () => unwrap(api.GET('/api/v1/servers/{id}/game-options', { params: { path: { id } } })),
+    staleTime: 0,
+  });
+}
+
 export function useTemplates(enabled = true) {
   return useQuery({
     queryKey: serverKeys.templates,

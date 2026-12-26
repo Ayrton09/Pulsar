@@ -265,6 +265,8 @@ public sealed class GameServerTests(PulsarApiFactory factory) : IClassFixture<Pu
         using (var installer = await scenario.SignedInWithAsync("installer", Pulsar.Domain.Access.Permissions.Server.View, Pulsar.Domain.Access.Permissions.Server.Install))
         using (var refused = await installer.PostAsync($"/api/v1/servers/{server}/game", new ChangeGameRequest(hl2dm.Template.Id)))
         {
+            using var choices = await installer.GetAsync($"/api/v1/servers/{server}/game-options");
+            Assert.Equal(HttpStatusCode.Forbidden, choices.StatusCode);
             Assert.Equal(HttpStatusCode.Forbidden, refused.StatusCode);
         }
 
