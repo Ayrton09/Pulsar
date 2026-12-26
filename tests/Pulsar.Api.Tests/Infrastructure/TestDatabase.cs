@@ -39,7 +39,8 @@ public sealed class TestDatabase : IAsyncDisposable
         await using (var connection = new NpgsqlConnection(WithDatabase(server, "postgres")))
         {
             await connection.OpenAsync(cancellationToken);
-            await using var command = new NpgsqlCommand($"CREATE DATABASE \"{name}\"", connection);
+            // As with DROP, creating a database may have to wait for a checkpoint on a busy test host.
+            await using var command = new NpgsqlCommand($"CREATE DATABASE \"{name}\"", connection) { CommandTimeout = 120 };
             await command.ExecuteNonQueryAsync(cancellationToken);
         }
 
@@ -49,7 +50,9 @@ public sealed class TestDatabase : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         // Pooled connections of the panel under test would keep the database busy.
-        NpgsqlConnection.ClearAllPools();
+        // Keep the pools of other concurrently running fixtures alive.
+        await using var local = new NpgsqlConnection(ConnectionString);
+        NpgsqlConnection.ClearPool(local);
         var server = Environment.GetEnvironmentVariable(ConnectionVariable)!;
         await using var connection = new NpgsqlConnection(WithDatabase(server, "postgres"));
         await connection.OpenAsync();
@@ -68,7 +71,7 @@ public sealed class TestDatabase : IAsyncDisposable
                 // pg_signal_backend may not do ("permission denied to terminate process"); the worker finishes soon. A
                 // connection opened while the others were being terminated (a background pass of the panel that was
                 // still ending) leaves it in use: it is gone a moment later.
-                NpgsqlConnection.ClearAllPools();
+                NpgsqlConnection.ClearPool(local);
                 await Task.Delay(TimeSpan.FromMilliseconds(500));
             }
         }
